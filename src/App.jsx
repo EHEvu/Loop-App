@@ -151,6 +151,17 @@ import {
   ZoomIn,
   Move,
   SunMoon,
+  Zap,
+  Pipette,
+  WandSparkles,
+  FlipHorizontal2,
+  CircleDashed,
+  Gift,
+  PinOff,
+  Captions,
+  ArchiveRestore,
+  Footprints,
+  Power,
 } from "lucide-react";
 
 // ===================== Languages =====================
@@ -224,6 +235,10 @@ function chosenLanguage() {
 }
 let I18N_CODE = "en";
 let I18N_DICT = null;
+let I18N_PACK_V = 0; // which version of Loop the saved language file belongs to
+// The language files that go with this version of the app (public/locales,
+// "v" inside each file). Raise both together when new words are added.
+const LANG_PACK_NEEDED = 18;
 let I18N_RTL = false;
 let I18N_PATTERNS = null;
 let I18N_CACHE = new Map();
@@ -279,6 +294,7 @@ function applyPack(pack) {
   const info = langInfo(pack.code);
   I18N_CODE = info.code;
   I18N_DICT = pack.t;
+  I18N_PACK_V = Number(pack.v) || 1;
   I18N_RTL = !!info.rtl;
   I18N_PATTERNS = compilePatterns(pack.t);
   I18N_CACHE = new Map();
@@ -487,18 +503,24 @@ function useLanguageReady() {
       });
     return () => clearTimeout(timer);
   }, []);
-  // Once a day, fetch a newer word list in the background (used from the next start).
+  // Once a day, fetch a newer word list in the background (used from the
+  // next start). If the saved one is older than this version of Loop, fetch
+  // it right away and use it at once, so new words don't stay in English.
   useEffect(() => {
     if (!I18N_DICT || I18N_CODE === "en") return;
     let last = 0;
     try {
       last = Number(localStorage.getItem(LANG_CHECK_KEY) || 0);
     } catch {}
-    if (Date.now() - last < 864e5) return;
+    const old = I18N_PACK_V < LANG_PACK_NEEDED;
+    if (!old && Date.now() - last < 864e5) return;
     const code = I18N_CODE;
     fetchLanguagePack(code)
       .then((pack) => {
-        if (chosenLanguage() === code) savePack(pack);
+        if (chosenLanguage() === code) {
+          savePack(pack);
+          if (old && pack.v >= LANG_PACK_NEEDED) applyPack(pack);
+        }
         localStorage.setItem(LANG_CHECK_KEY, String(Date.now()));
       })
       .catch(() => {});
@@ -535,8 +557,12 @@ const DEMO_MODE = (() => {
 // the real app on this phone.
 const STORAGE_PROTO = typeof window !== "undefined" && window.Storage ? window.Storage.prototype : null;
 const RAW_STORAGE = STORAGE_PROTO ? { get: STORAGE_PROTO.getItem, set: STORAGE_PROTO.setItem, remove: STORAGE_PROTO.removeItem } : null;
+// How the app looks and which language it speaks belong to the phone, so the
+// demo and the real app share them (choosing Light in the demo keeps the
+// login page light after leaving).
+const SHARED_DEVICE_KEYS = new Set(["loop_theme", "loop_accent_start_v2", "loop_accent_end_v2", "loop_lang", "loop_lang_pack", "loop_lang_checked", "loop_tr_cache_v1"]);
 if (DEMO_MODE && RAW_STORAGE) {
-  const key = (k) => (typeof k === "string" && k.startsWith("loop_") && !k.startsWith("loop_demo") ? "loop_demo:" + k : k);
+  const key = (k) => (typeof k === "string" && k.startsWith("loop_") && !k.startsWith("loop_demo") && !SHARED_DEVICE_KEYS.has(k) ? "loop_demo:" + k : k);
   STORAGE_PROTO.getItem = function (k) {
     return RAW_STORAGE.get.call(this, key(k));
   };
@@ -596,12 +622,49 @@ function createDemoClient(mode) {
     }
   };
 
+  const voiceUrl = () => {
+    try {
+      const rate = 8000;
+      const secs = 2.2;
+      const n = Math.floor(rate * secs);
+      const buf = new ArrayBuffer(44 + n * 2);
+      const v = new DataView(buf);
+      const w = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+      w(0, "RIFF");
+      v.setUint32(4, 36 + n * 2, true);
+      w(8, "WAVEfmt ");
+      v.setUint32(16, 16, true);
+      v.setUint16(20, 1, true);
+      v.setUint16(22, 1, true);
+      v.setUint32(24, rate, true);
+      v.setUint32(28, rate * 2, true);
+      v.setUint16(32, 2, true);
+      v.setUint16(34, 16, true);
+      w(36, "data");
+      v.setUint32(40, n * 2, true);
+      for (let i = 0; i < n; i++) {
+        const t = i / rate;
+        const f = t < 1.1 ? 523 : 659;
+        const env = Math.min(1, t * 8) * Math.max(0, 1 - ((t % 1.1) / 1.1)) * 0.25;
+        v.setInt16(44 + i * 2, Math.round(Math.sin(2 * Math.PI * f * t) * env * 32767), true);
+      }
+      return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+    } catch {
+      return "";
+    }
+  };
+
   const ME = "d0000000-0000-4000-8000-000000000001";
   const NADIA = "d0000000-0000-4000-8000-000000000002";
   const RAFI = "d0000000-0000-4000-8000-000000000003";
   const EATS = "d0000000-0000-4000-8000-000000000004";
   const TEAM = "d0000000-0000-4000-8000-000000000005";
   const TANIA = "d0000000-0000-4000-8000-000000000006";
+  const MITU = "d0000000-0000-4000-8000-000000000007";
+  const ARIF = "d0000000-0000-4000-8000-000000000008";
+  const SADIA = "d0000000-0000-4000-8000-000000000009";
+  const JOY = "d0000000-0000-4000-8000-000000000010";
+  const BL = "d8000000-0000-4000-8000-000000000001";
   const P = (n) => "d1000000-0000-4000-8000-00000000000" + n;
   const CH = "d2000000-0000-4000-8000-000000000001";
   const C1 = "d3000000-0000-4000-8000-000000000001";
@@ -656,6 +719,10 @@ function createDemoClient(mode) {
       person(EATS, "dhaka.eats", "Dhaka Eats", { avatar_url: face("#f7971e", "#ffd200", "D"), bio: "Street food, honest reviews 🍢", category: "Food", is_verified: true, badge_tier: "gold", badge_until: later(60 * 24 * 300) }),
       person(TEAM, "loop.team", "Loop Team", { avatar_url: face("#141E30", "#243B55", "L"), bio: "News and tips from the people who make Loop." }),
       person(TANIA, "tania.reads", "Tania Islam", { avatar_url: face("#c471f5", "#fa71cd", "T"), bio: "One book a week 📚", banner_kind: "reading", banner_text: "Pather Panchali" }),
+      person(MITU, "mitu.clicks", "Mitu Akter", { avatar_url: face("#11998e", "#38ef7d", "M"), bio: "Street photos from Old Dhaka 📷", category: "Photographer" }),
+      person(ARIF, "arif.codes", "Arif Hasan", { avatar_url: face("#4776E6", "#8E54E9", "A"), bio: "Building apps after class 💻" }),
+      person(SADIA, "sadia.cooks", "Sadia Noor", { avatar_url: face("#f857a6", "#ff5858", "S"), bio: "Home cooking, one pot at a time 🍲", is_verified: true, badge_tier: "ocean", badge_until: later(60 * 24 * 20) }),
+      person(JOY, "joy.sings", "Joy Barua", { avatar_url: face("#FF8008", "#FFC837", "J"), bio: "Songs on Fridays 🎸" }),
     ],
     posts: [
       post(1, NADIA, pic("#ff9a9e", "#fad0c4", "🎨", "New painting"), "Sunset over the Buriganga, finished last night 🌅 #art #dhaka", 35, { location: "Dhaka, Bangladesh" }),
@@ -666,8 +733,12 @@ function createDemoClient(mode) {
       post(6, NADIA, pic("#a18cd1", "#fbc2eb", "🖌️", "Work in progress"), "Halfway there… #wip", 1400),
       post(7, RAFI, pic("#0f2027", "#2c5364", "🌊", "Cox's Bazar"), "120 km of beach and I still want more 🌊", 2400, { location: "Cox's Bazar" }),
       post(8, TEAM, pic("#141E30", "#243B55", "♾️", "Welcome to Loop"), "Welcome! This is the Loop demo — tap around, nothing here is real.", 3000, { pinned: true }),
-      post(9, RAFI, videoUrl(DEMO_VIDEO_1), "Sunrise timelapse 🌄 #reels", 45, { media_type: "reel", cover_url: pic("#6a11cb", "#2575fc", "🎬", "Demo reel", 720, 1280), views_count: 1840 }),
-      post(10, EATS, videoUrl(DEMO_VIDEO_2), "Late-night street food run 🌶️ #food #reels", 220, { media_type: "reel", cover_url: pic("#f7971e", "#11998e", "🍜", "Street food", 720, 1280), views_count: 5320 }),
+      post(9, RAFI, videoUrl(DEMO_VIDEO_1), "Sunrise timelapse 🌄 #loops", 45, { media_type: "reel", cover_url: pic("#6a11cb", "#2575fc", "🎬", "Demo reel", 720, 1280), views_count: 1840 }),
+      post(10, EATS, videoUrl(DEMO_VIDEO_2), "Late-night street food run 🌶️ #food #loops", 220, { media_type: "reel", cover_url: pic("#f7971e", "#11998e", "🍜", "Street food", 720, 1280), views_count: 5320 }),
+      post(11, MITU, videoUrl(DEMO_VIDEO_1), "Rickshaw art in Old Dhaka 🛺 #loops", 380, { media_type: "reel", cover_url: pic("#11998e", "#38ef7d", "🛺", "Rickshaw art", 720, 1280), views_count: 760 }),
+      post(12, JOY, videoUrl(DEMO_VIDEO_2), "Friday song 🎸 #music #loops", 520, { media_type: "reel", cover_url: pic("#FF8008", "#FFC837", "🎸", "Friday song", 720, 1280), views_count: 2310 }),
+      post(13, SADIA, videoUrl(DEMO_VIDEO_1), "One-pot khichuri in a minute 🍲 #food #loops", 700, { media_type: "reel", cover_url: pic("#f857a6", "#ff5858", "🍲", "Khichuri", 720, 1280), views_count: 4100 }),
+      post(14, ARIF, videoUrl(DEMO_VIDEO_2), "A day as a student coder 💻 #loops", 900, { media_type: "reel", cover_url: pic("#4776E6", "#8E54E9", "💻", "Student coder", 720, 1280), views_count: 990 }),
     ],
     post_media: [],
     sounds: [],
@@ -695,6 +766,11 @@ function createDemoClient(mode) {
       { follower_id: NADIA, following_id: ME, created_at: ago(7000) },
       { follower_id: TANIA, following_id: ME, created_at: ago(400) },
       { follower_id: RAFI, following_id: NADIA, created_at: ago(400) },
+      { follower_id: ARIF, following_id: ME, created_at: ago(300) },
+      { follower_id: SADIA, following_id: ME, created_at: ago(900) },
+      { follower_id: NADIA, following_id: MITU, created_at: ago(2000) },
+      { follower_id: RAFI, following_id: JOY, created_at: ago(2400) },
+      { follower_id: NADIA, following_id: SADIA, created_at: ago(2600) },
     ],
     follow_requests: [],
     blocks: [],
@@ -725,7 +801,7 @@ function createDemoClient(mode) {
       { id: uuid(), user_id: NADIA, day: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), media_url: pic("#ff9a9e", "#fecfef", "🎨", "Painting now", 1080, 1440), late_minutes: 0, created_at: ago(3) },
       { id: uuid(), user_id: RAFI, day: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), media_url: pic("#43cea2", "#185a9d", "🚌", "On the bus", 1080, 1440), late_minutes: 6, created_at: ago(1) },
     ],
-    challenges: [{ id: "d7000000-0000-4000-8000-000000000001", title: "Rainy day", prompt: "Show your rainy window", starts_at: ago(60 * 24 * 2), ends_at: later(60 * 24 * 5), winners: [], created_at: ago(60 * 24 * 2) }],
+    challenges: [{ id: "d7000000-0000-4000-8000-000000000002", title: "Golden hour", prompt: "The sunset where you are", starts_at: ago(60 * 24 * 9), ends_at: ago(60 * 24 * 2), winners: [NADIA, RAFI, TANIA], created_at: ago(60 * 24 * 9) }, { id: "d7000000-0000-4000-8000-000000000001", title: "Rainy day", prompt: "Show your rainy window", starts_at: ago(60 * 24 * 2), ends_at: later(60 * 24 * 5), winners: [], created_at: ago(60 * 24 * 2) }],
     ad_campaigns: [],
     channels: [{ id: CH, owner_id: TEAM, name: "Loop Updates", description: "What's new in Loop", avatar_url: face("#141E30", "#243B55", "♾"), reactions: null, created_at: ago(60 * 24 * 30), theme: "default", chat_font: "default" }],
     channel_members: [{ channel_id: CH, user_id: ME, muted: false, last_seen_at: ago(60), joined_at: ago(60 * 24 * 10) }],
@@ -740,7 +816,7 @@ function createDemoClient(mode) {
     conversations: [
       { id: C1, is_group: false, theme: "default", chat_font: "default", theme_image: null, title: null, last_message: "See you at the gallery?", last_message_at: ago(12), vanish_mode: false, created_at: ago(9000) },
       { id: C2, is_group: false, theme: "default", chat_font: "default", theme_image: null, title: null, last_message: "Sending you the route 🗺️", last_message_at: ago(180), vanish_mode: false, created_at: ago(9000) },
-      { id: C3, is_group: false, theme: "default", chat_font: "default", theme_image: null, title: null, last_message: "Hi! Want to collab on a food reel?", last_message_at: ago(5), vanish_mode: false, created_at: ago(5) },
+      { id: C3, is_group: false, theme: "default", chat_font: "default", theme_image: null, title: null, last_message: "Hi! Want to collab on a food loop?", last_message_at: ago(5), vanish_mode: false, created_at: ago(5) },
     ],
     conversation_members: [
       { conversation_id: C1, user_id: ME, last_read_at: ago(30), nickname: null, accepted_at: ago(9000) },
@@ -753,12 +829,27 @@ function createDemoClient(mode) {
     messages: [
       { id: uuid(), conversation_id: C1, sender_id: NADIA, content: "Loved your first post!", created_at: ago(60), deleted: false },
       { id: uuid(), conversation_id: C1, sender_id: ME, content: "Thank you 😊", created_at: ago(50), deleted: false },
+      { id: uuid(), conversation_id: C1, sender_id: NADIA, content: null, audio_url: voiceUrl(), audio_duration: 2, created_at: ago(14), deleted: false },
       { id: uuid(), conversation_id: C1, sender_id: NADIA, content: "See you at the gallery?", created_at: ago(12), deleted: false },
       { id: uuid(), conversation_id: C2, sender_id: ME, content: "How do I get to Nilgiri?", created_at: ago(200), deleted: false },
       { id: uuid(), conversation_id: C2, sender_id: RAFI, content: "Sending you the route 🗺️", created_at: ago(180), deleted: false },
-      { id: uuid(), conversation_id: C3, sender_id: EATS, content: "Hi! Want to collab on a food reel?", created_at: ago(5), deleted: false },
+      { id: uuid(), conversation_id: C2, sender_id: RAFI, content: "I started a Blend for us 🎞️ Tap the Blend button at the top of the chat to join.", created_at: ago(170), deleted: false },
+      { id: uuid(), conversation_id: C3, sender_id: EATS, content: "Hi! Want to collab on a food loop?", created_at: ago(5), deleted: false },
     ],
     message_reactions: [],
+    message_pins: [],
+    chat_archives: [],
+    blends: [{ id: BL, conversation_id: C2, created_by: RAFI, created_at: ago(170) }],
+    blend_members: [
+      { blend_id: BL, user_id: RAFI, status: "joined" },
+      { blend_id: BL, user_id: ME, status: "invited" },
+    ],
+    profile_view_prefs: [{ user_id: ME, enabled: true, last_seen_at: ago(60 * 5) }],
+    profile_views: [
+      { owner_id: ME, viewer_id: NADIA, viewed_at: ago(25), views: 3 },
+      { owner_id: ME, viewer_id: ARIF, viewed_at: ago(110), views: 1 },
+      { owner_id: ME, viewer_id: SADIA, viewed_at: ago(60 * 26), views: 2 },
+    ],
     notifications: [
       { id: 1, user_id: ME, actor_id: TANIA, type: "follow", created_at: ago(400), read: false },
       { id: 2, user_id: ME, actor_id: NADIA, type: "like", post_id: P(5), created_at: ago(500), read: false },
@@ -1241,6 +1332,103 @@ function createDemoClient(mode) {
       db.hashtag_reports = (db.hashtag_reports || []).filter((r) => r.tag !== tag);
       return null;
     },
+    // ---- v18: pinned messages ----
+    pin_message: ({ p_message }) => {
+      const m = db.messages.find((x) => x.id === p_message);
+      if (!m) throw new Error("not_found");
+      if (db.message_pins.some((x) => x.message_id === p_message)) return null;
+      if (db.message_pins.filter((x) => x.conversation_id === m.conversation_id).length >= 3) throw new Error("max_pins");
+      db.message_pins.push({ conversation_id: m.conversation_id, message_id: p_message, pinned_by: ME, pinned_at: new Date().toISOString() });
+      return null;
+    },
+    unpin_message: ({ p_message }) => {
+      db.message_pins = db.message_pins.filter((x) => x.message_id !== p_message);
+      return null;
+    },
+    // ---- v18: Blend ----
+    blend_state: ({ p_conversation }) => {
+      const b = (db.blends || []).find((x) => x.conversation_id === p_conversation);
+      if (!b) return [];
+      return (db.blend_members || []).filter((m) => m.blend_id === b.id).map((m) => ({ blend_id: b.id, user_id: m.user_id, status: m.status, created_by: b.created_by }));
+    },
+    blend_start: ({ p_conversation }) => {
+      db.blends = db.blends || [];
+      db.blend_members = db.blend_members || [];
+      let b = db.blends.find((x) => x.conversation_id === p_conversation);
+      if (!b) {
+        b = { id: uuid(), conversation_id: p_conversation, created_by: ME, created_at: new Date().toISOString() };
+        db.blends.push(b);
+      }
+      db.conversation_members
+        .filter((m) => m.conversation_id === p_conversation)
+        .forEach((m) => {
+          const row = db.blend_members.find((x) => x.blend_id === b.id && x.user_id === m.user_id);
+          if (row) {
+            if (m.user_id === ME) row.status = "joined";
+            else if (row.status === "left") row.status = "invited";
+          } else db.blend_members.push({ blend_id: b.id, user_id: m.user_id, status: m.user_id === ME ? "joined" : "invited" });
+        });
+      // In the demo the others say yes after a moment.
+      setTimeout(() => db.blend_members.forEach((x) => x.blend_id === b.id && x.user_id !== ME && x.status === "invited" && (x.status = "joined")), 1500);
+      return b.id;
+    },
+    blend_join: ({ p_blend }) => {
+      db.blend_members = db.blend_members || [];
+      const row = db.blend_members.find((m) => m.blend_id === p_blend && m.user_id === ME);
+      if (row) row.status = "joined";
+      else db.blend_members.push({ blend_id: p_blend, user_id: ME, status: "joined" });
+      return null;
+    },
+    blend_leave: ({ p_blend }) => {
+      const row = (db.blend_members || []).find((m) => m.blend_id === p_blend && m.user_id === ME);
+      if (row) row.status = "left";
+      return null;
+    },
+    blend_feed: ({ p_blend }) => {
+      const mem = (db.blend_members || []).filter((m) => m.blend_id === p_blend && m.status === "joined").map((m) => m.user_id);
+      return db.posts
+        .filter((x) => x.media_type === "reel" || x.media_type === "video")
+        .map((x, i) => ({ post_id: x.id, for_user: mem[i % Math.max(1, mem.length)] || ME, reason: "one" }));
+    },
+    // ---- v18: profile views, deactivation ----
+    profile_views_state: () => {
+      const pref = (db.profile_view_prefs || []).find((x) => x.user_id === ME);
+      const rows = (db.profile_views || []).filter((v) => v.owner_id === ME);
+      const on = !!pref?.enabled;
+      return [
+        {
+          enabled: on,
+          viewers: on ? rows.length : 0,
+          views: on ? rows.reduce((n, v) => n + (v.views || 1), 0) : 0,
+          new_viewers: on ? rows.filter((v) => !pref.last_seen_at || v.viewed_at > pref.last_seen_at).length : 0,
+        },
+      ];
+    },
+    set_profile_views: ({ p_on }) => {
+      db.profile_view_prefs = db.profile_view_prefs || [];
+      const pref = db.profile_view_prefs.find((x) => x.user_id === ME);
+      if (pref) pref.enabled = !!p_on;
+      else db.profile_view_prefs.push({ user_id: ME, enabled: !!p_on, last_seen_at: null });
+      return null;
+    },
+    record_profile_view: () => null,
+    my_profile_viewers: () => {
+      const pref = (db.profile_view_prefs || []).find((x) => x.user_id === ME);
+      if (!pref?.enabled) return [];
+      return (db.profile_views || [])
+        .filter((v) => v.owner_id === ME)
+        .sort((a, b) => String(b.viewed_at).localeCompare(String(a.viewed_at)))
+        .map((v) => {
+          const pp = relationOf(v.viewer_id) || {};
+          return { viewer_id: v.viewer_id, username: pp.username, full_name: pp.full_name, avatar_url: pp.avatar_url, is_verified: !!pp.is_verified, badge_tier: pp.badge_tier || null, badge_until: pp.badge_until || null, viewed_at: v.viewed_at, views: v.views || 1 };
+        });
+    },
+    mark_profile_views_seen: () => {
+      const pref = (db.profile_view_prefs || []).find((x) => x.user_id === ME);
+      if (pref) pref.last_seen_at = new Date().toISOString();
+      return null;
+    },
+    reactivate_my_account: () => null,
     // ---- v17: Today's Loop, challenges, invites, ads ----
     moments_today: ({ p_day }) => {
       const day = p_day || new Date().toISOString().slice(0, 10);
@@ -1275,7 +1463,7 @@ function createDemoClient(mode) {
     },
   };
   const nope = { message: "That isn't available in the demo." };
-  const rpcBlocked = new Set(["request_account_deletion", "cancel_account_deletion", "mod_ban", "mod_unban"]);
+  const rpcBlocked = new Set(["request_account_deletion", "cancel_account_deletion", "deactivate_my_account", "mod_ban", "mod_unban"]);
 
   const user = { id: ME, email: "demo@loop.app", created_at: db.profiles[0].created_at, user_metadata: { full_name: "Demo You" } };
   const session = { user, access_token: "demo", refresh_token: "demo", expires_at: Math.floor(Date.now() / 1000) + 86400 };
@@ -1367,7 +1555,8 @@ const supabase = DEMO_MODE ? createDemoClient(DEMO_MODE) : liveSupabase;
 
 
 // A thin strip across the top while the demo is open; the app moves down
-// to make room for it.
+// to make room for it. Full-screen pages (camera, stories, Rewind…) cover
+// it, so their top row shows exactly as in the real app.
 const DEMO_CSS = `
   .loop-page { padding-top: 28px !important; }
   .loop-frame { max-height: calc(100dvh - 28px) !important; }
@@ -1378,7 +1567,7 @@ function DemoPill() {
   return (
     <>
       <style>{DEMO_CSS}</style>
-      <div className="fixed start-0 end-0 top-0 flex items-center justify-center gap-2 text-[12px]" style={{ height: 28, zIndex: 400, background: "linear-gradient(90deg, #7F5AF0, #2CB67D)", color: "#fff" }}>
+      <div className="fixed start-0 end-0 top-0 flex items-center justify-center gap-2 text-[12px]" style={{ height: 28, zIndex: 45, background: "linear-gradient(90deg, #7F5AF0, #2CB67D)", color: "#fff" }}>
         <span style={{ fontWeight: 800, letterSpacing: 0.3 }}>DEMO</span>
         <span style={{ opacity: 0.9 }}>· nothing here is real</span>
         <button onClick={leaveDemo} className="rounded-full px-2.5 h-[20px] ms-1 text-[11px]" style={{ background: "rgba(255,255,255,0.95)", color: "#111", fontWeight: 700 }}>
@@ -1396,6 +1585,15 @@ function DemoPill() {
 // text: var(--text) (warm off-white)  muted: var(--text-muted)
 
 const ACCENT = "linear-gradient(135deg, var(--accent-start) 0%, var(--accent-end) 100%)";
+// Where people can write to Loop (set by an admin in App settings).
+function supportEmail() {
+  const e = String(((typeof appConfig === "function" ? appConfig() : {}).support || {}).email || "").trim();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? e : "";
+}
+function supportMail(subject) {
+  const e = supportEmail();
+  return e ? "mailto:" + e + "?subject=" + encodeURIComponent(subject || "Loop") : "";
+}
 
 // ---- Loop's look: the l∞p wordmark, the ∞ loader, and the few taps that move ----
 // One wordmark everywhere (top of Home, login, sign-up, settings, the
@@ -1418,28 +1616,37 @@ function LoopGradient({ id }) {
   );
 }
 
-// height = how tall the letters are on screen (the "l" to the tail of the "p").
+const WM_L = "M114 -92H349V0H0V-695H114Z";
+const WM_P = "M1896 -560Q1968 -560 2028 -524Q2087 -489 2121 -425Q2155 -361 2155 -278Q2155 -195 2121 -130Q2087 -64 2028 -28Q1968 9 1896 9Q1833 9 1784 -16Q1735 -42 1704 -80V262H1590V-551H1704V-470Q1733 -508 1783 -534Q1833 -560 1896 -560ZM1871 -461Q1828 -461 1790 -439Q1751 -417 1728 -375Q1704 -333 1704 -276Q1704 -219 1728 -176Q1751 -134 1790 -112Q1828 -90 1871 -90Q1915 -90 1954 -112Q1992 -135 2016 -178Q2039 -221 2039 -278Q2039 -335 2016 -376Q1992 -418 1954 -440Q1915 -461 1871 -461Z";
+const WM_INF = "M 970 -276 C 1054 -448, 1167 -510, 1266 -510 C 1392 -510, 1477 -401, 1477 -276 C 1477 -150, 1392 -40, 1266 -40 C 1167 -40, 1054 -103, 970 -276 C 885 -448, 773 -510, 674 -510 C 547 -510, 463 -401, 463 -276 C 463 -150, 547 -40, 674 -40 C 773 -40, 885 -103, 970 -276 Z";
+const WM_BOX = [-225, -704, 2389, 975];
+const WM_INF_W = 126;
+const WM_EMB = 18;
+// height = how tall the whole mark is on screen (top of the "L" to the tail of the "p").
+// The ∞ sits exactly in the middle of the box, so anything centred under the
+// wordmark (like the ∞ loader on Home) lines up with it.
 function LoopWordmark({ height = 26, color = "var(--wordmark)", style, className = "" }) {
   const id = useLoopSvgId("loopMark");
+  const [x, y, w, h] = WM_BOX;
   return (
     <svg
-      viewBox="0 0 86 40"
+      viewBox={`${x} ${y} ${w} ${h}`}
       height={height}
-      width={height * 2.15}
+      width={(height * w) / h}
       role="img"
       aria-label="Loop"
       className={className}
+      data-wordmark=""
       style={{ display: "block", overflow: "visible", ...style }}
     >
       <defs>
         <LoopGradient id={id} />
       </defs>
-      <g fill="none" stroke={color} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M5 5 V30 H13" />
-        <path d={LOOP_MARK_INF} stroke={`url(#${id})`} transform="translate(5 0)" />
-        <path d="M64 15 V37" />
-        <circle cx="71.5" cy="22" r="7.5" />
+      <g fill={color} stroke={color} strokeWidth={WM_EMB} strokeLinejoin="round">
+        <path d={WM_L} />
+        <path d={WM_P} />
       </g>
+      <path d={WM_INF} fill="none" stroke={`url(#${id})`} strokeWidth={WM_INF_W} strokeLinejoin="round" />
     </svg>
   );
 }
@@ -1450,7 +1657,7 @@ function LoopWordmark({ height = 26, color = "var(--wordmark)", style, className
 // keeps its play mark, like Instagram) — no dot underneath.
 const NAV_HOME = "M4 10.4 12 3.8l8 6.6v9a1.8 1.8 0 0 1-1.8 1.8H15.2v-5.3a1.5 1.5 0 0 0-1.5-1.5h-3.4a1.5 1.5 0 0 0-1.5 1.5v5.3H5.8A1.8 1.8 0 0 1 4 19.4Z";
 const NAV_TILE = "M7 3.6h10A3.4 3.4 0 0 1 20.4 7v10a3.4 3.4 0 0 1-3.4 3.4H7A3.4 3.4 0 0 1 3.6 17V7A3.4 3.4 0 0 1 7 3.6Z";
-const NAV_PLAY = "M10.1 8.7v6.6c0 .5.5.8.9.5l5.1-3.3a.6.6 0 0 0 0-1L11 8.2c-.4-.3-.9 0-.9.5Z";
+const NAV_PLAY = "M9.4 8.7v6.6c0 .5.5.8.9.5l5.1-3.3a.6.6 0 0 0 0-1L10.3 8.2c-.4-.3-.9 0-.9.5Z";
 const NAV_CHAT_FRONT = "M10 3.7c4.1 0 7.4 2.8 7.4 6.3S14.1 16.3 10 16.3c-1 0-2-.2-2.9-.5L3.3 17.2l1.2-3.4C3.4 12.7 2.7 11.4 2.7 10 2.7 6.5 6 3.7 10 3.7Z";
 const NAV_CHAT_BACK = "M17.6 9.6c2.3.9 3.8 2.9 3.8 5.1 0 1.3-.5 2.5-1.4 3.5l.8 2.7-3-1.1c-.9.3-1.8.4-2.8.4-2.3 0-4.4-.9-5.6-2.4";
 function NavIcon({ kind, active, size = 26, color = "currentColor" }) {
@@ -1497,6 +1704,16 @@ function NavIcon({ kind, active, size = 26, color = "currentColor" }) {
       </svg>
     );
   return null;
+}
+
+// The Loops icon used everywhere a loop is meant (menus, buttons, labels).
+function LoopsIcon({ size = 24, color = "currentColor", strokeWidth = 1.9, style, className = "" }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className={className} style={{ display: "block", flexShrink: 0, ...style }}>
+      <path d={NAV_TILE} fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinejoin="round" />
+      <path d={NAV_PLAY} fill="none" stroke={color} strokeWidth={Math.max(1.4, strokeWidth - 0.2)} strokeLinejoin="round" />
+    </svg>
+  );
 }
 
 // ---- Small white marks on grid tiles (video, pinned) ----
@@ -2016,6 +2233,11 @@ const THEME_CSS = `
     100% { transform: translateY(0); opacity: 1; }
   }
   @keyframes loopFade { from { opacity: 0; } to { opacity: 1; } }
+  .loop-dot-pulse { animation: loopDotPulse 1.2s ease-in-out infinite; }
+  @keyframes loopDotPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.22); } }
+  .loop-watch-flash::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 3px #FFFFFF, inset 0 0 0 4px rgba(0,0,0,.22); animation: loopWatchFlash 1.8s ease-out both; }
+  @keyframes loopWatchFlash { 0% { opacity: 0; } 12% { opacity: 1; } 65% { opacity: 1; } 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .loop-watch-flash::after { animation: none; opacity: 1; } }
   @keyframes loopSpin { to { transform: rotate(360deg); } }
   @keyframes loopFxPop {
     0% { transform: translate(0, 0) scale(0.25); opacity: 0; }
@@ -2805,7 +3027,8 @@ function usePeopleSearch(query, meId) {
         .or(`username.ilike.%${q}%,full_name.ilike.%${q}%`)
         .neq("id", meId || "")
         .limit(30);
-      if (!cancelled) setResults(data || []);
+      const shown = await withoutDeactivated(data || []);
+      if (!cancelled) setResults(shown);
     }, 250);
     return () => {
       cancelled = true;
@@ -3595,6 +3818,11 @@ function LegalScreen({ doc, onBack }) {
         <p className="text-[12px] mt-8" style={{ color: "var(--text-muted)", lineHeight: 1.5 }}>
           Questions? Write to us from Settings → Help.
         </p>
+        {supportEmail() && (
+          <a href={supportMail("Loop")} className="inline-block text-[13px] mt-1 notranslate" translate="no" style={{ color: "var(--accent-solid)", fontWeight: 700 }} data-support-email="">
+            {supportEmail()}
+          </a>
+        )}
       </div>
     </div>
   );
@@ -3937,7 +4165,7 @@ const badgePerks = (p) => {
   const r = tierRank(p.key);
   return [
     `The ${p.name} badge next to your name, everywhere on Loop`,
-    `Your posts and reels are shown ${p.boost} in Suggested posts and Reels`,
+    `Your posts and loops are shown ${p.boost} in Suggested posts and Loops`,
     "Pin up to 7 posts on your profile — everyone else can pin 3",
     "Watch stories privately — you won't appear on the viewer list",
     "See when each person watched your story, and search your viewers",
@@ -4574,6 +4802,7 @@ function AdminAppSettings({ flash }) {
         media_on: !!(cfg.media || {}).uploads,
         min_days: String((cfg.badge_rules || {}).min_days ?? 30),
         min_posts: String((cfg.badge_rules || {}).min_posts ?? 5),
+        support_email: String((cfg.support || {}).email || ""),
       });
   }, [open]);
   const [testMsg, setTestMsg] = useState("");
@@ -4594,7 +4823,9 @@ function AdminAppSettings({ flash }) {
   const save = async (which) => {
     setBusy(true);
     const jobs =
-      which === "rules"
+      which === "contact"
+        ? [["support", { email: form.support_email.trim().slice(0, 120) }]]
+        : which === "rules"
         ? [["badge_rules", { min_days: Math.min(365, Math.max(0, Math.round(Number(form.min_days)) || 0)), min_posts: Math.min(100, Math.max(0, Math.round(Number(form.min_posts)) || 0)) }]]
         : which === "media"
         ? [["media", { worker: cleanWorker(form.media_worker), uploads: !!form.media_on && isWorkerAddress(cleanWorker(form.media_worker)), old: !!(cfg.media || {}).old }]]
@@ -4657,6 +4888,20 @@ function AdminAppSettings({ flash }) {
             {field("min_posts", "Posts needed", "numeric")}
           </div>
           {saveBtn("rules")}
+        </div>
+      )}
+      <div className="h-px" style={{ background: "var(--border)" }} />
+      {head("contact", <Mail size={16} color="var(--text-muted)" />, "Help & contact", supportEmail() || trText("No email yet"))}
+      {open === "contact" && form && (
+        <div className="px-3.5 pb-3.5" data-contact-setting="">
+          <p className="text-[12px] mb-2.5 rounded-xl px-3 py-2" style={{ color: "var(--text-secondary)", background: "var(--bg-sunken)", lineHeight: 1.45 }}>
+            Settings → Help, About and the rules show this address so people can write to Loop. Use an address you don't mind everyone seeing.
+          </p>
+          <label className="block mb-2.5">
+            <span className="text-[11px] block mb-1" style={{ color: "var(--text-muted)" }}>Support email</span>
+            <input value={form.support_email} onChange={(e) => set("support_email", e.target.value.slice(0, 120))} type="email" inputMode="email" autoComplete="off" className="w-full rounded-xl px-3.5 h-10 text-sm outline-none" style={box} data-support-input="" />
+          </label>
+          {saveBtn("contact")}
         </div>
       )}
       <div className="h-px" style={{ background: "var(--border)" }} />
@@ -6277,12 +6522,36 @@ function RepostNoteBubble({ entry, onTap, avatarSize = 34 }) {
   );
 }
 
+// How far the on-screen keyboard pushes up from the bottom (0 when closed).
+function useKeyboardInset() {
+  const [inset, setInset] = useState(0);
+  useEffect(() => {
+    const vv = typeof window !== "undefined" ? window.visualViewport : null;
+    if (!vv) return;
+    const on = () => setInset(Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)));
+    on();
+    vv.addEventListener("resize", on);
+    vv.addEventListener("scroll", on);
+    return () => {
+      vv.removeEventListener("resize", on);
+      vv.removeEventListener("scroll", on);
+    };
+  }, []);
+  return inset;
+}
+
+// After a repost: your photo with the repost mark, "Add a note…" above it and
+// a row of quick emoji. The keyboard only opens when you tap the note, and
+// everything moves up above it so nothing hides behind the keys.
 function RepostNoteSheet({ post, meId, initialNote = "", onClose, onSaved, onUndo }) {
   const [text, setText] = useState(initialNote || "");
   const [me, setMe] = useState(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const kind = isPhotoPost(post) || (post.media_count || 1) > 1 ? "post" : "reel";
+  const [typing, setTyping] = useState(false);
+  const inputRef = React.useRef(null);
+  const kb = useKeyboardInset();
+  const kind = isPhotoPost(post) || (post.media_count || 1) > 1 ? "post" : "loop";
   useEffect(() => {
     if (!meId) return;
     supabase
@@ -6307,50 +6576,87 @@ function RepostNoteSheet({ post, meId, initialNote = "", onClose, onSaved, onUnd
       setErr(/note/.test(error.message) ? "Notes need loop-step-12.sql — run it in Supabase first." : error.message);
       return;
     }
+    inputRef.current?.blur();
     onSaved(note || "", me);
   };
+  const lifted = typing || kb > 40;
+  const avatar = lifted ? 58 : 86;
   return (
     <div
-      className="fixed inset-0 z-[95] flex flex-col justify-end"
+      className="fixed inset-0 z-[95]"
       style={{ background: "rgba(0,0,0,0.74)", backdropFilter: "blur(6px)" }}
-      onClick={() => onClose(me)}
+      onClick={() => {
+        if (typing) {
+          inputRef.current?.blur();
+          return;
+        }
+        onClose(me);
+      }}
+      data-repost-sheet=""
     >
-      <div className="flex flex-col items-center px-5 pb-8" onClick={(e) => e.stopPropagation()} style={{ animation: "loopSheetUp 0.22s ease-out" }}>
-        <input
-          autoFocus
+      <div
+        className="absolute inset-x-0 flex flex-col items-center px-5"
+        onClick={(e) => e.stopPropagation()}
+        style={{ bottom: kb, paddingBottom: kb > 40 ? 10 : "calc(28px + env(safe-area-inset-bottom, 0px))", animation: "loopSheetUp 0.22s ease-out", transition: "bottom .18s ease-out" }}
+      >
+        <textarea
+          ref={inputRef}
+          rows={1}
           value={text}
-          onChange={(e) => setText(e.target.value.slice(0, 60))}
-          onKeyDown={(e) => e.key === "Enter" && save()}
-          placeholder="Add a note…"
-          className="rounded-full px-5 h-12 text-[16px] text-center outline-none"
-          style={{ background: "#202024", color: "#FFFFFF", width: Math.max(190, Math.min(330, 60 + text.length * 9)), maxWidth: "92%" }}
+          onFocus={() => setTyping(true)}
+          onBlur={() => setTyping(false)}
+          onChange={(e) => setText(e.target.value.replace(/\n/g, " ").slice(0, 60))}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              save();
+            }
+          }}
+          placeholder={trText("Add a note…")}
+          name="loop-repost-note"
+          autoComplete="off"
+          autoCorrect="on"
+          spellCheck
+          enterKeyHint="done"
+          maxLength={60}
+          className="rounded-[22px] px-5 py-3 text-[16px] text-center outline-none resize-none"
+          style={{ background: "#202024", color: "#FFFFFF", width: Math.max(200, Math.min(330, 64 + text.length * 9)), maxWidth: "92%", lineHeight: 1.3, overflow: "hidden" }}
+          data-repost-note=""
         />
         <span className="rounded-full" style={{ width: 9, height: 9, background: "#202024", marginTop: 4, marginRight: 40 }} />
         <span className="rounded-full" style={{ width: 5, height: 5, background: "#202024", marginTop: 2, marginRight: 52 }} />
-        <span className="relative mt-1">
-          <Avatar username={me?.username || "?"} avatarUrl={me?.avatar_url} size={86} />
-          <RepostBadge size={30} />
+        <span className="relative mt-1" style={{ transition: "transform .18s" }}>
+          <Avatar username={me?.username || "?"} avatarUrl={me?.avatar_url} size={avatar} />
+          <RepostBadge size={lifted ? 24 : 30} />
         </span>
-        <p className="text-[14px] mt-4 text-center" style={{ color: "rgba(255,255,255,0.72)" }}>{trJoin("You reposted this {0}. {1}", kind, <button onClick={onUndo} style={{ color: "#FFFFFF", fontWeight: 700 }}>
-            Undo
-          </button>)}</p>
-        <div className="flex justify-between w-full mt-5" style={{ maxWidth: 380 }}>
+        <p className="text-[14px] mt-3 text-center" style={{ color: "rgba(255,255,255,0.72)" }}>
+          {trJoin(
+            "You reposted this {0}. {1}",
+            kind,
+            <button onClick={onUndo} style={{ color: "#FFFFFF", fontWeight: 700 }}>
+              Undo
+            </button>
+          )}
+        </p>
+        <div className="flex justify-between w-full mt-4" style={{ maxWidth: 380 }} data-repost-emoji="">
           {REPOST_NOTE_EMOJI.map((emo) => (
             <button
               key={emo}
+              onMouseDown={(e) => e.preventDefault()}
               onClick={() => setText((t) => (t + emo).slice(0, 60))}
               className="transition-transform active:scale-125"
               aria-label={`Add ${emo}`}
             >
-              <AnimatedEmoji emoji={emo} size={36} />
+              <AnimatedEmoji emoji={emo} size={lifted ? 32 : 36} />
             </button>
           ))}
         </div>
         {err && <p className="text-xs mt-3" style={{ color: "#FF8A8A" }}>{err}</p>}
         <button
+          onMouseDown={(e) => e.preventDefault()}
           onClick={save}
           disabled={busy}
-          className="w-full rounded-2xl h-12 mt-5 text-[15px] transition-transform active:scale-[0.98]"
+          className="w-full rounded-2xl h-12 mt-4 text-[15px] transition-transform active:scale-[0.98]"
           style={{ background: "#FFFFFF", color: "#000000", fontWeight: 700, maxWidth: 420, opacity: busy ? 0.6 : 1 }}
         >
           {busy ? "Saving…" : "Save"}
@@ -6670,8 +6976,8 @@ function SharedPostCard({ info, onOpen }) {
         {p && <MediaThumb src={p.media_url} cover={p.cover_url} isVideo={!isPhotoPost(p)} />}
         {isVideo && (
           <>
-            <span className="absolute top-2 end-2" style={{ filter: "drop-shadow(0 1px 3px rgba(0,0,0,0.6))" }}>
-              <Clapperboard size={18} color="#FFFFFF" />
+            <span className="absolute top-2 end-2">
+              <GridVideoMark size={19} />
             </span>
             <span className="absolute inset-0 flex items-center justify-center pointer-events-none">
               <span className="w-12 h-12 rounded-full flex items-center justify-center" style={{ background: "rgba(0,0,0,0.38)", backdropFilter: "blur(4px)" }}>
@@ -8771,6 +9077,9 @@ function ChannelsTab({ currentUserId }) {
   const [discover, setDiscover] = useState([]);
   const [counts, setCounts] = useState({});
   const [creating, setCreating] = useState(false);
+  const [archIds, setArchIds] = useState(() => new Set());
+  const [showArch, setShowArch] = useState(false);
+  const [chMenu, setChMenu] = useState(null);
   const [error, setError] = useState("");
 
   const load = async () => {
@@ -8786,6 +9095,8 @@ function ChannelsTab({ currentUserId }) {
       return;
     }
     const { data: mem } = await supabase.from("channel_members").select("channel_id").eq("user_id", currentUserId || "");
+    const { data: ar, error: arErr } = await supabase.from("chat_archives").select("target_id").eq("user_id", currentUserId || "").eq("kind", "channel");
+    setArchIds(new Set(arErr ? [] : (ar || []).map((r) => r.target_id)));
     const joinedIds = (mem || []).map((m) => m.channel_id);
     const [{ data: j }, { data: all }] = await Promise.all([
       joinedIds.length ? supabase.from("channels").select("id, name, description, avatar_url, owner_id").in("id", joinedIds) : Promise.resolve({ data: [] }),
@@ -8813,8 +9124,22 @@ function ChannelsTab({ currentUserId }) {
     return () => window.removeEventListener("loop:channels-changed", back);
   }, [currentUserId]);
 
-  const Row = ({ ch }) => (
-    <button onClick={() => openChannelGlobal(ch.id)} className="w-full flex items-center gap-3 px-4 py-2.5 text-start transition-colors active:bg-[var(--active-highlight)]">
+  const archiveChannel = async (ch, on) => {
+    setChMenu(null);
+    const { error } = await setArchive(currentUserId, "channel", ch.id, on);
+    if (error) {
+      setError(error.message);
+      return;
+    }
+    setArchIds((prev) => {
+      const next = new Set(prev);
+      on ? next.add(ch.id) : next.delete(ch.id);
+      return next;
+    });
+  };
+  const Row = ({ ch, menu }) => (
+    <div className="flex items-center">
+    <button onClick={() => openChannelGlobal(ch.id)} className="flex-1 min-w-0 flex items-center gap-3 ps-4 py-2.5 text-start transition-colors active:bg-[var(--active-highlight)]" style={menu ? undefined : { paddingInlineEnd: 16 }}>
       <ChannelAvatar channel={ch} size={50} />
       <div className="flex-1 min-w-0">
         <p translate="no" className="text-[14px] truncate" style={{ color: "var(--text)", fontWeight: 600 }}>{ch.name}</p>
@@ -8824,7 +9149,14 @@ function ChannelsTab({ currentUserId }) {
         </p>
       </div>
     </button>
+    {menu && (
+      <button onClick={() => setChMenu(ch)} aria-label="More" className="px-3 py-3 shrink-0 transition-transform active:scale-90" data-channel-menu={ch.id}>
+        <Ellipsis size={17} color="var(--text-muted)" />
+      </button>
+    )}
+    </div>
   );
+  const archivedList = [...(mine || []), ...joined].filter((ch) => archIds.has(ch.id));
 
   return (
     <div className="pb-6">
@@ -8844,20 +9176,35 @@ function ChannelsTab({ currentUserId }) {
         </button>
       </div>
       {error && <p className="text-xs text-center py-4 px-8" style={{ color: "var(--heart)" }}>{error}</p>}
-      {mine === null ? (
+      {showArch ? (
+        <div data-archived-channels="">
+          <button onClick={() => setShowArch(false)} className="flex items-center gap-1.5 px-3 pt-2 pb-2 text-[14px]" style={{ color: "var(--text)", fontWeight: 700 }}>
+            <ChevronLeft size={20} />
+            <span>Archived channels</span>
+          </button>
+          {archivedList.length === 0 ? (
+            <p className="text-xs text-center py-8 px-8" style={{ color: "var(--text-muted)" }}>No archived channels</p>
+          ) : (
+            archivedList.map((ch) => <Row key={ch.id} ch={ch} menu />)
+          )}
+        </div>
+      ) : mine === null ? (
         <SkeletonRows />
       ) : (
         <>
-          {mine.length > 0 && (
+          {archivedList.length > 0 && (
+            <ArchivedRow label="Archived channels" names={archivedList.slice(0, 3).map((ch) => ch.name).join(", ")} onOpen={() => setShowArch(true)} />
+          )}
+          {mine.filter((ch) => !archIds.has(ch.id)).length > 0 && (
             <>
               <p className="px-4 pt-3 pb-1 text-[13px]" style={{ color: "var(--text-muted)", fontWeight: 600 }}>Your channels</p>
-              {mine.map((ch) => <Row key={ch.id} ch={ch} />)}
+              {mine.filter((ch) => !archIds.has(ch.id)).map((ch) => <Row key={ch.id} ch={ch} menu />)}
             </>
           )}
-          {joined.length > 0 && (
+          {joined.filter((ch) => !archIds.has(ch.id)).length > 0 && (
             <>
               <p className="px-4 pt-3 pb-1 text-[13px]" style={{ color: "var(--text-muted)", fontWeight: 600 }}>Joined</p>
-              {joined.map((ch) => <Row key={ch.id} ch={ch} />)}
+              {joined.filter((ch) => !archIds.has(ch.id)).map((ch) => <Row key={ch.id} ch={ch} menu />)}
             </>
           )}
           {discover.length > 0 && (
@@ -8870,6 +9217,20 @@ function ChannelsTab({ currentUserId }) {
             <p className="text-xs text-center py-8 px-8" style={{ color: "var(--text-muted)" }}>No channels yet. Start the first one.</p>
           )}
         </>
+      )}
+      {chMenu && (
+        <StorySheetShell title={chMenu.name} onClose={() => setChMenu(null)}>
+          <div className="pb-6">
+            <StoryMenuRow
+              icon={archIds.has(chMenu.id) ? <ArchiveRestore size={17} color="var(--text)" /> : <Archive size={17} color="var(--text)" />}
+              label={archIds.has(chMenu.id) ? "Unarchive" : "Archive"}
+              onClick={() => archiveChannel(chMenu, !archIds.has(chMenu.id))}
+            />
+            <p className="text-[11px] px-4 pt-1" style={{ color: "var(--text-muted)" }}>
+              Archived channels move to "Archived channels" at the top. You stay a member.
+            </p>
+          </div>
+        </StorySheetShell>
       )}
       {creating && (
         <CreateChannelSheet
@@ -9252,7 +9613,7 @@ function SoundScreen({ soundId, onClose, onUseSound, onOpenPost }) {
                 }}
                 className="w-full rounded-xl h-11 text-[15px] flex items-center justify-center gap-2 transition-transform active:scale-[0.99]"
                 style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700 }}
-              >{trJoin("{0} Use audio", <Clapperboard size={17} />)}</button>
+              >{trJoin("{0} Use audio", <LoopsIcon size={18} />)}</button>
             </div>
           )}
 
@@ -9950,8 +10311,8 @@ async function uploadCoverBlob(blob, userId) {
 // shows; without one we fall back to the video wound to its first moment.
 function MediaThumb({ src, cover, isVideo, className = "w-full h-full object-cover", alt = "", pos }) {
   const style = gridPosStyle(pos);
-  if (!isVideo) return <img src={cover || src} alt={alt} loading="lazy" className={className} style={style} />;
-  if (cover) return <img src={cover} alt={alt} loading="lazy" className={className} style={style} />;
+  if (!isVideo) return <img src={cover || src} alt={alt} loading="lazy" decoding="async" className={className} style={style} />;
+  if (cover) return <img src={cover} alt={alt} loading="lazy" decoding="async" className={className} style={style} />;
   return <video src={videoThumb(src)} className={className} style={style} muted playsInline preload="metadata" />;
 }
 
@@ -9991,7 +10352,7 @@ function Avatar({ username, avatarUrl, size = 40 }) {
   return (
     <div className="rounded-full shrink-0 overflow-hidden flex items-center justify-center" style={{ width: size, height: size, background: "var(--border)" }}>
       {avatarUrl ? (
-        <img src={avatarUrl} alt="" className="w-full h-full object-cover" />
+        <img src={avatarUrl} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
       ) : (
         <span style={{ color: "var(--text)", fontSize: size * 0.42, fontWeight: 600 }}>{letter}</span>
       )}
@@ -13014,7 +13375,7 @@ function TopBar({ title, showMessages, onMessagesClick, showNotifications, onNot
         </button>
       )}
       {title === "Loop" ? (
-        <LoopWordmark height={34} />
+        <LoopWordmark height={33} />
       ) : (
         <h1
           className="text-xl tracking-tight"
@@ -13745,9 +14106,9 @@ function AboutAccountSheet({ userId, onClose, onOpenProfile }) {
 function SuggestedAccountsStrip({ people, onOpenProfile, onFollow, onDismiss }) {
   if (!people || people.length === 0) return null;
   return (
-    <div className="py-3 mb-1" style={{ borderTop: "1px solid var(--border-subtle)", borderBottom: "1px solid var(--border-subtle)" }}>
+    <div className="py-3 mb-1" style={{ borderTop: "1px solid var(--border-subtle)", borderBottom: "1px solid var(--border-subtle)" }} data-suggest-strip="">
       <div className="flex items-center justify-between px-4 mb-2.5">
-        <span className="text-sm" style={{ color: "var(--text)", fontWeight: 700 }}>Suggested for you</span>
+        <span className="text-[15px]" style={{ color: "var(--text)", fontWeight: 700 }}>Suggested for you</span>
       </div>
       <div className="flex gap-2.5 overflow-x-auto px-4 pb-1" style={{ scrollbarWidth: "none" }}>
         {people.map((p) => (
@@ -13756,19 +14117,22 @@ function SuggestedAccountsStrip({ people, onOpenProfile, onFollow, onDismiss }) 
             className="relative shrink-0 rounded-2xl flex flex-col items-center px-3 pt-4 pb-3"
             style={{ width: 150, background: "var(--surface)", border: "1px solid var(--border)" }}
           >
-            <button onClick={() => onDismiss(p.id)} className="absolute top-2 end-2" aria-label="Remove suggestion">
-              <X size={14} color="var(--text-muted)" />
+            <button onClick={() => onDismiss(p.id)} className="absolute top-1.5 end-1.5 w-7 h-7 flex items-center justify-center" aria-label="Remove suggestion">
+              <X size={15} color="var(--text-muted)" />
             </button>
             <button onClick={() => onOpenProfile(p.id)} className="flex flex-col items-center w-full">
               <Avatar username={p.username} avatarUrl={p.avatar_url} size={74} />
-              <span className="text-[13px] mt-2 truncate w-full text-center" style={{ color: "var(--text)", fontWeight: 600 }}>{p.username}</span>
+              <span className="text-[13px] mt-2 w-full flex items-center justify-center gap-1 min-w-0" style={{ color: "var(--text)", fontWeight: 600 }}>
+                <span className="truncate">{p.username}</span>
+                {badgeIsActive(p) && <VerifiedBadge size={13} tier={p.badge_tier} />}
+              </span>
               <span className="text-[11px] truncate w-full text-center" style={{ color: "var(--text-muted)", minHeight: 16 }}>
                 {p.mutualName ? (p.mutualCount > 1 ? `Followed by ${p.mutualName} + ${p.mutualCount - 1}` : `Followed by ${p.mutualName}`) : p.followsYou ? "Follows you" : "Suggested for you"}
               </span>
             </button>
             <button
               onClick={() => onFollow(p)}
-              className="w-full h-8 rounded-lg text-xs mt-2.5 transition-transform active:scale-95"
+              className="w-full h-8 rounded-lg text-[13px] mt-2.5 transition-transform active:scale-95"
               style={
                 p.followed
                   ? { background: "var(--bg-sunken)", color: "var(--text)", fontWeight: 700, border: "1px solid var(--border)" }
@@ -13884,8 +14248,8 @@ function SuggestedReelsStrip({ reels, onOpenReel }) {
   return (
     <div className="py-3 mb-1" style={{ borderTop: "1px solid var(--border-subtle)", borderBottom: "1px solid var(--border-subtle)" }}>
       <div className="flex items-center gap-1.5 px-4 mb-2.5">
-        <Clapperboard size={16} color="var(--text)" />
-        <span className="text-sm" style={{ color: "var(--text)", fontWeight: 700 }}>Suggested loops</span>
+        <LoopsIcon size={18} color="var(--text)" />
+        <span className="text-[15px]" style={{ color: "var(--text)", fontWeight: 700 }}>Suggested loops</span>
       </div>
       <div className="flex gap-2 overflow-x-auto px-4 pb-1" style={{ scrollbarWidth: "none" }}>
         {reels.map((r) => (
@@ -14030,8 +14394,8 @@ function FeedVideo({ post, onOpenReel, onLike }) {
         </div>
       )}
       {(post.media_type === "reel" || post.media_type === "video") && !post.notReel && (
-        <div className="absolute top-2.5 end-2.5 pointer-events-none" style={{ filter: "drop-shadow(0 1px 3px rgba(0,0,0,0.6))" }}>
-          <Clapperboard size={18} color="#FFFFFF" />
+        <div className="absolute top-2.5 end-2.5 pointer-events-none">
+          <GridVideoMark size={19} />
         </div>
       )}
       <button
@@ -14358,66 +14722,7 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
 
   const loadSuggestedPeople = async (meId, followingIds, rel) => {
     if (!meId) return;
-    let dismissed = [];
-    try {
-      dismissed = JSON.parse(localStorage.getItem("loop_dismissed_suggestions") || "[]");
-    } catch (e) {
-      dismissed = [];
-    }
-    const skip = new Set([meId, ...followingIds, ...dismissed]);
-    const ids = [...followingIds];
-    const [{ data: theirFollows }, { data: followsMe }] = await Promise.all([
-      ids.length
-        ? supabase.from("follows").select("follower_id, following_id").in("follower_id", ids.slice(0, 200))
-        : Promise.resolve({ data: [] }),
-      supabase.from("follows").select("follower_id").eq("following_id", meId),
-    ]);
-    const followsMeSet = new Set((followsMe || []).map((f) => f.follower_id));
-    const tally = {};
-    (theirFollows || []).forEach((f) => {
-      if (skip.has(f.following_id)) return;
-      const t = (tally[f.following_id] = tally[f.following_id] || { count: 0, via: f.follower_id });
-      t.count += 1;
-    });
-    followsMeSet.forEach((id) => {
-      if (!skip.has(id) && !tally[id]) tally[id] = { count: 0, via: null };
-    });
-    let ranked = Object.entries(tally)
-      .map(([id, t]) => ({ id, ...t }))
-      .filter((t) => !isBlockedEither(rel, t.id))
-      .sort((a, b) => b.count - a.count || Number(followsMeSet.has(b.id)) - Number(followsMeSet.has(a.id)))
-      .slice(0, 15);
-    // New accounts with no network yet: fill with other people on Loop.
-    if (ranked.length < 6) {
-      const { data: others } = await supabase.from("profiles").select("id").limit(40);
-      (others || [])
-        .filter((p) => !skip.has(p.id) && !tally[p.id] && !isBlockedEither(rel, p.id))
-        .slice(0, 12 - ranked.length)
-        .forEach((p) => ranked.push({ id: p.id, count: 0, via: null }));
-    }
-    const needIds = [...new Set([...ranked.map((t) => t.id), ...ranked.map((t) => t.via).filter(Boolean)])];
-    if (needIds.length === 0) {
-      setSuggestedPeople([]);
-      return;
-    }
-    const { data: profs } = await supabase.from("profiles").select("id, username, avatar_url, is_verified, badge_tier, badge_until").in("id", needIds);
-    const byId = Object.fromEntries((profs || []).map((p) => [p.id, p]));
-    // Keep the strongest matches near the front but mix the order each time.
-    ranked = ranked
-      .map((t, i) => ({ t, k: i + Math.random() * 5 }))
-      .sort((x, y) => x.k - y.k)
-      .map((x) => x.t);
-    setSuggestedPeople(
-      ranked
-        .filter((t) => byId[t.id])
-        .map((t) => ({
-          ...byId[t.id],
-          mutualCount: t.count,
-          mutualName: t.count > 0 ? byId[t.via]?.username : null,
-          followsYou: followsMeSet.has(t.id),
-          followed: false,
-        }))
-    );
+    setSuggestedPeople(await loadPeopleSuggestions(meId, followingIds, rel));
   };
 
   const followSuggested = async (p) => {
@@ -14611,12 +14916,12 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
       />
       {refreshing && (
         <div className="flex justify-center" style={{ paddingTop: 4, paddingBottom: 10 }}>
-          <LoopSpinner size={36} style={{ transform: "translateX(-4px)" }} />
+          <LoopSpinner size={39} />
         </div>
       )}
       <StoriesBar onOpenProfile={onOpenProfile} suggested={suggestedPeople} onFollowSuggested={followSuggested} />
       <TodaysLoopRow meId={userId} />
-      <ChallengeCard />
+      <ChallengeCard meId={userId} />
       <InstallBanner />
 
       {saveError && (
@@ -14634,7 +14939,7 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
         </p>
       ) : posts.length === 0 ? (
         <>
-          <SuggestedAccountsGrid people={suggestedPeople} onOpenProfile={onOpenProfile} onFollow={followSuggested} onDismiss={dismissSuggested} />
+          <SuggestedAccountsStrip people={suggestedPeople} onOpenProfile={onOpenProfile} onFollow={followSuggested} onDismiss={dismissSuggested} />
           <p className="text-center text-xs py-10" style={{ color: "var(--text-muted)" }}>
             No posts yet — be the first to post!
           </p>
@@ -14644,7 +14949,7 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
           <React.Fragment key={post.id}>
           {/* suggestion rows land in a different place each visit */}
           {postIndex === slots.accounts && (
-            <SuggestedAccountsGrid people={suggestedPeople} onOpenProfile={onOpenProfile} onFollow={followSuggested} onDismiss={dismissSuggested} />
+            <SuggestedAccountsStrip people={suggestedPeople} onOpenProfile={onOpenProfile} onFollow={followSuggested} onDismiss={dismissSuggested} />
           )}
           {postIndex === followingCount && followingCount > 0 && followingDone && (
             <div className="flex flex-col items-center py-6 px-4">
@@ -14844,7 +15149,7 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
         ))
       )}
       {!loading && posts.length > 0 && posts.length <= slots.accounts && feedRef.current.done && (
-        <SuggestedAccountsGrid people={suggestedPeople} onOpenProfile={onOpenProfile} onFollow={followSuggested} onDismiss={dismissSuggested} />
+        <SuggestedAccountsStrip people={suggestedPeople} onOpenProfile={onOpenProfile} onFollow={followSuggested} onDismiss={dismissSuggested} />
       )}
       {!loading && posts.length > 0 && posts.length <= slots.reels && !loadingMore && feedRef.current.done && (
         <SuggestedReelsStrip reels={suggestedReels} onOpenReel={onOpenReel} />
@@ -15023,7 +15328,411 @@ const writeRailPinned = (v) => {
   }
 };
 
-function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onOpenPost, onBack }) {
+// ---- v18: people suggestions, shared by Home and Loops ----
+// Friends of the people you follow first, then people who follow you, then
+// anyone on Loop for new accounts. Dismissed people never come back here.
+async function loadPeopleSuggestions(meId, followingIds = [], rel = null) {
+  if (!meId) return [];
+  let dismissed = [];
+  try {
+    dismissed = JSON.parse(localStorage.getItem("loop_dismissed_suggestions") || "[]");
+  } catch {
+    dismissed = [];
+  }
+  const r = rel || (await getRelations());
+  const skip = new Set([meId, ...followingIds, ...dismissed]);
+  const ids = [...followingIds];
+  const [{ data: theirFollows }, { data: followsMe }] = await Promise.all([
+    ids.length ? supabase.from("follows").select("follower_id, following_id").in("follower_id", ids.slice(0, 200)) : Promise.resolve({ data: [] }),
+    supabase.from("follows").select("follower_id").eq("following_id", meId),
+  ]);
+  const followsMeSet = new Set((followsMe || []).map((f) => f.follower_id));
+  const tally = {};
+  (theirFollows || []).forEach((f) => {
+    if (skip.has(f.following_id)) return;
+    const t = (tally[f.following_id] = tally[f.following_id] || { count: 0, via: f.follower_id });
+    t.count += 1;
+  });
+  followsMeSet.forEach((id) => {
+    if (!skip.has(id) && !tally[id]) tally[id] = { count: 0, via: null };
+  });
+  let ranked = Object.entries(tally)
+    .map(([id, t]) => ({ id, ...t }))
+    .filter((t) => !isBlockedEither(r, t.id))
+    .sort((a, b) => b.count - a.count || Number(followsMeSet.has(b.id)) - Number(followsMeSet.has(a.id)))
+    .slice(0, 15);
+  // New accounts with no network yet: fill with other people on Loop.
+  if (ranked.length < 6) {
+    const { data: others } = await supabase.from("profiles").select("id").limit(40);
+    (others || [])
+      .filter((p) => !skip.has(p.id) && !tally[p.id] && !isBlockedEither(r, p.id))
+      .slice(0, 12 - ranked.length)
+      .forEach((p) => ranked.push({ id: p.id, count: 0, via: null }));
+  }
+  const needIds = [...new Set([...ranked.map((t) => t.id), ...ranked.map((t) => t.via).filter(Boolean)])];
+  if (needIds.length === 0) return [];
+  const { data: profs } = await supabase.from("profiles").select("id, username, full_name, avatar_url, is_verified, badge_tier, badge_until").in("id", needIds);
+  const byId = Object.fromEntries((profs || []).map((p) => [p.id, p]));
+  // Keep the strongest matches near the front but mix the order each time.
+  ranked = ranked
+    .map((t, i) => ({ t, k: i + Math.random() * 5 }))
+    .sort((x, y) => x.k - y.k)
+    .map((x) => x.t);
+  const list = ranked
+    .filter((t) => byId[t.id])
+    .map((t) => ({
+      ...byId[t.id],
+      mutualCount: t.count,
+      mutualName: t.count > 0 ? byId[t.via]?.username : null,
+      followsYou: followsMeSet.has(t.id),
+      followed: false,
+    }));
+  return withoutDeactivated(list);
+}
+function dismissSuggestion(id) {
+  try {
+    const list = JSON.parse(localStorage.getItem("loop_dismissed_suggestions") || "[]");
+    localStorage.setItem("loop_dismissed_suggestions", JSON.stringify([...new Set([...list, id])].slice(-200)));
+  } catch {}
+}
+async function followFromSuggestion(meId, person, on) {
+  if (!meId || !person?.id) return false;
+  if (!on) {
+    await supabase.from("follows").delete().eq("follower_id", meId).eq("following_id", person.id);
+    return true;
+  }
+  const { error } = await supabase.from("follows").insert({ follower_id: meId, following_id: person.id });
+  if (error && !/duplicate/i.test(error.message || "")) return false;
+  supabase.from("notifications").insert({ user_id: person.id, actor_id: meId, type: "follow" }).then(
+    () => {},
+    () => {}
+  );
+  return true;
+}
+
+// ---- v18: "Suggested for you" between loops ----
+// After the 5th loop (then every 20) a page of four people shows over the
+// video, two by two. Swipe sideways for four more; swipe up or tap "Keep
+// watching" to go back to the loops.
+let loopsPeopleCache = null;
+function LoopsPeopleCard({ meId, followingIds = [], onClose, onOpenProfile }) {
+  const [people, setPeople] = useState(loopsPeopleCache);
+  const startY = React.useRef(null);
+  useEffect(() => {
+    let off = false;
+    if (people === null)
+      loadPeopleSuggestions(meId, followingIds).then((list) => {
+        if (off) return;
+        loopsPeopleCache = list;
+        setPeople(list);
+      });
+    return () => {
+      off = true;
+    };
+  }, []);
+  useEffect(() => {
+    if (people && people.filter((p) => !p.gone).length < 2) onClose();
+  }, [people]);
+  if (!people) return null;
+  const shown = people.filter((p) => !p.gone).slice(0, 12);
+  if (shown.length < 2) return null;
+  const pages = [];
+  for (let i = 0; i < shown.length; i += 4) pages.push(shown.slice(i, i + 4));
+  const setOne = (id, patch) => {
+    const next = (loopsPeopleCache || people).map((p) => (p.id === id ? { ...p, ...patch } : p));
+    loopsPeopleCache = next;
+    setPeople(next);
+  };
+  const follow = async (p) => {
+    const on = !p.followed;
+    setOne(p.id, { followed: on });
+    const ok = await followFromSuggestion(meId, p, on);
+    if (!ok) setOne(p.id, { followed: !on });
+  };
+  return (
+    <div
+      className="absolute inset-0 z-40 flex flex-col"
+      style={{ background: "linear-gradient(180deg, #0B0B0E, #17171D)", animation: "loopFade 0.2s ease-out" }}
+      data-loops-people=""
+      data-no-swipe=""
+      onTouchStart={(e) => {
+        e.stopPropagation();
+        startY.current = e.touches[0].clientY;
+      }}
+      onTouchMove={(e) => e.stopPropagation()}
+      onTouchEnd={(e) => {
+        e.stopPropagation();
+        const dy = e.changedTouches[0].clientY - (startY.current ?? e.changedTouches[0].clientY);
+        if (dy < -60) onClose();
+      }}
+    >
+      <div className="flex items-center justify-between px-4" style={{ paddingTop: "calc(18px + env(safe-area-inset-top, 0px))" }}>
+        <span className="text-[17px]" style={{ color: "#FFFFFF", fontWeight: 800 }}>
+          Suggested for you
+        </span>
+        <button onClick={onClose} className="rounded-full px-3 h-8 text-[13px]" style={{ color: "#FFFFFF", background: "rgba(255,255,255,0.12)", fontWeight: 700 }} data-loops-people-close="">
+          Keep watching
+        </button>
+      </div>
+      <div className="flex-1 flex items-center">
+        <div className="w-full flex overflow-x-auto" style={{ scrollSnapType: "x mandatory", scrollbarWidth: "none" }}>
+          {pages.map((page, pi) => (
+            <div key={pi} className="shrink-0 w-full px-3 grid grid-cols-2 gap-2.5" style={{ scrollSnapAlign: "center" }}>
+              {page.map((p) => (
+                <div key={p.id} className="relative rounded-2xl flex flex-col items-center text-center px-2.5 pt-5 pb-3" style={{ background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.12)" }} data-loops-person={p.id}>
+                  <button
+                    onClick={() => {
+                      dismissSuggestion(p.id);
+                      setOne(p.id, { gone: true });
+                    }}
+                    aria-label="Remove suggestion"
+                    className="absolute top-1.5 end-1.5 w-7 h-7 flex items-center justify-center rounded-full transition-transform active:scale-90"
+                  >
+                    <X size={15} color="rgba(255,255,255,0.75)" />
+                  </button>
+                  <button onClick={() => onOpenProfile?.(p.id)} className="flex flex-col items-center min-w-0 w-full">
+                    <Avatar username={p.username} avatarUrl={p.avatar_url} size={72} />
+                    <span className="flex items-center justify-center gap-1 mt-2.5 max-w-full text-[14px]" style={{ color: "#FFFFFF", fontWeight: 700 }}>
+                      <span className="truncate" translate="no">
+                        {p.username}
+                      </span>
+                      {badgeIsActive(p) && <VerifiedBadge size={13} tier={p.badge_tier} />}
+                    </span>
+                    <span className="block w-full truncate text-[12px] mt-0.5" style={{ color: "rgba(255,255,255,0.62)" }}>
+                      {p.followsYou ? "Follows you" : p.mutualName ? trJoin("Followed by {0}", p.mutualName) : p.full_name || "Suggested for you"}
+                    </span>
+                  </button>
+                  <button
+                    onClick={() => follow(p)}
+                    className="mt-3 w-full rounded-lg h-8 text-[13px] transition-transform active:scale-95"
+                    style={p.followed ? { background: "rgba(255,255,255,0.14)", color: "#FFFFFF", fontWeight: 700 } : { background: ACCENT, color: "var(--on-accent)", fontWeight: 700 }}
+                    data-loops-follow={p.id}
+                  >
+                    {p.followed ? "Following" : p.followsYou ? "Follow back" : "Follow"}
+                  </button>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+      <button onClick={onClose} className="flex flex-col items-center gap-0.5 pb-6" style={{ color: "rgba(255,255,255,0.7)", paddingBottom: "calc(24px + env(safe-area-inset-bottom, 0px))" }}>
+        <ChevronLeft size={20} style={{ transform: "rotate(90deg)" }} />
+        <span className="text-[12px]" style={{ fontWeight: 600 }}>
+          {pages.length > 1 ? "Swipe sideways for more · swipe up to keep watching" : "Swipe up to keep watching"}
+        </span>
+      </button>
+    </div>
+  );
+}
+
+// ---- v18: "See just watched" (like Facebook) ----
+// Back on a grid after watching loops, a pill offers to take you straight to
+// the one you watched last, wherever it is in the grid.
+function scrollParentOf(el) {
+  let n = el?.parentElement;
+  while (n && n !== document.body) {
+    const oy = getComputedStyle(n).overflowY;
+    if (oy === "auto" || oy === "scroll") return n;
+    n = n.parentElement;
+  }
+  return null;
+}
+function SeeJustWatched({ rootRef, watchedId }) {
+  const [show, setShow] = useState(false);
+  const shownFor = React.useRef(null);
+  useEffect(() => {
+    setShow(false);
+    if (!watchedId || shownFor.current === watchedId) return;
+    let tries = 0;
+    let hide = null;
+    // Checked every half second: the grid has to be on screen (not covered
+    // by the loop you're still watching) before the pill can appear.
+    const t = setInterval(() => {
+      tries += 1;
+      if (tries > 240) return clearInterval(t);
+      const root = rootRef?.current;
+      if (!root || root.offsetParent === null) return;
+      const tile = root.querySelector(`[data-watch-id="${watchedId}"]`);
+      if (!tile) return;
+      const vw = window.innerWidth || 390;
+      const vh = window.innerHeight || 800;
+      const atCentre = document.elementFromPoint(vw / 2, vh / 2);
+      const scroller = scrollParentOf(root);
+      if (!atCentre || (scroller ? !scroller.contains(atCentre) : !root.contains(atCentre))) return;
+      clearInterval(t);
+      shownFor.current = watchedId;
+      const r = tile.getBoundingClientRect();
+      if (r.bottom > 80 && r.top < vh - 90) return; // it's already in view
+      setShow(true);
+      hide = setTimeout(() => setShow(false), 8000);
+    }, 500);
+    return () => {
+      clearInterval(t);
+      clearTimeout(hide);
+    };
+  }, [watchedId]);
+  if (!show) return null;
+  const go = () => {
+    setShow(false);
+    const tile = rootRef?.current?.querySelector(`[data-watch-id="${watchedId}"]`);
+    if (!tile) return;
+    tile.scrollIntoView({ block: "center", behavior: "smooth" });
+    tile.classList.remove("loop-watch-flash");
+    void tile.offsetWidth;
+    tile.classList.add("loop-watch-flash");
+    setTimeout(() => tile.classList.remove("loop-watch-flash"), 1800);
+  };
+  return (
+    <button
+      onClick={go}
+      className="fixed left-1/2 -translate-x-1/2 z-[60] flex items-center gap-1.5 rounded-full ps-3 pe-4 h-10 text-[13px]"
+      style={{ bottom: "calc(86px + env(safe-area-inset-bottom, 0px))", background: "var(--surface-raised)", color: "var(--text)", border: "1px solid var(--border)", boxShadow: "0 8px 24px rgba(0,0,0,0.35)", fontWeight: 700, animation: "loopPop 0.18s ease-out", whiteSpace: "nowrap" }}
+      data-see-just-watched=""
+    >
+      <LoopsIcon size={17} />
+      <span>See just watched</span>
+    </button>
+  );
+}
+
+// ---- v18: Blend (like Instagram) ----
+// A shared Loops feed inside a chat, made from the loops each person in the
+// chat likes and the people they follow. Everyone sees the same order, and
+// it changes every day. Someone starts it, the others join from the chat.
+function useBlendState(conversationId, meId) {
+  const [st, setSt] = useState({ ready: false, loaded: false, id: null, rows: [] });
+  const load = React.useCallback(async () => {
+    if (!conversationId) return;
+    const { data, error } = await supabase.rpc("blend_state", { p_conversation: conversationId });
+    if (error) {
+      setSt({ ready: false, loaded: true, id: null, rows: [] });
+      return;
+    }
+    const rows = Array.isArray(data) ? data : [];
+    setSt({ ready: true, loaded: true, id: rows[0]?.blend_id || null, rows, createdBy: rows[0]?.created_by || null });
+  }, [conversationId]);
+  useEffect(() => {
+    load();
+  }, [load]);
+  const mine = st.rows.find((r) => r.user_id === meId)?.status || null;
+  const joined = st.rows.filter((r) => r.status === "joined");
+  return { ...st, mine, joined, reload: load };
+}
+
+function BlendMark({ size = 64 }) {
+  return (
+    <span className="relative inline-flex items-center justify-center" style={{ width: size * 1.5, height: size }} aria-hidden="true">
+      <span className="absolute rounded-full" style={{ width: size, height: size, insetInlineStart: 0, background: "linear-gradient(135deg, #FF5F6D, #FFC371)", opacity: 0.95 }} />
+      <span className="absolute rounded-full" style={{ width: size, height: size, insetInlineEnd: 0, background: "linear-gradient(135deg, #7F5AF0, #2CB67D)", mixBlendMode: "screen", opacity: 0.95 }} />
+      <span className="relative" style={{ lineHeight: 0 }}>
+        <LoopsIcon size={Math.round(size * 0.42)} color="#FFFFFF" />
+      </span>
+    </span>
+  );
+}
+
+function BlendSheet({ blend, meId, isGroup, title, nameOf, onStart, onJoin, onLeave, onOpen, onClose }) {
+  const [busy, setBusy] = useState("");
+  const others = blend.rows.filter((r) => r.user_id !== meId);
+  const joinedOthers = others.filter((r) => r.status === "joined");
+  const inviter = blend.createdBy && blend.createdBy !== meId ? nameOf(blend.createdBy) : others[0] ? nameOf(others[0].user_id) : title;
+  const run = async (key, fn) => {
+    if (busy) return;
+    setBusy(key);
+    try {
+      await fn();
+    } finally {
+      setBusy("");
+    }
+  };
+  const btn = (k, onClick, label, ghost = false) => (
+    <button
+      onClick={() => run(k, onClick)}
+      disabled={!!busy}
+      className="w-full rounded-xl h-12 text-[14px] mt-2 flex items-center justify-center transition-transform active:scale-[0.98]"
+      style={ghost ? { color: "var(--text)", fontWeight: 600, opacity: busy && busy !== k ? 0.5 : 1 } : { background: ACCENT, color: "var(--on-accent)", fontWeight: 700, opacity: busy && busy !== k ? 0.5 : 1 }}
+      data-blend-btn={k}
+    >
+      {busy === k ? <LoopSpinner size={18} /> : label}
+    </button>
+  );
+  // Waiting for the others: check now and then whether they joined.
+  const waiting = blend.ready && blend.id && blend.mine === "joined" && joinedOthers.length === 0;
+  useEffect(() => {
+    if (!waiting) return;
+    const t = setInterval(() => blend.reload(), 3000);
+    return () => clearInterval(t);
+  }, [waiting]);
+  return (
+    <StorySheetShell title="Blend" onClose={onClose}>
+      <div className="px-5 pb-6 flex flex-col items-center text-center" data-blend-sheet="">
+        <div className="mt-2 mb-3">
+          <BlendMark size={58} />
+        </div>
+        {!blend.ready ? (
+          <p className="text-[13px] py-4" style={{ color: "var(--text-muted)", lineHeight: 1.5 }}>
+            Blend starts working once loop-step-24 has been run.
+          </p>
+        ) : !blend.id || blend.mine === "left" || !blend.mine ? (
+          <>
+            <p className="text-[17px]" style={{ color: "var(--text)", fontWeight: 800 }}>
+              {isGroup ? "Make a Blend with this group" : trJoin("Make a Blend with {0}", title)}
+            </p>
+            <p className="text-[13px] mt-2" style={{ color: "var(--text-secondary)", lineHeight: 1.5 }}>
+              A shared Loops feed made from the loops each of you likes. You all see the same loops, and they change every day.
+            </p>
+            <div className="w-full text-start mt-4 flex flex-col gap-2">
+              {["Only people in this chat can see it.", "Anyone can leave whenever they want."].map((t) => (
+                <div key={t} className="flex gap-2.5">
+                  <Check size={16} color="var(--text-muted)" className="shrink-0 mt-0.5" />
+                  <p className="text-[12.5px]" style={{ color: "var(--text-secondary)", lineHeight: 1.45 }}>
+                    {t}
+                  </p>
+                </div>
+              ))}
+            </div>
+            {btn("start", onStart, blend.id && blend.mine !== "left" ? "Join Blend" : "Invite to Blend")}
+          </>
+        ) : blend.mine === "invited" ? (
+          <>
+            <p className="text-[17px]" style={{ color: "var(--text)", fontWeight: 800 }}>
+              {trJoin("{0} invited you to a Blend", inviter)}
+            </p>
+            <p className="text-[13px] mt-2" style={{ color: "var(--text-secondary)", lineHeight: 1.5 }}>
+              A shared Loops feed made from the loops each of you likes. It changes every day.
+            </p>
+            {btn("join", onJoin, "Join Blend")}
+            {btn("later", async () => onClose(), "Not now", true)}
+          </>
+        ) : joinedOthers.length === 0 ? (
+          <>
+            <p className="text-[17px]" style={{ color: "var(--text)", fontWeight: 800 }}>
+              Invite sent
+            </p>
+            <p className="text-[13px] mt-2" style={{ color: "var(--text-secondary)", lineHeight: 1.5 }}>
+              {isGroup ? "Your Blend starts when someone in the group joins." : trJoin("Your Blend starts when {0} joins.", title)}
+            </p>
+            {btn("leave", onLeave, "Leave Blend", true)}
+          </>
+        ) : (
+          <>
+            <p className="text-[17px]" style={{ color: "var(--text)", fontWeight: 800 }}>
+              Your Blend is ready
+            </p>
+            <p className="text-[13px] mt-1.5" style={{ color: "var(--text-secondary)" }} translate="no">
+              {["You", ...joinedOthers.map((r) => nameOf(r.user_id))].join(" · ")}
+            </p>
+            {btn("open", onOpen, "Open Blend")}
+            {btn("leave", onLeave, "Leave Blend", true)}
+          </>
+        )}
+      </div>
+    </StorySheetShell>
+  );
+}
+
+function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onOpenPost, onBack, blend = null }) {
   const [reels, setReels] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -15033,10 +15742,13 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
   const watchedReelId = reels[index]?.id;
   const loopAds = useAds("loops");
   const [loopAd, setLoopAd] = useState(null);
+  // After the 5th loop, then every 20: four people you may know.
+  const [peopleCard, setPeopleCard] = useState(false);
+  const peopleShownRef = React.useRef(new Set());
   const loopAdShown = React.useRef(new Set());
   useEffect(() => {
     const every = adsConfig().loops_every;
-    if (!loopAds.length || index <= 0 || index % every !== 0 || loopAdShown.current.has(index)) return;
+    if (blend || !loopAds.length || index <= 0 || index % every !== 0 || loopAdShown.current.has(index)) return;
     loopAdShown.current.add(index);
     setLoopAd(loopAds[(index / every - 1) % loopAds.length]);
   }, [index, loopAds.length]);
@@ -15241,6 +15953,26 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
       .eq("follower_id", user?.id ?? "");
     setFollowingSet(new Set((followsData || []).map((f) => f.following_id)));
 
+    // A Blend: the loops picked for the people in this chat, today's order.
+    if (blend?.id) {
+      const { data: feed } = await supabase.rpc("blend_feed", { p_blend: blend.id, p_limit: 40 });
+      const list = Array.isArray(feed) ? feed : [];
+      const forMap = Object.fromEntries(list.map((r) => [r.post_id, r.for_user]));
+      let rows = [];
+      if (list.length) {
+        const { data: ps } = await supabase.from("posts").select(REEL_COLS).in("id", list.map((r) => r.post_id));
+        const rel = await getRelations();
+        const by = Object.fromEntries((ps || []).map((x) => [x.id, x]));
+        rows = await withoutProfileOnly(list.map((r) => by[r.post_id]).filter((x) => x && !isHiddenFromFeed(rel, x.user_id)));
+      }
+      const enriched = await attachLowCopies(await attachSounds(await enrichReels(rows, user?.id ?? null)));
+      reelsRef.current.done = true;
+      setReels(enriched.map((r) => ({ ...r, blendFor: forMap[r.id] || null })));
+      setIndex(0);
+      setLoading(false);
+      return;
+    }
+
     // Opened from a reel on Home: that reel comes first, then the newest.
     let first = [];
     if (startReelId) {
@@ -15252,6 +15984,20 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
     await loadMoreReels();
     setLoading(false);
   };
+
+  useEffect(() => {
+    if (blend || !userId) return;
+    const due = index === 4 || (index > 4 && (index - 4) % 20 === 0);
+    if (!due || peopleShownRef.current.has(index)) return;
+    peopleShownRef.current.add(index);
+    setPeopleCard(true);
+  }, [index, userId]);
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (peopleCard) v.pause();
+    else if (playing) v.play().catch(() => {});
+  }, [peopleCard]);
 
   // Fetch the next page while you're still a few reels away from the end.
   useEffect(() => {
@@ -15497,6 +16243,21 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
     );
   }
 
+  if (reels.length === 0 && blend) {
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center gap-3 px-8 text-center relative" style={{ background: "#000" }} data-blend-empty="">
+        {onBack && (
+          <button onClick={onBack} aria-label="Back" className="absolute top-4 start-3 p-0.5">
+            <ChevronLeft size={26} color="#FFFFFF" />
+          </button>
+        )}
+        <BlendMark size={46} />
+        <p className="text-[15px]" style={{ color: "#FFFFFF", fontWeight: 700 }}>Your Blend is empty for now</p>
+        <p className="text-[12.5px]" style={{ color: "rgba(255,255,255,0.7)", lineHeight: 1.5 }}>Like a few loops, and check back tomorrow. It fills up from what each of you likes.</p>
+      </div>
+    );
+  }
+
   if (reels.length === 0) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center gap-2" style={{ background: "var(--bg-sunken)" }}>
@@ -15572,6 +16333,21 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
           }}
         />
         <HeartBurst burstKey={heartBurst} />
+        {/* The next loop warms up quietly (only its start when saving data). */}
+        {reels[index + 1] && (
+          <video
+            key={`next-${reels[index + 1].id}`}
+            src={lowFailed[reels[index + 1].id] ? reels[index + 1].media_url : pickReelSrc(reels[index + 1], quality)}
+            poster={reels[index + 1].cover_url || undefined}
+            preload={dataSaverOn() ? "metadata" : "auto"}
+            muted
+            playsInline
+            aria-hidden="true"
+            tabIndex={-1}
+            data-next-reel=""
+            style={{ position: "absolute", width: 1, height: 1, opacity: 0, pointerEvents: "none", left: 0, top: 0 }}
+          />
+        )}
         {reel.sound?.borrowed && (
           <audio key={`a-${reel.id}`} ref={reelAudioRef} src={reel.sound.sourceUrl} loop muted={muted} preload="auto" />
         )}
@@ -15723,19 +16499,26 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
             <ChevronLeft size={26} color="#FFFFFF" />
           </button>
         )}
-        <span className="text-base" style={{ color: "#FFFFFF", fontWeight: 700, fontFamily: "'Sora', sans-serif", filter: "drop-shadow(0 1px 3px rgba(0,0,0,0.6))" }}>
-          Reels
+        <span className="flex flex-col items-center" style={{ filter: "drop-shadow(0 1px 3px rgba(0,0,0,0.6))" }}>
+          <span className="text-[17px]" style={{ color: "#FFFFFF", fontWeight: 700, fontFamily: "'Sora', sans-serif" }}>
+            {blend ? "Blend" : "Loops"}
+          </span>
+          {blend && reel && (
+            <span className="text-[11.5px] mt-0.5" style={{ color: "rgba(255,255,255,0.85)", fontWeight: 600 }} data-blend-for="">
+              {reel.blendFor && blend.names?.[reel.blendFor] ? trJoin("Suggested for {0}", blend.names[reel.blendFor]) : "Suggested for you"}
+            </span>
+          )}
         </span>
         <div className="absolute end-3">
           <button onClick={() => setMenuOpen((v) => !v)} aria-label="More" style={{ filter: "drop-shadow(0 1px 3px rgba(0,0,0,0.6))" }}>
-            <Ellipsis size={20} color="#FFFFFF" />
+            <Ellipsis size={24} color="#FFFFFF" />
           </button>
           {menuOpen && (
             <>
               <div className="fixed inset-0 z-10" onClick={() => setMenuOpen(false)} />
               <div
                 className="absolute end-0 top-8 z-20 rounded-2xl overflow-hidden py-1"
-                style={{ background: "var(--surface-raised)", border: "1px solid var(--border)", minWidth: 200, boxShadow: "0 8px 28px rgba(0,0,0,0.4)" }}
+                style={{ background: "var(--surface-raised)", border: "1px solid var(--border)", minWidth: 236, boxShadow: "0 8px 28px rgba(0,0,0,0.4)" }}
               >
                 <button
                   onClick={() => {
@@ -15743,10 +16526,10 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
                     setAutoScroll(next);
                     setAutoScrollPref(next);
                   }}
-                  className="w-full flex items-center justify-between px-4 py-2.5 text-sm"
+                  className="w-full flex items-center justify-between px-4 py-3 text-[15px]"
                   style={{ color: "var(--text)" }}
                 >
-                  <span className="flex items-center gap-2">{trJoin("{0} Auto Scroll", <RefreshCw size={15} />)}</span>
+                  <span className="flex items-center gap-3">{trJoin("{0} Auto Scroll", <RefreshCw size={18} />)}</span>
                   <span
                     className="rounded-full"
                     style={{ width: 30, height: 17, background: autoScroll ? ACCENT : "var(--toggle-off)", position: "relative" }}
@@ -15761,29 +16544,29 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
 
                 <button
                   onClick={toggleFullscreen}
-                  className="w-full flex items-center gap-2 px-4 py-2.5 text-sm"
+                  className="w-full flex items-center gap-3 px-4 py-3 text-[15px]"
                   style={{ color: "var(--text)" }}
-                >{trJoin("{0} View Full Screen", fullscreen ? <Minimize size={15} /> : <Maximize size={15} />)}</button>
+                >{trJoin("{0} View Full Screen", fullscreen ? <Minimize size={18} /> : <Maximize size={18} />)}</button>
 
                 <button
                   onClick={handleDownload}
-                  className="w-full flex items-center gap-2 px-4 py-2.5 text-sm"
+                  className="w-full flex items-center gap-3 px-4 py-3 text-[15px]"
                   style={{ color: "var(--text)" }}
-                >{trJoin("{0} Download", <Download size={15} />)}</button>
+                >{trJoin("{0} Download", <Download size={18} />)}</button>
 
-                <button onClick={castReel} className="w-full flex items-center gap-2 px-4 py-2.5 text-sm" style={{ color: "var(--text)" }}>
-                  <Cast size={15} />
+                <button onClick={castReel} className="w-full flex items-center gap-3 px-4 py-3 text-[15px]" style={{ color: "var(--text)" }}>
+                  <Cast size={18} />
                   <span>Cast</span>
                 </button>
 
                 <button
                   onClick={() => setQualityOpen((v) => !v)}
-                  className="w-full flex items-center justify-between px-4 py-2.5 text-sm"
+                  className="w-full flex items-center justify-between px-4 py-3 text-[15px]"
                   style={{ color: "var(--text)" }}
                 >
-                  <span className="flex items-center gap-2">{trJoin("{0} Quality", <Gauge size={15} />)}</span>
+                  <span className="flex items-center gap-3">{trJoin("{0} Quality", <Gauge size={18} />)}</span>
                   <span className="flex items-center gap-1 text-xs" style={{ color: "var(--text-muted)" }}>
-                    {quality === "high" || !onLight ? "HD" : "Standard"}
+                    {quality === "high" ? "HD" : "Standard"}
                     <ChevronDown size={13} style={{ transform: qualityOpen ? "rotate(180deg)" : "none", transition: "transform 0.15s" }} />
                   </span>
                 </button>
@@ -15823,11 +16606,11 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
 
                 <button
                   onClick={() => setCountsOpen((v) => !v)}
-                  className="w-full flex items-center justify-between px-4 py-2.5 text-sm"
+                  className="w-full flex items-center justify-between px-4 py-3 text-[15px]"
                   style={{ color: "var(--text)" }}
                 >
                   <span className="flex items-center gap-2">
-                    <BarChart3 size={15} />
+                    <BarChart3 size={18} />
                     <span>Show counts</span>
                   </span>
                   <ChevronDown size={13} color="var(--text-muted)" style={{ transform: countsOpen ? "rotate(180deg)" : "none", transition: "transform 0.15s" }} />
@@ -15867,9 +16650,9 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
                 {reel.user_id === userId ? (
                   <button
                     onClick={deleteReel}
-                    className="w-full flex items-center gap-2 px-4 py-2.5 text-sm"
+                    className="w-full flex items-center gap-3 px-4 py-3 text-[15px]"
                     style={{ color: "var(--accent-start)" }}
-                  >{trJoin("{0} Delete", <Trash2 size={15} />)}</button>
+                  >{trJoin("{0} Delete", <Trash2 size={18} />)}</button>
                 ) : (
                   <button
                     onClick={() => {
@@ -15879,7 +16662,7 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
                     className="w-full flex items-center gap-2 text-start px-4 py-2.5 text-sm"
                     style={{ color: "var(--heart)" }}
                   >
-                    <Flag size={15} />
+                    <Flag size={18} />
                     <span>Report</span>
                   </button>
                 )}
@@ -16175,6 +16958,17 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
         />
       )}
       {loopAd && <SponsoredFullScreen ad={loopAd} place="loops" onDone={() => setLoopAd(null)} />}
+      {peopleCard && (
+        <LoopsPeopleCard
+          meId={userId}
+          followingIds={[...followingSet]}
+          onClose={() => setPeopleCard(false)}
+          onOpenProfile={(id) => {
+            setPeopleCard(false);
+            onOpenProfile?.(id);
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -17655,7 +18449,7 @@ const cleanSearchText = (q) =>
 function TallTile({ p, onOpen, watched }) {
   const video = !isPhotoPost(p);
   return (
-    <button onClick={onOpen} className="relative overflow-hidden block w-full" style={{ aspectRatio: "3 / 4", background: "var(--bg-sunken)" }}>
+    <button onClick={onOpen} data-watch-id={p.id} className="relative overflow-hidden block w-full" style={{ aspectRatio: "3 / 4", background: "var(--bg-sunken)" }}>
       <MediaThumb src={p.media_url} cover={p.cover_url} isVideo={video} className="absolute inset-0 w-full h-full object-cover" />
       {p.media_count > 1 ? (
         <span className="absolute top-1.5 end-1.5" style={{ lineHeight: 0, filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.6))" }}>
@@ -17673,8 +18467,10 @@ function TallTile({ p, onOpen, watched }) {
 
 function TallGrid({ posts, onOpen, ads = [], every = 15 }) {
   const watchedId = useJustWatched();
+  const gridRef = React.useRef(null);
   return (
-    <div className="grid grid-cols-3 gap-0.5" data-tallgrid="">
+    <div ref={gridRef} className="grid grid-cols-3 gap-0.5" data-tallgrid="">
+      <SeeJustWatched rootRef={gridRef} watchedId={watchedId} />
       {posts.map((p, i) => (
         <React.Fragment key={p.id}>
           {ads.length > 0 && i > 0 && i % every === every - 1 && <SponsoredTile ad={ads[Math.floor(i / every) % ads.length]} />}
@@ -17707,7 +18503,7 @@ async function searchAccounts(q, limit = 30) {
     .select("id, username, full_name, avatar_url, is_verified, badge_tier, badge_until")
     .or(`username.ilike.%${s}%,full_name.ilike.%${s}%`)
     .limit(limit);
-  const list = rows || [];
+  const list = await withoutDeactivated(rows || []);
   if (list.length === 0) return [];
   const { data: fl } = await supabase.from("follows").select("following_id").in("following_id", list.map((r) => r.id)).limit(5000);
   const n = {};
@@ -18236,6 +19032,7 @@ function SavedProfilesLogin({ accounts, onUseAnother, onCreate, onLoggedIn, onNe
           Create new account
         </button>
         {demoLink}
+        <LoopWordmark height={22} color="var(--text-muted)" style={{ marginTop: 18 }} />
       </div>
 
       {menu && (
@@ -18331,8 +19128,15 @@ async function newerBuildLive(mine) {
     return false;
   }
 }
+// ---- "New update available — slide to update" ----
+// After a new version of Loop goes live, phones that still have the old one
+// open get a card in the middle of the screen. Sliding the knob to the end
+// reloads into the new version; ✕ puts it away for half an hour.
+const UPDATE_SNOOZE_MS = 30 * 60 * 1000;
+let updateSnoozedUntil = 0;
 function UpdateBanner() {
   const [fresh, setFresh] = useState(false);
+  const [hidden, setHidden] = useState(false);
   useEffect(() => {
     const mine = currentBuildScript();
     if (!mine) return; // only on the real website
@@ -18341,7 +19145,10 @@ function UpdateBanner() {
     const check = async () => {
       if (stop || document.visibilityState !== "visible" || Date.now() - last < 4 * 60 * 1000) return;
       last = Date.now();
-      if (await newerBuildLive(mine)) setFresh(true);
+      if (await newerBuildLive(mine)) {
+        setFresh(true);
+        if (Date.now() >= updateSnoozedUntil) setHidden(false);
+      }
     };
     const first = setTimeout(check, 45 * 1000);
     const every = setInterval(check, 10 * 60 * 1000);
@@ -18353,26 +19160,124 @@ function UpdateBanner() {
       document.removeEventListener("visibilitychange", check);
     };
   }, []);
-  if (!fresh) return null;
+  if (!fresh || hidden) return null;
   return (
-    <button
-      onClick={() => window.location.reload()}
-      data-update-banner=""
-      className="fixed z-[160] flex items-center gap-2 rounded-full ps-3 pe-4 h-10 text-[13px]"
-      style={{
-        left: "50%",
-        transform: "translateX(-50%)",
-        top: "calc(10px + env(safe-area-inset-top, 0px))",
-        background: "var(--text)",
-        color: "var(--bg)",
-        fontWeight: 700,
-        boxShadow: "0 8px 24px rgba(0,0,0,0.35)",
-        animation: "loopPop 0.25s ease-out",
-        whiteSpace: "nowrap",
+    <UpdateCard
+      onClose={() => {
+        updateSnoozedUntil = Date.now() + UPDATE_SNOOZE_MS;
+        setHidden(true);
       }}
+      onUpdate={() => window.location.reload()}
+    />
+  );
+}
+
+function UpdateCard({ onClose, onUpdate }) {
+  return (
+    <div className="fixed inset-0 z-[160] flex items-center justify-center px-5" style={{ background: "rgba(0,0,0,0.55)", backdropFilter: "blur(2px)", animation: "loopFade 0.2s ease-out" }} data-update-card="">
+      <div
+        className="relative w-full rounded-[28px] px-6 pt-7 pb-6"
+        style={{ maxWidth: 360, background: "var(--surface-raised)", border: "1px solid var(--border)", boxShadow: "0 24px 60px rgba(0,0,0,0.45)", animation: "loopPop 0.28s ease-out" }}
+      >
+        <button onClick={onClose} aria-label="Close" className="absolute top-4 end-4 w-9 h-9 rounded-full flex items-center justify-center" style={{ background: "var(--bg-sunken)" }} data-update-close="">
+          <X size={18} color="var(--text)" />
+        </button>
+        <div className="rounded-[20px] flex items-center justify-center" style={{ width: 68, height: 68, background: "var(--bg)", border: "1px solid var(--border)" }}>
+          <LoopMark size={52} />
+        </div>
+        <p className="mt-5 text-[27px] leading-[1.12]" style={{ color: "var(--text)", fontWeight: 800, letterSpacing: -0.3 }}>New update available</p>
+        <p className="mt-3 text-[15px]" style={{ color: "var(--text-secondary)", lineHeight: 1.5 }}>Update Loop to get the newest features and fixes.</p>
+        <SlideToConfirm label="Slide to update" onDone={onUpdate} />
+      </div>
+    </div>
+  );
+}
+
+// A knob you drag to the end of the track. Tapping the track only nudges the
+// knob, so nothing happens by accident.
+function SlideToConfirm({ label, onDone }) {
+  const trackRef = React.useRef(null);
+  const drag = React.useRef(null);
+  const [x, setX] = useState(0);
+  const [done, setDone] = useState(false);
+  const [moving, setMoving] = useState(false);
+  const KNOB = 52;
+  const max = () => Math.max(1, (trackRef.current?.getBoundingClientRect().width || 300) - KNOB - 8);
+  const finish = () => {
+    setX(max());
+    setDone(true);
+    try {
+      navigator.vibrate?.(12);
+    } catch {}
+    setTimeout(() => onDone?.(), 380);
+  };
+  const down = (e) => {
+    if (done) return;
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {}
+    drag.current = { start: e.clientX, from: x };
+    setMoving(true);
+  };
+  const move = (e) => {
+    if (!drag.current || done) return;
+    const dir = document.documentElement.dir === "rtl" ? -1 : 1;
+    setX(Math.max(0, Math.min(max(), drag.current.from + (e.clientX - drag.current.start) * dir)));
+  };
+  const up = () => {
+    if (!drag.current || done) return;
+    drag.current = null;
+    setMoving(false);
+    if (x >= max() * 0.82) finish();
+    else setX(0);
+  };
+  const nudge = () => {
+    if (done || moving) return;
+    setX(28);
+    setTimeout(() => setX(0), 260);
+  };
+  const pct = Math.min(1, x / max());
+  return (
+    <div
+      ref={trackRef}
+      onClick={nudge}
+      className="relative mt-7 rounded-full select-none"
+      style={{ height: KNOB + 8, background: "var(--bg-sunken)", border: "1px solid var(--border)", overflow: "hidden", touchAction: "none" }}
+      data-slide-track=""
     >
-      <span translate="no" style={{ display: "contents" }}>{trJoin("{0}New update available — tap", <RefreshCw size={16} color="var(--bg)" strokeWidth={2.4} />)}</span>
-    </button>
+      <div className="absolute inset-y-0 start-0 rounded-full" style={{ width: x + KNOB + 8, background: ACCENT, opacity: done ? 1 : 0.18 + pct * 0.5, transition: moving ? "none" : "width .25s ease, opacity .25s" }} />
+      <span className="absolute inset-0 flex items-center justify-center text-[15px]" style={{ color: "var(--text)", fontWeight: 700, opacity: done ? 0 : 1 - pct * 1.2, paddingInlineStart: KNOB / 2 }}>
+        {label}
+      </span>
+      <button
+        type="button"
+        role="slider"
+        aria-label={label}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(pct * 100)}
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={up}
+        onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") && finish()}
+        className="absolute top-1 rounded-full flex items-center justify-center"
+        data-slide-knob=""
+        style={{
+          width: KNOB,
+          height: KNOB,
+          insetInlineStart: 4,
+          transform: `translateX(${document.documentElement.dir === "rtl" ? -x : x}px)`,
+          transition: moving ? "none" : "transform .25s ease",
+          background: done ? "var(--text)" : ACCENT,
+          boxShadow: "0 4px 14px rgba(0,0,0,0.3)",
+          cursor: "grab",
+        }}
+      >
+        {done ? <Check size={24} color="var(--bg)" strokeWidth={3} /> : <ChevronRight size={26} color="var(--on-accent)" strokeWidth={2.6} style={{ transform: document.documentElement.dir === "rtl" ? "scaleX(-1)" : "none" }} />}
+      </button>
+    </div>
   );
 }
 
@@ -18522,7 +19427,7 @@ function InterestsScreen({ onBack }) {
     <div className="flex flex-col h-full" style={{ background: "var(--bg)" }} data-interests-screen="">
       <div className="sticky top-0 z-10 px-4 pt-4 pb-3" style={{ background: "var(--bg)", borderBottom: "1px solid var(--border-subtle)" }}>
         <div className="flex items-center gap-3">
-          <button onClick={onBack} className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90">
+          <button onClick={onBack} aria-label="Back" className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90">
             <ChevronLeft size={24} color="var(--text)" />
           </button>
           <h1 className="text-lg" style={{ fontFamily: "'Sora', sans-serif", fontWeight: 700, color: "var(--text)" }}>
@@ -18674,7 +19579,8 @@ function MomentCamera({ meId, day, onClose, onPosted }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [files, setFiles] = useState({ back: null, front: null });
-  const due = momentTimeFor(day).getTime() + MOMENT_ON_TIME_MS;
+  // same start as the Today's Loop row (in the demo: when the page opened)
+  const due = (DEMO_MODE ? DEMO_MOMENT_AT : momentTimeFor(day).getTime()) + MOMENT_ON_TIME_MS;
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
@@ -18854,89 +19760,105 @@ function MomentViewer({ m, onClose }) {
   );
 }
 
+// ---- Today's Loop (v18): one slim row instead of a big card ----
+// It only appears once today's surprise time has come. Before you share,
+// the row counts down the 2 minutes to be "on time"; afterwards it shows the
+// friends who shared and opens them all in one sheet.
+// In the demo it's always time (counting down from when the page opened), so
+// it can be tried at any hour.
+const DEMO_MOMENT_AT = DEMO_MODE ? Date.now() - 20000 : 0;
 function TodaysLoopRow({ meId }) {
   const day = localDayStr();
-  // In the demo it's always time, so it can be tried any time of day.
-  const at = DEMO_MODE ? Date.now() - 30000 : momentTimeFor(day).getTime();
+  const at = DEMO_MODE ? DEMO_MOMENT_AT : momentTimeFor(day).getTime();
   const [now, setNow] = useState(Date.now());
   const [rows, setRows] = useState(null);
   const [camera, setCamera] = useState(false);
   const [viewing, setViewing] = useState(null);
+  const [sheet, setSheet] = useState(false);
   const load = async () => {
     const { data, error } = await supabase.rpc("moments_today", { p_day: day });
     setRows(error || !Array.isArray(data) ? [] : data);
   };
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 20000);
-    return () => clearInterval(t);
-  }, []);
   const open = now >= at;
+  const left = at + MOMENT_ON_TIME_MS - now;
+  useEffect(() => {
+    // every second while the 2 minutes run, then every 20 seconds
+    const t = setInterval(() => setNow(Date.now()), left > 0 && left <= MOMENT_ON_TIME_MS ? 1000 : 20000);
+    return () => clearInterval(t);
+  }, [left > 0 && left <= MOMENT_ON_TIME_MS]);
   useEffect(() => {
     if (open && meId) load();
   }, [open, meId]);
   if (!open || !meId || rows === null) return null;
   const mine = rows.find((r) => r.user_id === meId);
   const others = rows.filter((r) => r.user_id !== meId);
-  const left = at + MOMENT_ON_TIME_MS - now;
+  const mmss = (ms) => {
+    const s = Math.max(0, Math.ceil(ms / 1000));
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  };
+  const sub = mine
+    ? others.length
+      ? trJoin(others.length === 1 ? "{0} friend shared today" : "{0} friends shared today", others.length)
+      : trText("No one you follow has shared yet today.")
+    : left > 0
+    ? trJoin("{0} left to be on time", mmss(left))
+    : trText("You can still share a late one");
   return (
-    <div className="mx-3 my-2 rounded-2xl p-3" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-todays-loop="">
-      <div className="flex items-center gap-2">
-        <span className="text-[16px]" aria-hidden="true">⚡</span>
-        <span className="text-[14px] flex-1" style={{ color: "var(--text)", fontWeight: 800 }}>Today's Loop</span>
-        {!mine && (
-          <span className="text-[11px]" style={{ color: left > 0 ? "var(--accent-solid)" : "var(--text-muted)", fontWeight: 700 }}>
-            {left > 0 ? "Now — 2 minutes to be on time" : "You can still share a late one"}
+    <div className="mx-3 my-1.5" data-todays-loop="">
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={() => (mine ? setSheet(true) : setCamera(true))}
+        className="w-full flex items-center gap-3 rounded-2xl ps-2.5 pe-3 py-2.5 text-start transition-transform active:scale-[0.99]"
+        style={{ background: "var(--surface)", border: "1px solid var(--border)", cursor: "pointer" }}
+      >
+        <span className="relative shrink-0 rounded-xl flex items-center justify-center" style={{ width: 44, height: 44, background: ACCENT }}>
+          <Zap size={22} color="var(--on-accent)" fill="var(--on-accent)" strokeWidth={1.6} />
+          {!mine && left > 0 && <span className="absolute -top-0.5 -end-0.5 rounded-full loop-dot-pulse" style={{ width: 11, height: 11, background: "#FF3040", border: "2px solid var(--surface)" }} />}
+        </span>
+        <span className="flex-1 min-w-0">
+          <span className="block text-[15px] truncate" style={{ color: "var(--text)", fontWeight: 800 }}>Today's Loop</span>
+          <span className="block text-[13px] truncate tabular-nums" style={{ color: !mine && left > 0 ? "var(--accent-solid)" : "var(--text-muted)", fontWeight: !mine && left > 0 ? 700 : 500 }} data-moment-sub="">
+            {sub}
+          </span>
+        </span>
+        {mine ? (
+          <span className="flex items-center shrink-0" data-moment-faces="">
+            {[mine, ...others].slice(0, 4).map((m, i) => (
+              <span key={m.user_id} className="rounded-full overflow-hidden" style={{ width: 30, height: 30, marginInlineStart: i ? -9 : 0, border: "2px solid var(--surface)", background: "var(--bg-sunken)" }}>
+                {m.media_url ? <img src={m.media_url} alt="" className="w-full h-full object-cover" /> : <Avatar username={m.username} avatarUrl={m.avatar_url} size={26} />}
+              </span>
+            ))}
+            <ChevronRight size={18} color="var(--text-muted)" style={{ marginInlineStart: 4 }} />
+          </span>
+        ) : (
+          <span className="shrink-0 rounded-full px-4 h-9 flex items-center gap-1.5 text-[14px]" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 800 }} data-moment-start="">
+            <Camera size={16} color="var(--on-accent)" strokeWidth={2.2} />
+            <span>Share</span>
           </span>
         )}
       </div>
-      {!mine && (
-        <p className="text-[12px] mt-1" style={{ color: "var(--text-muted)", lineHeight: 1.4 }}>
-          Share what you're doing right now — back and front camera together — to see your friends'.
-        </p>
+      {sheet && (
+        <StorySheetShell title="Today's Loop" onClose={() => setSheet(false)}>
+          <div className="flex gap-2.5 overflow-x-auto px-4 pb-6 pt-1" style={{ scrollbarWidth: "none" }} data-moments-sheet="">
+            {[mine, ...others].filter(Boolean).map((m) => (
+              <button
+                key={m.user_id}
+                onClick={() => (m.media_url ? setViewing(m) : null)}
+                className="shrink-0 relative rounded-2xl overflow-hidden"
+                style={{ width: 132, height: 176, background: "var(--bg-sunken)" }}
+                data-moment-friend={m.username}
+              >
+                {m.media_url ? <img src={m.media_url} alt="" className="w-full h-full object-cover" /> : <span className="absolute inset-0 flex items-center justify-center"><Lock size={20} color="var(--text-muted)" /></span>}
+                <span className="absolute bottom-0 inset-x-0 text-[11px] py-1 px-1.5 truncate text-center" style={{ background: "linear-gradient(transparent, rgba(0,0,0,0.7))", color: "#fff", fontWeight: 700 }}>
+                  {m.user_id === meId ? trText("You") : m.username}
+                  {m.late_minutes > 0 ? ` · ${trText("late")}` : ""}
+                </span>
+              </button>
+            ))}
+          </div>
+        </StorySheetShell>
       )}
-      <div className="flex gap-2 mt-2.5 overflow-x-auto" style={{ scrollbarWidth: "none" }}>
-        {mine ? (
-          <button onClick={() => setViewing(mine)} className="shrink-0 relative rounded-xl overflow-hidden" style={{ width: 84, height: 112 }} data-moment-mine="">
-            <img src={mine.media_url} alt="" className="w-full h-full object-cover" />
-            <span className="absolute bottom-0 inset-x-0 text-[10px] py-0.5 text-center" style={{ background: "rgba(0,0,0,0.55)", color: "#fff", fontWeight: 700 }}>
-              {trJoin("You{0}", mine.late_minutes > 0 ? ` ${trText("· late")}` : "")}
-            </span>
-          </button>
-        ) : (
-          <button onClick={() => setCamera(true)} className="shrink-0 rounded-xl flex flex-col items-center justify-center gap-1.5" style={{ width: 84, height: 112, background: ACCENT }} data-moment-start="">
-            <Camera size={24} color="var(--on-accent)" />
-            <span className="text-[11px] px-1 text-center" style={{ color: "var(--on-accent)", fontWeight: 800 }}>Share yours</span>
-          </button>
-        )}
-        {others.map((m) => (
-          <button
-            key={m.user_id}
-            onClick={() => (m.media_url ? setViewing(m) : setCamera(true))}
-            className="shrink-0 relative rounded-xl overflow-hidden"
-            style={{ width: 84, height: 112, background: "var(--bg-sunken)" }}
-            data-moment-friend={m.username}
-          >
-            {m.media_url ? (
-              <img src={m.media_url} alt="" className="w-full h-full object-cover" />
-            ) : (
-              <span className="absolute inset-0 flex items-center justify-center" style={{ background: "linear-gradient(135deg, var(--accent-start), var(--accent-end))", filter: "blur(0px)", opacity: 0.35 }} />
-            )}
-            {!m.media_url && (
-              <span className="absolute inset-0 flex items-center justify-center">
-                <Lock size={18} color="var(--text)" />
-              </span>
-            )}
-            <span className="absolute bottom-0 inset-x-0 text-[10px] py-0.5 px-1 truncate text-center" style={{ background: "rgba(0,0,0,0.55)", color: "#fff", fontWeight: 700 }}>
-              {m.username}
-            </span>
-          </button>
-        ))}
-        {others.length === 0 && (
-          <p className="text-[12px] self-center px-2" style={{ color: "var(--text-muted)" }}>
-            {mine ? "No one you follow has shared yet today." : ""}
-          </p>
-        )}
-      </div>
       {camera && (
         <MomentCamera
           meId={meId}
@@ -18953,59 +19875,209 @@ function TodaysLoopRow({ meId }) {
   );
 }
 
-// ---- Weekly challenge (Add Yours) ----
-// The team starts a challenge; people join with an "Add Yours" story. The
-// team picks winners and gives them the Prime badge.
-function ChallengeCard() {
+// ---- Weekly challenge (v18): runs by itself ----
+// Every Monday a new challenge starts on its own, picked from the list
+// below. People join with an "Add Yours" story. When the week ends, the
+// three entries with the most likes win: a 🏆 mark on their profile for a
+// week. Nobody has to pick winners by hand (the team still can).
+const CHALLENGE_IDEAS = [
+  ["Rainy day", "Show your rainy window"],
+  ["Morning cup", "Your tea or coffee today"],
+  ["Golden hour", "The sunset where you are"],
+  ["Street food", "The best street snack near you"],
+  ["My desk", "Where you work or study"],
+  ["Animal friends", "Your pet, or an animal you met today"],
+  ["Favourite shoes", "The shoes you wear the most"],
+  ["Look up", "Share the sky above you"],
+  ["Home cooking", "Something cooked at home"],
+  ["Throwback", "A photo of you from years ago"],
+  ["Reading now", "What you're reading"],
+  ["Something green", "Something green near you"],
+  ["Night lights", "Your city at night"],
+  ["Handwritten", "Write something by hand and share it"],
+  ["Weekend mood", "How you spend your weekend"],
+  ["Plant care", "A plant you look after"],
+  ["Last trip", "The last place you travelled to"],
+  ["Smile", "Something that made you smile today"],
+  ["On repeat", "The song you're listening to right now"],
+  ["By the water", "A river, lake or the sea near you"],
+  ["Made by me", "Something you drew or made"],
+  ["Family time", "A moment with your family"],
+  ["Sweet tooth", "Your favourite dessert"],
+  ["Window view", "The view from your window"],
+  ["On the move", "How you get around your city"],
+  ["Best friends", "A photo with a friend"],
+];
+const CHALLENGE_WINNERS = 3;
+const CHALLENGE_WIN_DAYS = 7;
+
+async function loadCurrentChallenge() {
+  // the database starts this week's challenge if there isn't one yet
+  const r = await supabase.rpc("challenge_current");
+  if (!r.error && r.data) return Array.isArray(r.data) ? r.data[0] || null : r.data;
+  const nowIso = new Date().toISOString();
+  const { data, error } = await supabase.from("challenges").select("id, title, prompt, starts_at, ends_at, winners").lte("starts_at", nowIso).gt("ends_at", nowIso).order("starts_at", { ascending: false }).limit(1);
+  return !error && data?.[0] ? data[0] : null;
+}
+async function loadLastChallengeWinners() {
+  const since = new Date(Date.now() - CHALLENGE_WIN_DAYS * 86400000).toISOString();
+  const { data } = await supabase.from("challenges").select("id, title, winners, ends_at").lte("ends_at", new Date().toISOString()).gte("ends_at", since).order("ends_at", { ascending: false }).limit(1);
+  const c = data?.[0];
+  if (!c || !(c.winners || []).length) return null;
+  const { data: profs } = await supabase.from("profiles").select("id, username, avatar_url").in("id", c.winners);
+  const by = Object.fromEntries((profs || []).map((p) => [p.id, p]));
+  return { ...c, people: c.winners.map((id) => by[id]).filter(Boolean) };
+}
+
+function ChallengeCard({ meId }) {
   const [ch, setCh] = useState(null);
   const [joined, setJoined] = useState(0);
   const [hidden, setHidden] = useState(false);
+  const [last, setLast] = useState(null);
+  const [open, setOpen] = useState(false);
   useEffect(() => {
+    let off = false;
     (async () => {
-      const nowIso = new Date().toISOString();
-      const { data, error } = await supabase.from("challenges").select("id, title, prompt, starts_at, ends_at").lte("starts_at", nowIso).gt("ends_at", nowIso).order("starts_at", { ascending: false }).limit(1);
-      const c = !error && data?.[0];
-      if (!c) return;
+      const c = await loadCurrentChallenge();
+      if (off || !c) return;
       try {
         if (localStorage.getItem(`loop_ch_hide_${c.id}`)) return;
       } catch {}
       setCh(c);
       const { count } = await supabase.from("stories").select("id", { count: "exact", head: true }).contains("stickers", JSON.stringify([{ chain: `challenge-${c.id}` }]));
-      setJoined(count || 0);
+      if (!off) setJoined(count || 0);
+      const l = await loadLastChallengeWinners();
+      if (!off) setLast(l);
     })();
+    return () => {
+      off = true;
+    };
   }, []);
   if (!ch || hidden) return null;
   const days = Math.max(0, Math.ceil((new Date(ch.ends_at).getTime() - Date.now()) / 86400000));
-  const join = () => {
-    window.__loopAddYours = { prompt: ch.prompt, chain: `challenge-${ch.id}`, at: Date.now() };
+  const join = (e) => {
+    e?.stopPropagation?.();
+    setOpen(false);
+    window.__loopAddYours = { prompt: trText(ch.prompt), chain: `challenge-${ch.id}`, at: Date.now() };
     window.dispatchEvent(new Event("loop:new-story"));
   };
+  const iWon = !!meId && !!last && (last.winners || []).includes(meId);
   return (
-    <div className="mx-3 my-2 rounded-2xl p-3.5 relative overflow-hidden" style={{ background: "linear-gradient(135deg, rgba(245,96,64,0.16), rgba(88,81,219,0.16))", border: "1px solid var(--border)" }} data-challenge-card="">
-      <button
-        onClick={() => {
-          setHidden(true);
-          try {
-            localStorage.setItem(`loop_ch_hide_${ch.id}`, "1");
-          } catch {}
-        }}
-        className="absolute top-2 end-2 w-7 h-7 flex items-center justify-center"
-        aria-label="Hide"
+    <div className="mx-3 my-1.5" data-challenge-card="">
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={() => setOpen(true)}
+        className="w-full flex items-center gap-3 rounded-2xl ps-2.5 pe-2 py-2.5 text-start"
+        style={{ background: "linear-gradient(135deg, rgba(245,96,64,0.14), rgba(88,81,219,0.16))", border: "1px solid var(--border)", cursor: "pointer" }}
       >
-        <X size={15} color="var(--text-muted)" />
-      </button>
-      <p className="text-[11px]" style={{ color: "var(--accent-solid)", fontWeight: 800, letterSpacing: 0.3 }}>🏆 WEEKLY CHALLENGE</p>
-      <p className="text-[15px] mt-1 pe-6" style={{ color: "var(--text)", fontWeight: 800 }}>{ch.title}</p>
-      <p className="text-[13px] mt-0.5" style={{ color: "var(--text-secondary)" }}>“{ch.prompt}”</p>
-      <p className="text-[11px] mt-1.5" style={{ color: "var(--text-muted)" }}>
-        {trJoin("{0} · {1} · Winners get the Prime badge", trJoin("{0} joined", formatCount(joined)), days <= 1 ? trText("Ends today") : trJoin("Ends in {0} days", days))}
-      </p>
-      <button onClick={join} className="mt-2.5 rounded-xl px-4 h-9 text-[13px] flex items-center gap-1.5" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 800 }} data-challenge-join="">
-        <span translate="no" style={{ display: "contents" }}>{trJoin("{0} Join with Add Yours", <Camera size={15} color="var(--on-accent)" />)}</span>
-      </button>
+        <span className="shrink-0 rounded-xl flex items-center justify-center" style={{ width: 44, height: 44, background: "linear-gradient(135deg, #F56040, #833AB4)" }}>
+          <Trophy size={22} color="#FFFFFF" strokeWidth={2} />
+        </span>
+        <span className="flex-1 min-w-0">
+          <span className="block text-[11px] truncate" style={{ color: "var(--accent-solid)", fontWeight: 800, letterSpacing: 0.3 }}>{iWon ? trText("🏆 You won last week!") : trText("WEEKLY CHALLENGE")}</span>
+          <span className="block text-[15px] truncate" style={{ color: "var(--text)", fontWeight: 800 }}>{trText(ch.title)}</span>
+          <span className="block text-[12.5px] truncate" style={{ color: "var(--text-muted)" }}>
+            {trJoin("{0} · {1}", trJoin("{0} joined", formatCount(joined)), days <= 1 ? trText("Ends today") : trJoin("Ends in {0} days", days))}
+          </span>
+        </span>
+        <button onClick={join} className="shrink-0 rounded-full px-4 h-9 text-[14px]" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 800 }} data-challenge-join="">
+          Join
+        </button>
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            setHidden(true);
+            try {
+              localStorage.setItem(`loop_ch_hide_${ch.id}`, "1");
+            } catch {}
+          }}
+          className="shrink-0 w-8 h-8 -me-1 flex items-center justify-center"
+          aria-label="Hide"
+          data-challenge-hide=""
+        >
+          <X size={17} color="var(--text-muted)" />
+        </button>
+      </div>
+      {open && (
+        <StorySheetShell title="Weekly challenge" onClose={() => setOpen(false)}>
+          <div className="px-4 pb-6" data-challenge-sheet="">
+            <div className="rounded-2xl p-4" style={{ background: "linear-gradient(135deg, rgba(245,96,64,0.16), rgba(88,81,219,0.18))", border: "1px solid var(--border)" }}>
+              <p className="text-[19px]" style={{ color: "var(--text)", fontWeight: 800 }}>{trText(ch.title)}</p>
+              <p className="text-[15px] mt-1" style={{ color: "var(--text-secondary)" }}>“{trText(ch.prompt)}”</p>
+              <p className="text-[13px] mt-2" style={{ color: "var(--text-muted)" }}>
+                {trJoin("{0} · {1}", trJoin("{0} joined", formatCount(joined)), days <= 1 ? trText("Ends today") : trJoin("Ends in {0} days", days))}
+              </p>
+            </div>
+            <div className="mt-4 flex flex-col gap-3">
+              {[
+                [<Camera size={18} color="var(--text)" />, "Share an Add Yours story with this challenge's sticker."],
+                [<Heart size={18} color="var(--text)" />, "When the week ends, the 3 entries with the most likes win."],
+                [<Trophy size={18} color="var(--text)" />, "Winners get a 🏆 winner mark on their profile for a week."],
+              ].map(([icon, t], i) => (
+                <div key={i} className="flex items-start gap-3">
+                  <span className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center" style={{ background: "var(--bg-sunken)" }}>
+                    {icon}
+                  </span>
+                  <p className="text-[14px] pt-1.5" style={{ color: "var(--text-secondary)", lineHeight: 1.45 }}>{t}</p>
+                </div>
+              ))}
+            </div>
+            {last && last.people.length > 0 && (
+              <div className="mt-5" data-challenge-winners="">
+                <p className="text-[13px] mb-2" style={{ color: "var(--text-muted)", fontWeight: 700 }}>{trJoin("Last week's winners · {0}", trText(last.title))}</p>
+                <div className="flex gap-4">
+                  {last.people.map((p) => (
+                    <div key={p.id} className="flex flex-col items-center gap-1" style={{ width: 70 }}>
+                      <span className="relative">
+                        <Avatar username={p.username} avatarUrl={p.avatar_url} size={54} />
+                        <span className="absolute -bottom-1 -end-1 text-[16px]" aria-hidden="true">🏆</span>
+                      </span>
+                      <span className="text-[12px] truncate w-full text-center" style={{ color: "var(--text)", fontWeight: 600 }}>{p.username}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+            <button onClick={join} className="w-full mt-5 rounded-xl h-12 text-[15px] flex items-center justify-center gap-2" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 800 }}>
+              <span translate="no" style={{ display: "contents" }}>{trJoin("{0} Join with Add Yours", <Camera size={17} color="var(--on-accent)" />)}</span>
+            </button>
+          </div>
+        </StorySheetShell>
+      )}
     </div>
   );
 }
+
+// The 🏆 under a profile's bio for a week after winning a challenge.
+function ChallengeWinnerChip({ userId }) {
+  const [won, setWon] = useState(null);
+  useEffect(() => {
+    if (!userId) return;
+    let off = false;
+    const since = new Date(Date.now() - CHALLENGE_WIN_DAYS * 86400000).toISOString();
+    supabase
+      .from("challenges")
+      .select("id, title, ends_at")
+      .contains("winners", [userId])
+      .gte("ends_at", since)
+      .lte("ends_at", new Date().toISOString())
+      .order("ends_at", { ascending: false })
+      .limit(1)
+      .then(({ data, error }) => !off && !error && setWon(data?.[0] || null));
+    return () => {
+      off = true;
+    };
+  }, [userId]);
+  if (!won) return null;
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full px-3 h-7 mt-2 text-[12.5px]" style={{ background: "linear-gradient(135deg, rgba(245,96,64,0.18), rgba(131,58,180,0.2))", color: "var(--text)", fontWeight: 700 }} data-winner-chip="">
+      <span aria-hidden="true">🏆</span>
+      {trJoin("Won the “{0}” challenge", trText(won.title))}
+    </span>
+  );
+}
+
 
 function ChallengeAdmin({ flash }) {
   const [list, setList] = useState(null);
@@ -19046,11 +20118,11 @@ function ChallengeAdmin({ flash }) {
     if (error) flash(error.message);
   };
   const award = async (c, e) => {
-    if (!window.confirm(trJoin("Give {0} the Prime badge for 1 month?", e.username))) return;
-    const r1 = await supabase.rpc("admin_grant_badge", { p_user: e.user_id, p_tier: "ocean", p_months: 1 });
-    if (r1.error) return flash(r1.error.message);
-    await supabase.rpc("challenge_add_winner", { p_challenge: c.id, p_user: e.user_id });
-    flash(trJoin("{0} got the Prime badge", e.username));
+    if (!window.confirm(trJoin("Make {0} a winner of this challenge?", e.username))) return;
+    const { error } = await supabase.rpc("challenge_add_winner", { p_challenge: c.id, p_user: e.user_id });
+    if (error) return flash(error.message);
+    flash(trJoin("{0} is a winner", e.username));
+    setEntriesFor((x) => (x ? { ...x, winners: [...new Set([...(x.winners || []), e.user_id])] } : x));
     load();
   };
   const endNow = async (c) => {
@@ -19081,7 +20153,7 @@ function ChallengeAdmin({ flash }) {
                   </div>
                   <p className="text-[11px] px-1.5 pt-1 truncate" style={{ color: "var(--text)", fontWeight: 700 }}>{e.username}</p>
                   <button onClick={() => award(entriesFor, e)} disabled={won} className="w-full text-[11px] py-1.5" style={{ color: won ? "var(--text-muted)" : "var(--accent-solid)", fontWeight: 800 }}>
-                    {won ? "Winner ✓" : "Give Prime"}
+                    {won ? "Winner ✓" : "Make winner"}
                   </button>
                 </div>
               );
@@ -19093,6 +20165,9 @@ function ChallengeAdmin({ flash }) {
   return (
     <div>
       {note && <p className="text-xs mb-3" style={{ color: "var(--heart)" }}>{note}</p>}
+      <p className="text-[12px] mb-3 rounded-xl px-3 py-2" style={{ color: "var(--text-secondary)", background: "var(--bg-sunken)", lineHeight: 1.45 }} data-auto-note="">
+        A new challenge starts by itself every Monday. When it ends, the 3 most-liked entries win a 🏆 mark on their profile for a week. You only need this page to start a special one.
+      </p>
       <div className="rounded-2xl p-3 mb-4" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
         <p className="text-[13px] mb-2" style={{ color: "var(--text)", fontWeight: 800 }}>New weekly challenge</p>
         <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Title, e.g. Rainy day" className="w-full rounded-xl px-3 h-10 text-sm outline-none mb-2" style={box} />
@@ -19236,8 +20311,12 @@ function InviteFriendsScreen({ onBack, Header }) {
 }
 
 // ---- Loop Rewind: your year on Loop ----
+// January still belongs to last year's Rewind; from February on it's this year's.
+function rewindYear(d = new Date()) {
+  return d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear();
+}
 function LoopRewindScreen({ onBack }) {
-  const year = new Date().getFullYear();
+  const year = rewindYear();
   const [data, setData] = useState(null);
   const [i, setI] = useState(0);
   useEffect(() => {
@@ -19247,9 +20326,10 @@ function LoopRewindScreen({ onBack }) {
       } = await supabase.auth.getUser();
       if (!user) return;
       const from = new Date(year, 0, 1).toISOString();
+      const to = new Date(year + 1, 0, 1).toISOString();
       const [{ data: posts }, { data: fol }] = await Promise.all([
-        supabase.from("posts").select("id, media_type, media_url, cover_url, caption, created_at").eq("user_id", user.id).gte("created_at", from).limit(2000),
-        supabase.from("follows").select("follower_id").eq("following_id", user.id).gte("created_at", from).limit(10000),
+        supabase.from("posts").select("id, media_type, media_url, cover_url, caption, created_at").eq("user_id", user.id).gte("created_at", from).lt("created_at", to).limit(2000),
+        supabase.from("follows").select("follower_id").eq("following_id", user.id).gte("created_at", from).lt("created_at", to).limit(10000),
       ]);
       const list = posts || [];
       const ids = list.map((p) => p.id);
@@ -20175,6 +21255,13 @@ const FX_TOOLS = [
   { key: "vignette", name: "Vignette", min: 0, max: 100 },
   { key: "sharpen", name: "Sharpen", min: 0, max: 100 },
   { key: "grain", name: "Grain", min: 0, max: 100 },
+  { key: "tilt", name: "Tilt shift", min: 0, max: 2 },
+];
+// Tilt shift: off, round (a sharp circle in the middle) or a sharp band.
+const FX_TILT_MODES = [
+  [0, "Off"],
+  [1, "Radial"],
+  [2, "Linear"],
 ];
 // Loop's own looks, named after places and things from home.
 const FX_FILTERS = [
@@ -20197,9 +21284,9 @@ const FX_FILTERS = [
 const FX_EMPTY = { filter: "normal", strength: 100, adj: {}, crop: { k: 0, angle: 0, z: 1, tx: 0, ty: 0 } };
 function fxIsDefault(ed) {
   if (!ed) return true;
-  const adjOn = Object.values(ed.adj || {}).some((v) => Math.abs(Number(v) || 0) > 0.01);
+  const adjOn = Object.entries(ed.adj || {}).some(([k, v]) => k !== "tiltAmt" && Math.abs(Number(v) || 0) > 0.01);
   const c = ed.crop || {};
-  const cropOn = (c.k || 0) % 4 !== 0 || Math.abs(c.angle || 0) > 0.01 || Math.abs((c.z || 1) - 1) > 0.001 || Math.abs(c.tx || 0) > 0.0005 || Math.abs(c.ty || 0) > 0.0005;
+  const cropOn = !!c.flip || (c.k || 0) % 4 !== 0 || Math.abs(c.angle || 0) > 0.01 || Math.abs((c.z || 1) - 1) > 0.001 || Math.abs(c.tx || 0) > 0.0005 || Math.abs(c.ty || 0) > 0.0005;
   return !adjOn && !cropOn && (ed.filter || "normal") === "normal";
 }
 // The numbers the drawing uses: the filter (at its strength) plus your own sliders.
@@ -20223,6 +21310,8 @@ function fxParams(ed, { skipLook = false } = {}) {
     vignette: Math.max(0, val("vignette") / 100),
     sharpen: Math.max(0, val("sharpen") / 100),
     grain: Math.max(0, val("grain") / 100),
+    tilt: skipLook ? 0 : Math.max(0, Math.min(2, Math.round(Number(adj.tilt) || 0))),
+    tiltAmt: Math.max(0, Math.min(100, Number(adj.tiltAmt ?? 60))) / 100,
     mono: k * (f.p.mono || 0),
     sepia: k * (f.p.sepia || 0),
     lift: mixv(f.p.lift, [0, 0, 0]),
@@ -20245,10 +21334,11 @@ function fxCropGeom(srcW, srcH, aspect, crop) {
   const hb = aspect * s + c;
   const base = Math.max(wb / ar, hb);
   const scale = base * Math.max(1, crop?.z || 1);
-  return { k, ar, th, scale, rw, rh };
+  return { k, ar, th, scale, rw, rh, flip: !!crop?.flip };
 }
 // Output point (u, v in 0–1) → photo point (0–1 of the original file).
 function fxMapPoint(g, aspect, tx, ty, u, v) {
+  if (g.flip) u = 1 - u;
   const fx = (u - 0.5) * aspect - tx;
   const fy = v - 0.5 - ty;
   const cs = Math.cos(-g.th);
@@ -20319,11 +21409,26 @@ varying vec2 v_out;
 uniform sampler2D u_img;
 uniform vec2 u_px;
 uniform vec2 u_size;
-uniform float u_bright, u_contrast, u_sat, u_warm, u_fade, u_high, u_shadow, u_vig, u_sharp, u_grain, u_mono, u_sepia, u_tint, u_struct;
+uniform float u_bright, u_contrast, u_sat, u_warm, u_fade, u_high, u_shadow, u_vig, u_sharp, u_grain, u_mono, u_sepia, u_tint, u_struct, u_tilt, u_tiltAmt;
 uniform vec3 u_lift, u_gain;
 float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
 void main() {
   vec3 c = texture2D(u_img, v_uv).rgb;
+  if (u_tilt > 0.5 && u_tiltAmt > 0.001) {
+    vec2 d2 = (v_out - 0.5) * u_size / max(u_size.x, u_size.y);
+    float m = u_tilt < 1.5 ? smoothstep(0.22, 0.62, length(d2) * 2.0) : smoothstep(0.10, 0.34, abs(v_out.y - 0.5));
+    float r = m * u_tiltAmt * 16.0;
+    if (r > 0.4) {
+      vec3 acc = c;
+      for (int i = 0; i < 16; i++) {
+        float fi = float(i);
+        float ang = fi * 2.39996;
+        float rad = sqrt((fi + 0.5) / 16.0) * r;
+        acc += texture2D(u_img, v_uv + vec2(cos(ang), sin(ang)) * rad * u_px).rgb;
+      }
+      c = acc / 17.0;
+    }
+  }
   if (u_sharp > 0.001) {
     vec3 n = texture2D(u_img, v_uv + vec2(u_px.x, 0.0)).rgb + texture2D(u_img, v_uv - vec2(u_px.x, 0.0)).rgb
            + texture2D(u_img, v_uv + vec2(0.0, u_px.y)).rgb + texture2D(u_img, v_uv - vec2(0.0, u_px.y)).rgb;
@@ -20402,7 +21507,7 @@ function createFxRenderer(canvas) {
   gl.enableVertexAttribArray(aPos);
   gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
   const U = {};
-  ["u_map", "u_img", "u_px", "u_size", "u_bright", "u_contrast", "u_sat", "u_warm", "u_fade", "u_high", "u_shadow", "u_vig", "u_sharp", "u_grain", "u_mono", "u_sepia", "u_tint", "u_struct", "u_lift", "u_gain"].forEach(
+  ["u_map", "u_img", "u_px", "u_size", "u_bright", "u_contrast", "u_sat", "u_warm", "u_fade", "u_high", "u_shadow", "u_vig", "u_sharp", "u_grain", "u_mono", "u_sepia", "u_tint", "u_struct", "u_lift", "u_gain", "u_tilt", "u_tiltAmt"].forEach(
     (n) => (U[n] = gl.getUniformLocation(prog, n))
   );
   const tex = gl.createTexture();
@@ -20450,6 +21555,8 @@ function createFxRenderer(canvas) {
       gl.uniform1f(U.u_sepia, p.sepia);
       gl.uniform1f(U.u_tint, p.tint);
       gl.uniform1f(U.u_struct, p.structure);
+      gl.uniform1f(U.u_tilt, p.tilt);
+      gl.uniform1f(U.u_tiltAmt, p.tiltAmt);
       gl.uniform3f(U.u_lift, p.lift[0], p.lift[1], p.lift[2]);
       gl.uniform3f(U.u_gain, p.gain[0], p.gain[1], p.gain[2]);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -20522,6 +21629,39 @@ function createFx2dRenderer(canvas) {
         ctx.globalCompositeOperation = "lighten";
         ctx.fillStyle = `rgba(40,40,40,${Math.min(0.6, p.fade * 0.5)})`;
         ctx.fillRect(0, 0, w, h);
+      }
+      if (p.tilt > 0 && p.tiltAmt > 0.01 && opts.tiltSrc !== false) {
+        try {
+          const blurC = document.createElement("canvas");
+          blurC.width = w;
+          blurC.height = h;
+          const bx2 = blurC.getContext("2d");
+          bx2.filter = `blur(${Math.round(2 + p.tiltAmt * 8)}px)`;
+          bx2.drawImage(canvas, 0, 0);
+          const mask = document.createElement("canvas");
+          mask.width = w;
+          mask.height = h;
+          const mx = mask.getContext("2d");
+          const gm =
+            p.tilt === 1
+              ? mx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.18, w / 2, h / 2, Math.max(w, h) * 0.55)
+              : mx.createLinearGradient(0, 0, 0, h);
+          if (p.tilt === 1) {
+            gm.addColorStop(0, "rgba(0,0,0,0)");
+            gm.addColorStop(1, "rgba(0,0,0,1)");
+          } else {
+            gm.addColorStop(0, "rgba(0,0,0,1)");
+            gm.addColorStop(0.36, "rgba(0,0,0,0)");
+            gm.addColorStop(0.64, "rgba(0,0,0,0)");
+            gm.addColorStop(1, "rgba(0,0,0,1)");
+          }
+          mx.fillStyle = gm;
+          mx.fillRect(0, 0, w, h);
+          mx.globalCompositeOperation = "source-in";
+          mx.drawImage(blurC, 0, 0);
+          ctx.globalCompositeOperation = "source-over";
+          ctx.drawImage(mask, 0, 0);
+        } catch {}
       }
       if (p.vignette > 0.01) {
         ctx.globalCompositeOperation = "multiply";
@@ -20627,6 +21767,41 @@ async function fxExport(file, ed, aspectValue, { side, quality } = {}) {
   return f;
 }
 
+// Auto: reads the photo's light and colour and sets a few sliders for it.
+function fxAutoAdjust(src) {
+  const c = document.createElement("canvas");
+  c.width = 48;
+  c.height = 48;
+  const x = c.getContext("2d", { willReadFrequently: true });
+  x.drawImage(src, 0, 0, 48, 48);
+  const d = x.getImageData(0, 0, 48, 48).data;
+  const lums = [];
+  let sr = 0, sg = 0, sb = 0, chroma = 0;
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255;
+    lums.push(0.299 * r + 0.587 * g + 0.114 * b);
+    sr += r;
+    sg += g;
+    sb += b;
+    chroma += Math.max(r, g, b) - Math.min(r, g, b);
+  }
+  const n = lums.length;
+  lums.sort((a, b) => a - b);
+  const mean = lums.reduce((a, v) => a + v, 0) / n;
+  const p5 = lums[Math.floor(n * 0.05)];
+  const p95 = lums[Math.floor(n * 0.95)];
+  const cl = (v, lo, hi) => Math.round(Math.max(lo, Math.min(hi, v)));
+  return {
+    brightness: cl((0.5 - mean) * 110, -35, 35),
+    contrast: cl((0.82 - (p95 - p5)) * 55, -8, 30),
+    shadows: p5 < 0.06 ? cl((0.06 - p5) * 350, 0, 28) : 0,
+    highlights: p95 > 0.94 ? -cl((p95 - 0.94) * 350, 0, 25) : 0,
+    saturation: cl((0.2 - chroma / n) * 120, -8, 22),
+    warmth: cl(((sb - sr) / n) * 90, -14, 14),
+  };
+}
+const FX_AUTO_KEYS = ["brightness", "contrast", "shadows", "highlights", "saturation", "warmth"];
+
 // ---- Edit photos before posting: Filter, Edit, Crop (like Instagram) ----
 const FX_TOOL_ICONS = {
   lux: Sparkles,
@@ -20642,6 +21817,7 @@ const FX_TOOL_ICONS = {
   vignette: Aperture,
   sharpen: Focus,
   grain: CircleDot,
+  tilt: CircleDashed,
 };
 const fxClone = (ed) => JSON.parse(JSON.stringify(ed || FX_EMPTY));
 let fxThumbCache = new Map(); // "fileKey|k" -> [dataUrl per filter]
@@ -20698,6 +21874,11 @@ function PhotoEditor({ items, startIndex = 0, aspect, onAspect, onClose, onDone 
   const [comparing, setComparing] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [boxSize, setBoxSize] = useState({ w: 0, h: 0 });
+  // swiping across the photo changes the filter
+  const [swipeDx, setSwipeDx] = useState(0);
+  const [filterFlash, setFilterFlash] = useState("");
+  const flashTimer = React.useRef(null);
+  const stripRef = React.useRef(null);
   const canvasRef = React.useRef(null);
   const rendererRef = React.useRef(null);
   const sourcesRef = React.useRef(new Map());
@@ -20841,9 +22022,11 @@ function PhotoEditor({ items, startIndex = 0, aspect, onAspect, onClose, onDone 
     } catch {}
     ptrs.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (tab !== "crop") {
-      // hold to see the photo before edits
+      // hold to see the photo before edits; on Filter, a sideways swipe
+      // moves to the next or previous filter
       clearTimeout(holdTimer.current);
       holdTimer.current = setTimeout(() => setComparing(true), 260);
+      gesture.current = tab === "filter" ? { swipe: true, x0: e.clientX, y0: e.clientY, moved: false } : null;
       return;
     }
     setDragging(true);
@@ -20857,6 +22040,17 @@ function PhotoEditor({ items, startIndex = 0, aspect, onAspect, onClose, onDone 
   const onMove = (e) => {
     if (!ptrs.current.has(e.pointerId)) return;
     ptrs.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (gesture.current?.swipe) {
+      const dx = e.clientX - gesture.current.x0;
+      const dy = e.clientY - gesture.current.y0;
+      if (!gesture.current.moved && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+        gesture.current.moved = true;
+        clearTimeout(holdTimer.current);
+        setComparing(false);
+      }
+      if (gesture.current.moved) setSwipeDx(dx);
+      return;
+    }
     if (tab !== "crop" || !gesture.current) return;
     const list = [...ptrs.current.values()];
     const g = gesture.current;
@@ -20865,19 +22059,42 @@ function PhotoEditor({ items, startIndex = 0, aspect, onAspect, onClose, onDone 
     if (list.length > 1 && g.start.length > 1) {
       const d = Math.hypot(list[0].x - list[1].x, list[0].y - list[1].y);
       const z = Math.max(1, Math.min(5, (g.crop.z || 1) * (d / (g.dist || d))));
-      const cx = (list[0].x + list[1].x) / 2 - (g.start[0].x + g.start[1].x) / 2;
+      const cx = ((list[0].x + list[1].x) / 2 - (g.start[0].x + g.start[1].x) / 2) * (g.crop.flip ? -1 : 1);
       const cy = (list[0].y + list[1].y) / 2 - (g.start[0].y + g.start[1].y) / 2;
       setEd((x) => ({ ...x, crop: fxClampPan(sw, sh, aspectValue, { ...g.crop, z, tx: (g.crop.tx || 0) + cx / unit, ty: (g.crop.ty || 0) + cy / unit }) }));
     } else if (list.length === 1) {
-      const dx = (list[0].x - g.start[0].x) / unit;
+      const dx = ((list[0].x - g.start[0].x) / unit) * (g.crop.flip ? -1 : 1);
       const dy = (list[0].y - g.start[0].y) / unit;
       setEd((x) => ({ ...x, crop: fxClampPan(sw, sh, aspectValue, { ...g.crop, tx: (g.crop.tx || 0) + dx, ty: (g.crop.ty || 0) + dy }) }));
     }
+  };
+  const showFilterName = (name) => {
+    setFilterFlash(name);
+    clearTimeout(flashTimer.current);
+    flashTimer.current = setTimeout(() => setFilterFlash(""), 900);
+  };
+  const stepFilter = (dir) => {
+    const i = Math.max(0, FX_FILTERS.findIndex((f) => f.key === (ed.filter || "normal")));
+    const j = Math.max(0, Math.min(FX_FILTERS.length - 1, i + dir));
+    if (j === i) return;
+    const f = FX_FILTERS[j];
+    setEd((x) => ({ ...x, filter: f.key, strength: 100 }));
+    showFilterName(trText(f.name));
+    requestAnimationFrame(() => stripRef.current?.querySelector(`[data-filter-key="${f.key}"]`)?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }));
   };
   const onUp = (e) => {
     ptrs.current.delete(e.pointerId);
     clearTimeout(holdTimer.current);
     if (comparing) setComparing(false);
+    if (gesture.current?.swipe) {
+      const dx = e.clientX - gesture.current.x0;
+      const moved = gesture.current.moved;
+      gesture.current = null;
+      setSwipeDx(0);
+      const rtl = document.documentElement.dir === "rtl";
+      if (moved && Math.abs(dx) > 44) stepFilter((dx < 0) !== rtl ? 1 : -1);
+      return;
+    }
     if (ptrs.current.size === 0) {
       gesture.current = null;
       setDragging(false);
@@ -20958,7 +22175,12 @@ function PhotoEditor({ items, startIndex = 0, aspect, onAspect, onClose, onDone 
             onPointerCancel={onUp}
             onContextMenu={(e) => e.preventDefault()}
           >
-            <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" style={{ opacity: ready ? 1 : 0, transition: "opacity .15s" }} />
+            <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" style={{ opacity: ready ? 1 : 0, transition: swipeDx ? "opacity .15s" : "opacity .15s, transform .18s", transform: swipeDx ? `translateX(${Math.max(-60, Math.min(60, swipeDx * 0.25))}px)` : "none" }} />
+            {filterFlash && (
+              <span className="absolute inset-0 flex items-center justify-center pointer-events-none" data-filter-flash="">
+                <span className="text-[30px]" style={{ fontWeight: 800, textShadow: "0 2px 14px rgba(0,0,0,0.55)", animation: "loopPop 0.2s ease-out" }}>{filterFlash}</span>
+              </span>
+            )}
             {!ready && !error && (
               <div className="absolute inset-0 flex items-center justify-center">
                 <LoopSpinner size={44} color="rgba(255,255,255,0.6)" />
@@ -21031,6 +22253,22 @@ function PhotoEditor({ items, startIndex = 0, aspect, onAspect, onClose, onDone 
               ))}
             </div>
           </div>
+        ) : tool && tool.key === "tilt" ? (
+          <div className="px-5 pt-3" data-tilt-panel="">
+            <div className="flex justify-center gap-2 mb-2">
+              {FX_TILT_MODES.map(([m, label]) => {
+                const on = Math.round(Number(ed.adj?.tilt) || 0) === m;
+                return (
+                  <button key={m} onClick={() => setEd((x) => ({ ...x, adj: { ...x.adj, tilt: m } }))} className="rounded-full px-4 h-9 text-[13px]" style={{ background: on ? "#FFFFFF" : "rgba(255,255,255,0.12)", color: on ? "#000" : "#FFF", fontWeight: 700 }} data-tilt-mode={m}>
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+            {Math.round(Number(ed.adj?.tilt) || 0) > 0 && (
+              <FxSlider value={Number(ed.adj?.tiltAmt ?? 60)} min={0} max={100} onChange={(v) => setEd((x) => ({ ...x, adj: { ...x.adj, tiltAmt: v } }))} />
+            )}
+          </div>
         ) : tool ? (
           <div className="px-5 pt-4">
             <p className="text-center text-[22px] mb-1 tabular-nums" style={{ fontWeight: 300 }}>
@@ -21047,15 +22285,16 @@ function PhotoEditor({ items, startIndex = 0, aspect, onAspect, onClose, onDone 
           </div>
         ) : tab === "filter" ? (
           <div className="pt-2">
-            <p className="text-center text-[11.5px] mb-2" data-tap-again="" style={{ color: "rgba(255,255,255,0.62)", fontWeight: 600, visibility: ed.filter && ed.filter !== "normal" ? "visible" : "hidden" }}>
-              Tap again to adjust
+            <p className="text-center text-[11.5px] mb-2" data-tap-again="" style={{ color: "rgba(255,255,255,0.62)", fontWeight: 600 }}>
+              {ed.filter && ed.filter !== "normal" ? "Tap again to adjust" : "Swipe the photo to try filters"}
             </p>
-            <div className="flex gap-2.5 px-3 overflow-x-auto pb-1" data-filter-strip="" style={{ scrollbarWidth: "none", touchAction: "pan-x", overscrollBehaviorX: "contain" }}>
+            <div ref={stripRef} className="flex gap-2.5 px-3 overflow-x-auto pb-1" data-filter-strip="" style={{ scrollbarWidth: "none", touchAction: "pan-x", overscrollBehaviorX: "contain" }}>
               {FX_FILTERS.map((f, i) => {
                 const on = ed.filter === f.key;
                 return (
                   <button
                     key={f.key}
+                    data-filter-key={f.key}
                     onClick={() => {
                       if (on && f.key !== "normal") setStrengthOpen(ed.strength ?? 100);
                       else setEd((x) => ({ ...x, filter: f.key, strength: 100 }));
@@ -21083,12 +22322,38 @@ function PhotoEditor({ items, startIndex = 0, aspect, onAspect, onClose, onDone 
             )}
           </div>
         ) : tab === "edit" ? (
-          <div className="flex gap-1 px-2 pt-3 overflow-x-auto" data-tool-strip="" style={{ scrollbarWidth: "none", touchAction: "pan-x", overscrollBehaviorX: "contain" }}>
+          <div>
+          <div className="flex items-center justify-between px-4 pt-1">
+            <button
+              onClick={() => {
+                if (ed.auto) {
+                  setEd((x) => ({ ...x, auto: false, adj: Object.fromEntries(Object.entries(x.adj || {}).filter(([k]) => !FX_AUTO_KEYS.includes(k))) }));
+                  return;
+                }
+                const s0 = sourcesRef.current.get(idx);
+                if (!s0) return;
+                const a = fxAutoAdjust(s0);
+                setEd((x) => ({ ...x, auto: true, adj: { ...x.adj, ...a } }));
+              }}
+              className="flex items-center gap-1.5 rounded-full px-3.5 h-9 text-[13px]"
+              style={{ background: ed.auto ? "#FFFFFF" : "rgba(255,255,255,0.12)", color: ed.auto ? "#000" : "#FFF", fontWeight: 700 }}
+              data-auto-btn=""
+            >
+              <WandSparkles size={16} color={ed.auto ? "#000" : "#FFF"} />
+              <span>Auto</span>
+            </button>
+            {Object.entries(ed.adj || {}).some(([k, v]) => k !== "tiltAmt" && Math.abs(Number(v) || 0) > 0.01) && (
+              <button onClick={() => setEd((x) => ({ ...x, auto: false, adj: {} }))} className="rounded-full px-3.5 h-9 text-[13px]" style={{ background: "rgba(255,255,255,0.12)", fontWeight: 700 }} data-reset-edits="">
+                Reset
+              </button>
+            )}
+          </div>
+          <div className="flex gap-1 px-2 pt-2 overflow-x-auto" data-tool-strip="" style={{ scrollbarWidth: "none", touchAction: "pan-x", overscrollBehaviorX: "contain" }}>
             {FX_TOOLS.map((t) => {
               const Icon = FX_TOOL_ICONS[t.key] || SlidersHorizontal;
               const v = Number(ed.adj?.[t.key]) || 0;
               return (
-                <button key={t.key} onClick={() => setTool({ key: t.key, before: v })} className="flex flex-col items-center gap-1.5 shrink-0" style={{ width: 74 }}>
+                <button key={t.key} onClick={() => setTool({ key: t.key, before: v, beforeAmt: ed.adj?.tiltAmt })} className="flex flex-col items-center gap-1.5 shrink-0" style={{ width: 74 }} data-tool={t.key}>
                   <span className="text-[11px]" style={pill(v !== 0)}>{t.name}</span>
                   <span className="rounded-full flex items-center justify-center" style={{ width: 54, height: 54, border: `1.5px solid ${v !== 0 ? "#FFFFFF" : "rgba(255,255,255,0.35)"}` }}>
                     <Icon size={22} color="#FFFFFF" strokeWidth={1.8} />
@@ -21097,6 +22362,7 @@ function PhotoEditor({ items, startIndex = 0, aspect, onAspect, onClose, onDone 
                 </button>
               );
             })}
+          </div>
           </div>
         ) : (
           <div className="px-4 pt-2">
@@ -21115,6 +22381,15 @@ function PhotoEditor({ items, startIndex = 0, aspect, onAspect, onClose, onDone 
                 ))}
               </div>
               <div className="flex gap-1">
+                <button
+                  onClick={() => setEd((x) => ({ ...x, crop: { ...x.crop, flip: !x.crop.flip, tx: -(x.crop.tx || 0) } }))}
+                  aria-label="Flip"
+                  className="w-9 h-9 rounded-full flex items-center justify-center"
+                  style={{ background: ed.crop?.flip ? "#FFFFFF" : "rgba(255,255,255,0.12)" }}
+                  data-flip=""
+                >
+                  <FlipHorizontal2 size={17} color={ed.crop?.flip ? "#000" : "#FFFFFF"} />
+                </button>
                 <button
                   onClick={() => setEd((x) => ({ ...x, crop: { ...x.crop, k: ((x.crop.k || 0) + 1) % 4, tx: 0, ty: 0 } }))}
                   aria-label="Turn"
@@ -21152,7 +22427,7 @@ function PhotoEditor({ items, startIndex = 0, aspect, onAspect, onClose, onDone 
           <button
             onClick={() => {
               if (tool) {
-                setEd((x) => ({ ...x, adj: { ...x.adj, [tool.key]: tool.before } }));
+                setEd((x) => ({ ...x, adj: { ...x.adj, [tool.key]: tool.before, ...(tool.key === "tilt" ? { tiltAmt: tool.beforeAmt } : {}) } }));
                 setTool(null);
               } else {
                 setEd((x) => ({ ...x, strength: strengthOpen }));
@@ -24269,7 +25544,7 @@ function NotificationsSettings({ userId, onBack }) {
   return (
     <div className="flex-1 overflow-y-auto pb-8" style={{ background: "var(--bg)" }}>
       <div className="flex items-center gap-3 px-4 pt-4 pb-3" style={{ borderBottom: "1px solid var(--border-subtle)" }}>
-        <button onClick={onBack} className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90">
+        <button onClick={onBack} aria-label="Back" className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90">
           <ChevronLeft size={24} color="var(--text)" />
         </button>
         <h1 className="text-lg" style={{ fontFamily: "'Sora', sans-serif", fontWeight: 700, color: "var(--text)" }}>Notifications</h1>
@@ -24337,6 +25612,359 @@ function NotificationsSettings({ userId, onBack }) {
             })}
           </div>
         </div>
+      )}
+    </div>
+  );
+}
+
+// Scroll positions of long menus, kept while you go in and out of their options.
+const KEPT_SCROLL = new Map();
+function keptScroll(name) {
+  return {
+    ref: (el) => {
+      if (el && !el.__loopKept) {
+        el.__loopKept = true;
+        const y = KEPT_SCROLL.get(name) || 0;
+        if (y) {
+          el.scrollTop = y;
+          requestAnimationFrame(() => (el.scrollTop = y));
+        }
+      }
+    },
+    onScroll: (e) => KEPT_SCROLL.set(name, e.currentTarget.scrollTop),
+  };
+}
+// The scrolling list gets a key of its own: a page drawn in the same spot
+// (like About) would otherwise reuse it, and the place would be lost.
+
+// ---- Loop's own colour picker (instead of the phone's plain dialog) ----
+// A big colour square, a rainbow slider, a hex box, Loop's colour palette
+// and your recent colours, all in one sheet.
+const PICKER_PALETTE = [
+  "#FDDB92", "#EFBF04", "#F5A623", "#FF7A45", "#FF4D4F", "#E11D48", "#DB2777", "#C026D3",
+  "#9333EA", "#6D28D9", "#4F46E5", "#2563EB", "#0095F6", "#06B6D4", "#0D9488", "#059669",
+  "#22C55E", "#84CC16", "#A3A3A3", "#64748B", "#334155", "#B76E79", "#D4AF37", "#E8D5B7",
+];
+const RECENT_COLORS_KEY = "loop_recent_colors";
+const cleanHex = (v) => {
+  let s = String(v || "").trim().replace(/^#/, "");
+  if (/^[0-9a-f]{3}$/i.test(s)) s = s.split("").map((c) => c + c).join("");
+  return /^[0-9a-f]{6}$/i.test(s) ? `#${s.toUpperCase()}` : null;
+};
+function hexToHsv(hex) {
+  const h = cleanHex(hex) || "#000000";
+  const r = parseInt(h.slice(1, 3), 16) / 255;
+  const g = parseInt(h.slice(3, 5), 16) / 255;
+  const b = parseInt(h.slice(5, 7), 16) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const d = max - min;
+  let hue = 0;
+  if (d) {
+    if (max === r) hue = ((g - b) / d) % 6;
+    else if (max === g) hue = (b - r) / d + 2;
+    else hue = (r - g) / d + 4;
+    hue *= 60;
+    if (hue < 0) hue += 360;
+  }
+  return { h: hue, s: max ? d / max : 0, v: max };
+}
+function hsvToHex({ h, s, v }) {
+  const c = v * s;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = v - c;
+  const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  const to = (n) => Math.round((n + m) * 255).toString(16).padStart(2, "0");
+  return `#${to(r)}${to(g)}${to(b)}`.toUpperCase();
+}
+// Dark or white text, whichever reads better on these colours.
+function lumOf(hex) {
+  const h = cleanHex(hex) || "#000000";
+  const ch = (i) => {
+    const c = parseInt(h.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * ch(1) + 0.7152 * ch(3) + 0.0722 * ch(5);
+}
+function textOn(...colors) {
+  const l = colors.reduce((a, c) => a + lumOf(c), 0) / colors.length;
+  return l > 0.36 ? "#1A1408" : "#FFFFFF";
+}
+function readRecentColors() {
+  try {
+    const a = JSON.parse(localStorage.getItem(RECENT_COLORS_KEY) || "[]");
+    return Array.isArray(a) ? a.filter((x) => cleanHex(x)).slice(0, 8) : [];
+  } catch {
+    return [];
+  }
+}
+function rememberColor(hex) {
+  try {
+    const list = [hex, ...readRecentColors().filter((x) => x !== hex)].slice(0, 8);
+    localStorage.setItem(RECENT_COLORS_KEY, JSON.stringify(list));
+  } catch {}
+}
+
+// drag inside an element: calls back with x and y between 0 and 1
+function useDrag2D(onMove) {
+  const ref = React.useRef(null);
+  const at = (e) => {
+    const r = ref.current.getBoundingClientRect();
+    onMove(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)));
+  };
+  return {
+    ref,
+    onPointerDown: (e) => {
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {}
+      at(e);
+    },
+    onPointerMove: (e) => {
+      if (e.buttons || e.pointerType === "touch") at(e);
+    },
+  };
+}
+
+function ColorPickerSheet({ title = "Pick a colour", value, onDone, onClose }) {
+  const start = cleanHex(value) || "#EFBF04";
+  const [hsv, setHsv] = useState(() => hexToHsv(start));
+  const [hexText, setHexText] = useState(start);
+  const hex = hsvToHex(hsv);
+  const recent = React.useMemo(readRecentColors, []);
+  useEffect(() => setHexText(hex), [hex]);
+  const sv = useDrag2D((x, y) => setHsv((c) => ({ ...c, s: x, v: 1 - y })));
+  const hue = useDrag2D((x) => setHsv((c) => ({ ...c, h: Math.min(359.9, x * 360) })));
+  const pick = (h) => {
+    const c = cleanHex(h);
+    if (c) setHsv(hexToHsv(c));
+  };
+  const done = () => {
+    rememberColor(hex);
+    onDone(hex);
+  };
+  const pure = hsvToHex({ h: hsv.h, s: 1, v: 1 });
+  const swatch = (c, i) => (
+    <button
+      key={`${c}${i}`}
+      onClick={() => pick(c)}
+      aria-label={c}
+      className="rounded-full transition-transform active:scale-90"
+      style={{ width: 34, height: 34, background: c, boxShadow: c === hex ? `0 0 0 2px var(--surface-raised), 0 0 0 4px ${c}` : "inset 0 0 0 1px rgba(255,255,255,0.12)" }}
+      data-color-swatch={c}
+    />
+  );
+  return (
+    <>
+      <div className="fixed inset-0 z-[130]" style={{ background: "rgba(0,0,0,0.5)", animation: "loopFade 0.15s ease-out" }} onClick={onClose} />
+      <div
+        className="fixed inset-x-0 bottom-0 z-[131] rounded-t-[28px] px-5 pt-2.5"
+        style={{ background: "var(--surface-raised)", borderTop: "1px solid var(--border)", animation: "loopSheetUp 0.22s ease-out", paddingBottom: "calc(18px + env(safe-area-inset-bottom, 0px))", maxWidth: 520, margin: "0 auto" }}
+        data-color-picker=""
+        data-no-swipe=""
+      >
+        <div className="flex justify-center pb-2">
+          <span className="rounded-full" style={{ width: 40, height: 4, background: "var(--toggle-off)" }} />
+        </div>
+        <div className="flex items-center gap-3 mb-3.5">
+          <span className="text-[17px] flex-1" style={{ color: "var(--text)", fontWeight: 800 }}>{title}</span>
+          <span className="flex items-center rounded-full overflow-hidden" style={{ border: "1px solid var(--border)" }} aria-hidden="true">
+            <span style={{ width: 30, height: 26, background: start }} />
+            <span style={{ width: 30, height: 26, background: hex }} />
+          </span>
+        </div>
+        {/* saturation × brightness */}
+        <div
+          {...sv}
+          className="relative w-full rounded-[18px]"
+          style={{ height: 190, touchAction: "none", cursor: "crosshair", background: `linear-gradient(to top, #000, rgba(0,0,0,0)), linear-gradient(to right, #fff, ${pure})`, boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.08)" }}
+          data-color-square=""
+        >
+          <span
+            className="absolute rounded-full pointer-events-none"
+            style={{ width: 28, height: 28, left: `calc(${hsv.s * 100}% - 14px)`, top: `calc(${(1 - hsv.v) * 100}% - 14px)`, background: hex, border: "3px solid #FFFFFF", boxShadow: "0 2px 10px rgba(0,0,0,0.45)" }}
+          />
+        </div>
+        {/* hue */}
+        <div
+          {...hue}
+          className="relative w-full rounded-full mt-4"
+          style={{ height: 22, touchAction: "none", cursor: "pointer", background: "linear-gradient(to right, #f00, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00)" }}
+          data-color-hue=""
+        >
+          <span
+            className="absolute rounded-full pointer-events-none"
+            style={{ width: 30, height: 30, top: -4, left: `calc(${(hsv.h / 360) * 100}% - 15px)`, background: pure, border: "3px solid #FFFFFF", boxShadow: "0 2px 10px rgba(0,0,0,0.45)" }}
+          />
+        </div>
+        {/* hex */}
+        <div className="flex items-center gap-2.5 mt-4">
+          <span className="rounded-xl shrink-0" style={{ width: 44, height: 44, background: hex, boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.15)" }} />
+          <label className="flex-1 flex items-center rounded-xl px-3.5 h-11" style={{ background: "var(--bg-sunken)", border: "1px solid var(--border)" }}>
+            <span className="text-[15px] me-1" style={{ color: "var(--text-muted)", fontWeight: 700 }}>#</span>
+            <input
+              value={hexText.replace(/^#/, "")}
+              onChange={(e) => {
+                const t = e.target.value.replace(/[^0-9a-f]/gi, "").slice(0, 6).toUpperCase();
+                setHexText(`#${t}`);
+                if (t.length === 6) pick(t);
+              }}
+              onBlur={() => setHexText(hex)}
+              className="flex-1 min-w-0 bg-transparent outline-none text-[15px] notranslate"
+              translate="no"
+              style={{ color: "var(--text)", fontWeight: 700, letterSpacing: 1, fontFamily: "'Space Mono', ui-monospace, monospace" }}
+              autoComplete="off"
+              spellCheck={false}
+              inputMode="text"
+              aria-label="Hex colour"
+              data-color-hex=""
+            />
+          </label>
+        </div>
+        <p className="text-[12px] mt-4 mb-2" style={{ color: "var(--text-muted)", fontWeight: 700 }}>Loop colours</p>
+        <div className="grid gap-2.5" style={{ gridTemplateColumns: "repeat(8, minmax(0, 1fr))", justifyItems: "center" }}>
+          {PICKER_PALETTE.map(swatch)}
+        </div>
+        {recent.length > 0 && (
+          <>
+            <p className="text-[12px] mt-4 mb-2" style={{ color: "var(--text-muted)", fontWeight: 700 }}>Recent</p>
+            <div className="flex gap-2.5">{recent.map(swatch)}</div>
+          </>
+        )}
+        <div className="flex gap-2.5 mt-5">
+          <button onClick={onClose} className="flex-1 rounded-2xl h-12 text-[15px]" style={{ background: "var(--bg-sunken)", color: "var(--text)", fontWeight: 700, border: "1px solid var(--border)" }}>
+            Cancel
+          </button>
+          <button onClick={done} className="flex-1 rounded-2xl h-12 text-[15px]" style={{ background: hex, color: textOn(hex), fontWeight: 800 }} data-color-done="">
+            Done
+          </button>
+        </div>
+      </div>
+    </>
+  );
+}
+
+// The accent colour part of Theme & colour: a live preview, Loop's ready-made
+// pairs, and two colours of your own.
+const ACCENT_PRESETS = [
+  ["#FDDB92", "#EFBF04", "Gold"],
+  ["#38BDF8", "#0095F6", "Sky"],
+  ["#A855F7", "#6D28D9", "Violet"],
+  ["#F472B6", "#DB2777", "Rose"],
+  ["#F87171", "#DC2626", "Ruby"],
+  ["#FB923C", "#EA580C", "Sunset"],
+  ["#34D399", "#059669", "Emerald"],
+  ["#2DD4BF", "#0D9488", "Teal"],
+  ["#E8D5B7", "#B76E79", "Rose gold"],
+  ["#94A3B8", "#334155", "Graphite"],
+];
+function AccentPicker({ pickerStart, pickerEnd, setPickerStart, setPickerEnd, accentStart, accentEnd, onAccentChange, onReset }) {
+  const [editing, setEditing] = useState(null); // "start" | "end"
+  const isCustomized = !!accentStart || !!accentEnd;
+  const grad = `linear-gradient(135deg, ${pickerStart} 0%, ${pickerEnd} 100%)`;
+  const onText = textOn(pickerStart, pickerEnd);
+  const chip = (which, color) => (
+    <button
+      onClick={() => setEditing(which)}
+      className="flex-1 min-w-0 flex items-center gap-2.5 rounded-2xl px-2.5 h-[58px] text-start transition-transform active:scale-[0.98]"
+      style={{ background: "var(--bg-sunken)", border: "1px solid var(--border)" }}
+      data-accent-chip={which}
+    >
+      <span className="rounded-full shrink-0 flex items-center justify-center" style={{ width: 32, height: 32, background: color, boxShadow: "0 0 0 2px var(--bg-sunken), 0 0 0 3.5px var(--border)" }}>
+        <Pipette size={14} color={textOn(color)} strokeWidth={2.2} />
+      </span>
+      <span className="flex-1 min-w-0">
+        <span className="block text-[11.5px] truncate" style={{ color: "var(--text-muted)", fontWeight: 600 }}>{which === "start" ? "Start" : "End"}</span>
+        <span className="block text-[13.5px] notranslate truncate" translate="no" style={{ color: "var(--text)", fontWeight: 800, letterSpacing: 0.3 }}>{color.toUpperCase()}</span>
+      </span>
+    </button>
+  );
+  return (
+    <div data-accent-picker="">
+      {/* live preview */}
+      <div className="rounded-3xl p-4 mb-4 relative overflow-hidden" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-accent-preview="">
+        <div className="absolute -top-16 -end-12 rounded-full" style={{ width: 170, height: 170, background: grad, opacity: 0.22, filter: "blur(28px)" }} />
+        <div className="relative flex items-center gap-3">
+          <span className="rounded-full p-[2.5px] shrink-0" style={{ background: grad }}>
+            <span className="block rounded-full p-[2px]" style={{ background: "var(--surface)" }}>
+              <span className="w-11 h-11 rounded-full flex items-center justify-center text-[15px]" style={{ background: "var(--bg-sunken)", color: "var(--text)", fontWeight: 800 }}>L</span>
+            </span>
+          </span>
+          <span className="flex-1 min-w-0">
+            <span className="block text-[14px]" style={{ color: "var(--text)", fontWeight: 800 }}>loop.preview</span>
+            <span className="block text-[12.5px]" style={{ color: pickerEnd, fontWeight: 700 }}>Active icons and links</span>
+          </span>
+          <span className="rounded-full shrink-0" style={{ width: 42, height: 24, background: grad, position: "relative" }}>
+            <span className="rounded-full bg-white absolute" style={{ width: 20, height: 20, top: 2, insetInlineStart: 20 }} />
+          </span>
+        </div>
+        <span className="relative mt-3.5 w-full rounded-xl h-10 flex items-center justify-center text-[14px]" style={{ background: grad, color: onText, fontWeight: 800 }}>
+          Follow
+        </span>
+      </div>
+
+      <div className="grid gap-3 mb-4" style={{ gridTemplateColumns: "repeat(5, minmax(0, 1fr))" }}>
+        {ACCENT_PRESETS.map(([s, e, name]) => {
+          const active = isCustomized && accentStart === s && accentEnd === e;
+          return (
+            <button
+              key={s + e}
+              onClick={() => {
+                setPickerStart(s);
+                setPickerEnd(e);
+                onAccentChange?.(s, e);
+              }}
+              className="flex flex-col items-center gap-1.5 transition-transform active:scale-95"
+              data-accent-preset={name}
+            >
+              <span className="relative rounded-full flex items-center justify-center" style={{ width: 46, height: 46, background: `linear-gradient(135deg, ${s} 0%, ${e} 100%)`, boxShadow: active ? "0 0 0 2.5px var(--bg), 0 0 0 4.5px var(--text)" : "inset 0 0 0 1px rgba(255,255,255,0.15)" }}>
+                {active && <Check size={20} color={textOn(s, e)} strokeWidth={3} />}
+              </span>
+              <span className="text-[11px] truncate w-full text-center" style={{ color: active ? "var(--text)" : "var(--text-muted)", fontWeight: active ? 700 : 500 }}>{name}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <p className="text-[12px] mb-2" style={{ color: "var(--text-muted)", fontWeight: 700 }}>Make your own</p>
+      <div className="flex items-center gap-2 mb-3">
+        {chip("start", pickerStart)}
+        <button
+          onClick={() => {
+            const s = pickerStart;
+            setPickerStart(pickerEnd);
+            setPickerEnd(s);
+          }}
+          aria-label="Swap colours"
+          className="shrink-0 w-10 h-10 rounded-full flex items-center justify-center"
+          style={{ background: "var(--bg-sunken)", border: "1px solid var(--border)" }}
+          data-accent-swap=""
+        >
+          <Repeat2 size={17} color="var(--text)" />
+        </button>
+        {chip("end", pickerEnd)}
+      </div>
+      <div className="flex items-center gap-2 mb-4">
+        <button onClick={() => onAccentChange?.(pickerStart, pickerEnd)} className="flex-1 rounded-2xl h-12 text-[15px]" style={{ background: grad, color: onText, fontWeight: 800, boxShadow: "0 6px 18px rgba(0,0,0,0.18)" }} data-accent-use="">
+          Use custom colour
+        </button>
+        {isCustomized && (
+          <button onClick={onReset} className="rounded-2xl h-12 px-4 text-[14px]" style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)", fontWeight: 700 }}>
+            Reset
+          </button>
+        )}
+      </div>
+      {editing && (
+        <ColorPickerSheet
+          title={editing === "start" ? "Start colour" : "End colour"}
+          value={editing === "start" ? pickerStart : pickerEnd}
+          onClose={() => setEditing(null)}
+          onDone={(hex) => {
+            if (editing === "start") setPickerStart(hex);
+            else setPickerEnd(hex);
+            setEditing(null);
+          }}
+        />
       )}
     </div>
   );
@@ -24577,7 +26205,7 @@ function SettingsScreen({
 
   const Header = ({ title, back }) => (
     <div className="flex items-center gap-3 px-4 pt-4 pb-3" style={{ borderBottom: "1px solid var(--border-subtle)" }}>
-      <button onClick={back} className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90"><ChevronLeft size={24} color="var(--text)" /></button>
+      <button onClick={back} aria-label="Back" className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90"><ChevronLeft size={24} color="var(--text)" /></button>
       <h1 className="text-lg" style={{ fontFamily: "'Sora', sans-serif", fontWeight: 700, color: "var(--text)" }}>{title}</h1>
     </div>
   );
@@ -24833,24 +26461,50 @@ function SettingsScreen({
     };
     const isCustomized = !!accentStart || !!accentEnd;
 
-    const ThemeCard = ({ id, label, swatch, ring }) => {
+    const THEME_MINI = {
+      light: { bg: "#FFFFFF", line: "#DBDBDB", text: "#262626", acc: "#0095F6" },
+      dark: { bg: "#000000", line: "#262626", text: "#FFFFFF", acc: "#EFBF04" },
+      bangladesh: { bg: "#006747", line: "#1C8A66", text: "#FFFFFF", acc: "#F42A41" },
+    };
+    const MiniScreen = ({ t, style }) => (
+      <span className="block rounded-[10px] overflow-hidden" style={{ width: 58, height: 44, background: t.bg, border: `1px solid ${t.line}`, ...style }}>
+        <span className="flex items-center gap-1 px-1.5 pt-1.5">
+          <span className="rounded-full" style={{ width: 9, height: 9, background: t.acc }} />
+          <span className="rounded-full" style={{ width: 22, height: 4, background: t.text, opacity: 0.85 }} />
+        </span>
+        <span className="block rounded-full mx-1.5 mt-1.5" style={{ width: 40, height: 3, background: t.text, opacity: 0.35 }} />
+        <span className="block rounded-full mx-1.5 mt-1" style={{ width: 28, height: 3, background: t.text, opacity: 0.35 }} />
+        <span className="block rounded-[4px] mx-1.5 mt-1.5" style={{ width: 20, height: 6, background: t.acc }} />
+      </span>
+    );
+    const ThemeCard = ({ id, label }) => {
       const selected = theme === id;
       return (
         <button
           onClick={() => onThemeChange?.(id)}
-          className="flex-1 rounded-2xl py-4 flex flex-col items-center gap-2"
+          className="relative flex-1 rounded-2xl py-3.5 flex flex-col items-center gap-2 transition-transform active:scale-[0.98]"
           style={{
             background: "var(--surface)",
             border: selected ? "2px solid var(--accent-solid)" : "1px solid var(--border)",
-            boxShadow: selected ? "0 2px 12px rgba(0,0,0,0.12)" : "none",
-            transition: "all 0.15s",
+            boxShadow: selected ? "0 4px 16px rgba(0,0,0,0.14)" : "none",
+            transition: "border-color 0.15s, box-shadow 0.15s",
           }}
+          data-theme-card={id}
         >
-          <div
-            className="w-9 h-9 rounded-full"
-            style={{ background: swatch, border: ring }}
-          />
-          <span className="text-sm" style={{ color: "var(--text)", fontWeight: selected ? 700 : 500 }}>{label}</span>
+          {id === "auto" ? (
+            <span className="relative block" style={{ width: 58, height: 44 }}>
+              <MiniScreen t={THEME_MINI.light} style={{ position: "absolute", inset: 0, clipPath: "polygon(0 0, 100% 0, 0 100%)" }} />
+              <MiniScreen t={THEME_MINI.dark} style={{ position: "absolute", inset: 0, clipPath: "polygon(100% 0, 100% 100%, 0 100%)" }} />
+            </span>
+          ) : (
+            <MiniScreen t={THEME_MINI[id]} />
+          )}
+          <span className="text-sm" style={{ color: "var(--text)", fontWeight: selected ? 800 : 600 }}>{label}</span>
+          {selected && (
+            <span className="absolute top-2 end-2 rounded-full flex items-center justify-center" style={{ width: 20, height: 20, background: "var(--accent-solid)" }}>
+              <Check size={13} color="var(--on-accent)" strokeWidth={3.2} />
+            </span>
+          )}
         </button>
       );
     };
@@ -24879,120 +26533,16 @@ function SettingsScreen({
           </p>
 
           <div className="text-[11px] mb-2 uppercase tracking-wide" style={{ color: "var(--text-muted)" }}>Accent colour</div>
-
-          {/* Rainbow presets — tap one to apply instantly to buttons, icons & rings */}
-          <div
-            className="rounded-2xl p-3 mb-3"
-            style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
-          >
-            <div className="flex items-center gap-2 mb-3">
-              <span
-                className="flex-1 h-2.5 rounded-full"
-                style={{ background: "linear-gradient(90deg, #0095F6, #A855F7, #DB2777, #DC2626, #EA580C, #EFBF04, #059669, #0D9488)" }}
-              />
-            </div>
-            <div className="flex flex-wrap gap-2.5">
-              {[
-                ["#38BDF8", "#0095F6"],
-                ["#A855F7", "#6D28D9"],
-                ["#F472B6", "#DB2777"],
-                ["#F87171", "#DC2626"],
-                ["#FB923C", "#EA580C"],
-                ["#FDDB92", "#EFBF04"],
-                ["#34D399", "#059669"],
-                ["#2DD4BF", "#0D9488"],
-              ].map(([s, e]) => {
-                const active = isCustomized && accentStart === s && accentEnd === e;
-                return (
-                  <button
-                    key={s + e}
-                    onClick={() => {
-                      setPickerStart(s);
-                      setPickerEnd(e);
-                      onAccentChange?.(s, e);
-                    }}
-                    className="rounded-full"
-                    style={{
-                      width: 34,
-                      height: 34,
-                      background: `linear-gradient(135deg, ${s} 0%, ${e} 100%)`,
-                      border: active ? "2.5px solid var(--text)" : "2px solid var(--border)",
-                      boxShadow: active ? "0 0 0 2px var(--surface) inset" : "none",
-                    }}
-                  />
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="text-[11px] mb-2" style={{ color: "var(--text-muted)" }}>Or make your own</div>
-          <div
-            className="rounded-2xl overflow-hidden mb-3"
-            style={{ background: "var(--surface)", border: isCustomized ? "2px solid var(--accent-solid)" : "1px solid var(--border)" }}
-          >
-            <div className="h-16 w-full" style={{ background: `linear-gradient(135deg, ${pickerStart} 0%, ${pickerEnd} 100%)` }} />
-            <div className="p-4">
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-6 h-6 rounded-full" style={{ background: pickerStart, border: "2px solid var(--border)" }} />
-                  <span className="text-xs" style={{ color: "var(--text-secondary)" }}>Start</span>
-                </div>
-                <label className="relative cursor-pointer">
-                  <span
-                    className="text-xs px-3 py-1.5 rounded-lg inline-block"
-                    style={{ background: "var(--bg-sunken)", color: "var(--text)", fontWeight: 600, border: "1px solid var(--border)" }}
-                  >
-                    {pickerStart.toUpperCase()}
-                  </span>
-                  <input
-                    type="color"
-                    value={pickerStart}
-                    onChange={(e) => setPickerStart(e.target.value)}
-                    className="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
-                  />
-                </label>
-              </div>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-6 h-6 rounded-full" style={{ background: pickerEnd, border: "2px solid var(--border)" }} />
-                  <span className="text-xs" style={{ color: "var(--text-secondary)" }}>End</span>
-                </div>
-                <label className="relative cursor-pointer">
-                  <span
-                    className="text-xs px-3 py-1.5 rounded-lg inline-block"
-                    style={{ background: "var(--bg-sunken)", color: "var(--text)", fontWeight: 600, border: "1px solid var(--border)" }}
-                  >
-                    {pickerEnd.toUpperCase()}
-                  </span>
-                  <input
-                    type="color"
-                    value={pickerEnd}
-                    onChange={(e) => setPickerEnd(e.target.value)}
-                    className="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
-                  />
-                </label>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 mb-4">
-            <button
-              onClick={applyAccent}
-              className="flex-1 rounded-xl py-3 text-sm"
-              style={{ background: `linear-gradient(135deg, ${pickerStart} 0%, ${pickerEnd} 100%)`, color: "#fff", fontWeight: 700, boxShadow: "0 2px 10px rgba(0,0,0,0.15)" }}
-            >
-              Use custom colour
-            </button>
-            {isCustomized && (
-              <button
-                onClick={resetAccent}
-                className="rounded-xl py-3 px-4 text-sm"
-                style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)", fontWeight: 600 }}
-              >
-                Reset
-              </button>
-            )}
-          </div>
+          <AccentPicker
+            pickerStart={pickerStart}
+            pickerEnd={pickerEnd}
+            setPickerStart={setPickerStart}
+            setPickerEnd={setPickerEnd}
+            accentStart={accentStart}
+            accentEnd={accentEnd}
+            onAccentChange={onAccentChange}
+            onReset={resetAccent}
+          />
           <p className="text-[11px] leading-relaxed" style={{ color: "var(--text-muted)" }}>
             The accent colour is used for buttons, links, and active icons throughout the app. Pick a custom colour to override the current theme's default.
           </p>
@@ -25073,8 +26623,8 @@ function SettingsScreen({
         <Header title="About" back={() => setView("menu")} />
         <div className="flex flex-col items-center px-6 pt-8 pb-6 text-center">
           <LoopLogo size={72} />
-          <p className="text-lg mt-3" style={{ color: "var(--text)", fontWeight: 800, fontFamily: "'Sora', sans-serif" }}>Loop</p>
-          <p className="text-xs mt-1" style={{ color: "var(--text-muted)" }}>Version 1.0 · Made in Bangladesh</p>
+          <LoopWordmark height={30} style={{ marginTop: 10 }} />
+          <p className="text-xs mt-2" style={{ color: "var(--text-muted)" }}>Version 1.0 · Made in Bangladesh</p>
           <p className="text-sm mt-5" style={{ color: "var(--text-secondary)", lineHeight: 1.5 }}>
             Share photos, videos and stories with the people you care about.
           </p>
@@ -25096,6 +26646,13 @@ function SettingsScreen({
             </button>
           ))}
         </div>
+        {supportEmail() && (
+          <a href={supportMail("Loop")} className="mx-4 mt-3 rounded-2xl flex items-center gap-3 px-4 py-3.5" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-about-email="">
+            <Mail size={19} color="var(--text)" />
+            <span className="flex-1 text-sm" style={{ color: "var(--text)" }}>Contact us</span>
+            <span className="text-[13px] notranslate truncate" translate="no" style={{ color: "var(--text-muted)", maxWidth: "55%" }}>{supportEmail()}</span>
+          </a>
+        )}
         <p className="text-[11px] text-center px-8 pt-4 pb-8" style={{ color: "var(--text-muted)" }}>
           Animated emoji: Noto Emoji Animation by Google, licensed under CC BY 4.0.
         </p>
@@ -25107,6 +26664,8 @@ function SettingsScreen({
   if (view === "invite") return <InviteFriendsScreen onBack={() => setView("menu")} Header={Header} />;
   if (view === "rewind") return <LoopRewindScreen onBack={() => setView("menu")} />;
 
+  if (view === "profileViews") return <ProfileViewsScreen onBack={() => setView("menu")} onOpenProfile={(id) => openProfileGlobal(id)} />;
+  if (view === "deactivate") return <DeactivateAccountView username={profile?.username} Header={Header} onBack={() => setView("menu")} />;
   if (view === "deleteAccount") {
     return (
       <div className="flex-1 overflow-y-auto" style={{ background: "var(--bg)" }}>
@@ -25200,6 +26759,7 @@ function SettingsScreen({
         { icon: Lock, label: "Account privacy", value: isPrivate ? "Private" : "Public", toggle: true, on: isPrivate, onClick: togglePrivacy, busy: privacyBusy },
         { icon: Star, label: "Close Friends", onClick: () => onOpenPeopleList?.("close_friends") },
         { icon: UserX, label: "Blocked", onClick: () => onOpenPeopleList?.("blocked") },
+        { icon: Footprints, label: "Profile views", onClick: () => setView("profileViews") },
       ],
     },
     {
@@ -25224,12 +26784,14 @@ function SettingsScreen({
       rows: [
         { icon: HandHeart, label: "Support Loop", onClick: () => setView("support") },
         { icon: UserPlus, label: "Invite friends", onClick: () => setView("invite") },
-        { icon: Sparkles, label: trJoin("Loop Rewind {0}", new Date().getFullYear()), onClick: () => setView("rewind") },
+        { icon: Sparkles, label: trJoin("Loop Rewind {0}", rewindYear()), onClick: () => setView("rewind") },
         {
           icon: LifeBuoy,
           label: "Help",
           onClick: () => {
-            window.location.href = "mailto:eh.evu1000@gmail.com?subject=Loop%20help";
+            const href = supportMail("Loop help");
+            if (href) window.location.href = href;
+            else setView("about");
           },
         },
         { icon: Info, label: "About", onClick: () => setView("about") },
@@ -25239,6 +26801,7 @@ function SettingsScreen({
       title: "Login",
       rows: [
         { icon: LogOut, label: "Log out", danger: true, onClick: handleLogout },
+        { icon: Power, label: "Deactivate account", onClick: () => setView("deactivate") },
         { icon: Trash, label: "Delete account", danger: true, onClick: () => setView("deleteAccount") },
       ],
     },
@@ -25248,10 +26811,17 @@ function SettingsScreen({
     .map((sec) => ({ ...sec, rows: sec.rows.filter((row) => !q || row.label.toLowerCase().includes(q) || sec.title.toLowerCase().includes(q)) }))
     .filter((sec) => sec.rows.length > 0);
 
+  const menuScroll = keptScroll("settings");
   return (
-    <div className="flex-1 overflow-y-auto pb-8" style={{ background: "var(--bg)" }}>
+    <div key="settings-menu" ref={menuScroll.ref} onScroll={menuScroll.onScroll} className="flex-1 overflow-y-auto pb-8" style={{ background: "var(--bg)" }} data-settings-menu="">
       {iosInstallOpen && <IOSInstallSheet onClose={() => setIosInstallOpen(false)} />}
-      <Header title="Settings and activity" back={onBack} />
+      <Header
+        title="Settings and activity"
+        back={() => {
+          KEPT_SCROLL.delete("settings");
+          onBack?.();
+        }}
+      />
       <div className="px-4 pt-3 pb-1">
         <div className="flex items-center gap-2 rounded-xl px-3 h-10" style={{ background: "var(--surface)" }}>
           <Search size={16} color="var(--text-muted)" />
@@ -25442,7 +27012,7 @@ function PostDetailScreen({ postId, onBack, onOpenProfile, onOpenReport, onDelet
     <div className="flex-1 overflow-y-auto" style={{ background: "var(--bg)" }}>
       <div className="flex items-center justify-between px-4 pt-3 pb-2.5">
         <div className="flex items-center gap-2 min-w-0">
-          <button onClick={onBack} className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90">
+          <button onClick={onBack} aria-label="Back" className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90">
             <ChevronLeft size={24} color="var(--text)" />
           </button>
           <button onClick={() => onOpenProfile?.(post.user_id)} className="flex items-center gap-2.5 min-w-0">
@@ -26389,7 +27959,7 @@ function YourActivityScreen({ currentUserId, onBack, onOpenPost }) {
 
   const Header = ({ title, back }) => (
     <div className="flex items-center gap-2 px-4 pt-4 pb-3" style={{ borderBottom: "1px solid var(--border-subtle)" }}>
-      <button onClick={back} className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90">
+      <button onClick={back} aria-label="Back" className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90">
         <ChevronLeft size={24} color="var(--text)" />
       </button>
       <h1 className="text-lg" style={{ fontFamily: "'Sora', sans-serif", fontWeight: 700, color: "var(--text)" }}>{title}</h1>
@@ -26815,7 +28385,7 @@ function ArchiveScreen({ currentUserId, onBack, onOpenPost }) {
   return (
     <div className="flex-1 overflow-y-auto pb-6">
       <div className="flex items-center gap-2 px-4 pt-4 pb-3">
-        <button onClick={onBack} className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90">
+        <button onClick={onBack} aria-label="Back" className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90">
           <ChevronLeft size={24} color="var(--text)" />
         </button>
         <h1 className="text-lg" style={{ fontFamily: "'Sora', sans-serif", fontWeight: 700, color: "var(--text)" }}>Archive</h1>
@@ -27229,20 +28799,20 @@ function ProfileTabButton({ me, active, onTap, onDoubleTap, onLongPress }) {
       aria-label="Profile"
       aria-current={active ? "page" : undefined}
       className="flex flex-col items-center justify-center gap-1"
-      style={{ flex: "1 1 0", minWidth: 0, height: 36, WebkitTouchCallout: "none", WebkitUserSelect: "none", userSelect: "none" }}
+      style={{ flex: "1 1 0", minWidth: 0, height: 40, WebkitTouchCallout: "none", WebkitUserSelect: "none", userSelect: "none" }}
     >
       {me && (me.avatar_url || me.username) ? (
-        <span className="rounded-full flex items-center justify-center" style={{ width: 28, height: 28, border: `2px solid ${ring}`, padding: 1 }}>
+        <span className="rounded-full flex items-center justify-center" style={{ width: 30, height: 30, border: `2px solid ${ring}`, padding: 1 }}>
           {me.avatar_url ? (
             <img src={me.avatar_url} alt="" draggable={false} className="w-full h-full rounded-full object-cover" />
           ) : (
-            <span className="w-full h-full rounded-full flex items-center justify-center text-[11px]" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700 }}>
+            <span className="w-full h-full rounded-full flex items-center justify-center text-[12px]" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700 }}>
               {(me.username || "?")[0].toUpperCase()}
             </span>
           )}
         </span>
       ) : (
-        <CircleUserRound size={26} color={active ? "var(--accent-solid)" : "var(--text-muted)"} strokeWidth={active ? 2.2 : 1.9} />
+        <CircleUserRound size={29} color={active ? "var(--accent-solid)" : "var(--text-muted)"} strokeWidth={active ? 2.2 : 1.9} />
       )}
     </button>
   );
@@ -27548,7 +29118,7 @@ function PeopleListScreen({ kind, title, hint, currentUserId, onBack, onOpenProf
   return (
     <div className="flex-1 overflow-y-auto pb-6">
       <div className="flex items-center gap-2 px-4 pt-4 pb-3" style={{ borderBottom: "1px solid var(--border-subtle)" }}>
-        <button onClick={onBack} className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90">
+        <button onClick={onBack} aria-label="Back" className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90">
           <ChevronLeft size={24} color="var(--text)" />
         </button>
         <h1 className="text-lg" style={{ fontFamily: "'Sora', sans-serif", fontWeight: 700, color: "var(--text)" }}>{title}</h1>
@@ -28044,7 +29614,7 @@ function EditProfileScreen({ currentUserId: passedUserId, onBack, onSaved }) {
   return (
     <div className="flex-1 overflow-y-auto pb-10">
       <div className="flex items-center gap-2 px-4 pt-4 pb-3" style={{ borderBottom: "1px solid var(--border-subtle)" }}>
-        <button onClick={onBack} className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90">
+        <button onClick={onBack} aria-label="Back" className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90">
           <ChevronLeft size={24} color="var(--text)" />
         </button>
         <h1 className="flex-1 text-lg" style={{ fontFamily: "'Sora', sans-serif", fontWeight: 700, color: "var(--text)" }}>Edit profile</h1>
@@ -28601,7 +30171,7 @@ function ProfileFeedScreen({ postIds, startIndex, title, currentUserId, onBack, 
   return (
     <div className="flex flex-col h-full" style={{ background: "var(--bg)" }}>
       <div className="flex items-center gap-2 px-4 pt-4 pb-3 shrink-0" style={{ borderBottom: "1px solid var(--border-subtle)" }}>
-        <button onClick={onBack} className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90">
+        <button onClick={onBack} aria-label="Back" className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90">
           <ChevronLeft size={24} color="var(--text)" />
         </button>
         <h1 className="text-lg" style={{ fontFamily: "'Sora', sans-serif", fontWeight: 700, color: "var(--text)" }}>{heading}</h1>
@@ -29683,11 +31253,8 @@ function ProfileTabIcon({ kind, active }) {
   if (kind === "reels") {
     return (
       <svg {...common}>
-        <rect x="2.8" y="2.8" width="18.4" height="18.4" rx="4.4" />
-        <path d="M2.9 8.2h18.2" />
-        <path d="M8.4 2.9 11.4 8.1" />
-        <path d="M14.6 2.9 17.6 8.1" />
-        <path d="M10.4 11.9v5.4l4.6-2.7z" fill={c} stroke="none" />
+        <path d={NAV_TILE} />
+        <path d={NAV_PLAY} strokeWidth={Math.max(1.4, w - 0.1)} />
       </svg>
     );
   }
@@ -29764,7 +31331,7 @@ function FollowListScreen({ targetId, mode, title, currentUserId, onBack, onOpen
     <div className="flex-1 overflow-y-auto pb-4">
       <div className="sticky top-0 z-10 px-4 pt-4 pb-3" style={{ background: "var(--bg)", borderBottom: "1px solid var(--border-subtle)" }}>
         <div className="flex items-center gap-2 mb-3">
-          <button onClick={onBack} className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90">
+          <button onClick={onBack} aria-label="Back" className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90">
             <ChevronLeft size={24} color="var(--text)" />
           </button>
           <h1 className="text-lg truncate" style={{ fontFamily: "'Sora', sans-serif", fontWeight: 700, color: "var(--text)" }}>
@@ -29940,8 +31507,323 @@ function useStaffRole() {
   return role;
 }
 
+// ---- v18: profile views (like TikTok) ----
+// Who looked at your profile in the last 30 days, and how many times.
+// It is off until you turn it on, and it only works when both people have
+// it on — so turning it off also keeps your own visits private.
+async function loadProfileViewState() {
+  const { data, error } = await supabase.rpc("profile_views_state");
+  if (error) return { ready: false, on: false, fresh: 0, viewers: 0, views: 0 };
+  const row = Array.isArray(data) ? data[0] : data;
+  return { ready: true, on: !!row?.enabled, fresh: Number(row?.new_viewers || 0), viewers: Number(row?.viewers || 0), views: Number(row?.views || 0) };
+}
+function recordProfileView(ownerId, meId) {
+  if (!ownerId || !meId || ownerId === meId) return;
+  supabase.rpc("record_profile_view", { p_owner: ownerId }).then(
+    () => {},
+    () => {}
+  );
+}
+
+function ProfileViewsButton({ onOpen }) {
+  const [st, setSt] = useState(null);
+  useEffect(() => {
+    let off = false;
+    loadProfileViewState().then((s) => !off && setSt(s));
+    const again = () => loadProfileViewState().then((s) => !off && setSt(s));
+    window.addEventListener("loop:profile-views-seen", again);
+    return () => {
+      off = true;
+      window.removeEventListener("loop:profile-views-seen", again);
+    };
+  }, []);
+  if (st && !st.ready) return null; // the database isn't ready yet
+  return (
+    <button onClick={onOpen} aria-label="Profile views" className="relative transition-transform active:scale-90" data-profile-views-btn="">
+      <Footprints size={23} color="var(--text)" strokeWidth={1.9} />
+      {st?.on && st.fresh > 0 && (
+        <span
+          className="absolute rounded-full flex items-center justify-center text-[10px]"
+          style={{ top: -6, insetInlineEnd: -9, minWidth: 17, height: 17, padding: "0 4px", background: "var(--heart)", color: "#FFFFFF", fontWeight: 800, border: "2px solid var(--bg)" }}
+        >
+          {st.fresh > 99 ? "99+" : st.fresh}
+        </span>
+      )}
+    </button>
+  );
+}
+
+function ProfileViewsScreen({ onBack, onOpenProfile }) {
+  const [st, setSt] = useState(null);
+  const [list, setList] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const load = async () => {
+    const s = await loadProfileViewState();
+    setSt(s);
+    if (!s.ready || !s.on) {
+      setList([]);
+      return;
+    }
+    const { data } = await supabase.rpc("my_profile_viewers", { p_limit: 200 });
+    setList(Array.isArray(data) ? data : []);
+    if (s.fresh > 0)
+      supabase.rpc("mark_profile_views_seen").then(
+        () => window.dispatchEvent(new Event("loop:profile-views-seen")),
+        () => {}
+      );
+  };
+  useEffect(() => {
+    load();
+  }, []);
+  const toggle = async () => {
+    if (!st?.ready || busy) return;
+    setBusy(true);
+    const { error } = await supabase.rpc("set_profile_views", { p_on: !st.on });
+    setBusy(false);
+    if (error) {
+      alert(error.message);
+      return;
+    }
+    await load();
+    window.dispatchEvent(new Event("loop:profile-views-seen"));
+  };
+  return (
+    <div className="flex-1 flex flex-col min-h-0" style={{ background: "var(--bg)" }} data-profile-views="">
+      <ScreenHeader title="Profile views" onBack={onBack} />
+      <div className="flex-1 overflow-y-auto pb-8">
+        {st === null ? (
+          <SkeletonRows count={6} avatar={48} />
+        ) : !st.ready ? (
+          <p className="text-[13px] text-center px-8 py-12" style={{ color: "var(--text-muted)", lineHeight: 1.5 }}>
+            Profile views start working once loop-step-24 has been run.
+          </p>
+        ) : (
+          <>
+            <div className="px-4 pt-4 pb-4" style={{ borderBottom: "1px solid var(--border-subtle)" }}>
+              <button type="button" onClick={toggle} disabled={busy} className="w-full flex items-center gap-3 text-start" role="switch" aria-checked={st.on} data-profile-views-toggle="">
+                <span className="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style={{ background: "var(--surface)" }}>
+                  <Footprints size={20} color="var(--text)" />
+                </span>
+                <span className="flex-1 min-w-0">
+                  <span className="block text-[15px]" style={{ color: "var(--text)", fontWeight: 600 }}>
+                    Profile view history
+                  </span>
+                  <span className="block text-[12px]" style={{ color: "var(--text-muted)" }}>
+                    {st.on ? "On" : "Off"}
+                  </span>
+                </span>
+                <span className="rounded-full shrink-0 relative" style={{ width: 42, height: 24, background: st.on ? ACCENT : "var(--toggle-off)", transition: "background 0.15s", opacity: busy ? 0.6 : 1 }}>
+                  <span className="rounded-full bg-white absolute" style={{ width: 20, height: 20, top: 2, insetInlineStart: st.on ? 20 : 2, transition: "inset-inline-start 0.15s", boxShadow: "0 1px 3px rgba(0,0,0,0.25)" }} />
+                </span>
+              </button>
+              <p className="text-[12.5px] mt-3" style={{ color: "var(--text-secondary)", lineHeight: 1.5 }}>
+                See who viewed your profile in the last 30 days. When this is on, people who also have it on can see that you viewed their profile.
+              </p>
+            </div>
+            {st.on && (
+              <>
+                <div className="grid grid-cols-2 gap-2.5 px-4 pt-4" data-profile-views-stats="">
+                  {[
+                    [st.viewers, st.viewers === 1 ? "person" : "people"],
+                    [st.views, st.views === 1 ? "visit" : "visits"],
+                  ].map(([n, label]) => (
+                    <div key={label} className="rounded-2xl px-4 py-3" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
+                      <p className="text-[22px] tabular-nums" style={{ color: "var(--text)", fontWeight: 800 }}>
+                        {formatCount(n)}
+                      </p>
+                      <p className="text-[12.5px]" style={{ color: "var(--text-muted)", fontWeight: 600 }}>
+                        {label}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+                <p className="px-4 pt-2 pb-1 text-[11.5px]" style={{ color: "var(--text-muted)" }}>
+                  In the last 30 days
+                </p>
+                {list === null ? (
+                  <SkeletonRows count={5} avatar={48} />
+                ) : list.length === 0 ? (
+                  <div className="flex flex-col items-center text-center px-8 py-12 gap-2">
+                    <Footprints size={30} color="var(--toggle-off)" />
+                    <p className="text-sm" style={{ color: "var(--text)", fontWeight: 600 }}>
+                      No views yet
+                    </p>
+                    <p className="text-xs" style={{ color: "var(--text-muted)", lineHeight: 1.45 }}>
+                      When someone who also has this on views your profile, they'll show up here.
+                    </p>
+                  </div>
+                ) : (
+                  list.map((v) => (
+                    <button
+                      key={v.viewer_id}
+                      type="button"
+                      onClick={() => onOpenProfile?.(v.viewer_id)}
+                      className="w-full flex items-center gap-3 px-4 py-2.5 text-start transition-colors active:bg-[var(--active-highlight)]"
+                      data-profile-viewer={v.viewer_id}
+                    >
+                      <Avatar username={v.username} avatarUrl={v.avatar_url} size={48} />
+                      <span className="flex-1 min-w-0">
+                        <span className="flex items-center gap-1 text-[14px]" style={{ color: "var(--text)", fontWeight: 700 }}>
+                          <span className="truncate" translate="no">
+                            {v.username}
+                          </span>
+                          {badgeIsActive(v) && <VerifiedBadge size={13} tier={v.badge_tier} />}
+                        </span>
+                        <span className="block text-[12.5px] truncate" style={{ color: "var(--text-muted)" }}>
+                          {trJoin("Viewed {0} ago", timeAgo(v.viewed_at, true))}
+                          {Number(v.views) > 1 ? ` · ${trJoin("{0} visits", formatCount(Number(v.views)))}` : ""}
+                        </span>
+                      </span>
+                      <ChevronRight size={17} color="var(--text-muted)" className="shrink-0" />
+                    </button>
+                  ))
+                )}
+              </>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ---- v18: deactivate your account (take a break) ----
+// Everything you posted is hidden until you log in again and choose
+// Reactivate. Nothing is deleted. Delete account is still there for good.
+async function withoutDeactivated(list, key = "id") {
+  const ids = [...new Set((list || []).map((x) => x?.[key]).filter(Boolean))];
+  if (!ids.length) return list || [];
+  const { data, error } = await supabase.from("account_deactivations").select("user_id").in("user_id", ids.slice(0, 300));
+  if (error || !data || !data.length) return list;
+  const off = new Set(data.map((r) => r.user_id));
+  return list.filter((x) => !off.has(x?.[key]));
+}
+async function isDeactivated(uid) {
+  if (!uid) return false;
+  const { data, error } = await supabase.from("account_deactivations").select("user_id").eq("user_id", uid).maybeSingle();
+  return !error && !!data;
+}
+
+function DeactivateAccountView({ username, Header, onBack }) {
+  const [pw, setPw] = useState("");
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const go = async () => {
+    setErr("");
+    if (DEMO_MODE) {
+      setErr("That isn't available in the demo.");
+      return;
+    }
+    if (!pw) {
+      setErr("Enter your password to continue");
+      return;
+    }
+    setBusy(true);
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    const { error: pwErr } = await supabase.auth.signInWithPassword({ email: user?.email || "", password: pw });
+    if (pwErr) {
+      setBusy(false);
+      setErr("That password isn't right");
+      return;
+    }
+    const { error } = await supabase.rpc("deactivate_my_account");
+    setBusy(false);
+    if (error) {
+      setErr(/function|schema cache|could not find/i.test(error.message || "") ? "This starts working once loop-step-24 has been run." : error.message);
+      return;
+    }
+    alert(trText("Your account is deactivated. Log in again whenever you want to come back."));
+    await supabase.auth.signOut();
+  };
+  return (
+    <div className="flex-1 overflow-y-auto" style={{ background: "var(--bg)" }} data-deactivate-view="">
+      <Header title="Deactivate account" back={onBack} />
+      <div className="px-5 pt-5 pb-8">
+        <div className="w-14 h-14 rounded-full flex items-center justify-center" style={{ background: "var(--surface)" }}>
+          <Power size={24} color="var(--text)" />
+        </div>
+        <p className="text-[17px] mt-3" style={{ color: "var(--text)", fontWeight: 700 }}>
+          {trJoin("Take a break from @{0}?", username || "")}
+        </p>
+        <div className="mt-3 flex flex-col gap-2.5">
+          {[
+            "Your profile, posts, loops, stories and comments are hidden until you come back.",
+            "Nothing is deleted. Your followers, chats and saved posts stay as they are.",
+            "To come back, just log in again and choose Reactivate.",
+          ].map((t) => (
+            <div key={t} className="flex gap-2.5">
+              <Check size={16} color="var(--text-muted)" className="shrink-0 mt-0.5" />
+              <p className="text-[13px]" style={{ color: "var(--text-secondary)", lineHeight: 1.45 }}>
+                {t}
+              </p>
+            </div>
+          ))}
+        </div>
+        <label className="text-[11px] block mt-6 mb-1.5" style={{ color: "var(--text-muted)" }}>
+          Re-enter your password
+        </label>
+        <input
+          type="password"
+          value={pw}
+          onChange={(e) => setPw(e.target.value)}
+          autoComplete="current-password"
+          className="w-full rounded-xl px-4 h-12 text-sm outline-none"
+          style={{ background: "var(--bg-sunken)", border: "1px solid var(--border)", color: "var(--text)" }}
+        />
+        {err && (
+          <p className="text-xs mt-2" style={{ color: "var(--heart)" }}>
+            {err}
+          </p>
+        )}
+        <button onClick={go} disabled={busy} className="w-full rounded-xl h-12 text-sm mt-4" style={{ background: "var(--text)", color: "var(--bg)", fontWeight: 700, opacity: busy ? 0.6 : 1 }} data-deactivate-go="">
+          {busy ? "Please wait…" : "Deactivate account"}
+        </button>
+        <button onClick={onBack} className="w-full h-11 text-sm mt-2" style={{ color: "var(--text)", fontWeight: 600 }}>
+          Cancel
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// Logged in while the account is deactivated: come back, or leave.
+function DeactivatedScreen({ onReactivate, onLogout }) {
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="flex-1 flex flex-col items-center justify-center px-8 text-center" style={{ background: "var(--bg)" }} data-deactivated-screen="">
+      <div className="w-16 h-16 rounded-full flex items-center justify-center mb-4" style={{ background: "var(--surface)" }}>
+        <Power size={28} color="var(--text)" />
+      </div>
+      <p className="text-lg" style={{ color: "var(--text)", fontWeight: 700 }}>
+        Welcome back
+      </p>
+      <p className="text-sm mt-2" style={{ color: "var(--text-secondary)", lineHeight: 1.5 }}>
+        Your account is deactivated. Reactivate it to show your profile, posts and comments again.
+      </p>
+      <button
+        onClick={async () => {
+          setBusy(true);
+          await onReactivate();
+          setBusy(false);
+        }}
+        disabled={busy}
+        className="mt-6 w-full rounded-xl h-12 text-sm"
+        style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700, opacity: busy ? 0.6 : 1 }}
+      >
+        Reactivate account
+      </button>
+      <button onClick={onLogout} className="mt-2 w-full h-11 text-sm" style={{ color: "var(--text)", fontWeight: 600 }}>
+        Log out
+      </button>
+    </div>
+  );
+}
+
 function ProfileScreen({ userId, initialHighlightId, onHighlightOpened, onMessage, onOpenModeration, onOpenSettings, onOpenPost, onBack, onOpenProfile, onOpenProfileFeed, onOpenHighlight, onAddStory, onOpenProfileStory, onOpenEditProfile, onOpenActivity, onOpenArchive, onOpenSaved, onOpenPeopleList, onAddAccount, onSwitched, onCreate }) {
   const justWatchedId = useJustWatched();
+  const profileGridRef = React.useRef(null);
   const [tab, setTab] = useState("posts");
   const [loading, setLoading] = useState(true);
   const [myId, setMyId] = useState(null);
@@ -30010,6 +31892,7 @@ function ProfileScreen({ userId, initialHighlightId, onHighlightOpened, onMessag
   const photos = posts;
   const gridFor = tab === "posts" ? photos : tab === "reels" ? reels : tab === "reposts" ? reposts : tagged;
   const isOwnProfile = myId && profile && myId === profile.id;
+  const [away, setAway] = useState(false); // deactivated for now
 
   const touchStartX = React.useRef(0);
   const handleTouchStart = (e) => { touchStartX.current = e.touches[0].clientX; };
@@ -30039,6 +31922,12 @@ function ProfileScreen({ userId, initialHighlightId, onHighlightOpened, onMessag
       .eq("id", targetId)
       .single();
     setProfile(profileData);
+    // Profile views (only counted when both people have them on) and
+    // accounts that are taking a break.
+    if (user && profileData && user.id !== profileData.id) {
+      recordProfileView(profileData.id, user.id);
+      isDeactivated(profileData.id).then(setAway);
+    } else setAway(false);
     // Bio font (Elite and Supreme). Asked for on its own so the profile still
     // opens before loop-step-17.sql has been run.
     supabase
@@ -30489,12 +32378,12 @@ function ProfileScreen({ userId, initialHighlightId, onHighlightOpened, onMessag
 
   // Someone who blocked you: Instagram shows nothing at all, not even that
   // a block exists.
-  if (!isOwnProfile && myRel.blockedBy) {
+  if (!isOwnProfile && (myRel.blockedBy || away)) {
     return (
       <div className="flex-1 flex flex-col" style={{ background: "var(--bg)" }}>
         {onBack && (
           <div className="px-4 pt-4 pb-3">
-            <button onClick={onBack} className="-ms-1.5 p-1 transition-transform active:scale-90">
+            <button onClick={onBack} aria-label="Back" className="-ms-1.5 p-1 transition-transform active:scale-90">
               <ChevronLeft size={24} color="var(--text)" />
             </button>
           </div>
@@ -30504,6 +32393,18 @@ function ProfileScreen({ userId, initialHighlightId, onHighlightOpened, onMessag
           <p className="text-xs" style={{ color: "var(--text-muted)" }}>The link may be broken, or the profile may have been removed.</p>
         </div>
       </div>
+    );
+  }
+
+  if (sheet === "views" && isOwnProfile) {
+    return (
+      <ProfileViewsScreen
+        onBack={() => setSheet(null)}
+        onOpenProfile={(id) => {
+          setSheet(null);
+          onOpenProfile?.(id);
+        }}
+      />
     );
   }
 
@@ -30528,7 +32429,7 @@ function ProfileScreen({ userId, initialHighlightId, onHighlightOpened, onMessag
       <div className="flex items-center justify-between px-4 pt-4 pb-3">
         <div className="flex items-center gap-2 min-w-0">
           {onBack && (
-            <button onClick={onBack} className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90"><ChevronLeft size={24} color="var(--text)" /></button>
+            <button onClick={onBack} aria-label="Back" className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90"><ChevronLeft size={24} color="var(--text)" /></button>
           )}
           <button
             onClick={() => isOwnProfile && setSheet("accounts")}
@@ -30546,12 +32447,13 @@ function ProfileScreen({ userId, initialHighlightId, onHighlightOpened, onMessag
           )}
         </div>
         {isOwnProfile ? (
-          <div className="flex items-center gap-3 shrink-0">
-            <button onClick={() => setSheet("create")} className="transition-transform active:scale-90">
-              <PlusSquare size={22} color="var(--text)" />
+          <div className="flex items-center gap-4 shrink-0">
+            <ProfileViewsButton onOpen={() => setSheet("views")} />
+            <button onClick={() => setSheet("create")} aria-label="Create" className="transition-transform active:scale-90">
+              <PlusSquare size={24} color="var(--text)" strokeWidth={1.9} />
             </button>
-            <button onClick={() => onOpenSettings?.()} className="transition-transform active:scale-90">
-              <SlidersHorizontal size={21} color="var(--text)" />
+            <button onClick={() => onOpenSettings?.()} aria-label="Settings and activity" className="transition-transform active:scale-90">
+              <SlidersHorizontal size={23} color="var(--text)" strokeWidth={1.9} />
             </button>
           </div>
         ) : (
@@ -30692,6 +32594,7 @@ function ProfileScreen({ userId, initialHighlightId, onHighlightOpened, onMessag
           </p>
         )}
         {profile.bio && <SeeTranslation text={profile.bio} className="mt-0.5" textSize={13} />}
+        <ChallengeWinnerChip userId={profile.id} />
         {ownChannel && (
           <button
             onClick={() => openChannelGlobal(ownChannel.id)}
@@ -30901,7 +32804,9 @@ function ProfileScreen({ userId, initialHighlightId, onHighlightOpened, onMessag
         ))}
       </div>
 
+      <SeeJustWatched rootRef={profileGridRef} watchedId={justWatchedId} />
       <div
+        ref={profileGridRef}
         className="grid grid-cols-3 gap-0.5 px-0.5"
         style={{ minHeight: 280 }}
         onTouchStart={handleTouchStart}
@@ -30923,6 +32828,7 @@ function ProfileScreen({ userId, initialHighlightId, onHighlightOpened, onMessag
           gridFor.map((p, i) => (
             <button
               key={p.id}
+              data-watch-id={p.id}
               onClick={() => {
                 // A press-and-hold already did its job; don't also open the post.
                 if (gridHeldRef.current) {
@@ -31360,7 +33266,7 @@ function ProfileScreen({ userId, initialHighlightId, onHighlightOpened, onMessag
               }}
             />
             <StoryMenuRow
-              icon={<Clapperboard size={17} color="var(--text)" />}
+              icon={<LoopsIcon size={18} color="var(--text)" />}
               label="Loop"
               onClick={() => {
                 setSheet(null);
@@ -31603,6 +33509,102 @@ function ConvoPeek({ conversationId, meId }) {
   );
 }
 
+// ---- v18: archive chats and channels (like Telegram) ----
+// Archived chats leave the main list and wait in "Archived chats". Like
+// Telegram, a chat comes back by itself when someone sends a new message,
+// unless it is muted or "Keep chats archived" is on. Channels stay archived
+// until you take them out.
+const ARCHIVE_KEEP_KEY = "loop_archive_keep";
+function readKeepArchived() {
+  try {
+    return localStorage.getItem(ARCHIVE_KEEP_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+function saveKeepArchived(on) {
+  try {
+    localStorage.setItem(ARCHIVE_KEEP_KEY, on ? "1" : "0");
+  } catch {}
+}
+async function setArchive(meId, kind, targetId, on) {
+  if (!meId || !targetId) return { error: { message: "not_logged_in" } };
+  const q = on
+    ? supabase.from("chat_archives").upsert({ user_id: meId, kind, target_id: targetId, archived_at: new Date().toISOString() }, { onConflict: "user_id,kind,target_id" })
+    : supabase.from("chat_archives").delete().eq("user_id", meId).eq("kind", kind).eq("target_id", targetId);
+  const { error } = await q;
+  if (error && /chat_archives|schema cache|does not exist/i.test(error.message || "")) return { error: { message: trText("Archive starts working once loop-step-24 has been run.") } };
+  return { error };
+}
+
+function ArchivedRow({ label, names, unread = 0, onOpen }) {
+  return (
+    <button
+      type="button"
+      data-archive-row=""
+      onClick={onOpen}
+      className="w-full flex items-center gap-3 px-4 py-3 text-start transition-colors active:bg-[var(--active-highlight)]"
+      style={{ borderBottom: "1px solid var(--border-subtle)" }}
+    >
+      <span className="w-[52px] h-[52px] rounded-full flex items-center justify-center shrink-0" style={{ background: "var(--surface)" }}>
+        <Archive size={22} color="var(--text)" />
+      </span>
+      <span className="flex-1 min-w-0">
+        <span className="block text-[14px]" style={{ color: "var(--text)", fontWeight: 700 }}>
+          {label}
+        </span>
+        <span className="block text-[12.5px] truncate mt-0.5" style={{ color: "var(--text-muted)" }} translate="no">
+          {names}
+        </span>
+      </span>
+      {unread > 0 && (
+        <span className="rounded-full flex items-center justify-center text-[10px] shrink-0" style={{ background: "var(--toggle-off)", color: "var(--text)", fontWeight: 700, minWidth: 20, height: 20, padding: "0 6px" }}>
+          {unread > 99 ? "99+" : unread}
+        </span>
+      )}
+      <ChevronRight size={17} color="var(--text-muted)" className="shrink-0" />
+    </button>
+  );
+}
+
+function ArchiveKeepRow({ on, onToggle }) {
+  return (
+    <div className="px-4 pt-3.5 pb-3.5" style={{ borderBottom: "1px solid var(--border-subtle)" }} data-archive-keep="">
+      <button type="button" onClick={onToggle} className="w-full flex items-center justify-between gap-3 text-start" role="switch" aria-checked={on}>
+        <span className="text-[14px]" style={{ color: "var(--text)", fontWeight: 600 }}>
+          Keep chats archived
+        </span>
+        <span className="rounded-full shrink-0 relative" style={{ width: 42, height: 24, background: on ? ACCENT : "var(--toggle-off)", transition: "background 0.15s" }}>
+          <span className="rounded-full bg-white absolute" style={{ width: 20, height: 20, top: 2, insetInlineStart: on ? 20 : 2, transition: "inset-inline-start 0.15s", boxShadow: "0 1px 3px rgba(0,0,0,0.25)" }} />
+        </span>
+      </button>
+      <p className="text-[12px] mt-1.5" style={{ color: "var(--text-muted)", lineHeight: 1.45 }}>
+        {on ? "Archived chats stay here, even when a new message arrives." : "A chat comes back to your list when someone sends a new message, unless you muted it."}
+      </p>
+    </div>
+  );
+}
+
+function InboxToast({ toast, onUndo }) {
+  if (!toast) return null;
+  return (
+    <div
+      className="fixed left-1/2 -translate-x-1/2 z-[80] flex items-center gap-2 rounded-full ps-4 pe-1.5 h-11 text-[13px]"
+      style={{ bottom: "calc(84px + env(safe-area-inset-bottom, 0px))", background: "var(--text)", color: "var(--bg)", fontWeight: 600, boxShadow: "0 8px 24px rgba(0,0,0,0.35)", whiteSpace: "nowrap", animation: "loopPop 0.18s ease-out" }}
+      data-inbox-toast=""
+    >
+      <span>{toast.text}</span>
+      {toast.undo ? (
+        <button type="button" onClick={onUndo} className="rounded-full px-3 h-8" style={{ color: "var(--accent-solid)", fontWeight: 800 }}>
+          Undo
+        </button>
+      ) : (
+        <span className="w-2.5" />
+      )}
+    </div>
+  );
+}
+
 function MessagesScreen({ onBack, startWith, asTab = false, onChatOpenChange }) {
   const [userId, setUserId] = useState(null);
   const [conversations, setConversations] = useState([]);
@@ -31616,9 +33618,19 @@ function MessagesScreen({ onBack, startWith, asTab = false, onChatOpenChange }) 
   const [inboxTab, setInboxTab] = useState("chats"); // chats | channels
   const [requests, setRequests] = useState([]); // chats from people you don't follow
   const [showRequests, setShowRequests] = useState(false);
+  const [archived, setArchived] = useState([]); // archived chats wait in their own list
+  const [showArchive, setShowArchive] = useState(false);
+  const [keepArchived, setKeepArchived] = useState(readKeepArchived);
+  const [inboxToast, setInboxToast] = useState(null); // { text, undo }
+  const inboxToastTimer = React.useRef(null);
+  const flashInbox = (text, undo) => {
+    setInboxToast({ text, undo });
+    clearTimeout(inboxToastTimer.current);
+    inboxToastTimer.current = setTimeout(() => setInboxToast(null), 4000);
+  };
   useEffect(() => {
-    onChatOpenChange?.(!!(openChat || creatingGroup || showRequests));
-  }, [openChat, creatingGroup, showRequests]);
+    onChatOpenChange?.(!!(openChat || creatingGroup || showRequests || showArchive));
+  }, [openChat, creatingGroup, showRequests, showArchive]);
   useEffect(() => () => onChatOpenChange?.(false), []);
 
   useEffect(() => {
@@ -31762,8 +33774,32 @@ function MessagesScreen({ onBack, startWith, asTab = false, onChatOpenChange }) 
     const shown = merged
       .filter((c) => c.isGroup || !c.otherUser || !rel.blockedBy.has(c.otherUser.id))
       .map((c) => ({ ...c, blockedByMe: !c.isGroup && c.otherUser ? rel.blocked.has(c.otherUser.id) : false, isRequest: pending.has(c.conversationId) }));
-    setConversations(shown.filter((c) => !c.isRequest));
-    setRequests(shown.filter((c) => c.isRequest && c.lastMessageAt));
+    // Archived chats (loop-step-24). A new message from someone brings an
+    // unmuted chat back to the list, unless "Keep chats archived" is on.
+    const { data: arch, error: archErr } = await supabase.from("chat_archives").select("target_id, archived_at").eq("user_id", uid).eq("kind", "chat");
+    const archAt = {};
+    (archErr ? [] : arch || []).forEach((r) => (archAt[r.target_id] = r.archived_at));
+    const lastIn = {};
+    (recentMsgs || []).forEach((m) => {
+      if (m.sender_id === uid || m.deleted) return;
+      if (!lastIn[m.conversation_id] || m.created_at > lastIn[m.conversation_id]) lastIn[m.conversation_id] = m.created_at;
+    });
+    const keep = readKeepArchived();
+    const cameBack = [];
+    const sorted = shown.map((c) => {
+      const at = archAt[c.conversationId];
+      if (!at) return c;
+      const fresh = lastIn[c.conversationId] && new Date(lastIn[c.conversationId]) > new Date(at);
+      if (fresh && !keep && !c.mutedMessages) {
+        cameBack.push(c.conversationId);
+        return c;
+      }
+      return { ...c, archivedAt: at };
+    });
+    if (cameBack.length) supabase.from("chat_archives").delete().eq("user_id", uid).eq("kind", "chat").in("target_id", cameBack).then(() => {}, () => {});
+    setConversations(sorted.filter((c) => !c.isRequest && !c.archivedAt));
+    setArchived(sorted.filter((c) => !c.isRequest && c.archivedAt));
+    setRequests(sorted.filter((c) => c.isRequest && c.lastMessageAt));
   };
 
   const setConvoFlag = async (convo, patch) => {
@@ -31778,6 +33814,17 @@ function MessagesScreen({ onBack, startWith, asTab = false, onChatOpenChange }) 
     }
     setRowMenu(null);
     loadConversations(userId);
+  };
+
+  const archiveChat = async (convo, on) => {
+    setRowMenu(null);
+    const { error } = await setArchive(userId, "chat", convo.conversationId, on);
+    if (error) {
+      alert(error.message);
+      return;
+    }
+    await loadConversations(userId);
+    flashInbox(on ? "Chat archived" : "Chat moved back to your chats", on ? () => archiveChat(convo, false) : null);
   };
 
   useEffect(() => {
@@ -31795,8 +33842,9 @@ function MessagesScreen({ onBack, startWith, asTab = false, onChatOpenChange }) 
         .ilike("username", `%${q}%`)
         .neq("id", userId || "")
         .limit(20);
+      const shown = await withoutDeactivated(data || []);
       if (!cancelled) {
-        setSearchResults(data || []);
+        setSearchResults(shown);
         setSearching(false);
       }
     }, 250);
@@ -31898,6 +33946,147 @@ function MessagesScreen({ onBack, startWith, asTab = false, onChatOpenChange }) 
     );
   }
 
+  const convoRow = (c) => (
+            <div key={c.conversationId} className="flex items-center">
+              <button
+                onClick={() => setOpenChat(c)}
+                onContextMenu={(e) => {
+                  e.preventDefault();
+                  setRowMenu(c);
+                }}
+                className="flex-1 min-w-0 flex items-center gap-3 ps-4 py-3 text-start transition-colors active:bg-[var(--active-highlight)]"
+              >
+                {c.isGroup ? (
+                  c.avatarUrl ? (
+                    <img src={c.avatarUrl} alt="" className="rounded-full object-cover shrink-0" style={{ width: 52, height: 52 }} />
+                  ) : (
+                    <div
+                      className="w-[52px] h-[52px] rounded-full shrink-0 flex items-center justify-center"
+                      style={{ background: "linear-gradient(135deg, var(--ring-start) 0%, var(--ring-end) 100%)", padding: 2 }}
+                    >
+                      <div className="w-full h-full rounded-full flex items-center justify-center" style={{ background: "var(--surface)" }}>
+                        <Users size={21} color="var(--text)" />
+                      </div>
+                    </div>
+                  )
+                ) : (
+                  <Avatar username={c.displayName} avatarUrl={c.avatarUrl} size={52} />
+                )}
+                <div className="flex-1 min-w-0">
+                  <p className="text-[14px] truncate flex items-center gap-1.5" style={{ color: "var(--text)", fontWeight: c.unread > 0 ? 700 : 600 }}>
+                    {c.pinned && <Pin size={11} color="var(--text-muted)" style={{ flexShrink: 0 }} />}
+                    <span className="truncate">{c.displayName}</span>
+                    {c.mutedMessages && <VolumeX size={11} color="var(--text-muted)" style={{ flexShrink: 0 }} />}
+                  </p>
+                  <p className="text-[13px] truncate mt-0.5" style={{ color: c.unread > 0 ? "var(--text)" : "var(--text-muted)", fontWeight: c.unread > 0 ? 600 : 400 }}>
+                    {c.lastMessage || "Say hi 👋"}
+                  </p>
+                </div>
+                <div className="flex flex-col items-end gap-1.5 shrink-0">
+                  <span className="text-[11px]" style={{ color: "var(--text-muted)" }}>{timeShort(c.lastMessageAt)}</span>
+                  {c.unread > 0 && !c.mutedMessages && (
+                    <span
+                      className="rounded-full flex items-center justify-center text-[10px]"
+                      style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700, minWidth: 20, height: 20, padding: "0 6px" }}
+                    >
+                      {c.unread > 99 ? "99+" : c.unread}
+                    </span>
+                  )}
+                </div>
+              </button>
+              <button
+                onClick={() => setRowMenu(c)}
+                className="px-3 py-3 shrink-0 transition-transform active:scale-90"
+              >
+                <Ellipsis size={17} color="var(--text-muted)" />
+              </button>
+            </div>
+  );
+  const rowMenuSheet = rowMenu ? (
+        <StorySheetShell title={rowMenu.displayName} onClose={() => setRowMenu(null)}>
+          <div className="pb-6">
+            <ConvoPeek conversationId={rowMenu.conversationId} meId={userId} />
+            <StoryMenuRow
+              icon={<Pin size={17} color="var(--text)" />}
+              label={rowMenu.pinned ? "Unpin from top" : "Pin to top"}
+              onClick={() => setConvoFlag(rowMenu, { pinned: !rowMenu.pinned })}
+            />
+            <StoryMenuRow
+              icon={rowMenu.mutedMessages ? <Volume2 size={17} color="var(--text)" /> : <VolumeX size={17} color="var(--text)" />}
+              label={rowMenu.mutedMessages ? "Unmute messages" : "Mute messages"}
+              onClick={() => setConvoFlag(rowMenu, { muted_messages: !rowMenu.mutedMessages })}
+              trailing={
+                <span className="rounded-full shrink-0" style={{ width: 34, height: 19, background: rowMenu.mutedMessages ? ACCENT : "var(--toggle-off)", position: "relative" }}>
+                  <span className="rounded-full bg-white absolute" style={{ width: 15, height: 15, top: 2, left: rowMenu.mutedMessages ? 17 : 2, transition: "left 0.15s" }} />
+                </span>
+              }
+            />
+            <StoryMenuRow
+              icon={<Bell size={17} color="var(--text)" />}
+              label={rowMenu.mutedCalls ? "Unmute calls" : "Mute calls"}
+              onClick={() => setConvoFlag(rowMenu, { muted_calls: !rowMenu.mutedCalls })}
+              trailing={
+                <span className="rounded-full shrink-0" style={{ width: 34, height: 19, background: rowMenu.mutedCalls ? ACCENT : "var(--toggle-off)", position: "relative" }}>
+                  <span className="rounded-full bg-white absolute" style={{ width: 15, height: 15, top: 2, left: rowMenu.mutedCalls ? 17 : 2, transition: "left 0.15s" }} />
+                </span>
+              }
+            />
+            <StoryMenuRow
+              icon={rowMenu.archivedAt ? <ArchiveRestore size={17} color="var(--text)" /> : <Archive size={17} color="var(--text)" />}
+              label={rowMenu.archivedAt ? "Unarchive" : "Archive"}
+              onClick={() => archiveChat(rowMenu, !rowMenu.archivedAt)}
+            />
+            <div className="h-px my-1.5 mx-4" style={{ background: "var(--border)" }} />
+            <StoryMenuRow
+              icon={<Trash2 size={17} color="var(--heart)" />}
+              label="Delete chat"
+              danger
+              onClick={() => {
+                if (!window.confirm(trText("Delete this chat from your inbox? The other person keeps their copy."))) return;
+                setConvoFlag(rowMenu, { hidden: true });
+              }}
+            />
+            <p className="text-[11px] px-4 pt-2" style={{ color: "var(--text-muted)" }}>
+              Deleting only removes it for you. A new message will bring the chat back.
+            </p>
+          </div>
+        </StorySheetShell>
+  ) : null;
+  const undoInbox = () => {
+    const u = inboxToast?.undo;
+    setInboxToast(null);
+    u && u();
+  };
+
+  if (showArchive) {
+    return (
+      <div className="flex flex-col h-full" style={{ background: "var(--bg)" }} data-archive-screen="">
+        <ScreenHeader title="Archived chats" onBack={() => setShowArchive(false)} />
+        <div className="flex-1 overflow-y-auto">
+          <ArchiveKeepRow
+            on={keepArchived}
+            onToggle={() => {
+              const next = !keepArchived;
+              setKeepArchived(next);
+              saveKeepArchived(next);
+            }}
+          />
+          {archived.length === 0 ? (
+            <div className="flex flex-col items-center py-16 gap-2 px-8 text-center">
+              <Archive size={30} color="var(--toggle-off)" />
+              <p className="text-sm" style={{ color: "var(--text-muted)" }}>No archived chats</p>
+              <p className="text-xs" style={{ color: "var(--text-muted)" }}>Open a chat's menu and choose Archive to keep it here.</p>
+            </div>
+          ) : (
+            archived.map(convoRow)
+          )}
+        </div>
+        {rowMenuSheet}
+        <InboxToast toast={inboxToast} onUndo={undoInbox} />
+      </div>
+    );
+  }
+
   const showingSearch = query.trim().length > 0;
 
   return (
@@ -31906,7 +34095,7 @@ function MessagesScreen({ onBack, startWith, asTab = false, onChatOpenChange }) 
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2 min-w-0">
             {!asTab && (
-              <button onClick={onBack} className="-ms-1.5 p-1 transition-transform active:scale-90">
+              <button onClick={onBack} aria-label="Back" className="-ms-1.5 p-1 transition-transform active:scale-90">
                 <ChevronLeft size={24} color="var(--text)" />
               </button>
             )}
@@ -31980,6 +34169,14 @@ function MessagesScreen({ onBack, startWith, asTab = false, onChatOpenChange }) 
             </span>
           </button>
         )}
+        {inboxTab === "chats" && !query.trim() && archived.length > 0 && (
+          <ArchivedRow
+            label="Archived chats"
+            names={archived.slice(0, 3).map((c) => c.displayName).join(", ")}
+            unread={archived.reduce((n, c) => n + (c.mutedMessages ? 0 : c.unread || 0), 0)}
+            onOpen={() => setShowArchive(true)}
+          />
+        )}
         {inboxTab === "channels" ? (
           <ChannelsTab currentUserId={userId} />
         ) : showingSearch ? (
@@ -32001,117 +34198,19 @@ function MessagesScreen({ onBack, startWith, asTab = false, onChatOpenChange }) 
           )
         ) : loading ? (
           <SkeletonRows count={8} avatar={56} />
-        ) : conversations.length === 0 ? (
+        ) : conversations.length === 0 && archived.length === 0 ? (
           <div className="flex flex-col items-center justify-center mt-16 px-8 text-center gap-2">
             <Send size={30} color="var(--toggle-off)" />
             <p className="text-sm" style={{ color: "var(--text-muted)" }}>No messages yet</p>
             <p className="text-xs" style={{ color: "var(--text-muted)" }}>Search for someone above, or start a group.</p>
           </div>
         ) : (
-          conversations.map((c) => (
-            <div key={c.conversationId} className="flex items-center">
-              <button
-                onClick={() => setOpenChat(c)}
-                onContextMenu={(e) => {
-                  e.preventDefault();
-                  setRowMenu(c);
-                }}
-                className="flex-1 min-w-0 flex items-center gap-3 ps-4 py-3 text-start transition-colors active:bg-[var(--active-highlight)]"
-              >
-                {c.isGroup ? (
-                  c.avatarUrl ? (
-                    <img src={c.avatarUrl} alt="" className="rounded-full object-cover shrink-0" style={{ width: 52, height: 52 }} />
-                  ) : (
-                    <div
-                      className="w-[52px] h-[52px] rounded-full shrink-0 flex items-center justify-center"
-                      style={{ background: "linear-gradient(135deg, var(--ring-start) 0%, var(--ring-end) 100%)", padding: 2 }}
-                    >
-                      <div className="w-full h-full rounded-full flex items-center justify-center" style={{ background: "var(--surface)" }}>
-                        <Users size={21} color="var(--text)" />
-                      </div>
-                    </div>
-                  )
-                ) : (
-                  <Avatar username={c.displayName} avatarUrl={c.avatarUrl} size={52} />
-                )}
-                <div className="flex-1 min-w-0">
-                  <p className="text-[14px] truncate flex items-center gap-1.5" style={{ color: "var(--text)", fontWeight: c.unread > 0 ? 700 : 600 }}>
-                    {c.pinned && <Pin size={11} color="var(--text-muted)" style={{ flexShrink: 0 }} />}
-                    <span className="truncate">{c.displayName}</span>
-                    {c.mutedMessages && <VolumeX size={11} color="var(--text-muted)" style={{ flexShrink: 0 }} />}
-                  </p>
-                  <p className="text-[13px] truncate mt-0.5" style={{ color: c.unread > 0 ? "var(--text)" : "var(--text-muted)", fontWeight: c.unread > 0 ? 600 : 400 }}>
-                    {c.lastMessage || "Say hi 👋"}
-                  </p>
-                </div>
-                <div className="flex flex-col items-end gap-1.5 shrink-0">
-                  <span className="text-[11px]" style={{ color: "var(--text-muted)" }}>{timeShort(c.lastMessageAt)}</span>
-                  {c.unread > 0 && !c.mutedMessages && (
-                    <span
-                      className="rounded-full flex items-center justify-center text-[10px]"
-                      style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700, minWidth: 20, height: 20, padding: "0 6px" }}
-                    >
-                      {c.unread > 99 ? "99+" : c.unread}
-                    </span>
-                  )}
-                </div>
-              </button>
-              <button
-                onClick={() => setRowMenu(c)}
-                className="px-3 py-3 shrink-0 transition-transform active:scale-90"
-              >
-                <Ellipsis size={17} color="var(--text-muted)" />
-              </button>
-            </div>
-          ))
+          conversations.map(convoRow)
         )}
       </div>
-    
-      {rowMenu && (
-        <StorySheetShell title={rowMenu.displayName} onClose={() => setRowMenu(null)}>
-          <div className="pb-6">
-            <ConvoPeek conversationId={rowMenu.conversationId} meId={userId} />
-            <StoryMenuRow
-              icon={<Pin size={17} color="var(--text)" />}
-              label={rowMenu.pinned ? "Unpin from top" : "Pin to top"}
-              onClick={() => setConvoFlag(rowMenu, { pinned: !rowMenu.pinned })}
-            />
-            <StoryMenuRow
-              icon={rowMenu.mutedMessages ? <Volume2 size={17} color="var(--text)" /> : <VolumeX size={17} color="var(--text)" />}
-              label={rowMenu.mutedMessages ? "Unmute messages" : "Mute messages"}
-              onClick={() => setConvoFlag(rowMenu, { muted_messages: !rowMenu.mutedMessages })}
-              trailing={
-                <span className="rounded-full shrink-0" style={{ width: 34, height: 19, background: rowMenu.mutedMessages ? ACCENT : "var(--toggle-off)", position: "relative" }}>
-                  <span className="rounded-full bg-white absolute" style={{ width: 15, height: 15, top: 2, left: rowMenu.mutedMessages ? 17 : 2, transition: "left 0.15s" }} />
-                </span>
-              }
-            />
-            <StoryMenuRow
-              icon={<Bell size={17} color="var(--text)" />}
-              label={rowMenu.mutedCalls ? "Unmute calls" : "Mute calls"}
-              onClick={() => setConvoFlag(rowMenu, { muted_calls: !rowMenu.mutedCalls })}
-              trailing={
-                <span className="rounded-full shrink-0" style={{ width: 34, height: 19, background: rowMenu.mutedCalls ? ACCENT : "var(--toggle-off)", position: "relative" }}>
-                  <span className="rounded-full bg-white absolute" style={{ width: 15, height: 15, top: 2, left: rowMenu.mutedCalls ? 17 : 2, transition: "left 0.15s" }} />
-                </span>
-              }
-            />
-            <div className="h-px my-1.5 mx-4" style={{ background: "var(--border)" }} />
-            <StoryMenuRow
-              icon={<Trash2 size={17} color="var(--heart)" />}
-              label="Delete chat"
-              danger
-              onClick={() => {
-                if (!window.confirm(trText("Delete this chat from your inbox? The other person keeps their copy."))) return;
-                setConvoFlag(rowMenu, { hidden: true });
-              }}
-            />
-            <p className="text-[11px] px-4 pt-2" style={{ color: "var(--text-muted)" }}>
-              Deleting only removes it for you. A new message will bring the chat back.
-            </p>
-          </div>
-        </StorySheetShell>
-      )}
+
+      {rowMenuSheet}
+      <InboxToast toast={inboxToast} onUndo={undoInbox} />
     </div>
   );
 }
@@ -32179,7 +34278,7 @@ function NewGroupScreen({ currentUserId, onBack, onCreated }) {
     <div className="flex flex-col h-full" style={{ background: "var(--bg)" }}>
       <div className="flex items-center justify-between px-4 pt-4 pb-3" style={{ borderBottom: "1px solid var(--border-subtle)" }}>
         <div className="flex items-center gap-3">
-          <button onClick={onBack} className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90"><ChevronLeft size={24} color="var(--text)" /></button>
+          <button onClick={onBack} aria-label="Back" className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90"><ChevronLeft size={24} color="var(--text)" /></button>
           <h1 className="text-lg" style={{ fontFamily: "'Sora', sans-serif", fontWeight: 700, color: "var(--text)" }}>New group</h1>
         </div>
         <button
@@ -34191,25 +36290,24 @@ function NicknamesSheet({ conversationId, currentUserId, onClose, onSaved }) {
           rows.map((r) => {
             const changed = (drafts[r.user_id] || "") !== (r.nickname || "");
             return (
-              <div key={r.user_id} className="flex items-center gap-3 px-4 py-2.5">
+              <div key={r.user_id} className="px-4 py-2.5" data-nick-row="">
+                <span className="text-[12px] block mb-1.5 truncate" style={{ color: "var(--text-muted)", paddingInlineStart: 52 }}>
+                  {r.username}{r.user_id === currentUserId ? " (you)" : ""}
+                </span>
+                <div className="flex items-center gap-3">
                 <Avatar username={r.username} avatarUrl={r.avatarUrl} size={40} />
-                <div className="flex-1 min-w-0">
-                  <span className="text-[11px] block mb-1 truncate" style={{ color: "var(--text-muted)" }}>
-                    {r.username}{r.user_id === currentUserId ? " (you)" : ""}
-                  </span>
-                  <input
-                    value={drafts[r.user_id] || ""}
-                    onChange={(e) => setDrafts((prev) => ({ ...prev, [r.user_id]: e.target.value }))}
-                    placeholder="Set a nickname"
-                    maxLength={30}
-                    className="w-full rounded-full px-3 h-9 text-sm outline-none"
-                    style={{ background: "var(--bg-sunken)", border: "1px solid var(--border)", color: "var(--text)" }}
-                  />
-                </div>
+                <input
+                  value={drafts[r.user_id] || ""}
+                  onChange={(e) => setDrafts((prev) => ({ ...prev, [r.user_id]: e.target.value }))}
+                  placeholder="Set a nickname"
+                  maxLength={30}
+                  className="flex-1 min-w-0 rounded-full px-4 h-10 text-sm outline-none"
+                  style={{ background: "var(--bg-sunken)", border: "1px solid var(--border)", color: "var(--text)" }}
+                />
                 <button
                   onClick={() => save(r.user_id)}
                   disabled={!changed || busyId === r.user_id}
-                  className="rounded-full px-3.5 h-9 text-xs shrink-0 transition-transform active:scale-95"
+                  className="rounded-full px-4 h-10 text-[13px] shrink-0 transition-transform active:scale-95"
                   style={{
                     background: changed ? ACCENT : "var(--bg-sunken)",
                     border: changed ? "none" : "1px solid var(--border)",
@@ -34219,6 +36317,7 @@ function NicknamesSheet({ conversationId, currentUserId, onClose, onSaved }) {
                 >
                   Save
                 </button>
+                </div>
               </div>
             );
           })
@@ -35255,7 +37354,7 @@ function SavedScreen({ onBack, onOpenPost }) {
   return (
     <div className="flex-1 overflow-y-auto pb-4">
       <div className="flex items-center gap-2 px-4 pt-4 pb-3">
-        <button onClick={onBack} className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90">
+        <button onClick={onBack} aria-label="Back" className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90">
           <ChevronLeft size={24} color="var(--text)" />
         </button>
         <h1 className="flex-1 text-xl" style={{ fontFamily: "'Sora', sans-serif", fontWeight: 700, color: "var(--text)" }}>Saved</h1>
@@ -35672,7 +37771,7 @@ function ChatFxOverlay({ kind, onDone, contained }) {
       return Array.from({ length: n }, (_, i) => ({ i, x: r(0, 100), w: r(6, 10), h: r(10, 16), d: r(1.8, 3), dl: r(0, kind === "gift" ? 0.25 : 0.6), rot: r(360, 1080) * (i % 2 ? 1 : -1), drift: r(-60, 60), c: FX_CONFETTI[i % FX_CONFETTI.length] }));
     }
     if (kind === "fire") {
-      return Array.from({ length: 34 }, (_, i) => ({ i, x: r(-4, 100), s: r(26, 70), d: r(1.1, 2.1), dl: r(0, 0.9), rise: r(35, 75), c: ["#FFB000", "#FF6A00", "#FF3D00", "#FFD54A"][i % 4] }));
+      return Array.from({ length: 46 }, (_, i) => ({ i, x: r(0, 100), s: r(3, 9), d: r(1.6, 2.8), dl: r(0, 1.1), rise: r(45, 95), sway: r(-40, 40), c: ["#FFD54A", "#FFB000", "#FF8A00", "#FF5A00"][i % 4] }));
     }
     if (kind === "fireworks") {
       const bursts = [
@@ -35724,8 +37823,23 @@ function ChatFxOverlay({ kind, onDone, contained }) {
       {kind === "fire" && (
         <>
           <span className="loop-cfx-heat" />
+          <span className="loop-cfx-warm" />
           {parts.map((p) => (
-            <span key={p.i} className="loop-cfx-flame" style={{ left: `${p.x}%`, width: p.s, height: p.s * 1.25, animationDuration: `${p.d}s`, animationDelay: `${p.dl}s`, "--rise": `-${p.rise}vh`, background: `radial-gradient(ellipse at 50% 70%, #FFF3B0 0%, ${p.c} 38%, rgba(255,61,0,0) 70%)` }} />
+            <span
+              key={p.i}
+              className="loop-cfx-spark2"
+              style={{
+                left: `${p.x}%`,
+                width: p.s,
+                height: p.s,
+                animationDuration: `${p.d}s`,
+                animationDelay: `${p.dl}s`,
+                "--rise": `-${p.rise}vh`,
+                "--sway": `${p.sway}px`,
+                background: `radial-gradient(circle, #FFF7D1 0%, ${p.c} 45%, rgba(255,80,0,0) 75%)`,
+                boxShadow: `0 0 ${Math.round(p.s * 1.6)}px ${Math.max(1, Math.round(p.s / 3))}px ${p.c}`,
+              }}
+            />
           ))}
         </>
       )}
@@ -35801,24 +37915,29 @@ function FxBubbleDeco({ kind }) {
       />
     ));
   } else if (kind === "fire") {
-    parts = [
-      [12, 13, 0],
-      [44, 17, 0.25],
-      [74, 12, 0.5],
-    ].map(([x, s, d], i) => (
-      <span key={i} className="loop-cfx-deco loop-cfx-flicker" style={{ top: -s + 3, left: `${x}%`, width: s, height: s, animationDelay: `${d}s` }}>
-        <svg viewBox="0 0 24 24" width="100%" height="100%">
-          <defs>
-            <linearGradient id={`ff${i}`} x1="0" y1="1" x2="0" y2="0">
-              <stop offset="0" stopColor="#FF3D00" />
-              <stop offset="0.6" stopColor="#FF9A00" />
-              <stop offset="1" stopColor="#FFE07A" />
-            </linearGradient>
-          </defs>
-          <path d={FX_FLAME} fill={`url(#ff${i})`} />
-        </svg>
-      </span>
-    ));
+    // No flame pictures: the edge glows and shifts like embers, and tiny
+    // sparks float up from the top.
+    const sparks = [
+      [10, 0, 4],
+      [24, 0.9, 3],
+      [39, 0.35, 5],
+      [53, 1.3, 3],
+      [66, 0.6, 4],
+      [80, 1.6, 3],
+      [91, 0.2, 4],
+    ];
+    parts = (
+      <>
+        <span className="loop-cfx-firering" />
+        {sparks.map(([x, d, s], i) => (
+          <span
+            key={i}
+            className="loop-cfx-deco loop-cfx-ember"
+            style={{ left: `${x}%`, top: -2, width: s, height: s, animationDelay: `${d}s`, "--ex": `${(i % 2 ? 1 : -1) * (2 + (i % 3) * 2)}px` }}
+          />
+        ))}
+      </>
+    );
   } else if (kind === "fireworks") {
     const burst = (c) => (
       <svg viewBox="0 0 24 24" width="100%" height="100%">
@@ -35865,30 +37984,39 @@ function FxBubbleDeco({ kind }) {
     );
   }
   return (
-    <span aria-hidden="true" data-fxdeco={kind} className="absolute inset-0" style={{ pointerEvents: "none", overflow: "visible" }}>
+    <span aria-hidden="true" data-fxdeco={kind} className="absolute inset-0" style={{ pointerEvents: "none", overflow: "visible", borderRadius: "inherit" }}>
       {parts}
     </span>
   );
 }
 
 // A gift-wrapped message: the bubble is the present. Tap to open it.
-function GiftWrapBubble({ text, radius, onOpen, opening, small = false }) {
+// It is only as big as the words inside (like any other bubble), and the
+// "Tap to open" hint sits under it, so a short "Hi" stays a small present.
+// `preview` draws it for the effect tray: no button of its own, so a tap
+// anywhere on that tile sends the message.
+function GiftWrapBubble({ text, radius, onOpen, opening, small = false, preview = false, mine = true }) {
   useChatFxCss();
-  return (
-    <button
-      type="button"
-      onClick={(e) => {
-        e.stopPropagation();
-        onOpen?.();
-      }}
-      aria-label="Tap to open"
+  const Tag = preview ? "span" : "button";
+  const tapProps = preview
+    ? { "aria-hidden": "true" }
+    : {
+        type: "button",
+        onClick: (e) => {
+          e.stopPropagation();
+          onOpen?.();
+        },
+        "aria-label": "Tap to open",
+      };
+  const box = (
+    <Tag
+      {...tapProps}
       data-giftwrap=""
       className={`relative block text-start overflow-visible ${opening ? "loop-cfx-unwrap" : "loop-cfx-wiggle"}`}
       style={{
         borderRadius: radius,
         padding: small ? "6px 12px" : "8px 14px",
-        minWidth: small ? 84 : 128,
-        minHeight: small ? 30 : 40,
+        minWidth: small ? 46 : 56,
         maxHeight: 132,
         background: "repeating-linear-gradient(45deg, #FF4F87 0 9px, #FF7FA8 9px 18px)",
         boxShadow: "0 6px 16px rgba(255,79,135,0.35)",
@@ -35896,7 +38024,11 @@ function GiftWrapBubble({ text, radius, onOpen, opening, small = false }) {
     >
       <span
         className="block overflow-hidden"
-        style={small ? { visibility: "hidden", fontSize: 13, whiteSpace: "nowrap", textOverflow: "ellipsis", maxWidth: 84 } : { visibility: "hidden", fontSize: 14, maxHeight: 116, whiteSpace: "pre-wrap", wordBreak: "break-word" }}
+        style={
+          small
+            ? { visibility: "hidden", fontSize: 13, lineHeight: "18px", whiteSpace: "nowrap", textOverflow: "ellipsis", maxWidth: 84 }
+            : { visibility: "hidden", fontSize: 14, lineHeight: "20px", maxHeight: 116, whiteSpace: "pre-wrap", wordBreak: "break-word" }
+        }
       >
         {text}
       </span>
@@ -35908,14 +38040,26 @@ function GiftWrapBubble({ text, radius, onOpen, opening, small = false }) {
           <circle cx="14" cy="12" r="3" fill="#E0A400" />
         </svg>
       </span>
-      {!small && (
-        <span className="absolute inset-0 flex items-center justify-center">
-          <span className="rounded-full px-2 py-0.5 text-[11px]" style={{ background: "rgba(255,255,255,0.94)", color: "#B0245C", fontWeight: 800, boxShadow: "0 1px 4px rgba(0,0,0,0.2)" }}>
-            Tap to open
-          </span>
-        </span>
-      )}
-    </button>
+    </Tag>
+  );
+  if (small || preview) return box;
+  return (
+    <span className="flex flex-col" style={{ alignItems: mine ? "flex-end" : "flex-start" }}>
+      {box}
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          onOpen?.();
+        }}
+        className="flex items-center gap-1 text-[11px] mt-1 mx-1"
+        style={{ color: "var(--text-muted)", fontWeight: 600 }}
+        data-gift-hint=""
+      >
+        <Gift size={12} />
+        <span>Tap to open</span>
+      </button>
+    </span>
   );
 }
 
@@ -35928,21 +38072,28 @@ const INK_TILES = (() => {
     Array.from({ length: n }, () => `<circle cx='${(rnd() * w).toFixed(1)}' cy='${(rnd() * h).toFixed(1)}' r='${(0.45 + rnd() * 0.75).toFixed(2)}' fill='#000'/>`).join("");
   return `${svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' width='48' height='26'>${dots(48, 26, 30)}</svg>`)}, ${svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' width='38' height='30'>${dots(38, 30, 22)}</svg>`)}`;
 })();
-function InkCover({ children, onReveal, small = false }) {
+function InkCover({ children, onReveal, small = false, preview = false }) {
   useChatFxCss();
+  const tapProps = preview
+    ? {}
+    : {
+        role: "button",
+        tabIndex: 0,
+        "aria-label": "Tap to reveal",
+        onClick: (e) => {
+          e.stopPropagation();
+          onReveal?.();
+        },
+        onKeyDown: (e) => {
+          if (e.key !== "Enter" && e.key !== " ") return;
+          e.preventDefault();
+          e.stopPropagation();
+          onReveal?.();
+        },
+      };
+  // Only as wide as the words (a tiny minimum keeps "k" tappable).
   return (
-    <span
-      role="button"
-      tabIndex={0}
-      aria-label="Tap to reveal"
-      data-ink=""
-      onClick={(e) => {
-        e.stopPropagation();
-        onReveal?.();
-      }}
-      className="relative block"
-      style={{ cursor: "pointer", minWidth: small ? 60 : 96 }}
-    >
+    <span {...tapProps} data-ink="" className="relative block" style={{ cursor: preview ? undefined : "pointer", minWidth: small ? 20 : 26 }}>
       <span className="block" style={{ color: "transparent", userSelect: "none", WebkitUserSelect: "none" }} aria-hidden="true">
         {children}
       </span>
@@ -35951,10 +38102,12 @@ function InkCover({ children, onReveal, small = false }) {
   );
 }
 
-// Send with effect: a row of preview bubbles with your words in them. Tap one to send.
+// Send with effect: a row of preview bubbles with your words in them.
+// The whole tile is one button: the previews inside take no taps of their
+// own, so Gift and Secret send from anywhere on the tile like the others.
 function EffectChipsTray({ text, bubble, on, onSend, onClose }) {
   useChatFxCss();
-  const shown = String(text || "").replace(/\s+/g, " ").trim().slice(0, 40) || "Hi";
+  const shown = String(text || "").replace(/\s+/g, " ").trim().slice(0, 40) || trText("Hi");
   const radius = "14px 14px 4px 14px";
   return (
     <>
@@ -35970,7 +38123,7 @@ function EffectChipsTray({ text, bubble, on, onSend, onClose }) {
         </div>
         <div className="flex items-center justify-between px-4 pb-1">
           <span className="text-sm" style={{ color: "var(--text)", fontWeight: 700 }}>Send with effect</span>
-          <button onClick={onClose} aria-label="Close">
+          <button onClick={onClose} aria-label="Close" className="p-1 -me-1">
             <X size={18} color="var(--text-muted)" />
           </button>
         </div>
@@ -35979,14 +38132,15 @@ function EffectChipsTray({ text, bubble, on, onSend, onClose }) {
           {MSG_EFFECTS.map((e) => (
             <button
               key={e.key}
+              type="button"
               data-fxchip={e.key}
               onClick={() => onSend(e.key)}
-              className="shrink-0 flex flex-col items-center gap-2 transition-transform active:scale-95"
+              className="shrink-0 flex flex-col items-center gap-2 rounded-2xl transition-transform active:scale-95"
               style={{ width: 112 }}
             >
-              <span className="flex items-end justify-center" style={{ height: 70, width: 112 }}>
+              <span className="flex items-end justify-center" style={{ height: 70, width: 112, pointerEvents: "none" }} aria-hidden="true">
                 {e.key === "gift" ? (
-                  <GiftWrapBubble text={shown} radius={radius} small />
+                  <GiftWrapBubble text={shown} radius={radius} small preview />
                 ) : (
                   <span
                     className={`relative inline-block px-3 py-1.5 text-start${e.key === "fire" ? " loop-cfx-firebubble" : ""}`}
@@ -36002,7 +38156,13 @@ function EffectChipsTray({ text, bubble, on, onSend, onClose }) {
                     }}
                   >
                     <span className="block" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 84 }}>
-                      {e.key === "secret" ? <InkCover small>{shown}</InkCover> : shown}
+                      {e.key === "secret" ? (
+                        <InkCover small preview>
+                          {shown}
+                        </InkCover>
+                      ) : (
+                        shown
+                      )}
                     </span>
                     <FxBubbleDeco kind={e.key} />
                   </span>
@@ -36016,6 +38176,272 @@ function EffectChipsTray({ text, bubble, on, onSend, onClose }) {
         </div>
       </div>
     </>
+  );
+}
+
+// ---- v18: a new chat says hello ----
+// An empty chat shows who you're talking to (like Instagram) and a few big
+// stickers. One tap sends that sticker as your first message.
+const HELLO_STICKERS = ["👋", "😊", "🤗", "🎉"];
+function ChatHello({ isGroup, title, avatarUrl, person, meId, memberCount = 0, canSend = true, onSend }) {
+  const [info, setInfo] = useState(null);
+  const [busy, setBusy] = useState("");
+  useEffect(() => {
+    if (isGroup || !person?.id) return;
+    let off = false;
+    (async () => {
+      const [{ data: p }, fol, posts, a, b] = await Promise.all([
+        supabase.from("profiles").select("id, username, full_name, avatar_url, is_verified, badge_tier, badge_until").eq("id", person.id).maybeSingle(),
+        supabase.from("follows").select("follower_id", { count: "exact", head: true }).eq("following_id", person.id),
+        supabase.from("posts").select("id", { count: "exact", head: true }).eq("user_id", person.id).eq("archived", false),
+        meId ? supabase.from("follows").select("follower_id").eq("follower_id", meId).eq("following_id", person.id).limit(1) : Promise.resolve({ data: [] }),
+        meId ? supabase.from("follows").select("follower_id").eq("follower_id", person.id).eq("following_id", meId).limit(1) : Promise.resolve({ data: [] }),
+      ]);
+      if (off) return;
+      setInfo({ p: p || null, followers: fol?.count || 0, posts: posts?.count || 0, iFollow: !!a?.data?.length, followsMe: !!b?.data?.length });
+    })().catch(() => {});
+    return () => {
+      off = true;
+    };
+  }, [person?.id, isGroup, meId]);
+
+  const uname = info?.p?.username || person?.username || title;
+  const name = info?.p?.full_name || title;
+  const rel = !info ? "" : info.iFollow && info.followsMe ? "You follow each other on Loop" : info.followsMe ? "Follows you on Loop" : info.iFollow ? "You follow them on Loop" : "";
+  const send = async (e) => {
+    if (busy) return;
+    setBusy(e);
+    try {
+      await onSend(e);
+    } catch (err) {
+      alert(err?.message || String(err));
+    }
+    setBusy("");
+  };
+  return (
+    <div data-chat-hello="" className="flex flex-col items-center text-center px-6 pt-7 pb-4" style={{ animation: "loopFade 0.25s ease-out" }}>
+      {isGroup ? (
+        avatarUrl ? (
+          <img src={avatarUrl} alt="" className="rounded-full object-cover" style={{ width: 88, height: 88 }} />
+        ) : (
+          <div className="rounded-full flex items-center justify-center" style={{ width: 88, height: 88, background: "var(--surface)", border: "1px solid var(--border)" }}>
+            <Users size={36} color="var(--text)" />
+          </div>
+        )
+      ) : (
+        <Avatar username={uname} avatarUrl={info?.p?.avatar_url ?? avatarUrl} size={88} />
+      )}
+      <p className="flex items-center justify-center gap-1 text-[18px] mt-3 max-w-full" style={{ color: "var(--text)", fontWeight: 800 }}>
+        <span className="truncate" translate="no">
+          {isGroup ? title : name}
+        </span>
+        {!isGroup && badgeIsActive(info?.p) && <VerifiedBadge size={17} tier={info.p.badge_tier} />}
+      </p>
+      {isGroup ? (
+        <p className="text-[13px] mt-1" style={{ color: "var(--text-muted)" }}>
+          {memberCount === 1 ? "1 member" : trJoin("{0} members", formatCount(memberCount))}
+        </p>
+      ) : (
+        <>
+          <p className="text-[13px] mt-0.5" style={{ color: "var(--text-muted)" }}>
+            <span translate="no">{uname}</span> · Loop
+          </p>
+          {info && (
+            <p className="text-[12.5px] mt-1" style={{ color: "var(--text-muted)" }}>
+              {info.followers === 1 ? "1 follower" : trJoin("{0} followers", formatCount(info.followers))} · {info.posts === 1 ? "1 post" : trJoin("{0} posts", formatCount(info.posts))}
+            </p>
+          )}
+          {rel && (
+            <p className="text-[12.5px] mt-0.5" style={{ color: "var(--text-muted)" }}>
+              {rel}
+            </p>
+          )}
+          {person?.id && (
+            <button
+              type="button"
+              onClick={() => openProfileGlobal(person.id)}
+              data-hello-profile=""
+              className="mt-3.5 rounded-xl px-5 h-9 text-[13px] transition-transform active:scale-95"
+              style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)", fontWeight: 700 }}
+            >
+              View profile
+            </button>
+          )}
+        </>
+      )}
+      {canSend && (
+        <div className="mt-8 w-full" data-hello-stickers="">
+          <p className="text-[13.5px]" style={{ color: "var(--text-secondary)", fontWeight: 700 }}>
+            {isGroup ? "Say hello to the group" : trJoin("Say hello to {0}", name)}
+          </p>
+          <div className="flex items-center justify-center gap-2.5 mt-3">
+            {HELLO_STICKERS.map((e) => (
+              <button
+                key={e}
+                type="button"
+                data-hello-sticker={e}
+                disabled={!!busy}
+                onClick={() => send(e)}
+                aria-label={trJoin("Send {0}", e)}
+                className="rounded-2xl flex items-center justify-center transition-transform active:scale-90"
+                style={{ width: 66, height: 66, background: "var(--surface)", border: "1px solid var(--border)", opacity: busy && busy !== e ? 0.45 : 1 }}
+              >
+                <AnimatedEmoji emoji={e} size={46} />
+              </button>
+            ))}
+          </div>
+          <p className="text-[11.5px] mt-2.5" style={{ color: "var(--text-muted)" }}>
+            Tap one to send it
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---- v18: pinned messages ----
+// Anyone in the chat can pin up to 3 messages. They sit in a thin bar under
+// the header; tapping it jumps to the message and then shows the next pin.
+const MAX_PINS = 3;
+function PinnedBar({ items, at, onOpen, onUnpin }) {
+  if (!items.length) return null;
+  const i = Math.min(at, items.length - 1);
+  const cur = items[i];
+  return (
+    <div data-pinned-bar="" className="flex items-center gap-2.5 ps-3.5 pe-1.5" style={{ minHeight: 48, borderBottom: "1px solid var(--border-subtle)", background: "var(--bg)" }}>
+      <div className="flex flex-col gap-[3px] self-stretch py-2" aria-hidden="true">
+        {items.map((_, k) => (
+          <span key={k} className="rounded-full flex-1" style={{ width: 3, minHeight: 7, background: k === i ? "var(--accent-solid)" : "var(--toggle-off)", transition: "background 0.2s" }} />
+        ))}
+      </div>
+      <button type="button" onClick={() => onOpen(i)} className="flex-1 min-w-0 text-start py-1.5" data-pinned-open="">
+        <span className="flex items-center gap-1 text-[11.5px]" style={{ color: "var(--accent-solid)", fontWeight: 700 }}>
+          <Pin size={11} />
+          <span>{items.length > 1 ? trJoin("Pinned message {0} of {1}", i + 1, items.length) : "Pinned message"}</span>
+        </span>
+        <span className="block text-[13px] truncate mt-px" style={{ color: "var(--text)" }} dir="auto">
+          {cur.label}
+        </span>
+      </button>
+      <button type="button" onClick={() => onUnpin(cur.id)} aria-label="Unpin" className="w-9 h-9 flex items-center justify-center shrink-0 transition-transform active:scale-90" data-pinned-unpin="">
+        <X size={18} color="var(--text-muted)" />
+      </button>
+    </div>
+  );
+}
+
+// ---- v18: voice messages as text ----
+// "Show as text" under a voice message writes out what was said, in the
+// language it was spoken. It runs on Loop's own Cloudflare Worker (free for
+// about 200 minutes a day) and every message is only turned into text once.
+const VOICE_TEXT_KEY = "loop_voice_text_v1";
+const voiceTextMemo = new Map();
+function readVoiceTexts() {
+  try {
+    const v = JSON.parse(localStorage.getItem(VOICE_TEXT_KEY) || "{}");
+    return v && typeof v === "object" ? v : {};
+  } catch {
+    return {};
+  }
+}
+function saveVoiceText(url, value) {
+  try {
+    const all = readVoiceTexts();
+    delete all[url];
+    all[url] = value;
+    const keys = Object.keys(all);
+    if (keys.length > 150) keys.slice(0, keys.length - 150).forEach((k) => delete all[k]);
+    localStorage.setItem(VOICE_TEXT_KEY, JSON.stringify(all));
+  } catch {}
+}
+const DEMO_VOICE_TEXTS = ["Hey! I'm almost there, give me five minutes 😊", "Call me when you're free, I have some news!", "Thanks for today, it was so much fun."];
+function voiceTextReady() {
+  return DEMO_MODE || isWorkerAddress(cleanWorker((appConfig().media || {}).worker));
+}
+async function transcribeVoice(url) {
+  const clean = String(url || "");
+  if (!clean) throw new Error("no_audio");
+  if (voiceTextMemo.has(clean)) return voiceTextMemo.get(clean);
+  const saved = readVoiceTexts()[clean];
+  if (saved && typeof saved.text === "string") return saved;
+  const job = (async () => {
+    if (DEMO_MODE) {
+      await new Promise((r) => setTimeout(r, 900));
+      let h = 0;
+      for (const ch of clean) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      return { text: trText(DEMO_VOICE_TEXTS[h % DEMO_VOICE_TEXTS.length]), lang: "" };
+    }
+    const base = cleanWorker((appConfig().media || {}).worker);
+    if (!isWorkerAddress(base)) throw new Error("no_worker");
+    const {
+      data: { session },
+    } = await liveSupabase.auth.getSession();
+    if (!session?.access_token) throw new Error("not_logged_in");
+    const t = withTimeout(60000);
+    try {
+      const res = await fetch(`${base}/transcribe`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
+        body: JSON.stringify({ url: clean }),
+        signal: t.signal,
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(j.error || `failed_${res.status}`);
+      return { text: String(j.text || "").trim(), lang: String(j.lang || "") };
+    } finally {
+      t.clear();
+    }
+  })();
+  voiceTextMemo.set(clean, job);
+  try {
+    const out = await job;
+    saveVoiceText(clean, out);
+    return out;
+  } catch (e) {
+    voiceTextMemo.delete(clean);
+    throw e;
+  }
+}
+function VoiceText({ url, mine }) {
+  const [st, setSt] = useState(() => {
+    const s = readVoiceTexts()[url];
+    return s && typeof s.text === "string" ? { status: "done", text: s.text, open: false } : { status: "idle" };
+  });
+  if (!url || !voiceTextReady()) return null;
+  const run = async (e) => {
+    e?.stopPropagation?.();
+    if (st.status === "done") {
+      setSt((s) => ({ ...s, open: !s.open }));
+      return;
+    }
+    if (st.status === "busy") return;
+    setSt({ status: "busy" });
+    try {
+      const out = await transcribeVoice(url);
+      setSt({ status: "done", text: out.text, open: true });
+    } catch {
+      setSt({ status: "failed" });
+    }
+  };
+  const label =
+    st.status === "busy" ? "Turning into text…" : st.status === "failed" ? "Couldn't turn it into text. Tap to try again" : st.status === "done" && st.open ? "Hide text" : "Show as text";
+  return (
+    <div data-voice-text="" className="flex flex-col mt-1" style={{ alignItems: mine ? "flex-end" : "flex-start", maxWidth: 280 }}>
+      {st.status === "done" && st.open && (
+        <div
+          className="rounded-2xl px-3 py-2 text-[13px] mb-1"
+          style={{ background: "var(--bg-sunken)", color: "var(--text)", border: "1px solid var(--border)", whiteSpace: "pre-wrap", wordBreak: "break-word", lineHeight: 1.4, animation: "loopFade 0.2s ease-out" }}
+          dir="auto"
+          data-voice-text-body=""
+        >
+          {st.text ? <span translate="no">{st.text}</span> : <span style={{ color: "var(--text-muted)" }}>No words were heard</span>}
+        </div>
+      )}
+      <button type="button" onClick={run} className="flex items-center gap-1 text-[11.5px] mx-1 transition-opacity active:opacity-60" style={{ color: "var(--text-muted)", fontWeight: 600 }} data-voice-text-btn="">
+        {st.status === "busy" ? <LoopSpinner size={13} /> : <Captions size={13} />}
+        <span>{label}</span>
+      </button>
+    </div>
   );
 }
 
@@ -36044,6 +38470,14 @@ const CHAT_FX_CSS = `
 .loop-cfx-shake { animation: loopCfxShake .75s cubic-bezier(.36,.07,.19,.97) both; transform-origin: 80% 80%; }
 @keyframes loopCfxShake { 0% { transform: scale(.4); } 25% { transform: scale(1.25) rotate(-3deg); } 40% { transform: scale(1.1) rotate(3deg) translateX(-4px); } 55% { transform: rotate(-3deg) translateX(4px); } 70% { transform: rotate(2deg) translateX(-3px); } 85% { transform: rotate(-1deg) translateX(2px); } 100% { transform: none; } }
 .loop-cfx-firebubble { animation: loopCfxFireGlow 1.6s ease-in-out infinite; }
+.loop-cfx-firering { position: absolute; inset: -1.5px; border-radius: inherit; padding: 1.5px; pointer-events: none; background: linear-gradient(90deg, #FF3D00, #FF9A00, #FFE07A, #FF6A00, #FF3D00); background-size: 300% 100%; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: loopCfxFireShift 2.4s linear infinite; }
+@keyframes loopCfxFireShift { 0% { background-position: 0% 50%; } 100% { background-position: 150% 50%; } }
+.loop-cfx-ember { border-radius: 99px; background: radial-gradient(circle, #FFF6C2 0%, #FFB000 45%, rgba(255,90,0,0) 74%); box-shadow: 0 0 6px 1px rgba(255,140,0,.75); opacity: 0; animation: loopCfxEmber 2s ease-out infinite; }
+@keyframes loopCfxEmber { 0% { transform: translate(0, 0) scale(.6); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(var(--ex, 0px), -18px) scale(.2); opacity: 0; } }
+.loop-cfx-warm { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 120%, rgba(255,120,0,.3), transparent 62%); animation: loopCfxWarm 3s ease-out both; }
+@keyframes loopCfxWarm { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
+.loop-cfx-spark2 { position: absolute; bottom: -12px; border-radius: 99px; opacity: 0; animation-name: loopCfxSpark2; animation-timing-function: cubic-bezier(.2,.6,.4,1); animation-fill-mode: both; }
+@keyframes loopCfxSpark2 { 0% { transform: translate(0, 0) scale(1); opacity: 0; } 10% { opacity: 1; } 60% { opacity: .9; } 100% { transform: translate(var(--sway), var(--rise)) scale(.3); opacity: 0; } }
 @keyframes loopCfxFireGlow { 0%, 100% { box-shadow: 0 0 8px 1px rgba(255,106,0,.55), 0 0 20px 2px rgba(255,61,0,.25); } 50% { box-shadow: 0 0 14px 3px rgba(255,176,0,.7), 0 0 28px 6px rgba(255,61,0,.35); } }
 .loop-cfx-specks { background-image: radial-gradient(rgba(255,255,255,.75) 1px, transparent 1.4px), radial-gradient(rgba(255,255,255,.5) 1px, transparent 1.4px); background-size: 9px 9px, 13px 13px; background-position: 0 0, 4px 6px; animation: loopCfxSpecks 1.8s linear infinite; border-radius: 10px; }
 @keyframes loopCfxSpecks { 0% { background-position: 0 0, 4px 6px; } 100% { background-position: 9px -9px, -9px 19px; } }
@@ -36064,7 +38498,7 @@ const CHAT_FX_CSS = `
 @keyframes loopCfxShoutMarks { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.2); opacity: .7; } }
 .loop-cfx-ink { background-color: currentColor; -webkit-mask-repeat: repeat; mask-repeat: repeat; -webkit-mask-size: 48px 26px, 38px 30px; mask-size: 48px 26px, 38px 30px; opacity: .85; animation: loopCfxInk 2.2s linear infinite; }
 @keyframes loopCfxInk { 0% { -webkit-mask-position: 0 0, 0 0; mask-position: 0 0, 0 0; opacity: .7; } 50% { opacity: .95; } 100% { -webkit-mask-position: 48px -26px, -38px 30px; mask-position: 48px -26px, -38px 30px; opacity: .7; } }
-@media (prefers-reduced-motion: reduce) { .loop-cfx-rise, .loop-cfx-fall, .loop-cfx-pop, .loop-cfx-flame, .loop-cfx-spark, .loop-cfx-trail { animation-duration: .01s !important; } .loop-cfx-wiggle, .loop-cfx-firebubble, .loop-cfx-specks, .loop-cfx-beat, .loop-cfx-jiggle, .loop-cfx-flicker, .loop-cfx-burstpulse, .loop-cfx-bobble, .loop-cfx-shoutmarks, .loop-cfx-ink { animation: none; } .loop-cfx-burstpulse { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .loop-cfx-rise, .loop-cfx-fall, .loop-cfx-pop, .loop-cfx-flame, .loop-cfx-spark, .loop-cfx-spark2, .loop-cfx-trail { animation-duration: .01s !important; } .loop-cfx-wiggle, .loop-cfx-firebubble, .loop-cfx-firering, .loop-cfx-ember, .loop-cfx-specks, .loop-cfx-beat, .loop-cfx-jiggle, .loop-cfx-flicker, .loop-cfx-burstpulse, .loop-cfx-bobble, .loop-cfx-shoutmarks, .loop-cfx-ink { animation: none; } .loop-cfx-burstpulse { opacity: 1; } }
 `;
 
 function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUser, currentUserId, onBack, isRequest, onAccepted }) {
@@ -36092,6 +38526,11 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
   const [matchAt, setMatchAt] = useState(0); // which match is in view
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [chatToast, setChatToast] = useState("");
+  const blend = useBlendState(conversationId, currentUserId);
+  const [blendSheet, setBlendSheet] = useState(false);
+  const [blendOpen, setBlendOpen] = useState(false);
+  const [pins, setPins] = useState([]); // [{ message_id, pinned_by, pinned_at }], newest first
+  const [pinAt, setPinAt] = useState(0);
   const msgRefs = React.useRef({});
   useChatFxCss();
   const [flashId, setFlashId] = useState(null); // the message we just jumped to
@@ -36175,6 +38614,7 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
     loadMessages();
     markRead();
     loadConvoMeta();
+    loadPins();
     loadMemberNames();
     getRelations().then(setRel);
 
@@ -36208,6 +38648,7 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
           if (payload.new.user_id !== currentUserId) setOtherLastRead(payload.new.last_read_at);
         }
       )
+      .on("postgres_changes", { event: "*", schema: "public", table: "message_pins", filter: `conversation_id=eq.${conversationId}` }, () => loadPins())
       // Reactions live on their own table, which can't be filtered by
       // conversation — so we take everything RLS lets through and keep
       // only the rows belonging to messages in this chat.
@@ -36291,6 +38732,30 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
       map[r.message_id].push(r);
     });
     setReactions(map);
+  };
+
+  // Pinned messages (loop-step-24). Before that runs there are simply none.
+  const loadPins = async () => {
+    const { data, error } = await supabase
+      .from("message_pins")
+      .select("message_id, pinned_by, pinned_at")
+      .eq("conversation_id", conversationId)
+      .order("pinned_at", { ascending: false });
+    setPins(error ? [] : data || []);
+  };
+  const togglePin = async (m) => {
+    const on = pins.some((p) => p.message_id === m.id);
+    const { error } = await supabase.rpc(on ? "unpin_message" : "pin_message", { p_message: m.id });
+    if (error) {
+      const why = error.message || "";
+      setChatToast(/max_pins/.test(why) ? "You can pin up to 3 messages. Unpin one first." : /function|schema cache|message_pins|could not find/i.test(why) ? "Pinning starts working once loop-step-24 has been run." : why);
+      setTimeout(() => setChatToast(""), 2800);
+      return;
+    }
+    await loadPins();
+    if (!on) setPinAt(0);
+    setChatToast(on ? "Message unpinned" : "Message pinned");
+    setTimeout(() => setChatToast(""), 2000);
   };
 
   const loadConvoMeta = async () => {
@@ -36903,11 +39368,17 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
     setMatchAt((i) => (i + dir + matches.length) % matches.length);
   };
 
+  const pinItems = pins
+    .map((p) => messages.find((x) => x.id === p.message_id))
+    .filter((x) => x && !x.deleted && !(rel && isBlockedEither(rel, x.sender_id)))
+    .slice(0, MAX_PINS)
+    .map((x) => ({ id: x.id, label: previewOf(x) || "Message" }));
+
   return (
     <div className="relative flex flex-col h-full" style={{ background: "var(--bg)", fontFamily: chatFont.stack }}>
       {/* header */}
       <div className="flex items-center gap-3 px-4 pt-4 pb-3" style={{ borderBottom: "1px solid var(--border-subtle)" }}>
-        <button onClick={onBack} className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90">
+        <button onClick={onBack} aria-label="Back" className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90">
           <ChevronLeft size={24} color="var(--text)" />
         </button>
         <button
@@ -36932,6 +39403,18 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
           {vanishOn && <Ghost size={15} color="var(--text-muted)" className="shrink-0" />}
         </button>
         <button
+          onClick={() => setBlendSheet(true)}
+          className="relative p-1 shrink-0 transition-transform active:scale-90"
+          aria-label="Blend"
+          style={request || blockedHere || !blend.loaded ? { display: "none" } : undefined}
+          data-blend-open=""
+        >
+          <Blend size={20} color="var(--text)" />
+          {blend.mine === "invited" && (
+            <span className="absolute rounded-full" style={{ top: 2, insetInlineEnd: 1, width: 8, height: 8, background: "var(--heart)", border: "1.5px solid var(--bg)" }} />
+          )}
+        </button>
+        <button
           onClick={() => setScheduleOpen(true)}
           className="p-1 shrink-0 transition-transform active:scale-90"
           aria-label="Send later"
@@ -36952,6 +39435,32 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
           <Ellipsis size={19} color="var(--text)" />
         </button>
       </div>
+
+      {blend.mine === "invited" && !request && (
+        <div className="flex items-center gap-2.5 ps-3.5 pe-2.5 py-2" style={{ borderBottom: "1px solid var(--border-subtle)" }} data-blend-invite="">
+          <Blend size={18} color="var(--accent-solid)" className="shrink-0" />
+          <span className="flex-1 min-w-0 text-[13px] truncate" style={{ color: "var(--text)" }}>
+            {trJoin("{0} invited you to a Blend", blend.createdBy && blend.createdBy !== currentUserId ? nameOf(blend.createdBy) : title)}
+          </span>
+          <button onClick={() => setBlendSheet(true)} className="rounded-full px-3.5 h-8 text-[12.5px] shrink-0" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700 }}>
+            Join
+          </button>
+        </div>
+      )}
+      <PinnedBar
+        items={pinItems}
+        at={pinAt}
+        onOpen={(i) => {
+          const it = pinItems[i];
+          if (!it) return;
+          jumpToMessage(it.id);
+          setPinAt(pinItems.length > 1 ? (i + 1) % pinItems.length : 0);
+        }}
+        onUnpin={(id) => {
+          const m = messages.find((x) => x.id === id);
+          if (m && window.confirm(trText("Unpin this message?"))) togglePin(m);
+        }}
+      />
 
       {searchOpen && (
         <div className="px-3 py-2.5" style={{ borderBottom: "1px solid var(--border-subtle)" }}>
@@ -37025,7 +39534,16 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
         {loading ? (
           <SkeletonChat />
         ) : visibleMessages.length === 0 ? (
-          <p className="text-center text-xs mt-4" style={{ color: "var(--text-muted)" }}>No messages yet — say hi 👋</p>
+          <ChatHello
+            isGroup={isGroup}
+            title={!isGroup && nicknames[otherUser?.id] ? nicknames[otherUser.id] : title}
+            avatarUrl={isGroup ? convoMeta.avatar_url : chatAvatarUrl}
+            person={isGroup ? null : otherUser}
+            meId={currentUserId}
+            memberCount={Object.keys(memberNames).length}
+            canSend={!request && !blockedHere}
+            onSend={(e) => insertMessage({ content: e }, e)}
+          />
         ) : (
           visibleMessages.map((m, idx) => {
             const mine = m.sender_id === currentUserId;
@@ -37138,11 +39656,14 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
                       This message was deleted
                     </div>
                   ) : m.audio_url ? (
-                    <AudioBubble src={m.audio_url} duration={m.audio_duration} mine={mine} />
+                    <>
+                      <AudioBubble src={m.audio_url} duration={m.audio_duration} mine={mine} />
+                      <VoiceText url={m.audio_url} mine={mine} />
+                    </>
                   ) : sharedPostIdOf(m.content) ? (
                     <SharedPostCard info={sharedInfo[sharedPostIdOf(m.content)]} onOpen={(p) => setSharedOpen(p)} />
                   ) : m.effect === "gift" && !giftOpen.has(m.id) && m.content && !m.image_url ? (
-                    <GiftWrapBubble text={m.content} radius={mine ? "16px 16px 4px 16px" : "16px 16px 16px 4px"} onOpen={() => openGift(m)} opening={openingGift === m.id} />
+                    <GiftWrapBubble text={m.content} radius={mine ? "16px 16px 4px 16px" : "16px 16px 16px 4px"} onOpen={() => openGift(m)} opening={openingGift === m.id} mine={mine} />
                   ) : !m.image_url && m.effect !== "secret" && emojiOnly(m.content) ? (
                     <BigEmojiMessage parts={emojiOnly(m.content)} onTap={(el) => tapBigEmoji(m, el)} />
                   ) : (
@@ -37428,6 +39949,65 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
         </button>
       )}
       {gifOpen && <GifPickerSheet onClose={() => setGifOpen(false)} onPick={sendGif} />}
+      {blendSheet && (
+        <BlendSheet
+          blend={blend}
+          meId={currentUserId}
+          isGroup={isGroup}
+          title={!isGroup && nicknames[otherUser?.id] ? nicknames[otherUser.id] : title}
+          nameOf={nameOf}
+          onClose={() => setBlendSheet(false)}
+          onStart={async () => {
+            const wasNew = !blend.id;
+            const { error } = await supabase.rpc("blend_start", { p_conversation: conversationId });
+            if (error) {
+              setChatToast(/function|schema cache|could not find/i.test(error.message || "") ? "Blend starts working once loop-step-24 has been run." : error.message);
+              setTimeout(() => setChatToast(""), 2800);
+              return;
+            }
+            await blend.reload();
+            if (wasNew)
+              try {
+                await insertMessage({ content: trText("I started a Blend for us 🎞️ Tap the Blend button at the top of the chat to join.") }, "🎞️ Blend");
+              } catch {}
+          }}
+          onJoin={async () => {
+            const { error } = await supabase.rpc("blend_join", { p_blend: blend.id });
+            if (error) {
+              setChatToast(error.message);
+              setTimeout(() => setChatToast(""), 2600);
+              return;
+            }
+            await blend.reload();
+            setBlendSheet(false);
+            setBlendOpen(true);
+          }}
+          onLeave={async () => {
+            if (!window.confirm(trText("Leave this Blend? You can join again later."))) return;
+            await supabase.rpc("blend_leave", { p_blend: blend.id });
+            await blend.reload();
+            setBlendSheet(false);
+          }}
+          onOpen={() => {
+            setBlendSheet(false);
+            setBlendOpen(true);
+          }}
+        />
+      )}
+      {blendOpen && blend.id && (
+        <div className="absolute inset-0 z-[90] flex flex-col" style={{ background: "#000" }} data-blend-feed="">
+          <ReelsScreen
+            blend={{ id: blend.id, names: Object.fromEntries(blend.rows.filter((r) => r.user_id !== currentUserId).map((r) => [r.user_id, nameOf(r.user_id)])) }}
+            onBack={() => setBlendOpen(false)}
+            onOpenProfile={(id) => openProfileGlobal(id)}
+            onOpenReport={(id) => reportPostGlobal(id)}
+            onOpenPost={(id) => {
+              setBlendOpen(false);
+              setSharedOpen({ id, media_type: "photo" });
+            }}
+          />
+        </div>
+      )}
       {fxSheet && <EffectChipsTray text={text} bubble={chatTheme.bubble} on={chatTheme.on} onClose={() => setFxSheet(false)} onSend={sendWithEffect} />}
 
       {scheduleOpen && (
@@ -37485,6 +40065,7 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
             { label: "Reply", icon: <CornerUpLeft size={17} />, onClick: () => { closeCtx(); startReply(cm); } },
             ...(!cm.vanish ? [{ label: "Forward", icon: <Forward size={17} />, onClick: () => { closeCtx(); setForwardMsg(cm); } }] : []),
             ...(cm.content ? [{ label: "Copy", icon: <Copy size={17} />, onClick: () => { closeCtx(); copyMessage(cm); } }] : []),
+            ...(!cm.vanish && !request ? [{ label: pins.some((p) => p.message_id === cm.id) ? "Unpin" : "Pin", icon: pins.some((p) => p.message_id === cm.id) ? <PinOff size={17} /> : <Pin size={17} />, onClick: () => { closeCtx(); togglePin(cm); } }] : []),
             ...(cm.content && !mineC && needsTranslation(cm.content) ? [{ label: msgTr[cm.id] && typeof msgTr[cm.id] === "object" ? "See original" : "Translate", icon: <Languages size={17} />, onClick: () => { closeCtx(); toggleMsgTranslation(cm); } }] : []),
             ...(mineC && cm.content && !cm.vanish ? [{ label: "Edit", icon: <Pencil size={17} />, onClick: () => { closeCtx(); startEdit(cm); } }] : []),
             ...(mineC ? [{ label: "Delete", icon: <Trash2 size={17} />, danger: true, onClick: () => { closeCtx(); deleteMessage(cm); } }] : []),
@@ -37774,7 +40355,7 @@ function NotificationsScreen({ onBack }) {
       : type === "new_post"
       ? ImageIcon
       : type === "new_reel"
-      ? Clapperboard
+      ? LoopsIcon
       : type === "new_story"
       ? BellRing
       : type === "verification"
@@ -37790,7 +40371,7 @@ function NotificationsScreen({ onBack }) {
         className="sticky top-0 z-10 flex items-center gap-3 px-4 pt-4 pb-3"
         style={{ background: "var(--bg)", borderBottom: "1px solid var(--border-subtle)" }}
       >
-        <button onClick={onBack} className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90"><ChevronLeft size={24} color="var(--text)" /></button>
+        <button onClick={onBack} aria-label="Back" className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90"><ChevronLeft size={24} color="var(--text)" /></button>
         <h1 className="text-lg" style={{ fontFamily: "'Sora', sans-serif", fontWeight: 700, color: "var(--text)" }}>
           Notifications
         </h1>
@@ -37920,7 +40501,7 @@ function ReportScreen({ postId, onBack }) {
         className="sticky top-0 z-10 flex items-center gap-3 px-4 pt-4 pb-3"
         style={{ background: "var(--bg)", borderBottom: "1px solid var(--border-subtle)" }}
       >
-        <button onClick={onBack} className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90"><ChevronLeft size={24} color="var(--text)" /></button>
+        <button onClick={onBack} aria-label="Back" className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90"><ChevronLeft size={24} color="var(--text)" /></button>
         <h1 className="text-lg" style={{ fontFamily: "'Sora', sans-serif", fontWeight: 700, color: "var(--text)" }}>
           Report
         </h1>
@@ -38033,7 +40614,7 @@ function CommentsScreen({ postId, postOwnerId, onBack }) {
         className="sticky top-0 z-10 flex items-center gap-3 px-4 pt-4 pb-3"
         style={{ background: "var(--bg)", borderBottom: "1px solid var(--border-subtle)" }}
       >
-        <button onClick={onBack} className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90"><ChevronLeft size={24} color="var(--text)" /></button>
+        <button onClick={onBack} aria-label="Back" className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90"><ChevronLeft size={24} color="var(--text)" /></button>
         <h1 className="text-lg" style={{ fontFamily: "'Sora', sans-serif", fontWeight: 700, color: "var(--text)" }}>
           Comments
         </h1>
@@ -38418,6 +40999,7 @@ function LoginScreen({ onLogin, onGoSignup, onForgot, noDemo = false }) {
           Create new account
         </button>
         {!noDemo && <button onClick={startDemo} className="text-center text-xs mt-4" style={{ color: "var(--text-muted)", fontWeight: 600 }}>{trJoin("Just looking? {0}", <span style={{ color: "var(--accent-solid)" }}>Try the demo</span>)}</button>}
+        <LoopWordmark height={22} color="var(--text-muted)" style={{ marginTop: 18 }} />
       </div>
       </>
       )}
@@ -38518,6 +41100,9 @@ function SignupScreen({ onSignup, onGoLogin }) {
       <p className="text-center text-xs" style={{ color: "var(--text-muted)" }}>{trJoin("Already have an account? {0}", <button onClick={onGoLogin} style={{ color: "var(--accent-solid)", fontWeight: 600 }}>
           Log In
         </button>)}</p>
+      <div className="flex justify-center">
+        <LoopWordmark height={22} color="var(--text-muted)" style={{ marginTop: 18 }} />
+      </div>
     </div>
   );
 }
@@ -38527,7 +41112,7 @@ function SignupScreen({ onSignup, onGoLogin }) {
 // slots. New post sits at the top of Home (and a swipe right from Home).
 const TABS = [
   { key: "feed", label: "Home", icon: Home, screen: FeedScreen },
-  { key: "reels", label: "Loops", icon: Clapperboard, screen: ReelsScreen },
+  { key: "reels", label: "Loops", icon: LoopsIcon, screen: ReelsScreen },
   { key: "search", label: "Search", icon: Search, screen: SearchScreen },
   { key: "messages", label: "Messages", icon: ChatsIcon, screen: MessagesScreen },
   { key: "profile", label: "Profile", icon: CircleUserRound, screen: ProfileScreen },
@@ -39213,6 +41798,7 @@ function LoopApp() {
   }, []);
   const [myBan, setMyBan] = useState(null); // { until, reason } while suspended
   const [myDeletion, setMyDeletion] = useState(null); // { delete_after } while deletion is pending
+  const [myDeactivated, setMyDeactivated] = useState(false);
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setMeId(data?.user?.id ?? null));
     // Keep "who am I" right after logging in, out, or switching accounts.
@@ -39281,6 +41867,13 @@ function LoopApp() {
         if (!/duplicate|unique|username/i.test(error.message)) return;
       }
     })();
+  }, [meId]);
+  useEffect(() => {
+    if (!meId) {
+      setMyDeactivated(false);
+      return;
+    }
+    isDeactivated(meId).then(setMyDeactivated);
   }, [meId]);
   useEffect(() => {
     if (!meId) {
@@ -39369,10 +41962,19 @@ function LoopApp() {
   const shownTheme = theme === "auto" ? (systemDark ? "dark" : "light") : theme;
   useEffect(() => {
     try {
-      const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta && theme === "auto") meta.setAttribute("content", systemDark ? "#000000" : "#FFFFFF");
+      const bg = { light: "#FFFFFF", bangladesh: "#006747" }[shownTheme] || "#000000";
+      let meta = document.querySelector('meta[name="theme-color"]');
+      if (!meta) {
+        meta = document.createElement("meta");
+        meta.setAttribute("name", "theme-color");
+        document.head.appendChild(meta);
+      }
+      meta.setAttribute("content", bg);
+      document.documentElement.style.colorScheme = shownTheme === "light" ? "light" : "dark";
+      document.documentElement.style.background = bg;
+      document.body.style.background = bg;
     } catch {}
-  }, [theme, systemDark]);
+  }, [shownTheme]);
 
   const setTheme = (next) => {
     setThemeState(next);
@@ -39702,6 +42304,15 @@ function LoopApp() {
                 await supabase.auth.signOut();
               }}
             />
+          ) : myDeactivated ? (
+            <DeactivatedScreen
+              onReactivate={async () => {
+                const { error } = await supabase.rpc("reactivate_my_account");
+                if (error) alert(error.message);
+                else setMyDeactivated(false);
+              }}
+              onLogout={() => supabase.auth.signOut()}
+            />
           ) : myDeletion ? (
             <PendingDeletionScreen
               deleteAfter={myDeletion.delete_after}
@@ -40020,9 +42631,9 @@ function LoopApp() {
                   aria-label={tab.label}
                   aria-current={isActive ? "page" : undefined}
                   className="relative flex flex-col items-center justify-center gap-1"
-                  style={{ flex: "1 1 0", minWidth: 0, height: 36 }}
+                  style={{ flex: "1 1 0", minWidth: 0, height: 40 }}
                 >
-                  <NavIcon kind={tab.key} active={isActive} color={isActive ? "var(--accent-solid)" : "var(--text-muted)"} />
+                  <NavIcon kind={tab.key} active={isActive} size={29} color={isActive ? "var(--accent-solid)" : "var(--text-muted)"} />
                   {tab.key === "messages" && unreadChats > 0 && (
                     <span
                       className="absolute -top-1 rounded-full flex items-center justify-center text-[9px]"
