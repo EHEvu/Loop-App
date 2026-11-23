@@ -151,6 +151,7 @@ import {
   ZoomIn,
   Move,
   SunMoon,
+  EyeOff,
   Zap,
   Pipette,
   WandSparkles,
@@ -238,11 +239,32 @@ let I18N_DICT = null;
 let I18N_PACK_V = 0; // which version of Loop the saved language file belongs to
 // The language files that go with this version of the app (public/locales,
 // "v" inside each file). Raise both together when new words are added.
-const LANG_PACK_NEEDED = 18;
+const LANG_PACK_NEEDED = 19;
 let I18N_RTL = false;
 let I18N_PATTERNS = null;
 let I18N_CACHE = new Map();
 let I18N_LOCALE = undefined; // dates and numbers follow the app language (with 0-9 digits)
+// Filled in only through trJoin — never used to match other text (v19).
+const TRJOIN_ONLY = new Set([
+  "Deactivate or delete @{0}",
+  "{0} Stars",
+  "Support {0} with Stars. They go to the channel's owner.",
+  "Send {0} Stars",
+  "You have {0} Stars",
+  "You sent {0} Stars",
+  "{0} payments are being checked",
+  "{0}% off",
+  "I've sent ৳{0} — add {1}",
+  "Watch an ad, get {0}",
+  "{0} left today",
+  "Stars in {0}s",
+  "Watch {0}s more",
+  "Get {0}",
+  "+{0} added",
+  "This channel has received {0} from {1} people.",
+  "{0} payments · ৳{1} in total",
+  "@{0} gets {1}.",
+]);
 function readPack(code) {
   try {
     const pack = JSON.parse(localStorage.getItem(LANG_PACK_KEY) || "null");
@@ -257,7 +279,7 @@ function compilePatterns(dict) {
   const byEnd = new Map();
   const middle = [];
   for (const key of Object.keys(dict)) {
-    if (!/\{\d\}/.test(key)) continue;
+    if (!/\{\d\}/.test(key) || TRJOIN_ONLY.has(key)) continue;
     const parts = key.split(/\{(\d)\}/);
     const lits = parts.filter((_, i) => i % 2 === 0);
     const letters = lits.join("").replace(/[^\p{L}]/gu, "").length;
@@ -667,6 +689,10 @@ function createDemoClient(mode) {
   const BL = "d8000000-0000-4000-8000-000000000001";
   const P = (n) => "d1000000-0000-4000-8000-00000000000" + n;
   const CH = "d2000000-0000-4000-8000-000000000001";
+  const CHP1 = "d2100000-0000-4000-8000-000000000001";
+  const CHP2 = "d2100000-0000-4000-8000-000000000002";
+  const CHM = "d2000000-0000-4000-8000-000000000002";
+  const CHP3 = "d2100000-0000-4000-8000-000000000003";
   const C1 = "d3000000-0000-4000-8000-000000000001";
   const C2 = "d3000000-0000-4000-8000-000000000002";
   const C3 = "d3000000-0000-4000-8000-000000000003";
@@ -802,17 +828,60 @@ function createDemoClient(mode) {
       { id: uuid(), user_id: RAFI, day: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), media_url: pic("#43cea2", "#185a9d", "🚌", "On the bus", 1080, 1440), late_minutes: 6, created_at: ago(1) },
     ],
     challenges: [{ id: "d7000000-0000-4000-8000-000000000002", title: "Golden hour", prompt: "The sunset where you are", starts_at: ago(60 * 24 * 9), ends_at: ago(60 * 24 * 2), winners: [NADIA, RAFI, TANIA], created_at: ago(60 * 24 * 9) }, { id: "d7000000-0000-4000-8000-000000000001", title: "Rainy day", prompt: "Show your rainy window", starts_at: ago(60 * 24 * 2), ends_at: later(60 * 24 * 5), winners: [], created_at: ago(60 * 24 * 2) }],
-    ad_campaigns: [],
-    channels: [{ id: CH, owner_id: TEAM, name: "Loop Updates", description: "What's new in Loop", avatar_url: face("#141E30", "#243B55", "♾"), reactions: null, created_at: ago(60 * 24 * 30), theme: "default", chat_font: "default" }],
-    channel_members: [{ channel_id: CH, user_id: ME, muted: false, last_seen_at: ago(60), joined_at: ago(60 * 24 * 10) }],
+    ad_campaigns: [
+      {
+        id: "d9000000-0000-4000-8000-000000000001",
+        advertiser: "Demo Tea House",
+        avatar_url: face("#3E2723", "#8D6E63", "☕"),
+        title: "Fresh tea, at your door",
+        body: "Order before 5 pm and it comes the same day.",
+        media_url: pic("#3E2723", "#D7A86E", "☕", "Fresh tea, delivered", 720, 1280),
+        media_type: "photo",
+        link_url: "https://example.com",
+        cta: "Shop now",
+        placements: ["stars"],
+        starts_at: ago(60 * 24),
+        ends_at: later(60 * 24 * 30),
+        active: true,
+        views: 0,
+        clicks: 0,
+        created_at: ago(60 * 24),
+      },
+    ],
+    channels: [{ id: CH, owner_id: TEAM, name: "Loop Updates", description: "What's new in Loop", avatar_url: face("#141E30", "#243B55", "♾"), reactions: null, created_at: ago(60 * 24 * 30), theme: "default", chat_font: "default", paid_reactions: true },
+      { id: CHM, owner_id: ME, name: "My travel notes", description: "Trips, tips and photos from the road", avatar_url: face("#0F9B8E", "#38EF7D", "🧭"), reactions: null, created_at: ago(60 * 24 * 12), theme: "default", chat_font: "default", paid_reactions: true },
+    ],
+    channel_members: [
+      { channel_id: CH, user_id: ME, muted: false, last_seen_at: ago(60), joined_at: ago(60 * 24 * 10) },
+      ...[NADIA, TANIA, RAFI].map((u, i) => ({ channel_id: CHM, user_id: u, muted: false, last_seen_at: ago(60 * (i + 1)), joined_at: ago(60 * 24 * (9 - i)) })),
+    ],
     channel_admins: [],
     channel_posts: [
-      { id: uuid(), channel_id: CH, author_id: TEAM, content: "Welcome to the Loop demo 👋 Everything here is pretend, so try anything.", image_url: null, pinned: true, created_at: ago(60 * 24 * 2), edited_at: null },
-      { id: uuid(), channel_id: CH, author_id: TEAM, content: "New: verified badges — Prime, Elite and Supreme. Settings → Verified badge.", image_url: null, pinned: false, created_at: ago(60 * 5), edited_at: null },
+      { id: CHP1, channel_id: CH, author_id: TEAM, content: "Welcome to the Loop demo 👋 Everything here is pretend, so try anything.", image_url: null, pinned: true, created_at: ago(60 * 24 * 2), edited_at: null },
+      { id: CHP2, channel_id: CH, author_id: TEAM, content: "New: verified badges — Prime, Elite and Supreme. Settings → Verified badge.", image_url: null, pinned: false, created_at: ago(60 * 5), edited_at: null },
       { id: uuid(), channel_id: CH, author_id: TEAM, content: "🔥", image_url: null, pinned: false, created_at: ago(30), edited_at: null },
+      { id: CHP3, channel_id: CHM, author_id: ME, content: "Sylhet's tea gardens after the rain 🍃 Best trip of the year so far.", image_url: null, pinned: false, created_at: ago(60 * 6), edited_at: null },
     ],
     channel_reactions: [],
     channel_replies: [],
+    channel_star_reactions: [
+      { post_id: CHP1, user_id: NADIA, stars: 25, anonymous: false, updated_at: ago(60 * 20) },
+      { post_id: CHP1, user_id: RAFI, stars: 10, anonymous: true, updated_at: ago(60 * 10) },
+      { post_id: CHP2, user_id: TANIA, stars: 5, anonymous: false, updated_at: ago(90) },
+      { post_id: CHP3, user_id: NADIA, stars: 40, anonymous: false, updated_at: ago(60 * 5) },
+      { post_id: CHP3, user_id: TANIA, stars: 12, anonymous: true, updated_at: ago(60 * 2) },
+    ],
+    star_wallets: [{ user_id: ME, balance: 100, bonus: 3, earned: 52, earned_bonus: 0 }],
+    star_ledger: [
+      { id: 1, user_id: ME, delta: 100, bonus: 0, kind: "buy", post_id: null, created_at: ago(60 * 24 * 3) },
+      { id: 2, user_id: ME, delta: 1, bonus: 1, kind: "ad", post_id: null, created_at: ago(60 * 30) },
+      { id: 3, user_id: ME, delta: 1, bonus: 1, kind: "ad", post_id: null, created_at: ago(60 * 26) },
+      { id: 4, user_id: ME, delta: 1, bonus: 1, kind: "ad", post_id: null, created_at: ago(60 * 25) },
+      { id: 5, user_id: ME, delta: 40, bonus: 0, kind: "received", post_id: CHP3, created_at: ago(60 * 5) },
+      { id: 6, user_id: ME, delta: 12, bonus: 0, kind: "received", post_id: CHP3, created_at: ago(60 * 2) },
+    ],
+    star_purchases: [{ id: "d9100000-0000-4000-8000-000000000001", user_id: ME, stars: 100, amount: 95, method: "bkash", payer: "01000000000", trx_id: "DEMO1234", status: "approved", note: null, created_at: ago(60 * 24 * 3) }],
+    star_ad_views: [],
     conversations: [
       { id: C1, is_group: false, theme: "default", chat_font: "default", theme_image: null, title: null, last_message: "See you at the gallery?", last_message_at: ago(12), vanish_mode: false, created_at: ago(9000) },
       { id: C2, is_group: false, theme: "default", chat_font: "default", theme_image: null, title: null, last_message: "Sending you the route 🗺️", last_message_at: ago(180), vanish_mode: false, created_at: ago(9000) },
@@ -861,6 +930,7 @@ function createDemoClient(mode) {
       { key: "badge_prices", value: { ocean: 99, ruby: 499, gold: 899 } },
       { key: "badge_pay", value: { bkash: "01000000000", nagad: "" } },
       { key: "support_pay", value: { bkash: "01000000000", nagad: "01000000001" } },
+      { key: "stars", value: { open: true, packs: [[50, 50], [100, 95], [250, 230], [500, 450], [1000, 880]], ad_stars: 1, ad_daily: 5, ad_seconds: 15 } },
     ],
     support_gifts: [],
     saved_sounds: [],
@@ -954,6 +1024,7 @@ function createDemoClient(mode) {
     comments: { parent_id: null, edited_at: null, pinned_at: null },
     conversations: { is_group: false, vanish_mode: false, theme: "default", chat_font: "default" },
     channel_posts: { pinned: false, edited_at: null },
+    channels: { paid_reactions: false },
   };
 
   const cmp = (v, op, val) => {
@@ -1128,6 +1199,17 @@ function createDemoClient(mode) {
 
   const count = (table, pred) => (db[table] || []).filter(pred).length;
   const relationOf = (id) => db.profiles.find((p) => p.id === id);
+  const starCfg = () => (db.app_config.find((r) => r.key === "stars") || {}).value || {};
+  const starWallet = (uid) => {
+    db.star_wallets = db.star_wallets || [];
+    let w = db.star_wallets.find((x) => x.user_id === uid);
+    if (!w) db.star_wallets.push((w = { user_id: uid, balance: 0, bonus: 0, earned: 0, earned_bonus: 0 }));
+    return w;
+  };
+  const starLog = (uid, delta, bonus, kind, post_id = null) => {
+    db.star_ledger = db.star_ledger || [];
+    db.star_ledger.push({ id: db.star_ledger.reduce((m, x) => Math.max(m, Number(x.id) || 0), 0) + 1, user_id: uid, delta, bonus, kind, post_id, created_at: new Date().toISOString() });
+  };
   const rpcs = {
     post_counts: ({ p_ids = [] }) =>
       p_ids.map((id) => {
@@ -1429,6 +1511,136 @@ function createDemoClient(mode) {
       return null;
     },
     reactivate_my_account: () => null,
+    // ---- v19: Loop Stars and Paid Reactions ----
+    stories_tidy_mine: () => 0,
+    stars_me: () => {
+      const w = (db.star_wallets || []).find((x) => x.user_id === ME) || {};
+      const s = starCfg();
+      const used = (db.star_ad_views || []).filter((v) => v.user_id === ME && v.claimed_at && Date.now() - new Date(v.claimed_at).getTime() < 86400000).length;
+      return {
+        stars: (w.balance || 0) + (w.bonus || 0),
+        earned: (w.earned || 0) + (w.earned_bonus || 0),
+        ad_stars: Number(s.ad_stars || 0),
+        ads_left: Math.max(0, Number(s.ad_daily || 0) - used),
+        ad_ready: Number(s.ad_stars || 0) > 0 && (db.ad_campaigns || []).some((a) => a.active && (a.placements || []).includes("stars") && a.media_url),
+        pending: (db.star_purchases || []).filter((p) => p.user_id === ME && p.status === "pending").length,
+      };
+    },
+    stars_shop: () => {
+      const s = starCfg();
+      const pay = (db.app_config.find((r) => r.key === "support_pay") || {}).value || {};
+      return { open: !!s.open, packs: s.packs || [], bkash: pay.bkash || "", nagad: pay.nagad || "", bkash_open: !!pay.bkash, nagad_open: !!pay.nagad };
+    },
+    stars_buy: ({ p_stars, p_method, p_payer, p_trx }) => {
+      const pk = (starCfg().packs || []).find((x) => Number(x[0]) === Number(p_stars));
+      if (!pk) throw new Error("bad_pack");
+      const trx = String(p_trx || "").replace(/\s/g, "").toUpperCase();
+      if (!/^[A-Z0-9]{6,30}$/.test(trx)) throw new Error("bad_trx");
+      if (!/^\+?[0-9]{10,14}$/.test(String(p_payer || ""))) throw new Error("bad_payer");
+      db.star_purchases = db.star_purchases || [];
+      if (db.star_purchases.filter((x) => x.user_id === ME && x.status === "pending").length >= 3) throw new Error("too_many_pending");
+      if ([...db.star_purchases, ...(db.support_gifts || [])].some((x) => String(x.trx_id).toUpperCase() === trx)) throw new Error("trx_used");
+      const id = uuid();
+      db.star_purchases.push({ id, user_id: ME, stars: Number(pk[0]), amount: Number(pk[1]), method: p_method, payer: p_payer, trx_id: trx, status: "pending", note: null, created_at: new Date().toISOString() });
+      return id;
+    },
+    mod_list_star_purchases: ({ p_status = "pending" }) =>
+      (db.star_purchases || []).filter((x) => x.status === p_status).map((x) => ({ ...x, username: usernameOf(x.user_id), avatar_url: relationOf(x.user_id)?.avatar_url })),
+    mod_decide_star_purchase: ({ p_id, p_ok, p_note }) => {
+      const x = (db.star_purchases || []).find((r) => r.id === p_id && r.status === "pending");
+      if (!x) throw new Error("not_pending");
+      x.status = p_ok ? "approved" : "rejected";
+      x.note = p_note || null;
+      if (p_ok) {
+        starWallet(x.user_id).balance += x.stars;
+        starLog(x.user_id, x.stars, 0, "buy");
+      }
+      return null;
+    },
+    stars_ad_start: () => {
+      const s = starCfg();
+      if (!(Number(s.ad_stars) > 0)) throw new Error("ads_off");
+      if (rpcs.stars_me().ads_left <= 0) throw new Error("daily_limit");
+      const ad = (db.ad_campaigns || []).find((a) => a.active && (a.placements || []).includes("stars") && a.media_url);
+      if (!ad) throw new Error("no_ads");
+      const v = { id: uuid(), user_id: ME, ad_id: ad.id, started_at: new Date().toISOString(), claimed_at: null };
+      (db.star_ad_views = db.star_ad_views || []).push(v);
+      ad.views = (ad.views || 0) + 1;
+      return { ...ad, view_id: v.id, seconds: Math.min(60, Math.max(5, Number(s.ad_seconds) || 15)), stars: Number(s.ad_stars) };
+    },
+    stars_ad_claim: ({ p_view }) => {
+      const s = starCfg();
+      const v = (db.star_ad_views || []).find((x) => x.id === p_view && x.user_id === ME);
+      if (!v) throw new Error("not_found");
+      if (v.claimed_at) throw new Error("already_claimed");
+      const secs = Math.min(60, Math.max(5, Number(s.ad_seconds) || 15));
+      if (Date.now() < new Date(v.started_at).getTime() + (secs - 1) * 1000) throw new Error("too_soon");
+      if (rpcs.stars_me().ads_left <= 0) throw new Error("daily_limit");
+      const give = Number(s.ad_stars) || 1;
+      v.claimed_at = new Date().toISOString();
+      starWallet(ME).bonus += give;
+      starLog(ME, give, give, "ad");
+      return rpcs.stars_me();
+    },
+    send_paid_reaction: ({ p_post, p_stars, p_anonymous }) => {
+      const n = Math.round(Number(p_stars));
+      if (!(n >= 1 && n <= 2500)) throw new Error("bad_amount");
+      const post = db.channel_posts.find((x) => x.id === p_post);
+      if (!post) throw new Error("not_found");
+      const ch = db.channels.find((c) => c.id === post.channel_id);
+      if (!ch || !ch.paid_reactions) throw new Error("paid_reactions_off");
+      if (ch.owner_id === ME) throw new Error("own_channel");
+      if (!db.channel_members.some((m) => m.channel_id === ch.id && m.user_id === ME)) throw new Error("join_first");
+      const w = starWallet(ME);
+      if (w.balance + w.bonus < n) throw new Error("not_enough_stars");
+      const fromBonus = Math.min(w.bonus, n);
+      w.bonus -= fromBonus;
+      w.balance -= n - fromBonus;
+      const o = starWallet(ch.owner_id);
+      o.earned += n - fromBonus;
+      o.earned_bonus += fromBonus;
+      db.channel_star_reactions = db.channel_star_reactions || [];
+      let r = db.channel_star_reactions.find((x) => x.post_id === p_post && x.user_id === ME);
+      if (!r) db.channel_star_reactions.push((r = { post_id: p_post, user_id: ME, stars: 0, anonymous: false }));
+      r.stars += n;
+      r.anonymous = !!p_anonymous;
+      r.updated_at = new Date().toISOString();
+      starLog(ME, -n, fromBonus, "sent", p_post);
+      starLog(ch.owner_id, n, fromBonus, "received", p_post);
+      const all = db.channel_star_reactions.filter((x) => x.post_id === p_post);
+      return { stars: w.balance + w.bonus, total: all.reduce((s, x) => s + x.stars, 0), mine: r.stars };
+    },
+    channel_post_stars: ({ p_ids }) => {
+      const ids = new Set(p_ids || []);
+      const by = {};
+      (db.channel_star_reactions || []).forEach((r) => {
+        if (!ids.has(r.post_id) || !(r.stars > 0)) return;
+        const t = (by[r.post_id] = by[r.post_id] || { post_id: r.post_id, total: 0, mine: 0 });
+        t.total += r.stars;
+        if (r.user_id === ME) t.mine += r.stars;
+      });
+      return Object.values(by);
+    },
+    channel_post_top_senders: ({ p_post }) => {
+      const list = (db.channel_star_reactions || []).filter((r) => r.post_id === p_post && r.stars > 0);
+      const named = list
+        .filter((r) => !r.anonymous || r.user_id === ME)
+        .sort((a, b) => b.stars - a.stars)
+        .slice(0, 30)
+        .map((r) => {
+          const p = relationOf(r.user_id) || {};
+          return { user_id: r.user_id, username: p.username, avatar_url: p.avatar_url, is_verified: !!p.is_verified, badge_tier: p.badge_tier || null, stars: r.stars };
+        });
+      const hidden = list.filter((r) => r.anonymous && r.user_id !== ME).reduce((s, r) => s + r.stars, 0);
+      return hidden > 0 ? [...named, { user_id: null, username: null, avatar_url: null, is_verified: false, badge_tier: null, stars: hidden }] : named;
+    },
+    channel_star_summary: ({ p_channel }) => {
+      const ch = db.channels.find((c) => c.id === p_channel);
+      if (!ch || ch.owner_id !== ME) throw new Error("not_allowed");
+      const posts = new Set(db.channel_posts.filter((x) => x.channel_id === p_channel).map((x) => x.id));
+      const rs = (db.channel_star_reactions || []).filter((r) => posts.has(r.post_id));
+      return { total: rs.reduce((s, r) => s + r.stars, 0), people: new Set(rs.map((r) => r.user_id)).size };
+    },
     // ---- v17: Today's Loop, challenges, invites, ads ----
     moments_today: ({ p_day }) => {
       const day = p_day || new Date().toISOString().slice(0, 10);
@@ -2233,6 +2445,19 @@ const THEME_CSS = `
     100% { transform: translateY(0); opacity: 1; }
   }
   @keyframes loopFade { from { opacity: 0; } to { opacity: 1; } }
+  .loop-opt-ic { width: 36px; height: 36px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    background: rgba(128,128,128,0.14);
+    background: color-mix(in srgb, var(--accent-solid) 14%, var(--surface)); }
+  .loop-opt-ic > svg { width: 20px !important; height: 20px !important; }
+  .loop-opt-ic.is-danger { background: rgba(237,73,86,0.12); background: color-mix(in srgb, var(--heart) 14%, var(--surface)); }
+  .loop-opt:disabled { cursor: default; }
+  .loop-star-hero { animation: loopStarFloat 3.2s ease-in-out infinite; }
+  @keyframes loopStarFloat { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-3px) scale(1.04); } }
+  .loop-star-range { -webkit-appearance: none; appearance: none; height: 8px; border-radius: 999px; outline: none; background: linear-gradient(90deg, #FFC21A 0%, #F59E0B var(--fill, 0%), var(--toggle-off) var(--fill, 0%)); }
+  .loop-star-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 3px solid #F5A300; box-shadow: 0 2px 8px rgba(0,0,0,0.25); cursor: pointer; }
+  .loop-star-range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 3px solid #F5A300; box-shadow: 0 2px 8px rgba(0,0,0,0.25); cursor: pointer; }
+  [dir="rtl"] .loop-star-range { background: linear-gradient(270deg, #FFC21A 0%, #F59E0B var(--fill, 0%), var(--toggle-off) var(--fill, 0%)); }
+  @media (prefers-reduced-motion: reduce) { .loop-star-hero { animation: none; } }
   .loop-dot-pulse { animation: loopDotPulse 1.2s ease-in-out infinite; }
   @keyframes loopDotPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.22); } }
   .loop-watch-flash::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 3px #FFFFFF, inset 0 0 0 4px rgba(0,0,0,.22); animation: loopWatchFlash 1.8s ease-out both; }
@@ -2365,7 +2590,7 @@ class ErrorBoundary extends React.Component {
     if (this.state.error) {
       return (
         <div className="flex-1 flex flex-col items-center justify-center px-6 text-center" style={{ background: "var(--bg)" }}>
-          <p className="text-sm mb-2" style={{ color: "var(--accent-start)", fontWeight: 700 }}>Something went wrong</p>
+          <p className="text-sm mb-2" style={{ color: "var(--heart)", fontWeight: 700 }}>Something went wrong</p>
           <p className="text-xs mb-4" style={{ color: "var(--text-muted)", wordBreak: "break-word" }}>
             {String(this.state.error?.message || this.state.error)}
           </p>
@@ -3287,7 +3512,7 @@ const CHAT_MORE_REACTIONS = [
   "\u{1F44E}", "\u{1F494}", "\u{1F91D}", "\u{1F60E}", "\u{1F97A}", "\u{1F440}", "✨",
 ];
 
-function ReactionContextOverlay({ anchor, align = "left", quick = [], more = [], current, onReact, onMoreEmoji, actions = [], onClose }) {
+function ReactionContextOverlay({ anchor, align = "left", quick = [], more = [], current, onReact, onMoreEmoji, actions = [], onClose, lead = null }) {
   const [expanded, setExpanded] = useState(false);
   useEffect(() => {
     try {
@@ -3305,12 +3530,12 @@ function ReactionContextOverlay({ anchor, align = "left", quick = [], more = [],
   const B = Math.min(frame.bottom, vh) - pad;
   const hasMore = more.length > quick.length || !!onMoreEmoji;
   const cell = 40;
-  const barW = Math.min(R - L, quick.length * cell + (hasMore ? cell : 0) + 14);
+  const barW = Math.min(R - L, (quick.length + (lead ? 1 : 0)) * cell + (hasMore ? cell : 0) + 14);
   const barH = 52;
   const menuW = Math.min(R - L, 220);
   const menuH = actions.length ? actions.length * 46 + 10 : 0;
   const gap = 8;
-  const showBar = quick.length > 0;
+  const showBar = quick.length > 0 || !!lead;
 
   let barTop = anchor.top - gap - barH;
   let menuTop = anchor.bottom + gap;
@@ -3382,6 +3607,7 @@ function ReactionContextOverlay({ anchor, align = "left", quick = [], more = [],
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-center flex-1 min-w-0 overflow-x-auto">
+            {lead}
             {quick.map((e) => emo(e))}
           </div>
           {hasMore && (
@@ -3447,8 +3673,8 @@ function ReactionContextOverlay({ anchor, align = "left", quick = [], more = [],
             <button
               key={a.label}
               onClick={a.onClick}
-              className="w-full flex items-center justify-between gap-3 px-4 text-[14px] transition-colors active:bg-[var(--active-highlight)]"
-              style={{ height: 46, color: a.danger ? "var(--heart)" : "var(--text)" }}
+              className="w-full flex items-center justify-between gap-3 px-4 text-[15px] transition-colors active:bg-[var(--active-highlight)]"
+              style={{ height: 49, color: a.danger ? "var(--heart)" : "var(--text)", fontWeight: 500 }}
             >
               <span>{a.label}</span>
               {a.icon}
@@ -3457,6 +3683,18 @@ function ReactionContextOverlay({ anchor, align = "left", quick = [], more = [],
         </div>
       )}
     </>
+  );
+}
+
+// One on/off switch look for option rows (v19).
+function LoopSwitch({ on, small = false }) {
+  const w = small ? 38 : 46;
+  const h = small ? 22 : 27;
+  const k = h - 4;
+  return (
+    <span className="loop-switch rounded-full shrink-0 relative inline-block align-middle" data-on={on ? "1" : "0"} style={{ width: w, height: h, background: on ? ACCENT : "var(--toggle-off)", transition: "background 0.2s" }} aria-hidden="true">
+      <span className="rounded-full bg-white absolute" style={{ width: k, height: k, top: 2, insetInlineStart: on ? w - k - 2 : 2, transition: "inset-inline-start 0.18s ease", boxShadow: "0 1px 3px rgba(0,0,0,0.25)" }} />
+    </span>
   );
 }
 
@@ -3856,6 +4094,7 @@ const APP_CONFIG_DEFAULTS = {
   media: { worker: "", uploads: false, old: false },
   ads: { enabled: false, feed_every: 8, stories_every: 5, loops_every: 7, explore_every: 15 },
   badge_rules: { min_days: 30, min_posts: 5 },
+  stars: { open: true, packs: [[50, 50], [100, 95], [250, 230], [500, 450], [1000, 880]], ad_stars: 1, ad_daily: 5, ad_seconds: 15 },
 };
 const APP_CONFIG_EVENT = "loop:config";
 const APP_CONFIG_KEY = "loop_app_config";
@@ -4780,6 +5019,1009 @@ function SupportLoopScreen({ onBack, Header }) {
   );
 }
 
+// ============================================================
+// v19 — Loop Stars ⭐ and Paid Reactions in channels (loop-step-25).
+// Stars are bought with bKash / Nagad (the team checks each payment by
+// hand) or earned by watching an ad. People send them to channel posts;
+// the channel's owner keeps everything they get (turning them into money
+// comes later, with Loop keeping a share). Ad Stars are counted apart in
+// the database so that rule can be decided later.
+// ============================================================
+const STAR_GRAD = "linear-gradient(135deg, #FFE27A 0%, #FFC21A 48%, #F59E0B 100%)";
+const STAR_INK = "#3B2500";
+let goldStarSeq = 0;
+function GoldStar({ size = 18, glow = false, ink = false, style }) {
+  const id = React.useMemo(() => "loopgs" + ++goldStarSeq, []);
+  // On a gold background the star is drawn dark so it still shows.
+  if (ink)
+    return (
+      <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ flexShrink: 0, overflow: "visible", ...style }}>
+        <path d="M12 1.8 L14.88 8.64 L22.27 9.26 L16.66 14.11 L18.35 21.34 L12 17.5 L5.65 21.34 L7.34 14.11 L1.73 9.26 L9.12 8.64Z" fill={STAR_INK} stroke={STAR_INK} strokeWidth="1.1" strokeLinejoin="round" />
+      </svg>
+    );
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ flexShrink: 0, overflow: "visible", filter: glow ? "drop-shadow(0 0 8px rgba(255,190,40,0.6))" : undefined, ...style }}>
+      <defs>
+        <linearGradient id={id} x1="0.15" y1="0" x2="0.85" y2="1">
+          <stop offset="0" stopColor="#FFF0A3" />
+          <stop offset="0.45" stopColor="#FFC61F" />
+          <stop offset="1" stopColor="#F08A00" />
+        </linearGradient>
+      </defs>
+      <path d="M12 1.8 L14.88 8.64 L22.27 9.26 L16.66 14.11 L18.35 21.34 L12 17.5 L5.65 21.34 L7.34 14.11 L1.73 9.26 L9.12 8.64Z" fill={`url(#${id})`} stroke="#E38A00" strokeWidth="1.1" strokeLinejoin="round" />
+      <path d="M12 5.2 L13.5 8.9 M9.6 10.1 L7.2 10.3" stroke="rgba(255,255,255,0.8)" strokeWidth="1.2" strokeLinecap="round" fill="none" />
+    </svg>
+  );
+}
+// For icon slots that pass size/color props (Settings rows).
+const GoldStarIcon = ({ size = 20 }) => <GoldStar size={size} />;
+
+// ---- Your Stars, kept handy and shared by every screen ----
+const STARS_EVENT = "loop:stars";
+const starsMemo = { at: 0, data: null, wait: null };
+function loadStarsMe(force) {
+  if (!force && starsMemo.data && Date.now() - starsMemo.at < 60000) return Promise.resolve(starsMemo.data);
+  if (starsMemo.wait && !force) return starsMemo.wait;
+  const job = supabase.rpc("stars_me").then(
+    ({ data, error }) => {
+      if (starsMemo.wait === job) starsMemo.wait = null;
+      if (error || !data || typeof data !== "object" || Array.isArray(data)) return starsMemo.data;
+      starsMemo.data = data;
+      starsMemo.at = Date.now();
+      if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(STARS_EVENT));
+      return data;
+    },
+    () => {
+      if (starsMemo.wait === job) starsMemo.wait = null;
+      return starsMemo.data;
+    }
+  );
+  starsMemo.wait = job;
+  return job;
+}
+function setStarsMe(patch) {
+  if (!patch || typeof patch !== "object") return;
+  starsMemo.data = { ...(starsMemo.data || {}), ...patch };
+  starsMemo.at = Date.now();
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(STARS_EVENT));
+}
+function useStarsMe() {
+  const [s, setS] = useState(starsMemo.data);
+  useEffect(() => {
+    const on = () => setS(starsMemo.data);
+    window.addEventListener(STARS_EVENT, on);
+    loadStarsMe().then(on);
+    return () => window.removeEventListener(STARS_EVENT, on);
+  }, []);
+  return s;
+}
+const starNum = (n) => Number(n || 0).toLocaleString(I18N_LOCALE);
+const starsWord = (n) => (Number(n) === 1 ? trText("1 Star") : trJoin("{0} Stars", starNum(n)));
+
+function starsErrorText(m) {
+  const s = m || "";
+  if (/stars_|star_|send_paid_reaction|channel_post_stars|channel_post_top_senders|channel_star_summary|paid_reactions/.test(s) && /does not exist|schema cache|not find/i.test(s))
+    return "This starts working once loop-step-25 has been run.";
+  if (/not_enough_stars/.test(s)) return "You don't have enough Stars for that.";
+  if (/paid_reactions_off/.test(s)) return "This channel doesn't take Stars right now.";
+  if (/join_first/.test(s)) return "Join the channel to send Stars";
+  if (/own_channel/.test(s)) return "You can't send Stars to your own channel.";
+  if (/bad_amount/.test(s)) return "Choose between 1 and 2,500 Stars.";
+  if (/bad_pack/.test(s)) return "Pick one of the Star packs.";
+  if (/too_many_pending/.test(s)) return "You already have 3 payments waiting to be checked.";
+  if (/no_ads/.test(s)) return "There's no ad to watch right now. Try again later.";
+  if (/daily_limit/.test(s)) return "That's all the ads for today. Come back tomorrow!";
+  if (/too_soon/.test(s)) return "Watch the ad to the end to get your Stars.";
+  if (/too_late/.test(s)) return "This ad timed out. Start a new one.";
+  if (/already_claimed/.test(s)) return "You already got Stars for this ad.";
+  if (/ads_off/.test(s)) return "Stars for ads are off right now.";
+  if (/bad_stars_setting/.test(s)) return "Check the packs: each needs Stars and a price, and two packs can't have the same number of Stars.";
+  if (/not_found/.test(s)) return "That isn't there any more.";
+  return verifyErrorText(s);
+}
+
+// ---- Send Stars to a channel post (Telegram's paid reaction) ----
+const STAR_STEPS = [1, 2, 3, 5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200, 250, 300, 400, 500, 750, 1000, 1500, 2000, 2500];
+const STAR_QUICK = [1, 10, 50, 100, 500, 1000];
+const STAR_SHOW_KEY = "loop_star_show";
+const STAR_LAST_KEY = "loop_star_last";
+function PaidReactionSheet({ post, channel, canSend, onClose, onSent, onGetStars }) {
+  const me = useStarsMe();
+  const [idx, setIdx] = useState(() => {
+    try {
+      const i = STAR_STEPS.indexOf(Number(localStorage.getItem(STAR_LAST_KEY)));
+      return i >= 0 ? i : STAR_STEPS.indexOf(10);
+    } catch {
+      return STAR_STEPS.indexOf(10);
+    }
+  });
+  const [show, setShow] = useState(() => {
+    try {
+      return localStorage.getItem(STAR_SHOW_KEY) !== "0";
+    } catch {
+      return true;
+    }
+  });
+  const [top, setTop] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  useEffect(() => {
+    let off = false;
+    loadStarsMe(true);
+    supabase.rpc("channel_post_top_senders", { p_post: post.id }).then(
+      ({ data, error }) => !off && setTop(error ? [] : data || []),
+      () => !off && setTop([])
+    );
+    return () => {
+      off = true;
+    };
+  }, [post.id]);
+  const amount = STAR_STEPS[idx];
+  const have = Number(me?.stars || 0);
+  const enough = have >= amount;
+  const send = async () => {
+    if (busy) return;
+    if (!enough) {
+      onGetStars?.();
+      return;
+    }
+    setBusy(true);
+    setErr("");
+    const { data, error } = await supabase.rpc("send_paid_reaction", { p_post: post.id, p_stars: amount, p_anonymous: !show });
+    setBusy(false);
+    if (error) {
+      setErr(starsErrorText(error.message));
+      if (/not_enough_stars/.test(error.message)) loadStarsMe(true);
+      return;
+    }
+    try {
+      localStorage.setItem(STAR_LAST_KEY, String(amount));
+      localStorage.setItem(STAR_SHOW_KEY, show ? "1" : "0");
+    } catch {}
+    setStarsMe({ stars: Number(data?.stars ?? Math.max(0, have - amount)) });
+    try {
+      navigator.vibrate?.(12);
+    } catch {}
+    onSent?.(data || {}, amount);
+  };
+  const total = (top || []).reduce((s, t) => s + Number(t.stars || 0), 0);
+  return (
+    <>
+      <div className="fixed inset-0 z-[92]" style={{ background: "rgba(0,0,0,0.6)", animation: "loopFade 0.16s ease-out" }} onClick={onClose} />
+      <div
+        className="fixed start-0 end-0 bottom-0 z-[93] rounded-t-[28px]"
+        style={{ background: "var(--bg)", border: "1px solid var(--border)", maxHeight: "90vh", overflowY: "auto", animation: "loopSheetUp 0.22s ease-out" }}
+        data-star-sheet=""
+      >
+        <div className="relative px-5 pt-2.5 pb-3 text-center" style={{ background: "radial-gradient(120% 100% at 50% 0%, rgba(255,194,26,0.26), rgba(255,194,26,0) 72%)" }}>
+          <div className="mx-auto rounded-full" style={{ width: 40, height: 4, background: "var(--toggle-off)" }} />
+          <button
+            onClick={onClose}
+            aria-label="Close"
+            className="absolute top-3 end-3 w-9 h-9 rounded-full flex items-center justify-center transition-transform active:scale-90"
+            style={{ background: "var(--surface)" }}
+          >
+            <X size={18} color="var(--text-secondary)" />
+          </button>
+          <div className="loop-star-hero mx-auto mt-3 mb-1.5 flex items-center justify-center rounded-full" style={{ width: 80, height: 80, background: "radial-gradient(circle, rgba(255,213,74,0.42), rgba(255,184,0,0) 70%)" }}>
+            <GoldStar size={56} glow />
+          </div>
+          <p className="text-[20px]" style={{ color: "var(--text)", fontWeight: 800 }}>{canSend ? "Send Stars" : "Stars on this post"}</p>
+          <p className="text-[13.5px] mt-1 px-4" style={{ color: "var(--text-secondary)", lineHeight: 1.45 }}>
+            {canSend ? trJoin("Support {0} with Stars. They go to the channel's owner.", channel?.name || "") : "Members support your posts with Stars. Everything they send is kept for you."}
+          </p>
+        </div>
+
+        {canSend && (
+          <div className="px-5">
+            <div className="flex items-center justify-center gap-2 mt-1">
+              <GoldStar size={32} />
+              <span className="text-[40px] tabular-nums leading-none" style={{ color: "var(--text)", fontWeight: 900, letterSpacing: "-0.5px" }} data-star-amount="">
+                {starNum(amount)}
+              </span>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={STAR_STEPS.length - 1}
+              step={1}
+              value={idx}
+              onChange={(e) => setIdx(Number(e.target.value))}
+              aria-label="How many Stars"
+              className="loop-star-range w-full mt-4"
+              style={{ "--fill": `${(idx / (STAR_STEPS.length - 1)) * 100}%` }}
+              data-star-range=""
+            />
+            <div className="flex flex-wrap justify-center gap-1.5 mt-3">
+              {STAR_QUICK.map((n) => (
+                <button
+                  key={n}
+                  onClick={() => setIdx(STAR_STEPS.indexOf(n))}
+                  className="rounded-full ps-2.5 pe-3 h-8 text-[13px] flex items-center gap-1 transition-transform active:scale-95"
+                  style={amount === n ? { background: STAR_GRAD, color: STAR_INK, fontWeight: 800 } : { background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)", fontWeight: 700 }}
+                  data-star-quick={n}
+                >
+                  <GoldStar size={13} ink={amount === n} /> {starNum(n)}
+                </button>
+              ))}
+            </div>
+            <button
+              onClick={() => setShow((v) => !v)}
+              className="w-full flex items-center justify-between gap-3 rounded-2xl px-4 py-3 mt-4 text-start"
+              style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
+              data-star-show={show ? "1" : "0"}
+            >
+              <span className="min-w-0">
+                <span className="block text-[15px]" style={{ color: "var(--text)", fontWeight: 600 }}>Show me in Top senders</span>
+                <span className="block text-[12.5px] mt-0.5" style={{ color: "var(--text-muted)" }}>{show ? "Others can see your name here" : "You'll be counted as Hidden"}</span>
+              </span>
+              <LoopSwitch on={show} />
+            </button>
+          </div>
+        )}
+
+        <div className="px-5 mt-4">
+          <div className="flex items-center justify-between mb-2.5">
+            <p className="text-[13.5px]" style={{ color: "var(--text-muted)", fontWeight: 700 }}>Top senders</p>
+            {total > 0 && (
+              <span className="flex items-center gap-1 text-[13px] tabular-nums" style={{ color: "var(--text)", fontWeight: 800 }}>
+                <GoldStar size={14} /> {starNum(total)}
+              </span>
+            )}
+          </div>
+          {top === null ? (
+            <div className="h-[78px]" />
+          ) : top.length === 0 ? (
+            <p className="text-[13.5px] pb-1" style={{ color: "var(--text-muted)" }}>{canSend ? "No Stars yet — be the first!" : "No Stars yet."}</p>
+          ) : (
+            <div className="flex gap-3 overflow-x-auto pb-2" style={{ scrollbarWidth: "none" }} data-top-senders="">
+              {top.map((t) => (
+                <div key={t.user_id || "hidden"} className="flex flex-col items-center shrink-0" style={{ width: 64 }}>
+                  <div className="relative">
+                    {t.user_id ? (
+                      <Avatar username={t.username || "?"} avatarUrl={t.avatar_url} size={50} />
+                    ) : (
+                      <span className="flex items-center justify-center rounded-full" style={{ width: 50, height: 50, background: "var(--surface)", border: "1px solid var(--border)" }}>
+                        <EyeOff size={20} color="var(--text-muted)" />
+                      </span>
+                    )}
+                    <span
+                      className="absolute left-1/2 -translate-x-1/2 -bottom-2 flex items-center gap-0.5 rounded-full px-1.5 h-[19px] text-[11px] tabular-nums whitespace-nowrap"
+                      style={{ background: STAR_GRAD, color: STAR_INK, fontWeight: 800, border: "2px solid var(--bg)" }}
+                    >
+                      <GoldStar size={10} ink />
+                      {formatCount(Number(t.stars || 0))}
+                    </span>
+                  </div>
+                  <span className="text-[11.5px] mt-3 w-full truncate text-center" style={{ color: "var(--text)", fontWeight: 600 }}>
+                    {t.user_id ? t.username : trText("Hidden")}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="px-5 pt-3" style={{ paddingBottom: "calc(18px + env(safe-area-inset-bottom, 0px))" }}>
+          {err && <p className="text-[12.5px] mb-2 text-center" style={{ color: "var(--heart)" }}>{err}</p>}
+          {canSend ? (
+            <>
+              <button
+                onClick={send}
+                disabled={busy}
+                className="w-full rounded-2xl h-[52px] text-[16px] flex items-center justify-center gap-2 transition-transform active:scale-[0.98]"
+                style={{ background: STAR_GRAD, color: STAR_INK, fontWeight: 800, boxShadow: "0 8px 24px rgba(245,163,0,0.32)", opacity: busy ? 0.7 : 1 }}
+                data-star-send=""
+              >
+                {busy ? "Sending…" : enough ? (amount === 1 ? "Send 1 Star" : trJoin("Send {0} Stars", starNum(amount))) : "Get more Stars"}
+              </button>
+              <p className="text-[12.5px] text-center mt-2.5" style={{ color: "var(--text-muted)" }}>
+                {me ? (have === 1 ? trText("You have 1 Star") : trJoin("You have {0} Stars", starNum(have))) : ""}
+                {me && " · "}
+                <button onClick={onGetStars} className="underline-offset-2" style={{ color: "var(--accent-solid)", fontWeight: 700 }} data-star-get="">
+                  Get more
+                </button>
+              </p>
+            </>
+          ) : (
+            <button onClick={onClose} className="w-full rounded-2xl h-12 text-[15px]" style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)", fontWeight: 700 }}>
+              Done
+            </button>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ---- The ⭐ chip under a channel post ----
+function ChannelStarChip({ postId, total, mine, onClick }) {
+  return (
+    <button
+      data-chstar={postId}
+      onClick={onClick}
+      className="flex items-center gap-1 rounded-full ps-2 pe-2.5 h-8 text-[13px] tabular-nums transition-transform active:scale-95"
+      style={
+        mine > 0
+          ? { background: STAR_GRAD, color: STAR_INK, fontWeight: 800, border: "1px solid #F5A300", boxShadow: "0 2px 10px rgba(245,163,0,0.3)" }
+          : { background: "rgba(255,194,26,0.14)", color: "var(--text)", fontWeight: 800, border: "1px solid rgba(245,163,0,0.55)" }
+      }
+      aria-label={trJoin("{0} Stars", starNum(total))}
+    >
+      <GoldStar size={16} ink={mine > 0} /> {formatCount(total)}
+    </button>
+  );
+}
+
+// ---- Watch an ad, get Stars ----
+function AdWatchOverlay({ onClose, onDone }) {
+  const [ad, setAd] = useState(null);
+  const [err, setErr] = useState("");
+  const [left, setLeft] = useState(null);
+  const [claiming, setClaiming] = useState(false);
+  const [got, setGot] = useState(0);
+  useEffect(() => {
+    let off = false;
+    supabase.rpc("stars_ad_start").then(
+      ({ data, error }) => {
+        if (off) return;
+        if (error || !data || !data.view_id) {
+          setErr(starsErrorText(error?.message || "no_ads"));
+          return;
+        }
+        setAd(data);
+        setLeft(Math.max(5, Number(data.seconds || 15)));
+      },
+      () => !off && setErr(starsErrorText("no_ads"))
+    );
+    return () => {
+      off = true;
+    };
+  }, []);
+  useEffect(() => {
+    if (!ad) return;
+    // The clock waits while Loop isn't on screen.
+    const t = setInterval(() => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      setLeft((s) => (s > 0 ? s - 1 : 0));
+    }, 1000);
+    return () => clearInterval(t);
+  }, [ad]);
+  const claim = async () => {
+    if (claiming || !ad) return;
+    setClaiming(true);
+    const { data, error } = await supabase.rpc("stars_ad_claim", { p_view: ad.view_id });
+    setClaiming(false);
+    if (error) {
+      setErr(starsErrorText(error.message));
+      return;
+    }
+    setStarsMe(data);
+    const n = Number(ad.stars || 1);
+    setGot(n);
+    try {
+      navigator.vibrate?.(14);
+    } catch {}
+    playReactionBurst("⭐", window.innerWidth / 2, window.innerHeight / 2);
+    setTimeout(() => onDone?.(n), 1300);
+  };
+  const total = Math.max(5, Number(ad?.seconds || 15));
+  const done = ad && left === 0;
+  return (
+    <div className="fixed inset-0 z-[200] flex flex-col" style={{ background: "#000", color: "#fff" }} data-ad-watch="">
+      <div className="px-3 pt-3 shrink-0" style={{ paddingTop: "calc(12px + env(safe-area-inset-top, 0px))" }}>
+        <div className="h-[3px] rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.25)" }}>
+          <div className="h-full rounded-full" style={{ width: ad ? `${((total - (left ?? total)) / total) * 100}%` : "0%", background: "#FFC21A", transition: "width 1s linear" }} />
+        </div>
+        <div className="flex items-center justify-between mt-2.5">
+          <span className="flex items-center gap-1.5 rounded-full ps-2 pe-3 h-8 text-[13px]" style={{ background: "rgba(255,255,255,0.14)", fontWeight: 700 }} data-ad-left={left ?? ""}>
+            <GoldStar size={15} />
+            {!ad ? trText("Loading…") : done ? trText("Your Stars are ready") : trJoin("Stars in {0}s", left)}
+          </span>
+          <button onClick={onClose} aria-label="Close" className="w-9 h-9 rounded-full flex items-center justify-center" style={{ background: "rgba(255,255,255,0.14)" }}>
+            <X size={19} color="#fff" />
+          </button>
+        </div>
+      </div>
+      <div className="flex-1 min-h-0 flex items-center justify-center px-3 py-3">
+        {err ? (
+          <div className="text-center px-8">
+            <GoldStar size={46} />
+            <p className="text-[15px] mt-3" style={{ fontWeight: 700 }}>{err}</p>
+            <button onClick={onClose} className="mt-4 rounded-full px-5 h-10 text-[14px]" style={{ background: "rgba(255,255,255,0.16)", fontWeight: 700 }}>
+              Close
+            </button>
+          </div>
+        ) : !ad ? (
+          <LoopSpinner size={42} />
+        ) : (
+          <div className="w-full h-full rounded-2xl overflow-hidden" style={{ background: "#111" }}>
+            <AdMedia ad={ad} className="w-full h-full object-contain" />
+          </div>
+        )}
+      </div>
+      {ad && !err && (
+        <div className="shrink-0 px-4 pb-4" style={{ paddingBottom: "calc(16px + env(safe-area-inset-bottom, 0px))" }}>
+          <div className="flex items-center gap-2.5">
+            <Avatar username={ad.advertiser || "Ad"} avatarUrl={ad.avatar_url} size={36} />
+            <span className="min-w-0 flex-1">
+              <span translate="no" className="block text-[14px] truncate" style={{ fontWeight: 700 }}>{ad.advertiser}</span>
+              <span className="block text-[11.5px]" style={{ color: "rgba(255,255,255,0.65)" }}>Sponsored</span>
+            </span>
+            <button onClick={() => openAd(ad)} className="rounded-full px-4 h-9 text-[13px] flex items-center gap-1.5 shrink-0" style={{ background: "#fff", color: "#000", fontWeight: 700 }}>
+              {trText(ad.cta || "Learn more")} <ArrowUpRight size={15} />
+            </button>
+          </div>
+          {(ad.title || ad.body) && (
+            <p className="text-[13.5px] mt-2.5" style={{ color: "rgba(255,255,255,0.88)", lineHeight: 1.45 }}>
+              {ad.title && <span style={{ fontWeight: 700 }}>{ad.title} </span>}
+              {ad.body}
+            </p>
+          )}
+          <button
+            onClick={claim}
+            disabled={!done || claiming || got > 0}
+            className="w-full rounded-2xl h-[52px] text-[16px] mt-3 flex items-center justify-center gap-2 transition-transform active:scale-[0.98]"
+            style={done ? { background: STAR_GRAD, color: STAR_INK, fontWeight: 800 } : { background: "rgba(255,255,255,0.12)", color: "rgba(255,255,255,0.6)", fontWeight: 700 }}
+            data-ad-claim=""
+          >
+            {got > 0 ? trJoin("+{0} added", starsWord(got)) : claiming ? "Adding…" : done ? trJoin("Get {0}", starsWord(ad.stars || 1)) : trJoin("Watch {0}s more", left)}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---- Settings → Loop Stars ----
+function StarsScreen({ onBack, Header }) {
+  const me = useStarsMe();
+  const [shop, setShop] = useState(null);
+  const [buys, setBuys] = useState([]);
+  const [history, setHistory] = useState(null);
+  const [missing, setMissing] = useState(false);
+  const [pack, setPack] = useState(null); // [stars, taka]
+  const [method, setMethod] = useState("bkash");
+  const [payer, setPayer] = useState("");
+  const [trx, setTrx] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const [sent, setSent] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [adOpen, setAdOpen] = useState(false);
+  const [toast, setToast] = useState("");
+  const load = async () => {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    const uid = user?.id || "";
+    const [s, b, h] = await Promise.all([
+      supabase.rpc("stars_shop"),
+      supabase.from("star_purchases").select("id, stars, amount, method, status, note, created_at").eq("user_id", uid).order("created_at", { ascending: false }).limit(10),
+      supabase.from("star_ledger").select("id, delta, kind, created_at").eq("user_id", uid).order("id", { ascending: false }).limit(30),
+    ]);
+    setMissing(!!s.error && /does not exist|schema cache|not find/i.test(s.error.message || ""));
+    setShop(s.error || !s.data ? {} : s.data);
+    setBuys(b.error ? [] : b.data || []);
+    setHistory(h.error ? [] : h.data || []);
+    loadStarsMe(true);
+  };
+  useEffect(() => {
+    load();
+  }, []);
+  const say = (m) => {
+    setToast(m);
+    setTimeout(() => setToast(""), 2200);
+  };
+  const packs = (Array.isArray(shop?.packs) ? shop.packs : []).filter((p) => Array.isArray(p) && Number(p[0]) > 0 && Number(p[1]) > 0).map((p) => [Number(p[0]), Number(p[1])]);
+  const base = packs.length ? packs.reduce((a, b) => (b[0] < a[0] ? b : a))[1] / packs.reduce((a, b) => (b[0] < a[0] ? b : a))[0] : 1;
+  const openMethods = PAY_METHODS.filter(([k]) => shop?.[`${k}_open`]);
+  const useMethod = openMethods.some(([k]) => k === method) ? method : openMethods[0]?.[0] || "";
+  const number = useMethod ? String(shop?.[useMethod] || "") : "";
+  const shopOpen = !!shop?.open && openMethods.length > 0 && packs.length > 0;
+  const cleanTrx = trx.replace(/\s/g, "").toUpperCase();
+  const cleanPayer = payer.replace(/[^0-9+]/g, "");
+  const ok = !!pack && /^[A-Z0-9]{6,30}$/.test(cleanTrx) && /^\+?[0-9]{10,14}$/.test(cleanPayer) && !busy;
+  const submit = async () => {
+    if (!ok) return;
+    setBusy(true);
+    setErr("");
+    const { error } = await supabase.rpc("stars_buy", { p_stars: pack[0], p_method: useMethod, p_payer: cleanPayer, p_trx: cleanTrx });
+    setBusy(false);
+    if (error) {
+      setErr(starsErrorText(error.message));
+      return;
+    }
+    setSent(true);
+    setTrx("");
+    setPack(null);
+    load();
+  };
+  const box = { background: "var(--bg-sunken)", border: "1px solid var(--border)", color: "var(--text)" };
+  const chip = (on) => ({ fontWeight: 700, background: on ? "var(--text)" : "var(--surface)", color: on ? "var(--bg)" : "var(--text)", border: "1px solid var(--border)" });
+  const card = { background: "var(--surface)", border: "1px solid var(--border)" };
+  const statusText = { pending: "Being checked", approved: "Added ✓", rejected: "Payment not found" };
+  const kindText = { buy: "Bought Stars", ad: "Watched an ad", sent: "Paid Reaction", received: "Received — kept for you", admin: "Added by Loop", refund: "Returned to you" };
+  const stars = Number(me?.stars || 0);
+  const earned = Number(me?.earned || 0);
+  const adStars = Number(me?.ad_stars || 0);
+  const adsLeft = Number(me?.ads_left || 0);
+  const HeaderEl = Header ? (
+    <Header title="Loop Stars" back={onBack} />
+  ) : (
+    <div className="flex items-center gap-3 px-4 pt-4 pb-3" style={{ borderBottom: "1px solid var(--border-subtle)" }}>
+      <button onClick={onBack} aria-label="Back" className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90">
+        <ChevronLeft size={24} color="var(--text)" />
+      </button>
+      <h1 className="text-lg" style={{ fontFamily: "'Sora', sans-serif", fontWeight: 700, color: "var(--text)" }}>Loop Stars</h1>
+    </div>
+  );
+  return (
+    <div className="flex-1 overflow-y-auto pb-10" style={{ background: "var(--bg)" }} data-stars-screen="">
+      {HeaderEl}
+      <div
+        className="mx-4 mt-4 rounded-[26px] px-5 pt-5 pb-5 text-center relative overflow-hidden"
+        style={{ background: "radial-gradient(130% 115% at 50% 0%, rgba(255,200,40,0.32), rgba(255,170,0,0.06) 58%, rgba(255,170,0,0) 80%), var(--surface)", border: "1px solid rgba(245,163,0,0.38)" }}
+        data-stars-balance={stars}
+      >
+        <div className="loop-star-hero mx-auto flex items-center justify-center" style={{ width: 88, height: 88 }}>
+          <GoldStar size={66} glow />
+        </div>
+        <p className="text-[13px] mt-1" style={{ color: "var(--text-muted)", fontWeight: 700 }}>Your Stars</p>
+        <p className="text-[42px] tabular-nums leading-none mt-1.5" style={{ color: "var(--text)", fontWeight: 900, letterSpacing: "-0.5px" }}>{me ? starNum(stars) : "—"}</p>
+        <p className="text-[13.5px] mt-3.5 px-1" style={{ color: "var(--text-secondary)", lineHeight: 1.5 }}>
+          Send Stars to channel posts you love. They go straight to the channel's owner.
+        </p>
+        {Number(me?.pending || 0) > 0 && (
+          <span className="inline-flex items-center gap-1.5 rounded-full px-3 h-7 mt-3 text-[12px]" style={{ background: "var(--bg-sunken)", color: "var(--text)", fontWeight: 700 }}>
+            <Clock size={13} /> {Number(me.pending) === 1 ? trText("1 payment is being checked") : trJoin("{0} payments are being checked", me.pending)}
+          </span>
+        )}
+      </div>
+
+      {missing ? (
+        <div className="mx-4 mt-4 rounded-2xl p-4 text-center" style={card}>
+          <p className="text-[14px]" style={{ color: "var(--text)", fontWeight: 600 }}>This starts working once loop-step-25 has been run.</p>
+        </div>
+      ) : (
+        <>
+          <p className="px-5 pt-6 pb-2 text-[13.5px]" style={{ color: "var(--text-muted)", fontWeight: 700 }}>Get Stars</p>
+          {shop === null ? (
+            <SkeletonBlock />
+          ) : !shopOpen ? (
+            <div className="mx-4 rounded-2xl p-4 text-center" style={card}>
+              <p className="text-[14px]" style={{ color: "var(--text)", fontWeight: 600 }}>Buying Stars isn't open right now</p>
+              {adStars > 0 && <p className="text-[12.5px] mt-1" style={{ color: "var(--text-muted)" }}>You can still get free Stars by watching an ad below.</p>}
+            </div>
+          ) : sent ? (
+            <div className="mx-4 rounded-2xl p-5 text-center" style={card} data-star-sent="">
+              <GoldStar size={40} glow />
+              <p className="text-[16px] mt-2" style={{ color: "var(--text)", fontWeight: 800 }}>Payment sent for checking</p>
+              <p className="text-[13px] mt-1" style={{ color: "var(--text-secondary)", lineHeight: 1.5 }}>The team matches each payment by hand. Your Stars are added as soon as it's found — you'll see it below.</p>
+              <button onClick={() => setSent(false)} className="mt-3 text-[13.5px]" style={{ color: "var(--accent-solid)", fontWeight: 700 }}>
+                Buy more Stars
+              </button>
+            </div>
+          ) : (
+            <div className="mx-4">
+              <div className="grid grid-cols-2 gap-2.5" data-star-packs="">
+                {packs.map(([n, taka]) => {
+                  const on = pack && pack[0] === n;
+                  const off = Math.round((1 - taka / n / base) * 100);
+                  return (
+                    <button
+                      key={n}
+                      onClick={() => {
+                        setPack([n, taka]);
+                        setErr("");
+                      }}
+                      className="relative rounded-2xl px-3.5 py-3 text-start transition-transform active:scale-[0.97]"
+                      style={{ background: "var(--surface)", border: on ? "2px solid #F5A300" : "1px solid var(--border)", boxShadow: on ? "0 6px 18px rgba(245,163,0,0.22)" : "none", margin: on ? 0 : 1 }}
+                      data-star-pack={n}
+                    >
+                      <span className="flex items-center gap-1.5">
+                        <GoldStar size={20} />
+                        <span className="text-[19px] tabular-nums" style={{ fontWeight: 900, color: "var(--text)" }}>{starNum(n)}</span>
+                      </span>
+                      <span className="block text-[13.5px] mt-1" style={{ color: "var(--text-secondary)", fontWeight: 600 }}>৳{starNum(taka)}</span>
+                      {off >= 3 && (
+                        <span className="absolute top-2 end-2 rounded-full px-1.5 h-5 flex items-center text-[10.5px]" style={{ background: "rgba(34,197,94,0.15)", color: "#16A34A", fontWeight: 800 }}>
+                          {trJoin("{0}% off", off)}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+              {pack && (
+                <div className="mt-4" data-star-pay="">
+                  <div className="flex gap-2 mb-3">
+                    {openMethods.map(([k, label]) => (
+                      <button key={k} onClick={() => setMethod(k)} className="rounded-full px-4 h-9 text-[13px]" style={chip(useMethod === k)}>
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="rounded-2xl p-4 mb-3" style={card}>
+                    <p className="text-[13px]" style={{ color: "var(--text-secondary)", lineHeight: 1.5 }}>
+                      {trJoin("Use {0} in {1} to send", <span style={{ color: "var(--text)", fontWeight: 700 }}>Send Money</span>, useMethod === "nagad" ? "Nagad" : "bKash")}
+                    </p>
+                    <p className="text-[24px] mt-1" style={{ color: "var(--text)", fontWeight: 800 }}>৳{starNum(pack[1])}</p>
+                    <div className="flex items-center justify-between gap-3 mt-1">
+                      <p className="text-[17px]" style={{ color: "var(--text)", fontWeight: 700, letterSpacing: 0.5 }}>{number}</p>
+                      <button
+                        onClick={async () => {
+                          try {
+                            await navigator.clipboard.writeText(number);
+                            setCopied(true);
+                            setTimeout(() => setCopied(false), 1500);
+                          } catch {}
+                        }}
+                        className="rounded-lg px-3 h-8 text-[12px] shrink-0"
+                        style={{ border: "1px solid var(--border)", color: "var(--text)", fontWeight: 700 }}
+                      >
+                        {copied ? "Copied" : "Copy number"}
+                      </button>
+                    </div>
+                  </div>
+                  <label className="text-[12px] block mb-1.5" style={{ color: "var(--text-muted)" }}>Number you paid from</label>
+                  <input value={payer} onChange={(e) => setPayer(e.target.value.slice(0, 15))} inputMode="tel" placeholder="01XXXXXXXXX" className="w-full rounded-xl px-4 h-11 text-sm outline-none mb-3" style={box} />
+                  <label className="text-[12px] block mb-1.5" style={{ color: "var(--text-muted)" }}>Transaction ID (TrxID)</label>
+                  <input value={trx} onChange={(e) => setTrx(e.target.value.slice(0, 30))} autoCapitalize="characters" placeholder="e.g. BGK7A1X2YZ" className="w-full rounded-xl px-4 h-11 text-sm outline-none" style={box} />
+                  {err && <p className="text-[12.5px] mt-2" style={{ color: "var(--heart)" }}>{err}</p>}
+                  <button
+                    onClick={submit}
+                    disabled={!ok}
+                    className="w-full rounded-2xl h-12 text-[15px] mt-3 transition-transform active:scale-[0.98]"
+                    style={{ background: STAR_GRAD, color: STAR_INK, fontWeight: 800, opacity: ok ? 1 : 0.5 }}
+                    data-star-buy=""
+                  >
+                    {busy ? "Sending…" : trJoin("I've sent ৳{0} — add {1}", starNum(pack[1]), starsWord(pack[0]))}
+                  </button>
+                  <p className="text-[11.5px] text-center mt-2" style={{ color: "var(--text-muted)", lineHeight: 1.5 }}>Stars are added once the team finds your payment. Loop never asks for your PIN or OTP.</p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {buys.length > 0 && (
+            <div className="mx-4 mt-4 rounded-2xl overflow-hidden" style={card} data-star-buys="">
+              <p className="text-[13px] px-4 pt-3 pb-1" style={{ color: "var(--text-muted)", fontWeight: 700 }}>Your payments</p>
+              {buys.map((b) => (
+                <div key={b.id} className="px-4 py-2.5" style={{ borderTop: "1px solid var(--border-subtle)" }}>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="flex items-center gap-1.5 text-[14px] tabular-nums" style={{ color: "var(--text)", fontWeight: 700 }}>
+                      <GoldStar size={15} /> {starNum(b.stars)} · ৳{starNum(b.amount)}
+                    </span>
+                    <span className="text-[12px] text-end" style={{ color: b.status === "rejected" ? "var(--heart)" : b.status === "approved" ? "#16A34A" : "var(--text-muted)", fontWeight: 600 }}>
+                      {trText(statusText[b.status] || b.status)} · {timeAgo(b.created_at)}
+                    </span>
+                  </div>
+                  {b.note && b.status === "rejected" && <p className="text-[12px] mt-1" style={{ color: "var(--text-secondary)" }}>“{b.note}”</p>}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {adStars > 0 && (
+            <>
+              <p className="px-5 pt-6 pb-2 text-[13.5px]" style={{ color: "var(--text-muted)", fontWeight: 700 }}>Free Stars</p>
+              <div className="mx-4 rounded-2xl p-4 flex items-center gap-3" style={card} data-star-ad="">
+                <span className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0" style={{ background: "rgba(255,194,26,0.16)" }}>
+                  <Play size={22} color="#F5A300" fill="#F5A300" />
+                </span>
+                <span className="flex-1 min-w-0">
+                  <span className="block text-[15px]" style={{ color: "var(--text)", fontWeight: 700 }}>{trJoin("Watch an ad, get {0}", starsWord(adStars))}</span>
+                  <span className="block text-[12.5px] mt-0.5" style={{ color: "var(--text-muted)" }}>
+                    {!me?.ad_ready ? "No ads right now — check back later" : adsLeft > 0 ? trJoin("{0} left today", adsLeft) : "That's all for today — come back tomorrow"}
+                  </span>
+                </span>
+                <button
+                  onClick={() => setAdOpen(true)}
+                  disabled={!me?.ad_ready || adsLeft <= 0}
+                  className="rounded-full px-4 h-9 text-[13.5px] shrink-0 transition-transform active:scale-95"
+                  style={{ background: STAR_GRAD, color: STAR_INK, fontWeight: 800, opacity: !me?.ad_ready || adsLeft <= 0 ? 0.45 : 1 }}
+                  data-star-watch=""
+                >
+                  Watch
+                </button>
+              </div>
+            </>
+          )}
+
+          {earned > 0 && (
+            <div className="mx-4 mt-4 rounded-2xl p-4" style={card} data-star-earned="">
+              <div className="flex items-center gap-3">
+                <span className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0" style={{ background: "rgba(255,194,26,0.16)" }}>
+                  <Wallet size={22} color="#F5A300" />
+                </span>
+                <span className="flex-1 min-w-0">
+                  <span className="block text-[15px]" style={{ color: "var(--text)", fontWeight: 700 }}>Stars you received</span>
+                  <span className="block text-[12.5px] mt-0.5" style={{ color: "var(--text-muted)" }}>From Paid Reactions in your channels</span>
+                </span>
+                <span className="flex items-center gap-1 text-[19px] tabular-nums" style={{ color: "var(--text)", fontWeight: 900 }}>
+                  <GoldStar size={18} /> {starNum(earned)}
+                </span>
+              </div>
+              <p className="text-[12.5px] mt-3 rounded-xl px-3 py-2" style={{ background: "var(--bg-sunken)", color: "var(--text-secondary)", lineHeight: 1.5 }}>
+                They're kept safe for you. Soon you'll be able to turn them into money — Loop keeps a share.
+              </p>
+            </div>
+          )}
+
+          {history && history.length > 0 && (
+            <div className="mx-4 mt-6 rounded-2xl overflow-hidden" style={card} data-star-history="">
+              <p className="text-[13px] px-4 pt-3 pb-1" style={{ color: "var(--text-muted)", fontWeight: 700 }}>History</p>
+              {history.map((h) => {
+                const plus = Number(h.delta) > 0;
+                return (
+                  <div key={h.id} className="flex items-center gap-3 px-4 py-2.5" style={{ borderTop: "1px solid var(--border-subtle)" }}>
+                    <span className="w-8 h-8 rounded-full flex items-center justify-center shrink-0" style={{ background: "var(--bg-sunken)" }}>
+                      {h.kind === "ad" ? <Play size={14} color="var(--text)" /> : <GoldStar size={15} />}
+                    </span>
+                    <span className="flex-1 min-w-0">
+                      <span className="block text-[14px] truncate" style={{ color: "var(--text)", fontWeight: 600 }}>{trText(kindText[h.kind] || h.kind)}</span>
+                      <span className="block text-[11.5px]" style={{ color: "var(--text-muted)" }}>{timeAgo(h.created_at)}</span>
+                    </span>
+                    <span className="text-[14px] tabular-nums" style={{ color: plus ? "#16A34A" : "var(--text)", fontWeight: 800 }} dir="ltr">
+                      {plus ? "+" : "−"}
+                      {starNum(Math.abs(Number(h.delta)))}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          <p className="text-[11.5px] text-center mt-5 px-8" style={{ color: "var(--text-muted)", lineHeight: 1.5 }}>Stars can only be used inside Loop.</p>
+        </>
+      )}
+      {adOpen && (
+        <AdWatchOverlay
+          onClose={() => {
+            setAdOpen(false);
+            loadStarsMe(true);
+          }}
+          onDone={(n) => {
+            setAdOpen(false);
+            say(trJoin("+{0} added", starsWord(n)));
+            load();
+          }}
+        />
+      )}
+      {toast && (
+        <div className="fixed start-0 end-0 bottom-24 flex justify-center pointer-events-none z-[210]">
+          <span className="rounded-full px-4 py-2 text-[13px]" style={{ background: "var(--text)", color: "var(--bg)", fontWeight: 700 }}>{toast}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---- Moderation → Badges → Stars (admins): payments to check ----
+function StarQueue({ flash }) {
+  const [status, setStatus] = useState("pending");
+  const [rows, setRows] = useState(null);
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(null);
+  const load = async () => {
+    setRows(null);
+    setErr("");
+    const { data, error } = await supabase.rpc("mod_list_star_purchases", { p_status: status });
+    if (error) {
+      setErr(starsErrorText(error.message));
+      setRows([]);
+      return;
+    }
+    setRows(data || []);
+  };
+  useEffect(() => {
+    load();
+  }, [status]);
+  const decide = async (r, ok) => {
+    let note = null;
+    if (ok) {
+      if (!window.confirm(trText(`Did ৳${r.amount} arrive by ${r.method === "nagad" ? "Nagad" : "bKash"} with TrxID ${r.trx_id}?`) + "\n\n" + trJoin("@{0} gets {1}.", r.username, starsWord(r.stars)))) return;
+    } else {
+      note = window.prompt(trText("Why isn't it approved? They will see this."), trText("We couldn't find a payment with that transaction ID."));
+      if (note === null) return;
+    }
+    setBusy(r.id);
+    const { error } = await supabase.rpc("mod_decide_star_purchase", { p_id: r.id, p_ok: ok, p_note: note });
+    setBusy(null);
+    if (error) {
+      flash(starsErrorText(error.message));
+      return;
+    }
+    flash(ok ? "Stars added" : "Marked as not found");
+    load();
+  };
+  const total = (rows || []).reduce((s, r) => s + Number(r.amount || 0), 0);
+  return (
+    <div data-star-queue="">
+      <div className="flex gap-2 mb-3">
+        {[
+          ["pending", "Waiting"],
+          ["approved", "Added"],
+          ["rejected", "Not found"],
+        ].map(([k, label]) => (
+          <button
+            key={k}
+            onClick={() => setStatus(k)}
+            className="rounded-full px-3.5 h-8 text-xs"
+            style={{ fontWeight: 700, background: status === k ? "var(--text)" : "var(--surface)", color: status === k ? "var(--bg)" : "var(--text)", border: "1px solid var(--border)" }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {status === "approved" && rows && rows.length > 0 && (
+        <p className="text-[12px] mb-2" style={{ color: "var(--text-muted)" }}>{trJoin("{0} payments · ৳{1} in total", rows.length, total.toLocaleString(I18N_LOCALE))}</p>
+      )}
+      {err ? (
+        <p className="text-xs text-center py-8" style={{ color: "var(--text-muted)" }}>{err}</p>
+      ) : rows === null ? (
+        <SkeletonRows />
+      ) : rows.length === 0 ? (
+        <div className="flex flex-col items-center py-12">
+          <GoldStar size={36} />
+          <p className="text-sm mt-2" style={{ color: "var(--text)", fontWeight: 600 }}>{status === "pending" ? "No Star payments waiting" : "Nothing here yet"}</p>
+        </div>
+      ) : (
+        rows.map((r) => (
+          <div key={r.id} className="rounded-2xl p-3 mb-3" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
+            <div className="flex items-center gap-3">
+              <Avatar username={r.username || "?"} avatarUrl={r.avatar_url} size={40} />
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm truncate" style={{ color: "var(--text)", fontWeight: 700 }}>@{r.username}</span>
+                <span className="block text-[12px] truncate" style={{ color: "var(--text-secondary)" }}>{trJoin("৳{0} · {1} · from {2}", r.amount, r.method === "nagad" ? "Nagad" : "bKash", r.payer)}</span>
+              </span>
+              <span className="flex items-center gap-1 text-[14px] tabular-nums shrink-0" style={{ color: "var(--text)", fontWeight: 800 }}>
+                <GoldStar size={15} /> {starNum(r.stars)}
+              </span>
+            </div>
+            <p className="text-[12px] mt-2" style={{ color: "var(--text-muted)" }}>
+              {trJoin("TrxID {0}", r.trx_id)} · {timeAgo(r.created_at)}
+            </p>
+            {r.note && <p className="text-[12.5px] mt-1.5" style={{ color: "var(--text)" }}>“{r.note}”</p>}
+            {r.status === "pending" && (
+              <div className="flex gap-2 mt-3">
+                <button onClick={() => decide(r, true)} disabled={busy === r.id} className="rounded-lg px-4 h-9 text-xs" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700 }}>
+                  Money arrived
+                </button>
+                <button onClick={() => decide(r, false)} disabled={busy === r.id} className="rounded-lg px-4 h-9 text-xs" style={{ color: "var(--heart)", border: "1px solid var(--heart)", fontWeight: 700 }}>
+                  Not found
+                </button>
+              </div>
+            )}
+          </div>
+        ))
+      )}
+    </div>
+  );
+}
+
+// ---- Moderation → app settings → Stars (admins) ----
+function AdminStarsSettings({ flash, onSaved }) {
+  const cfg = useAppConfig();
+  const s = cfg.stars || {};
+  const [open, setOpen] = useState(s.open !== false);
+  const [packs, setPacks] = useState(() => (Array.isArray(s.packs) && s.packs.length ? s.packs : [[50, 50]]).map((p) => [String(p[0]), String(p[1])]));
+  const [adStars, setAdStars] = useState(String(s.ad_stars ?? 1));
+  const [adDaily, setAdDaily] = useState(String(s.ad_daily ?? 5));
+  const [adSecs, setAdSecs] = useState(String(s.ad_seconds ?? 15));
+  const [busy, setBusy] = useState(false);
+  const box = { background: "var(--bg-sunken)", border: "1px solid var(--border)", color: "var(--text)" };
+  const digits = (v, max) => v.replace(/[^0-9]/g, "").slice(0, max);
+  const clamp = (v, lo, hi, d) => {
+    const n = Math.round(Number(v));
+    return Number.isFinite(n) && v !== "" ? Math.min(hi, Math.max(lo, n)) : d;
+  };
+  const save = async () => {
+    const list = packs
+      .map(([a, b]) => [Math.round(Number(a)), Math.round(Number(b))])
+      .filter(([a, b]) => a >= 1 && a <= 100000 && b >= 1 && b <= 1000000)
+      .sort((x, y) => x[0] - y[0]);
+    if (!list.length || new Set(list.map((p) => p[0])).size !== list.length) {
+      flash(starsErrorText("bad_stars_setting"));
+      return;
+    }
+    const value = { open, packs: list, ad_stars: clamp(adStars, 0, 100, 1), ad_daily: clamp(adDaily, 0, 50, 5), ad_seconds: clamp(adSecs, 5, 60, 15) };
+    setBusy(true);
+    const { error } = await supabase.rpc("admin_set_config", { p_key: "stars", p_value: value });
+    setBusy(false);
+    if (error) {
+      flash(/unknown_setting/.test(error.message) ? "This starts working once loop-step-25 has been run." : starsErrorText(error.message));
+      return;
+    }
+    await loadAppConfig(true);
+    flash("Changes saved");
+    onSaved?.();
+  };
+  return (
+    <div className="px-3.5 pb-3.5" data-stars-settings="">
+      <p className="text-[12px] mb-2.5 rounded-xl px-3 py-2" style={{ color: "var(--text-secondary)", background: "var(--bg-sunken)", lineHeight: 1.45 }}>
+        People pay for Stars to the numbers in Support gifts, and you check each payment under Stars here. For free Stars, add an ad in Ads and tick “Stars reward”.
+      </p>
+      <button onClick={() => setOpen((v) => !v)} className="w-full flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 mb-2.5 text-start" style={box}>
+        <span className="text-sm" style={{ color: "var(--text)", fontWeight: 600 }}>Sell Stars</span>
+        <LoopSwitch on={open} small />
+      </button>
+      <span className="text-[11px] block mb-1" style={{ color: "var(--text-muted)" }}>Packs (Stars and price in ৳)</span>
+      {packs.map(([a, b], i) => (
+        <div key={i} className="flex items-center gap-2 mb-2">
+          <span className="flex items-center gap-1.5 flex-1 min-w-0 rounded-xl px-3 h-10" style={box}>
+            <GoldStar size={14} />
+            <input value={a} onChange={(e) => setPacks((l) => l.map((p, j) => (j === i ? [digits(e.target.value, 6), p[1]] : p)))} inputMode="numeric" className="flex-1 min-w-0 bg-transparent outline-none text-sm" aria-label="Stars" />
+          </span>
+          <span className="flex items-center gap-1 flex-1 min-w-0 rounded-xl px-3 h-10" style={box}>
+            <span className="text-sm" style={{ color: "var(--text-muted)" }}>৳</span>
+            <input value={b} onChange={(e) => setPacks((l) => l.map((p, j) => (j === i ? [p[0], digits(e.target.value, 7)] : p)))} inputMode="numeric" className="flex-1 min-w-0 bg-transparent outline-none text-sm" aria-label="Price" />
+          </span>
+          <button onClick={() => setPacks((l) => (l.length > 1 ? l.filter((_, j) => j !== i) : l))} aria-label="Remove" className="w-9 h-10 flex items-center justify-center shrink-0" style={{ opacity: packs.length > 1 ? 1 : 0.3 }}>
+            <X size={17} color="var(--heart)" />
+          </button>
+        </div>
+      ))}
+      {packs.length < 8 && (
+        <button onClick={() => setPacks((l) => [...l, ["", ""]])} className="w-full rounded-xl h-9 text-[13px] mb-3" style={{ border: "1px dashed var(--border)", color: "var(--text)", fontWeight: 700 }}>
+          + Add a pack
+        </button>
+      )}
+      <div className="grid grid-cols-3 gap-2">
+        {[
+          ["Stars per ad", adStars, (v) => setAdStars(digits(v, 3))],
+          ["Ads a day", adDaily, (v) => setAdDaily(digits(v, 2))],
+          ["Seconds", adSecs, (v) => setAdSecs(digits(v, 2))],
+        ].map(([label, v, on]) => (
+          <label key={label} className="block mb-2.5">
+            <span className="text-[11px] block mb-1" style={{ color: "var(--text-muted)" }}>{label}</span>
+            <input value={v} onChange={(e) => on(e.target.value)} inputMode="numeric" className="w-full rounded-xl px-3 h-10 text-sm outline-none" style={box} />
+          </label>
+        ))}
+      </div>
+      <span className="text-[11px] block mb-2.5" style={{ color: "var(--text-muted)", lineHeight: 1.4 }}>
+        0 Stars per ad turns free Stars off. An ad must be watched for 5 to 60 seconds.
+      </span>
+      <button onClick={save} disabled={busy} className="w-full rounded-xl h-10 text-sm mt-1" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700, opacity: busy ? 0.6 : 1 }}>
+        {busy ? "Saving…" : "Save"}
+      </button>
+    </div>
+  );
+}
+
+// ---- Channel settings → Paid reactions (owner) ----
+function ChannelStarsSetting({ channel, on, onToggle }) {
+  const [sum, setSum] = useState(null);
+  useEffect(() => {
+    if (!("paid_reactions" in channel)) return;
+    supabase.rpc("channel_star_summary", { p_channel: channel.id }).then(
+      ({ data, error }) => !error && data && setSum(data),
+      () => {}
+    );
+  }, [channel.id]);
+  return (
+    <>
+      <p className="px-4 pt-5 pb-1 text-[13px]" style={{ color: "var(--text-muted)", fontWeight: 600 }}>Paid reactions</p>
+      <button onClick={onToggle} className="w-full flex items-center justify-between gap-3 px-4 py-3 text-start" style={{ borderTop: "1px solid var(--border-subtle)", borderBottom: "1px solid var(--border-subtle)" }} data-paid-switch="">
+        <span className="flex items-center gap-3 min-w-0">
+          <GoldStar size={22} />
+          <span className="min-w-0">
+            <span className="block text-sm" style={{ color: "var(--text)" }}>Allow Paid Reactions</span>
+            <span className="block text-[11px]" style={{ color: "var(--text-muted)", lineHeight: 1.4 }}>Members can send your posts Stars. Everything they send is kept for you.</span>
+          </span>
+        </span>
+        <LoopSwitch on={on} small />
+      </button>
+      {sum && Number(sum.total) > 0 && (
+        <p className="px-4 pt-2 text-[12px] flex items-center gap-1.5" style={{ color: "var(--text-muted)" }}>
+          <GoldStar size={13} />
+          {trJoin("This channel has received {0} from {1} people.", starsWord(sum.total), starNum(sum.people))}
+        </p>
+      )}
+    </>
+  );
+}
+
 // Moderation → Badges (admins only): payment numbers, prices and upload limits.
 function AdminAppSettings({ flash }) {
   const cfg = useAppConfig();
@@ -4965,6 +6207,9 @@ function AdminAppSettings({ flash }) {
           {saveBtn("gifts")}
         </div>
       )}
+      <div className="h-px" style={{ background: "var(--border)" }} />
+      {head("stars", <GoldStar size={16} />, "Stars", "Star prices and free Stars for ads")}
+      {open === "stars" && <AdminStarsSettings flash={flash} onSaved={() => setOpen(null)} />}
       <div className="h-px" style={{ background: "var(--border)" }} />
       {head("uploads", <Film size={16} color="var(--text-muted)" />, "Videos", "Upload size and the copy people watch")}
       {open === "uploads" && form && (
@@ -5368,6 +6613,14 @@ function VerificationQueue({ flash }) {
         <SupportQueue flash={flash} />
       </div>
     );
+  if (section === "stars")
+    return (
+      <div>
+        <AdminAppSettings flash={flash} />
+        <QueueSwitch section={section} setSection={setSection} />
+        <StarQueue flash={flash} />
+      </div>
+    );
   return <BadgeQueue flash={flash} switcher={<QueueSwitch section={section} setSection={setSection} />} />;
 }
 function QueueSwitch({ section, setSection }) {
@@ -5376,6 +6629,7 @@ function QueueSwitch({ section, setSection }) {
       {[
         ["badges", "Badge requests"],
         ["gifts", "Support gifts"],
+        ["stars", "Stars"],
       ].map(([k, label]) => (
         <button key={k} onClick={() => setSection(k)} className="flex-1 rounded-lg h-8 text-xs" style={{ fontWeight: 700, background: section === k ? "var(--bg)" : "transparent", color: section === k ? "var(--text)" : "var(--text-muted)" }}>
           {label}
@@ -7536,6 +8790,7 @@ function ChannelSettingsScreen({ channel, owner, onClose, onSaved, onChanged, on
   }, [channel.id, sub]);
   const [picked, setPicked] = useState(initial.length ? initial : CHANNEL_DEFAULT_REACTIONS);
   const [replies, setReplies] = useState(channel.replies_enabled !== false);
+  const [paid, setPaid] = useState(!!channel.paid_reactions);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const fileRef = React.useRef(null);
@@ -7572,6 +8827,7 @@ function ChannelSettingsScreen({ channel, owner, onClose, onSaved, onChanged, on
       // Only sent once loop-step-12.sql has added the column.
       ...("replies_enabled" in channel ? { replies_enabled: replies } : {}),
       ...("auto_translate" in channel ? { auto_translate: autoTr } : {}),
+      ...("paid_reactions" in channel ? { paid_reactions: paid } : {}),
     };
     const { error } = await supabase.from("channels").update(patch).eq("id", channel.id);
     setBusy(false);
@@ -7682,6 +8938,11 @@ function ChannelSettingsScreen({ channel, owner, onClose, onSaved, onChanged, on
             })}
           </div>
         )}
+        <ChannelStarsSetting
+          channel={channel}
+          on={paid}
+          onToggle={() => ("paid_reactions" in channel ? setPaid((v) => !v) : setErr("This starts working once loop-step-25 has been run."))}
+        />
         {"replies_enabled" in channel && (
           <>
             <p className="px-4 pt-5 pb-1 text-[13px]" style={{ color: "var(--text-muted)", fontWeight: 600 }}>Replies</p>
@@ -7694,9 +8955,7 @@ function ChannelSettingsScreen({ channel, owner, onClose, onSaved, onChanged, on
                 <span className="block text-sm" style={{ color: "var(--text)" }}>Allow replies</span>
                 <span className="block text-[11px]" style={{ color: "var(--text-muted)" }}>Members can reply under each post</span>
               </span>
-              <span className="rounded-full shrink-0" style={{ width: 38, height: 22, background: replies ? ACCENT : "var(--toggle-off)", position: "relative" }}>
-                <span className="rounded-full bg-white absolute" style={{ width: 18, height: 18, top: 2, left: replies ? 18 : 2, transition: "left 0.15s" }} />
-              </span>
+              <LoopSwitch on={replies} small />
             </button>
           </>
         )}
@@ -7715,9 +8974,7 @@ function ChannelSettingsScreen({ channel, owner, onClose, onSaved, onChanged, on
                 <span className="block text-[11px]" style={{ color: "var(--text-muted)" }}>Members see posts translated into their language</span>
               </span>
             </span>
-            <span className="rounded-full shrink-0" style={{ width: 38, height: 22, background: autoTr ? ACCENT : "var(--toggle-off)", position: "relative" }}>
-              <span className="rounded-full bg-white absolute" style={{ width: 18, height: 18, top: 2, left: autoTr ? 18 : 2, transition: "left 0.15s" }} />
-            </span>
+            <LoopSwitch on={autoTr} small />
           </button>
           <button onClick={() => setSub("welcome")} className="w-full flex items-center justify-between gap-3 px-4 py-3 text-start" style={{ borderTop: "1px solid var(--border-subtle)" }}>
             <span className="flex items-center gap-3">
@@ -7878,7 +9135,7 @@ function ChannelRepliesSheet({ post, channel, me, isOwner, canReply, onClose, on
               rows={1}
               maxLength={500}
               className="flex-1 rounded-2xl px-3.5 py-2.5 text-sm outline-none resize-none"
-              style={{ background: "var(--surface)", color: "var(--text)", maxHeight: 100 }}
+              style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)", maxHeight: 100 }}
             />
             <button
               onClick={send}
@@ -8096,7 +9353,7 @@ function ChannelInfoScreen({ channel, owner, me, isOwner, membership, members, p
 
         {searching && (
           <div className="px-4 mt-4">
-            <div className="flex items-center gap-2 rounded-xl px-3 h-10" style={{ background: "var(--surface)" }}>
+            <div className="flex items-center gap-2 rounded-xl px-3 h-10" style={{ background: "var(--bg-sunken)", border: "1px solid var(--border)" }}>
               <Search size={15} color="var(--text-muted)" />
               <input
                 autoFocus
@@ -8236,6 +9493,9 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
   const [isAdmin, setIsAdmin] = useState(false);
   const [authors, setAuthors] = useState({}); // postId -> profile of who wrote it
   const [translated, setTranslated] = useState({}); // postId -> true when you asked for a translation
+  const [stars, setStars] = useState({}); // postId -> { total, mine } — Paid Reactions (v19)
+  const [starFor, setStarFor] = useState(null); // post whose Stars sheet is open
+  const [starsShop, setStarsShop] = useState(false); // Loop Stars page over the channel
   const bubbleRefs = React.useRef({});
   const listRef = React.useRef(null);
   const fileRef = React.useRef(null);
@@ -8249,6 +9509,7 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
   const signed = !!channel?.sign_messages;
   const showAuthors = signed && !!channel?.show_author_profiles;
   const repliesOn = channel?.replies_enabled !== false;
+  const paidOn = !!channel?.paid_reactions;
   const theme = withPhoto(themeOf(channel?.theme), channel?.theme_image);
   const themed = !!theme.bg;
   const font = fontOf(channel?.chat_font);
@@ -8300,10 +9561,12 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
       data: { user },
     } = await supabase.auth.getUser();
     if (ids.length) {
-      const [{ data: rx }, rc] = await Promise.all([
+      const [{ data: rx }, rc, st] = await Promise.all([
         supabase.from("channel_reactions").select("post_id, user_id, emoji").in("post_id", ids),
         supabase.rpc("channel_reply_counts", { p_ids: ids }),
+        supabase.rpc("channel_post_stars", { p_ids: ids }),
       ]);
+      if (!st?.error && Array.isArray(st?.data)) setStars(Object.fromEntries(st.data.map((r) => [r.post_id, { total: Number(r.total) || 0, mine: Number(r.mine) || 0 }])));
       const counts = {};
       const mine = {};
       (rx || []).forEach((row) => {
@@ -8504,6 +9767,14 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
       <ChannelWelcomeBubble channel={channel} text={channel.welcome_message} />
     </div>
   ) : null;
+  const openStars = (post) => {
+    if (!me) return;
+    if (!isOwner && !membership) {
+      say("Join the channel to send Stars");
+      return;
+    }
+    setStarFor(post);
+  };
   const openPostCtx = (post, withActions) => {
     const el = bubbleRefs.current[post.id];
     if (!el) return;
@@ -8615,6 +9886,7 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
           const extra = showAll ? 0 : chips.slice(3).reduce((s, [, n]) => s + n, 0);
           const big = !post.image_url ? emojiOnly(post.content) : null;
           const rc = replyCounts[post.id] || 0;
+          const st = stars[post.id] || { total: 0, mine: 0 };
           const isLast = i === posts.length - 1;
           const author = authors[post.id] || owner;
           const authorName = author ? author.full_name || author.username : "";
@@ -8731,7 +10003,7 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
                   </div>
                 </div>
                 <div style={{ marginLeft: 40, maxWidth: "84%" }}>
-                  {(repliesOn || allowed.length > 0) && (
+                  {(repliesOn || allowed.length > 0 || st.total > 0 || (paidOn && !isOwner)) && (
                     <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
                       {repliesOn && (
                         <button
@@ -8742,6 +10014,7 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
                           <Reply size={15} /> {rc > 0 && formatCount(rc)}
                         </button>
                       )}
+                      {st.total > 0 && <ChannelStarChip postId={post.id} total={st.total} mine={st.mine} onClick={() => openStars(post)} />}
                       {allowed.length > 0 &&
                         shownChips.map(([emo, n]) => {
                           const mineOn = myReaction[post.id] === emo;
@@ -8771,7 +10044,7 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
                           +{formatCount(extra)}
                         </button>
                       )}
-                      {allowed.length > 0 && (
+                      {(allowed.length > 0 || (paidOn && !isOwner)) && (
                         <button
                           onClick={() => openPostCtx(post, false)}
                           aria-label="Add a reaction"
@@ -8842,7 +10115,7 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
                 rows={1}
                 maxLength={4000}
                 className="flex-1 rounded-2xl px-3.5 py-2.5 text-sm outline-none resize-none"
-                style={{ background: "var(--surface)", color: "var(--text)", maxHeight: 120 }}
+                style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)", maxHeight: 120 }}
               />
               {(text.trim() || image) && (
                 <button
@@ -8951,8 +10224,25 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
             <ReactionContextOverlay
               anchor={ctx.rect}
               align="left"
-              quick={allowed.slice(0, 7)}
+              quick={allowed.slice(0, paidOn && !isOwner ? 6 : 7)}
               more={allowed}
+              lead={
+                paidOn && !isOwner ? (
+                  <button
+                    onClick={(ev) => {
+                      ev.stopPropagation();
+                      close();
+                      openStars(post);
+                    }}
+                    aria-label="Send Stars"
+                    className="flex items-center justify-center rounded-full shrink-0 transition-transform active:scale-125"
+                    style={{ width: 38, height: 38, background: "radial-gradient(circle, rgba(255,213,74,0.4), rgba(255,184,0,0.06) 72%)" }}
+                    data-star-lead=""
+                  >
+                    <GoldStar size={27} />
+                  </button>
+                ) : null
+              }
               current={myReaction[post.id]}
               onReact={(e) => {
                 close();
@@ -8964,6 +10254,30 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
           );
         })()}
 
+      {starFor && channel && (
+        <PaidReactionSheet
+          post={starFor}
+          channel={channel}
+          canSend={!isOwner}
+          onClose={() => setStarFor(null)}
+          onGetStars={() => setStarsShop(true)}
+          onSent={(res, n) => {
+            const p = starFor;
+            setStarFor(null);
+            setStars((all) => ({ ...all, [p.id]: { total: Number(res.total ?? (all[p.id]?.total || 0) + n), mine: Number(res.mine ?? (all[p.id]?.mine || 0) + n) } }));
+            say(n === 1 ? trText("You sent 1 Star") : trJoin("You sent {0} Stars", Number(n).toLocaleString(I18N_LOCALE)));
+            setTimeout(() => {
+              const c = centerOf(document.querySelector(`[data-chstar="${p.id}"]`)) || centerOf(bubbleRefs.current[p.id]);
+              if (c) playReactionBurst("⭐", c.x, c.y);
+            }, 90);
+          }}
+        />
+      )}
+      {starsShop && (
+        <div className="absolute inset-0 z-[96] flex flex-col" style={{ background: "var(--bg)" }}>
+          <StarsScreen onBack={() => setStarsShop(false)} />
+        </div>
+      )}
       {editing && (
         <StorySheetShell title="Edit post" onClose={() => setEditing(null)}>
           <div className="px-4 pb-6">
@@ -10724,7 +12038,7 @@ function LikesViewsPopup({ post, isOwner, onClose, onOpenProfile }) {
 
         <div className="px-4 pt-3 flex-1 min-h-0 flex flex-col">
           <p className="text-[15px] mb-2.5" style={{ color: "var(--text)", fontWeight: 700 }}>Liked by</p>
-          <div className="flex items-center gap-2 rounded-xl px-3 h-10 mb-2" style={{ background: "var(--surface)" }}>
+          <div className="flex items-center gap-2 rounded-xl px-3 h-10 mb-2" style={{ background: "var(--bg-sunken)", border: "1px solid var(--border)" }}>
             <Search size={16} color="var(--text-muted)" />
             <input
               value={query}
@@ -11068,11 +12382,11 @@ function PostOptionsSheet({ post, onClose, onSaved, onDeleted }) {
     <button
       onClick={onClick}
       disabled={busy}
-      className="w-full flex items-center gap-3 px-4 py-3 text-sm"
-      style={{ color: danger ? "var(--accent-start)" : "var(--text)", textAlign: "left", opacity: busy ? 0.6 : 1 }}
+      className="loop-opt w-full flex items-center gap-3.5 px-4 py-2 text-start transition-colors active:bg-[var(--active-highlight)]"
+      style={{ color: danger ? "var(--heart)" : "var(--text)", opacity: busy ? 0.6 : 1, minHeight: 56 }}
     >
-      {icon}
-      <span>{label}</span>
+      {icon && <span className={`loop-opt-ic${danger ? " is-danger" : ""}`}>{icon}</span>}
+      <span className="flex-1 min-w-0 text-[16px]" style={{ fontWeight: 500 }}>{label}</span>
     </button>
   );
 
@@ -11086,11 +12400,13 @@ function PostOptionsSheet({ post, onClose, onSaved, onDeleted }) {
         <div className="flex items-center justify-center pt-2.5 pb-1">
           <div className="rounded-full" style={{ width: 36, height: 4, background: "var(--toggle-off)" }} />
         </div>
-        <div className="flex items-center justify-between px-4 pb-2">
-          <span className="text-sm" style={{ color: "var(--text)", fontWeight: 700 }}>
+        <div className="flex items-center justify-between gap-3 ps-4 pe-3 pt-1 pb-2">
+          <span className="text-[17px] min-w-0 truncate" style={{ color: "var(--text)", fontWeight: 800 }}>
             {view === "edit" ? "Edit" : view === "cover" ? "Cover" : "Post options"}
           </span>
-          <button onClick={onClose}><X size={18} color="var(--text-muted)" /></button>
+          <button onClick={onClose} aria-label="Close" className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-transform active:scale-90" style={{ background: "var(--surface)" }}>
+            <X size={18} color="var(--text-secondary)" />
+          </button>
         </div>
 
         {view === "menu" ? (
@@ -11124,14 +12440,14 @@ function PostOptionsSheet({ post, onClose, onSaved, onDeleted }) {
               </div>
             )}
             {menuError && (
-              <p className="text-xs px-4 pb-2" style={{ color: "var(--accent-start)" }}>{menuError}</p>
+              <p className="text-xs px-4 pb-2" style={{ color: "var(--heart)" }}>{menuError}</p>
             )}
             <button
               onClick={() => setAdvOpen((o) => !o)}
-              className="w-full flex items-center justify-between gap-3 px-4 py-3 text-sm"
-              style={{ color: "var(--text)", textAlign: "left" }}
+              className="loop-opt w-full flex items-center justify-between gap-3 px-4 py-2 text-start transition-colors active:bg-[var(--active-highlight)]"
+              style={{ color: "var(--text)", minHeight: 56 }}
             >
-              <span className="flex items-center gap-3">{trJoin("{0} Advanced settings", <Settings size={16} color="var(--text)" />)}</span>
+              <span className="flex items-center gap-3.5 text-[16px]" style={{ fontWeight: 500 }}>{trJoin("{0} Advanced settings", <span className="loop-opt-ic"><Settings size={16} color="var(--text)" /></span>)}</span>
               <span className="flex items-center gap-2 text-[11px]" style={{ color: "var(--text-muted)" }}>
                 {[post.hide_likes, post.hide_comments, post.hide_reposts, post.comments_disabled, matureNow].filter(Boolean).length || ""}
                 <ChevronRight size={16} color="var(--text-muted)" style={{ transform: advOpen ? "rotate(90deg)" : "none", transition: "transform 0.15s" }} />
@@ -11207,7 +12523,7 @@ function PostOptionsSheet({ post, onClose, onSaved, onDeleted }) {
             />
 
             <div className="h-px my-1.5" style={{ background: "var(--border)" }} />
-            <MenuRow icon={<Trash2 size={16} color="var(--accent-start)" />} label="Delete" onClick={handleDelete} danger />
+            <MenuRow icon={<Trash2 size={16} color="var(--heart)" />} label="Delete" onClick={handleDelete} danger />
           </div>
         ) : view === "preview" ? (
           <AdjustPreviewEditor
@@ -11247,7 +12563,7 @@ function PostOptionsSheet({ post, onClose, onSaved, onDeleted }) {
                 setBusyField(null);
               }}
             />
-            {menuError && <p className="text-xs mb-3" style={{ color: "var(--accent-start)" }}>{menuError}</p>}
+            {menuError && <p className="text-xs mb-3" style={{ color: "var(--heart)" }}>{menuError}</p>}
             <button
               onClick={() => setView("menu")}
               className="w-full rounded-xl py-2.5 text-sm"
@@ -11281,7 +12597,7 @@ function PostOptionsSheet({ post, onClose, onSaved, onDeleted }) {
               />
             </div>
             {editError && (
-              <p className="text-xs mb-3" style={{ color: "var(--accent-start)" }}>{editError}</p>
+              <p className="text-xs mb-3" style={{ color: "var(--heart)" }}>{editError}</p>
             )}
             <div className="flex items-center gap-2">
               <button
@@ -12177,12 +13493,14 @@ function StorySheetShell({ title, onClose, children }) {
         className="fixed start-0 end-0 bottom-0 z-[71] rounded-t-3xl"
         style={{ background: "var(--bg)", border: "1px solid var(--border)", maxHeight: "80vh", overflowY: "auto" }}
       >
-        <div className="flex items-center justify-center pt-2.5 pb-1">
+        <div className="flex items-center justify-center pt-2.5 pb-0.5">
           <div className="rounded-full" style={{ width: 40, height: 4, background: "var(--toggle-off)" }} />
         </div>
-        <div className="flex items-center justify-between px-4 pb-2">
-          <span className="text-sm" style={{ color: "var(--text)", fontWeight: 700 }}>{title}</span>
-          <button onClick={onClose}><X size={18} color="var(--text-muted)" /></button>
+        <div className="flex items-center justify-between gap-3 ps-4 pe-3 pt-1 pb-2">
+          <span className="text-[17px] min-w-0 truncate" style={{ color: "var(--text)", fontWeight: 800 }}>{title}</span>
+          <button onClick={onClose} aria-label="Close" className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-transform active:scale-90" style={{ background: "var(--surface)" }}>
+            <X size={18} color="var(--text-secondary)" />
+          </button>
         </div>
         {children}
       </div>
@@ -12195,11 +13513,11 @@ function StoryMenuRow({ icon, label, onClick, danger, busy, trailing }) {
     <button
       onClick={onClick}
       disabled={busy}
-      className="w-full flex items-center gap-3 px-4 py-3.5 text-sm text-start transition-colors active:bg-[var(--active-highlight)]"
-      style={{ color: danger ? "var(--heart)" : "var(--text)", opacity: busy ? 0.5 : 1 }}
+      className="loop-opt w-full flex items-center gap-3.5 px-4 py-2 text-start transition-colors active:bg-[var(--active-highlight)]"
+      style={{ color: danger ? "var(--heart)" : "var(--text)", opacity: busy ? 0.5 : 1, minHeight: 56 }}
     >
-      {icon}
-      <span className="flex-1">{label}</span>
+      {icon && <span className={`loop-opt-ic${danger ? " is-danger" : ""}`}>{icon}</span>}
+      <span className="flex-1 min-w-0 text-[16px]" style={{ fontWeight: 500 }}>{label}</span>
       {trailing}
     </button>
   );
@@ -14934,7 +16252,7 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
       {loading ? (
         <SkeletonFeed />
       ) : loadError ? (
-        <p className="text-center text-xs py-10 px-6" style={{ color: "var(--accent-start)" }}>
+        <p className="text-center text-xs py-10 px-6" style={{ color: "var(--heart)" }}>
           {loadError}
         </p>
       ) : posts.length === 0 ? (
@@ -16238,7 +17556,7 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
   if (loadError) {
     return (
       <div className="flex-1 flex items-center justify-center px-6" style={{ background: "var(--bg-sunken)" }}>
-        <p className="text-xs text-center" style={{ color: "var(--accent-start)" }}>{loadError}</p>
+        <p className="text-xs text-center" style={{ color: "var(--heart)" }}>{loadError}</p>
       </div>
     );
   }
@@ -16651,7 +17969,7 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
                   <button
                     onClick={deleteReel}
                     className="w-full flex items-center gap-3 px-4 py-3 text-[15px]"
-                    style={{ color: "var(--accent-start)" }}
+                    style={{ color: "var(--heart)" }}
                   >{trJoin("{0} Delete", <Trash2 size={18} />)}</button>
                 ) : (
                   <button
@@ -19740,21 +21058,111 @@ function MomentCamera({ meId, day, onClose, onPosted }) {
   );
 }
 
-function MomentViewer({ m, onClose }) {
+// ---- Today's Loop viewer (v19): everyone who shared, one after another ----
+// Opens on the picture you tapped. Swipe sideways (or tap the left / right
+// side) to go to the next or previous person, swipe down or ✕ to close.
+function MomentViewer({ list, start = 0, meId, onClose }) {
+  const items = (list || []).filter((m) => m && m.media_url);
+  const [i, setI] = useState(() => Math.min(Math.max(0, start), Math.max(0, items.length - 1)));
+  const [drag, setDrag] = useState({ x: 0, y: 0 });
+  const touch = React.useRef(null);
+  const lastSwipe = React.useRef(0);
+  const rtl = typeof document !== "undefined" && document.documentElement.dir === "rtl";
+  const count = items.length;
+  const go = (d) => setI((x) => Math.min(count - 1, Math.max(0, x + d)));
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Escape") onClose();
+      else if (e.key === "ArrowRight") go(rtl ? -1 : 1);
+      else if (e.key === "ArrowLeft") go(rtl ? 1 : -1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [count, rtl]);
+  if (!count) return null;
+  const m = items[Math.min(i, count - 1)];
+  const onTouchStart = (e) => {
+    if (e.touches.length !== 1) return;
+    const t = e.touches[0];
+    touch.current = { x: t.clientX, y: t.clientY, dx: 0, dy: 0, dir: 0 };
+  };
+  const onTouchMove = (e) => {
+    const s = touch.current;
+    if (!s) return;
+    const t = e.touches[0];
+    s.dx = t.clientX - s.x;
+    s.dy = t.clientY - s.y;
+    if (!s.dir) {
+      if (Math.abs(s.dx) < 8 && Math.abs(s.dy) < 8) return;
+      s.dir = Math.abs(s.dx) > Math.abs(s.dy) ? 1 : 2; // 1 = sideways, 2 = up/down
+    }
+    if (s.dir === 1) {
+      // a little resistance at the first and last picture
+      const atEdge = (s.dx > 0) !== rtl ? i === 0 : i === count - 1;
+      setDrag({ x: atEdge ? s.dx * 0.25 : s.dx, y: 0 });
+    } else setDrag({ x: 0, y: Math.max(0, s.dy) });
+  };
+  const onTouchEnd = () => {
+    const s = touch.current;
+    touch.current = null;
+    setDrag({ x: 0, y: 0 });
+    if (!s || !s.dir) return;
+    lastSwipe.current = Date.now();
+    if (s.dir === 1 && Math.abs(s.dx) > 50) go((s.dx < 0) !== rtl ? 1 : -1);
+    else if (s.dir === 2 && s.dy > 90) onClose();
+  };
+  const onTap = (e) => {
+    if (Date.now() - lastSwipe.current < 350) return;
+    const w = e.currentTarget.getBoundingClientRect();
+    const fromStart = rtl ? w.right - e.clientX : e.clientX - w.left;
+    if (fromStart < w.width / 3) go(-1);
+    else go(1);
+  };
+  const mine = m.user_id === meId;
   return (
-    <div className="fixed inset-0 z-[150] flex flex-col" style={{ background: "#000" }} onClick={onClose} data-moment-viewer="">
-      <div className="flex items-center gap-2.5 px-4" style={{ height: 56, paddingTop: "env(safe-area-inset-top, 0px)" }}>
-        <Avatar username={m.username} avatarUrl={m.avatar_url} size={32} />
-        <span className="text-[14px]" style={{ color: "#fff", fontWeight: 700 }}>{m.username}</span>
-        <span className="text-[12px]" style={{ color: "rgba(255,255,255,0.6)" }}>
-          {timeShort(m.created_at)}
-          {m.late_minutes > 0 ? ` · ${trJoin("{0} min late", m.late_minutes)}` : ""}
-        </span>
-        <span className="flex-1" />
-        <X size={22} color="#fff" />
+    <div
+      className="fixed inset-0 z-[150] flex flex-col select-none"
+      style={{ background: "#000", touchAction: "none" }}
+      onTouchStart={onTouchStart}
+      onTouchMove={onTouchMove}
+      onTouchEnd={onTouchEnd}
+      onTouchCancel={onTouchEnd}
+      data-moment-viewer=""
+      data-no-swipe=""
+    >
+      <div style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}>
+        {count > 1 && (
+          <div className="flex gap-1 px-3 pt-2.5" aria-hidden="true">
+            {items.map((x, k) => (
+              <span key={x.user_id} className="flex-1 rounded-full" style={{ height: 3, background: k <= i ? "#FFFFFF" : "rgba(255,255,255,0.32)" }} />
+            ))}
+          </div>
+        )}
+        <div className="flex items-center gap-2.5 ps-4 pe-2" style={{ height: 56 }}>
+          <Avatar username={m.username} avatarUrl={m.avatar_url} size={34} />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] truncate" style={{ color: "#fff", fontWeight: 700 }}>{mine ? trText("You") : m.username}</span>
+            <span className="block text-[12px] truncate" style={{ color: "rgba(255,255,255,0.65)" }}>
+              {timeShort(m.created_at)}
+              {m.late_minutes > 0 ? ` · ${trJoin("{0} min late", m.late_minutes)}` : ` · ${trText("On time")}`}
+            </span>
+          </span>
+          {count > 1 && (
+            <span className="text-[12px] tabular-nums px-2" style={{ color: "rgba(255,255,255,0.65)", fontWeight: 600 }} data-moment-count="">
+              {i + 1} / {count}
+            </span>
+          )}
+          <button onClick={onClose} aria-label="Close" className="w-11 h-11 rounded-full flex items-center justify-center shrink-0" data-moment-close="">
+            <X size={24} color="#fff" />
+          </button>
+        </div>
       </div>
-      <div className="flex-1 min-h-0 flex items-center justify-center px-2 pb-8">
-        <img src={m.media_url} alt="" className="max-w-full max-h-full rounded-2xl" />
+      <div
+        className="flex-1 min-h-0 flex items-center justify-center px-2 pb-8"
+        onClick={onTap}
+        style={{ transform: `translate3d(${drag.x}px, ${drag.y}px, 0)`, transition: touch.current ? "none" : "transform 0.2s ease-out", opacity: drag.y ? Math.max(0.4, 1 - drag.y / 400) : 1 }}
+      >
+        <img key={m.user_id} src={m.media_url} alt="" draggable={false} className="max-w-full max-h-full rounded-2xl" style={{ animation: "loopFade 0.18s ease-out" }} data-moment-img={m.username} />
       </div>
     </div>
   );
@@ -19840,16 +21248,20 @@ function TodaysLoopRow({ meId }) {
       </div>
       {sheet && (
         <StorySheetShell title="Today's Loop" onClose={() => setSheet(false)}>
-          <div className="flex gap-2.5 overflow-x-auto px-4 pb-6 pt-1" style={{ scrollbarWidth: "none" }} data-moments-sheet="">
+          <div className="grid grid-cols-3 gap-2 px-4 pb-6 pt-1" data-moments-sheet="">
             {[mine, ...others].filter(Boolean).map((m) => (
               <button
                 key={m.user_id}
-                onClick={() => (m.media_url ? setViewing(m) : null)}
-                className="shrink-0 relative rounded-2xl overflow-hidden"
-                style={{ width: 132, height: 176, background: "var(--bg-sunken)" }}
+                onClick={() => {
+                  if (!m.media_url) return;
+                  const shown = [mine, ...others].filter((x) => x && x.media_url);
+                  setViewing({ start: Math.max(0, shown.findIndex((x) => x.user_id === m.user_id)) });
+                }}
+                className="relative rounded-2xl overflow-hidden transition-transform active:scale-[0.97]"
+                style={{ aspectRatio: "3 / 4", background: "var(--bg-sunken)" }}
                 data-moment-friend={m.username}
               >
-                {m.media_url ? <img src={m.media_url} alt="" className="w-full h-full object-cover" /> : <span className="absolute inset-0 flex items-center justify-center"><Lock size={20} color="var(--text-muted)" /></span>}
+                {m.media_url ? <img src={m.media_url} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover" /> : <span className="absolute inset-0 flex items-center justify-center"><Lock size={20} color="var(--text-muted)" /></span>}
                 <span className="absolute bottom-0 inset-x-0 text-[11px] py-1 px-1.5 truncate text-center" style={{ background: "linear-gradient(transparent, rgba(0,0,0,0.7))", color: "#fff", fontWeight: 700 }}>
                   {m.user_id === meId ? trText("You") : m.username}
                   {m.late_minutes > 0 ? ` · ${trText("late")}` : ""}
@@ -19870,7 +21282,7 @@ function TodaysLoopRow({ meId }) {
           }}
         />
       )}
-      {viewing && <MomentViewer m={viewing} onClose={() => setViewing(null)} />}
+      {viewing && <MomentViewer list={[mine, ...others].filter(Boolean)} start={viewing.start} meId={meId} onClose={() => setViewing(null)} />}
     </div>
   );
 }
@@ -19878,8 +21290,8 @@ function TodaysLoopRow({ meId }) {
 // ---- Weekly challenge (v18): runs by itself ----
 // Every Monday a new challenge starts on its own, picked from the list
 // below. People join with an "Add Yours" story. When the week ends, the
-// three entries with the most likes win: a 🏆 mark on their profile for a
-// week. Nobody has to pick winners by hand (the team still can).
+// three entries with the most likes win: a 🏆 mark on their profile and the
+// Prime badge for a week (v19). Nobody has to pick winners by hand (the team still can).
 const CHALLENGE_IDEAS = [
   ["Rainy day", "Show your rainy window"],
   ["Morning cup", "Your tea or coffee today"],
@@ -20013,7 +21425,7 @@ function ChallengeCard({ meId }) {
               {[
                 [<Camera size={18} color="var(--text)" />, "Share an Add Yours story with this challenge's sticker."],
                 [<Heart size={18} color="var(--text)" />, "When the week ends, the 3 entries with the most likes win."],
-                [<Trophy size={18} color="var(--text)" />, "Winners get a 🏆 winner mark on their profile for a week."],
+                [<Trophy size={18} color="var(--text)" />, "Winners get a 🏆 mark on their profile and the Prime badge for a week."],
               ].map(([icon, t], i) => (
                 <div key={i} className="flex items-start gap-3">
                   <span className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center" style={{ background: "var(--bg-sunken)" }}>
@@ -20166,7 +21578,7 @@ function ChallengeAdmin({ flash }) {
     <div>
       {note && <p className="text-xs mb-3" style={{ color: "var(--heart)" }}>{note}</p>}
       <p className="text-[12px] mb-3 rounded-xl px-3 py-2" style={{ color: "var(--text-secondary)", background: "var(--bg-sunken)", lineHeight: 1.45 }} data-auto-note="">
-        A new challenge starts by itself every Monday. When it ends, the 3 most-liked entries win a 🏆 mark on their profile for a week. You only need this page to start a special one.
+        A new challenge starts by itself every Monday. When it ends, the 3 most-liked entries win a 🏆 mark on their profile and the Prime badge for a week (someone who already has a badge gets a week more of it). Winners you add by hand get the same. You only need this page to start a special one.
       </p>
       <div className="rounded-2xl p-3 mb-4" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
         <p className="text-[13px] mb-2" style={{ color: "var(--text)", fontWeight: 800 }}>New weekly challenge</p>
@@ -20413,6 +21825,7 @@ const AD_PLACES = [
   ["stories", "Stories"],
   ["loops", "Loops"],
   ["explore", "Explore"],
+  ["stars", "Stars reward"],
 ];
 const AD_CTAS = ["Learn more", "Shop now", "Sign up", "Install now", "Contact us", "Book now", "Watch more"];
 function adsConfig() {
@@ -20730,6 +22143,11 @@ function AdsAdmin({ flash }) {
               );
             })}
           </div>
+          {form.placements.includes("stars") && (
+            <p className="text-[11.5px] mb-2 rounded-xl px-3 py-2" style={{ color: "var(--text-secondary)", background: "var(--bg-sunken)", lineHeight: 1.45 }} data-stars-ad-hint="">
+              People watch this one by choice to get free Stars (Settings → Loop Stars). It works even while ads are off, and it needs a photo or video.
+            </p>
+          )}
           <div className="flex gap-1.5 mb-3">
             {[7, 14, 30].map((d) => (
               <button key={d} onClick={() => setForm({ ...form, days: d })} className="rounded-full px-3 h-8 text-[12px]" style={form.days === d ? { background: ACCENT, color: "var(--on-accent)", fontWeight: 700 } : { ...box, fontWeight: 600 }}>
@@ -21201,7 +22619,7 @@ function TagPeoplePicker({ value, onChange, title = "Tag people", max = 20, hint
         </div>
       )}
       <div className="px-3 pb-2.5" style={{ display: value.length >= max ? "none" : undefined }}>
-        <div className="flex items-center gap-2 rounded-lg px-2.5 h-9" style={{ background: "var(--bg-sunken)" }}>
+        <div className="flex items-center gap-2 rounded-lg px-2.5 h-9" style={{ background: "var(--bg-sunken)", border: "1px solid var(--border)" }}>
           <Search size={14} color="var(--text-muted)" />
           <input
             value={q}
@@ -23891,9 +25309,11 @@ function StoryEditor({ file, onCancel, onPublished }) {
         return supabase.storage.from("stories").getPublicUrl(path).data.publicUrl;
       };
       let mediaUrl;
+      let phoneCopy = null;
       const extra = [];
       if (isVideo) {
         mediaUrl = await upload(file);
+        phoneCopy = file;
         if (strokes.length || elements.some((x) => x.kind !== "sticker")) {
           const layer = await renderPicture({ withPhoto: false });
           extra.push({ id: newStickerId(), type: "layer", url: await upload(await toFile(layer, "image/png", undefined, "layer.png")), x: 50, y: 50 });
@@ -23901,7 +25321,8 @@ function StoryEditor({ file, onCancel, onPublished }) {
         if (filter !== "normal") extra.push({ id: newStickerId(), type: "fx", filter, x: 50, y: 50 });
       } else {
         const pic = await renderPicture({ withPhoto: true });
-        mediaUrl = await upload(await toFile(pic, "image/jpeg", 0.9, "story.jpg"));
+        phoneCopy = await toFile(pic, "image/jpeg", 0.9, "story.jpg");
+        mediaUrl = await upload(phoneCopy);
       }
       // Frames: the photo goes up first, then the sticker points to it.
       const frameUrls = {};
@@ -23924,8 +25345,13 @@ function StoryEditor({ file, onCancel, onPublished }) {
         ...(aiLabel ? { ai_label: true } : {}),
         ...(stickers.length ? { stickers } : {}),
         ...(audience === "close_friends" ? { audience: "close_friends" } : {}),
+        ...((await storyArchiveOn()) === false ? { in_archive: false } : {}),
       };
       let { error: insErr } = await supabase.from("stories").insert(row);
+      if (insErr && row.in_archive === false && /in_archive/.test(insErr.message)) {
+        const { in_archive, ...kept } = row;
+        ({ error: insErr } = await supabase.from("stories").insert(kept));
+      }
       if (insErr && row.ai_label && /ai_label/.test(insErr.message)) {
         // The database doesn't have the AI label yet — share without it.
         const { ai_label, ...plain } = row;
@@ -23939,6 +25365,11 @@ function StoryEditor({ file, onCancel, onPublished }) {
             ? "Stickers need the latest Loop SQL — run it in Supabase, or remove the stickers."
             : insErr.message
         );
+      }
+      if (phoneCopy && getStoryPrefs().saveToPhone) {
+        try {
+          saveBlobAs(phoneCopy, isVideo ? file.name || `loop-story-${Date.now()}.mp4` : `loop-story-${Date.now()}.jpg`);
+        } catch {}
       }
       const mentioned = [...new Set(interactive.filter((st) => st.type === "mention" && st.user_id !== user.id).map((st) => st.user_id))];
       if (mentioned.length) {
@@ -25634,6 +27065,171 @@ function keptScroll(name) {
     onScroll: (e) => KEPT_SCROLL.set(name, e.currentTarget.scrollTop),
   };
 }
+// ---- Deactivate or delete (v19): one place, two clear choices ----
+function AccountCloseView({ username, Header, onBack, onPick }) {
+  const [pick, setPick] = useState("deactivate");
+  const opts = [
+    ["deactivate", Power, "Deactivate account", "This is for a while. Your profile, posts, loops, stories and comments are hidden until you log in again and choose Reactivate. Nothing is deleted."],
+    ["delete", Trash2, "Delete account", "This is for good. Everything is hidden right away and deleted after 30 days. Log in before then if you change your mind."],
+  ];
+  const del = pick === "delete";
+  return (
+    <div className="flex-1 overflow-y-auto" style={{ background: "var(--bg)" }} data-account-close="">
+      <Header title="Deactivate or delete" back={onBack} />
+      <div className="px-5 pt-5 pb-10">
+        <p className="text-[18px]" style={{ color: "var(--text)", fontWeight: 800 }}>{trJoin("Deactivate or delete @{0}", username || "")}</p>
+        <p className="text-[13.5px] mt-1.5" style={{ color: "var(--text-secondary)", lineHeight: 1.5 }}>
+          Need a break? You can deactivate your account for a while instead of deleting it.
+        </p>
+        <div className="mt-5 rounded-2xl overflow-hidden" role="radiogroup" style={{ border: "1px solid var(--border)" }}>
+          {opts.map(([k, Icon, title, text], i) => {
+            const on = pick === k;
+            const red = k === "delete";
+            return (
+              <button
+                key={k}
+                role="radio"
+                aria-checked={on}
+                onClick={() => setPick(k)}
+                className="w-full flex items-start gap-3.5 px-4 py-4 text-start transition-colors"
+                style={{ borderTop: i ? "1px solid var(--border)" : "none", background: on ? "var(--surface)" : "transparent" }}
+                data-close-option={k}
+              >
+                <span className={`loop-opt-ic${red ? " is-danger" : ""}`}>
+                  <Icon size={20} color={red ? "var(--heart)" : "var(--text)"} strokeWidth={1.8} />
+                </span>
+                <span className="flex-1 min-w-0">
+                  <span className="block text-[16px]" style={{ color: red ? "var(--heart)" : "var(--text)", fontWeight: 700 }}>{title}</span>
+                  <span className="block text-[13px] mt-1" style={{ color: "var(--text-secondary)", lineHeight: 1.45 }}>{text}</span>
+                </span>
+                <span
+                  className="shrink-0 rounded-full flex items-center justify-center mt-1.5"
+                  style={{ width: 22, height: 22, border: on ? "none" : "2px solid var(--toggle-off)", background: on ? (red ? "var(--heart)" : "var(--accent-solid)") : "transparent" }}
+                  aria-hidden="true"
+                >
+                  {on && <Check size={14} color={red ? "#fff" : "var(--on-accent)"} strokeWidth={3} />}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <button
+          onClick={() => onPick(pick)}
+          className="w-full rounded-xl h-12 text-[15px] mt-6 transition-transform active:scale-[0.99]"
+          style={{ background: del ? "var(--heart)" : ACCENT, color: del ? "#fff" : "var(--on-accent)", fontWeight: 800 }}
+          data-close-continue=""
+        >
+          Continue
+        </button>
+        <button onClick={onBack} className="w-full h-11 text-sm mt-2" style={{ color: "var(--text)", fontWeight: 600 }}>
+          Cancel
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ---- Archiving and downloading (v19) ----
+// "Save story to archive" lives with your account (all your phones);
+// "Save story to phone" is for this phone only.
+let STORY_ARCHIVE_ON = null; // null = not known yet
+async function storyArchiveOn() {
+  if (STORY_ARCHIVE_ON !== null) return STORY_ARCHIVE_ON;
+  try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return true;
+    const { data, error } = await supabase.from("profile_private").select("story_archive").eq("user_id", user.id).maybeSingle();
+    STORY_ARCHIVE_ON = error ? true : data?.story_archive !== false;
+  } catch {
+    return true;
+  }
+  return STORY_ARCHIVE_ON;
+}
+// Stories that ended while archiving was off are not kept in your archive.
+function keptInArchive(st) {
+  if (!st || st.in_archive !== false) return true;
+  return st.expires_at ? new Date(st.expires_at).getTime() > Date.now() : false;
+}
+// Once a day, let the database clear your old stories that weren't kept.
+async function tidyUnarchivedStories() {
+  try {
+    const key = "loop_story_tidy";
+    const last = Number(localStorage.getItem(key) || 0);
+    if (Date.now() - last < 864e5) return;
+    localStorage.setItem(key, String(Date.now()));
+    await supabase.rpc("stories_tidy_mine");
+  } catch {}
+}
+
+function ArchivingView({ Header, onBack }) {
+  const [archiveOn, setArchiveOn] = useState(null);
+  const [phoneOn, setPhoneOn] = useState(() => !!getStoryPrefs().saveToPhone);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+  useEffect(() => {
+    let off = false;
+    STORY_ARCHIVE_ON = null;
+    storyArchiveOn().then((v) => !off && setArchiveOn(v));
+    return () => {
+      off = true;
+    };
+  }, []);
+  const toggleArchive = async () => {
+    if (archiveOn === null || busy) return;
+    const next = !archiveOn;
+    setArchiveOn(next);
+    setBusy(true);
+    setNote("");
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    const { error } = await supabase.from("profile_private").upsert({ user_id: user?.id, story_archive: next }, { onConflict: "user_id" });
+    setBusy(false);
+    if (error) {
+      setArchiveOn(!next);
+      setNote(/story_archive/.test(error.message) ? trText("This starts working once loop-step-25 has been run.") : error.message);
+      return;
+    }
+    STORY_ARCHIVE_ON = next;
+  };
+  const togglePhone = () => {
+    const next = !phoneOn;
+    saveStoryPrefs({ ...getStoryPrefs(), saveToPhone: next });
+    setPhoneOn(next);
+  };
+  const Row = ({ title, text, on, onClick, k }) => (
+    <button onClick={onClick} className="w-full flex items-start gap-4 px-4 py-3.5 text-start" data-archiving={k} disabled={on === null}>
+      <span className="flex-1 min-w-0">
+        <span className="block text-[16px]" style={{ color: "var(--text)", fontWeight: 600 }}>{title}</span>
+        <span className="block text-[13px] mt-1" style={{ color: "var(--text-secondary)", lineHeight: 1.45 }}>{text}</span>
+      </span>
+      <span className="mt-0.5">{on === null ? <span className="block rounded-full" style={{ width: 46, height: 27, background: "var(--bg-sunken)" }} /> : <LoopSwitch on={on} />}</span>
+    </button>
+  );
+  return (
+    <div className="flex-1 overflow-y-auto pb-10" style={{ background: "var(--bg)" }} data-archiving-view="">
+      <Header title="Archiving and downloading" back={onBack} />
+      <p className="px-4 pt-4 pb-1 text-[13.5px]" style={{ color: "var(--text-muted)", fontWeight: 700 }}>Saving to archive</p>
+      <Row
+        k="archive"
+        title="Save story to archive"
+        text="Keep your stories in your archive after they disappear, so you can see them again or add them to a highlight. Only you can see your archive."
+        on={archiveOn}
+        onClick={toggleArchive}
+      />
+      {note && <p className="px-4 pb-2 text-xs" style={{ color: "var(--heart)" }}>{note}</p>}
+      <div className="h-px mx-4 my-2" style={{ background: "var(--border)" }} />
+      <p className="px-4 pt-2 pb-1 text-[13.5px]" style={{ color: "var(--text-muted)", fontWeight: 700 }}>Saving to your phone</p>
+      <Row k="phone" title="Save story to phone" text="When you share a story, a copy is saved to this phone too, in its downloads or gallery." on={phoneOn} onClick={togglePhone} />
+      <p className="px-4 pt-3 text-[12px]" style={{ color: "var(--text-muted)", lineHeight: 1.5 }}>
+        With archiving off, stories you share from now on aren't kept after they disappear, unless you add them to a highlight. Stories already in your archive stay there.
+      </p>
+    </div>
+  );
+}
+
 // The scrolling list gets a key of its own: a page drawn in the same spot
 // (like About) would otherwise reuse it, and the place would be lost.
 
@@ -25987,6 +27583,7 @@ function SettingsScreen({
 }) {
   const staffRole = useStaffRole();
   const [settingsQuery, setSettingsQuery] = useState("");
+  const starsMe = useStarsMe();
   const [isPrivate, setIsPrivate] = useState(false);
   const [privacyBusy, setPrivacyBusy] = useState(false);
   const [delPassword, setDelPassword] = useState("");
@@ -26275,7 +27872,7 @@ function SettingsScreen({
           />
 
           {profileError && (
-            <p className="text-xs mb-3" style={{ color: "var(--accent-start)" }}>{profileError}</p>
+            <p className="text-xs mb-3" style={{ color: "var(--heart)" }}>{profileError}</p>
           )}
 
           <button
@@ -26313,7 +27910,7 @@ function SettingsScreen({
             style={inputStyle}
           />
           {emailMsg && (
-            <p className="text-xs mb-3" style={{ color: emailMsg.includes("Check") ? "var(--text-muted)" : "var(--accent-start)" }}>{emailMsg}</p>
+            <p className="text-xs mb-3" style={{ color: emailMsg.includes("Check") ? "var(--text-muted)" : "var(--heart)" }}>{emailMsg}</p>
           )}
           <button
             onClick={changeEmail}
@@ -26356,7 +27953,7 @@ function SettingsScreen({
                 style={inputStyle}
               />
               {phoneMsg && (
-                <p className="text-xs mb-3" style={{ color: phoneMsg.includes("now") ? "var(--text-muted)" : "var(--accent-start)" }}>{phoneMsg}</p>
+                <p className="text-xs mb-3" style={{ color: phoneMsg.includes("now") ? "var(--text-muted)" : "var(--heart)" }}>{phoneMsg}</p>
               )}
               <button
                 onClick={confirmPhone}
@@ -26390,7 +27987,7 @@ function SettingsScreen({
                 style={inputStyle}
               />
               {phoneMsg && (
-                <p className="text-xs mb-3" style={{ color: "var(--accent-start)" }}>{phoneMsg}</p>
+                <p className="text-xs mb-3" style={{ color: "var(--heart)" }}>{phoneMsg}</p>
               )}
               <button
                 onClick={startPhoneChange}
@@ -26433,7 +28030,7 @@ function SettingsScreen({
             style={inputStyle}
           />
           {passwordMsg && (
-            <p className="text-xs mb-3" style={{ color: passwordMsg === "Password updated." ? "var(--text-muted)" : "var(--accent-start)" }}>{passwordMsg}</p>
+            <p className="text-xs mb-3" style={{ color: passwordMsg === "Password updated." ? "var(--text-muted)" : "var(--heart)" }}>{passwordMsg}</p>
           )}
           <button
             onClick={changePassword}
@@ -26661,15 +28258,19 @@ function SettingsScreen({
   }
 
   if (view === "support") return <SupportLoopScreen onBack={() => setView("menu")} Header={Header} />;
+  if (view === "stars") return <StarsScreen onBack={() => setView("menu")} Header={Header} />;
   if (view === "invite") return <InviteFriendsScreen onBack={() => setView("menu")} Header={Header} />;
   if (view === "rewind") return <LoopRewindScreen onBack={() => setView("menu")} />;
 
   if (view === "profileViews") return <ProfileViewsScreen onBack={() => setView("menu")} onOpenProfile={(id) => openProfileGlobal(id)} />;
-  if (view === "deactivate") return <DeactivateAccountView username={profile?.username} Header={Header} onBack={() => setView("menu")} />;
+  if (view === "accountClose")
+    return <AccountCloseView username={profile?.username} Header={Header} onBack={() => setView("menu")} onPick={(k) => setView(k === "delete" ? "deleteAccount" : "deactivate")} />;
+  if (view === "archiving") return <ArchivingView Header={Header} onBack={() => setView("menu")} />;
+  if (view === "deactivate") return <DeactivateAccountView username={profile?.username} Header={Header} onBack={() => setView("accountClose")} />;
   if (view === "deleteAccount") {
     return (
       <div className="flex-1 overflow-y-auto" style={{ background: "var(--bg)" }}>
-        <Header title="Delete account" back={() => setView("menu")} />
+        <Header title="Delete account" back={() => setView("accountClose")} />
         <div className="px-5 pt-5">
           <p className="text-[17px]" style={{ color: "var(--text)", fontWeight: 700 }}>{trJoin("Delete @{0}?", profile?.username)}</p>
           <div className="mt-3 flex flex-col gap-2.5">
@@ -26701,7 +28302,7 @@ function SettingsScreen({
           >
             {delBusy ? "Please wait…" : "Delete account"}
           </button>
-          <button onClick={() => setView("menu")} className="w-full h-11 text-sm mt-2" style={{ color: "var(--text)", fontWeight: 600 }}>
+          <button onClick={() => setView("accountClose")} className="w-full h-11 text-sm mt-2" style={{ color: "var(--text)", fontWeight: 600 }}>
             Cancel
           </button>
         </div>
@@ -26718,6 +28319,7 @@ function SettingsScreen({
         { icon: KeyRound, label: "Password and security", onClick: () => setView("security") },
         { icon: Shield, label: "Account status", onClick: () => setView("status") },
         { icon: BadgeCheck, label: "Verified badge", onClick: () => setView("verify") },
+        { icon: GoldStarIcon, label: "Loop Stars", value: starsMe ? Number(starsMe.stars || 0).toLocaleString(I18N_LOCALE) : undefined, onClick: () => setView("stars") },
         { icon: Wifi, label: "Media quality", onClick: () => setView("media") },
       ],
     },
@@ -26773,6 +28375,7 @@ function SettingsScreen({
       rows: [
         { icon: Smartphone, label: "Device permissions", onClick: () => setView("permissions") },
         { icon: Palette, label: "Theme & colour", value: themeLabel, onClick: () => setView("appearance") },
+        { icon: ArchiveRestore, label: "Archiving and downloading", onClick: () => setView("archiving") },
         { icon: Globe, label: "Language", value: langInfo(I18N_CODE).name, onClick: () => setView("language") },
       ],
     },
@@ -26801,14 +28404,14 @@ function SettingsScreen({
       title: "Login",
       rows: [
         { icon: LogOut, label: "Log out", danger: true, onClick: handleLogout },
-        { icon: Power, label: "Deactivate account", onClick: () => setView("deactivate") },
-        { icon: Trash, label: "Delete account", danger: true, onClick: () => setView("deleteAccount") },
+        { icon: Power, label: "Deactivate or delete account", onClick: () => setView("accountClose") },
       ],
     },
   ];
   const q = settingsQuery.trim().toLowerCase();
+  const settingsHay = (s) => (String(s) + " " + trText(String(s))).toLowerCase();
   const shownSections = sections
-    .map((sec) => ({ ...sec, rows: sec.rows.filter((row) => !q || row.label.toLowerCase().includes(q) || sec.title.toLowerCase().includes(q)) }))
+    .map((sec) => ({ ...sec, rows: sec.rows.filter((row) => !q || settingsHay(row.label).includes(q) || settingsHay(sec.title).includes(q)) }))
     .filter((sec) => sec.rows.length > 0);
 
   const menuScroll = keptScroll("settings");
@@ -26823,15 +28426,20 @@ function SettingsScreen({
         }}
       />
       <div className="px-4 pt-3 pb-1">
-        <div className="flex items-center gap-2 rounded-xl px-3 h-10" style={{ background: "var(--surface)" }}>
-          <Search size={16} color="var(--text-muted)" />
+        <div className="flex items-center gap-2.5 rounded-full px-4 h-11" style={{ background: "var(--bg-sunken)", border: "1px solid var(--border)" }} data-settings-search="">
+          <Search size={18} color="var(--text-muted)" />
           <input
             value={settingsQuery}
             onChange={(e) => setSettingsQuery(e.target.value)}
             placeholder="Search"
-            className="flex-1 bg-transparent outline-none text-sm"
+            className="flex-1 min-w-0 bg-transparent outline-none text-[15px]"
             style={{ color: "var(--text)" }}
           />
+          {settingsQuery && (
+            <button onClick={() => setSettingsQuery("")} aria-label="Clear" className="shrink-0">
+              <X size={16} color="var(--text-muted)" />
+            </button>
+          )}
         </div>
       </div>
       {shownSections.length === 0 && (
@@ -26839,7 +28447,7 @@ function SettingsScreen({
       )}
       {shownSections.map((sec) => (
         <div key={sec.title} className="pt-4">
-          <p className="px-4 pb-1.5 text-[13px]" style={{ color: "var(--text-muted)", fontWeight: 600 }}>{sec.title}</p>
+          <p className="px-4 pb-1 text-[13.5px]" style={{ color: "var(--text-muted)", fontWeight: 700 }}>{sec.title}</p>
           {sec.rows.map((row) => {
             const Icon = row.icon;
             return (
@@ -26847,14 +28455,15 @@ function SettingsScreen({
                 key={row.label}
                 onClick={row.onClick}
                 disabled={!row.onClick || row.busy}
-                className="w-full flex items-center gap-3.5 px-4 py-3 text-start transition-colors active:opacity-70"
+                className="loop-opt w-full flex items-center gap-3.5 px-4 py-2 text-start transition-colors active:bg-[var(--active-highlight)]"
+                style={{ minHeight: 58 }}
               >
-                <Icon size={21} color={row.danger ? "var(--heart)" : "var(--text)"} strokeWidth={1.8} />
-                <span className="flex-1 text-[15px]" style={{ color: row.danger ? "var(--heart)" : "var(--text)" }}>{row.label}</span>
+                <span className={`loop-opt-ic${row.danger ? " is-danger" : ""}`}>
+                  <Icon size={20} color={row.danger ? "var(--heart)" : "var(--text)"} strokeWidth={1.8} />
+                </span>
+                <span className="flex-1 min-w-0 text-[16px]" style={{ color: row.danger ? "var(--heart)" : "var(--text)", fontWeight: 500 }}>{row.label}</span>
                 {row.toggle ? (
-                  <span className="rounded-full shrink-0" style={{ width: 40, height: 23, background: row.on ? ACCENT : "var(--toggle-off)", position: "relative" }}>
-                    <span className="rounded-full bg-white absolute" style={{ width: 19, height: 19, top: 2, left: row.on ? 19 : 2, transition: "left 0.15s" }} />
-                  </span>
+                  <LoopSwitch on={row.on} />
                 ) : (
                   <>
                     {row.value && (
@@ -27400,12 +29009,14 @@ function SecurityScreen({ onBack, onChangePassword, onChangeEmail, onChangePhone
     <button
       onClick={onClick}
       disabled={!onClick}
-      className="w-full flex items-center gap-3.5 px-4 py-3.5 text-start"
-      style={{ borderTop: "1px solid var(--border-subtle)" }}
+      className="loop-opt w-full flex items-center gap-3.5 px-4 py-2.5 text-start transition-colors active:bg-[var(--active-highlight)]"
+      style={{ borderTop: "1px solid var(--border-subtle)", minHeight: 58 }}
     >
-      <Icon size={20} color={danger ? "var(--heart)" : "var(--text)"} strokeWidth={1.8} />
+      <span className={`loop-opt-ic${danger ? " is-danger" : ""}`}>
+        <Icon size={20} color={danger ? "var(--heart)" : "var(--text)"} strokeWidth={1.8} />
+      </span>
       <span className="flex-1 min-w-0">
-        <span className="block text-[15px]" style={{ color: danger ? "var(--heart)" : "var(--text)" }}>{label}</span>
+        <span className="block text-[16px]" style={{ color: danger ? "var(--heart)" : "var(--text)", fontWeight: 500 }}>{label}</span>
         {value && <span className="block text-[12px] truncate" style={{ color: "var(--text-muted)" }}>{value}</span>}
       </span>
       {onClick && <ChevronRight size={18} color="var(--text-muted)" />}
@@ -27441,10 +29052,10 @@ function SecurityScreen({ onBack, onChangePassword, onChangeEmail, onChangePhone
       <div style={{ borderBottom: "1px solid var(--border-subtle)" }}>
         <Row icon={KeyRound} label="Change password" onClick={onChangePassword} />
         <Row icon={Smartphone} label="Where you're logged in" value="See your devices and log out of any" onClick={onLoginActivity} />
-        <div className="flex items-center gap-3.5 px-4 py-3.5" style={{ borderTop: "1px solid var(--border-subtle)" }}>
-          <Lock size={20} color="var(--text)" strokeWidth={1.8} />
+        <div className="flex items-center gap-3.5 px-4 py-2.5" style={{ borderTop: "1px solid var(--border-subtle)", minHeight: 58 }}>
+          <span className="loop-opt-ic"><Lock size={20} color="var(--text)" strokeWidth={1.8} /></span>
           <span className="flex-1 min-w-0">
-            <span className="block text-[15px]" style={{ color: "var(--text)" }}>Unlock with fingerprint or face</span>
+            <span className="block text-[16px]" style={{ color: "var(--text)", fontWeight: 500 }}>Unlock with fingerprint or face</span>
             <span className="block text-[12px]" style={{ color: "var(--text-muted)" }}>
               {!supported ? "This browser can't do it" : unlock ? "On for this device" : "Off"}
             </span>
@@ -28371,11 +29982,11 @@ function ArchiveScreen({ currentUserId, onBack, onOpenPost }) {
       // full story archive rather than only the live ones.
       const { data: st } = await supabase
         .from("stories")
-        .select("id, media_url, media_type, created_at")
+        .select("*")
         .eq("user_id", currentUserId)
         .order("created_at", { ascending: false })
         .limit(200);
-      setStories(st || []);
+      setStories((st || []).filter(keptInArchive));
       setLoading(false);
     })();
   }, [currentUserId]);
@@ -30416,13 +32027,14 @@ function EditHighlightScreen({ highlight, currentUserId, onClose, onSaved }) {
       const [{ data: mine }, { data: links }] = await Promise.all([
         supabase
           .from("stories")
-          .select("id, media_url, media_type, created_at")
+          .select("*")
           .eq("user_id", currentUserId || "")
           .order("created_at", { ascending: false })
           .limit(200),
         supabase.from("story_highlight_items").select("story_id").eq("highlight_id", highlight.id),
       ]);
-      setStories(mine || []);
+      const inThis = new Set((links || []).map((l) => l.story_id));
+      setStories((mine || []).filter((x) => keptInArchive(x) || inThis.has(x.id)));
       setPicked((links || []).map((l) => l.story_id));
       setLoading(false);
     })();
@@ -31008,12 +32620,12 @@ function NewHighlightSheet({ currentUserId, onClose, onCreated }) {
       // is the archive: everything you've ever posted that still exists.
       const { data, error: err } = await supabase
         .from("stories")
-        .select("id, media_url, media_type, created_at")
+        .select("*")
         .eq("user_id", currentUserId || "")
         .order("created_at", { ascending: false })
         .limit(100);
       if (err) setError(err.message);
-      setStories(data || []);
+      setStories((data || []).filter(keptInArchive));
       setLoading(false);
     })();
   }, [currentUserId]);
@@ -34328,7 +35940,7 @@ function NewGroupScreen({ currentUserId, onBack, onCreated }) {
           />
         </div>
 
-        {error && <p className="text-xs mb-2" style={{ color: "var(--accent-start)" }}>{error}</p>}
+        {error && <p className="text-xs mb-2" style={{ color: "var(--heart)" }}>{error}</p>}
       </div>
 
       <div className="flex-1 overflow-y-auto">
@@ -35422,15 +37034,46 @@ const CHAT_THEMES = [
   },
   {
     key: "ps_tiger", name: "Royal Bengal Tiger", tier: "supreme", fx: "tiger",
-    bg: `linear-gradient(160deg, #FFB347 0%, #F28A1C 55%, #D9650A 100%)`,
-    bubble: "linear-gradient(135deg, #1A1A1A 0%, #3A2A12 100%)", on: "#FFD9A0",
-    other: "rgba(255,255,255,0.88)", otherText: "#2A1400", muted: "rgba(42,20,0,0.6)",
+    bg: `radial-gradient(90% 55% at 50% 112%, rgba(255,238,205,0.42), transparent 72%), radial-gradient(120% 80% at 30% 12%, #FFB54D 0%, #F08A1F 46%, #BF570A 100%)`,
+    bubble: "linear-gradient(135deg, #1C1208 0%, #3B2410 100%)", on: "#FFD9A0",
+    other: "rgba(255,250,240,0.92)", otherText: "#2A1400", muted: "rgba(42,20,0,0.62)",
   },
   {
     key: "ps_lotus", name: "Shapla / Water Lily", tier: "supreme", fx: "lotus",
     bg: `linear-gradient(180deg, #0F5C5A 0%, #0B3F49 100%)`,
     bubble: "linear-gradient(135deg, #FF9AC1 0%, #F0568C 100%)", on: "#FFFFFF",
     other: "rgba(255,255,255,0.13)", otherText: "#EFFFFB", muted: "rgba(239,255,251,0.62)",
+  },
+  // v19
+  {
+    key: "pe_monsoon", name: "Monsoon Night", tier: "elite", fx: "monsoon",
+    bg: `radial-gradient(circle at 18% 72%, rgba(255,170,80,0.34) 0 5%, transparent 13%), radial-gradient(circle at 74% 62%, rgba(120,190,255,0.3) 0 5%, transparent 12%), radial-gradient(circle at 52% 86%, rgba(255,120,160,0.24) 0 4%, transparent 11%), radial-gradient(circle at 86% 24%, rgba(255,222,140,0.22) 0 4%, transparent 10%), radial-gradient(circle at 30% 30%, rgba(140,255,220,0.16) 0 4%, transparent 10%), linear-gradient(180deg, #0B1422 0%, #132235 60%, #1B2C40 100%)`,
+    bubble: "linear-gradient(135deg, #5B86E5 0%, #36D1DC 100%)", on: "#FFFFFF",
+    other: "rgba(255,255,255,0.12)", otherText: "#EAF3FF", muted: "rgba(234,243,255,0.62)",
+  },
+  {
+    key: "ps_fireflies", name: "Fireflies", tier: "supreme", fx: "fireflies",
+    bg: `radial-gradient(120% 70% at 50% 108%, #12321F 0%, #08170F 55%, #030806 100%)`,
+    bubble: "linear-gradient(135deg, #D4FC79 0%, #96E6A1 100%)", on: "#0B2412",
+    other: "rgba(255,255,255,0.1)", otherText: "#F0FFE8", muted: "rgba(240,255,232,0.6)",
+  },
+  {
+    key: "ps_sundarbans", name: "Sundarbans River", tier: "supreme", fx: "sundarbans",
+    bg: `radial-gradient(80% 40% at 50% 0%, rgba(255,240,180,0.2), transparent 70%), linear-gradient(180deg, #0D3B35 0%, #11524A 40%, #0E4B4F 72%, #0A3640 100%)`,
+    bubble: "linear-gradient(135deg, #56AB2F 0%, #1D976C 100%)", on: "#FFFFFF",
+    other: "rgba(255,255,255,0.12)", otherText: "#EAFFF6", muted: "rgba(234,255,246,0.62)",
+  },
+  {
+    key: "ps_starfall", name: "Starry Sky", tier: "supreme", fx: "starfall",
+    bg: `radial-gradient(130% 90% at 50% 0%, #1B2457 0%, #0A0F2E 55%, #04061A 100%)`,
+    bubble: "linear-gradient(135deg, #A18CD1 0%, #FBC2EB 100%)", on: "#22103A",
+    other: "rgba(255,255,255,0.11)", otherText: "#F2EEFF", muted: "rgba(242,238,255,0.6)",
+  },
+  {
+    key: "ps_multiverse", name: "Multiverse", tier: "supreme", fx: "multiverse",
+    bg: `radial-gradient(circle at 50% 42%, #2A0B4A 0%, #12062A 48%, #05020F 100%)`,
+    bubble: "linear-gradient(135deg, #7F00FF 0%, #E100FF 100%)", on: "#FFFFFF",
+    other: "rgba(255,255,255,0.11)", otherText: "#F7EEFF", muted: "rgba(247,238,255,0.6)",
   },
 ];
 
@@ -35606,6 +37249,181 @@ const FX_LAYERS = {
   },
 };
 
+// ---- v19: five new moving themes and a new Royal Bengal Tiger ----
+// Every moving part only changes position, turn or brightness (cheap for
+// phones), nothing is downloaded, and with "less motion" they stand still.
+const FX19_TIGER_STRIPES = svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 800' preserveAspectRatio='xMidYMid slice'><path d='M-16.4 -9.2Q76.4 26.7 192.8 63.3Q83.9 8.3 -7.6 -30.8ZM86.5 26.4Q125.1 57.7 174.7 93.2Q131.5 50.2 94.0 17.5ZM26.1 9.8Q52.0 21.7 85.1 32.9Q55.9 13.7 30.8 0.4ZM409.6 -3.2Q338.7 12.7 255.4 45.3Q342.9 29.5 414.4 16.6ZM330.7 19.9Q309.7 31.9 287.1 51.7Q314.1 39.3 335.9 28.6ZM-16.2 56.6Q87.0 74.4 197.8 133.3Q94.1 57.2 -7.8 36.5ZM408.7 62.4Q309.4 71.2 198.8 127.2Q315.1 95.0 415.3 90.5ZM-16.9 122.4Q73.1 148.2 181.3 184.5Q81.5 126.6 -7.1 97.0ZM81.6 149.9Q116.2 171.0 157.6 197.9Q123.1 161.8 89.7 139.0ZM409.5 121.4Q325.0 149.5 222.6 186.4Q329.3 163.9 414.5 138.3ZM314.4 155.4Q290.2 179.9 261.7 210.9Q295.4 185.4 320.4 161.9ZM-13.6 197.8Q67.9 187.4 161.8 213.1Q70.6 169.6 -10.4 176.7ZM22.1 217.3Q53.5 213.0 87.7 226.9Q55.3 205.1 24.2 208.0ZM409.0 213.3Q328.3 259.5 219.0 271.7Q333.3 280.5 415.0 238.0ZM314.3 255.1Q289.7 288.0 248.8 314.3Q296.3 296.5 322.2 265.2ZM377.6 248.2Q348.8 270.9 306.6 276.5Q351.7 280.2 381.1 259.2ZM-13.9 254.0Q76.2 255.4 178.9 289.5Q79.5 241.2 -10.1 237.2ZM83.3 263.0Q118.3 273.2 154.9 297.0Q121.8 266.8 87.4 255.4ZM410.0 275.2Q310.7 286.8 193.1 323.1Q314.2 307.9 414.0 300.0ZM298.6 296.6Q265.0 316.1 229.0 348.1Q270.7 325.1 305.3 307.2ZM-16.7 338.0Q78.5 351.1 186.8 391.0Q86.5 327.4 -7.3 310.1ZM84.8 355.7Q112.6 371.8 140.3 398.1Q121.2 362.7 94.9 345.0ZM408.0 336.7Q341.2 380.3 249.1 400.4Q348.0 401.8 416.0 362.0ZM329.6 378.5Q308.8 404.0 275.8 424.4Q315.3 413.2 337.2 389.3ZM-16.3 410.0Q94.5 434.8 223.9 481.7Q101.7 414.3 -7.7 386.0ZM103.7 439.5Q141.6 464.0 183.7 498.8Q148.6 455.7 111.9 429.7ZM49.7 427.1Q80.6 433.2 114.6 449.1Q84.5 424.3 54.3 416.6ZM408.1 432.3Q325.5 472.4 225.2 523.0Q332.2 487.7 415.9 450.3ZM315.6 479.3Q291.3 504.1 262.4 535.3Q297.0 510.2 322.3 486.5ZM-14.1 487.0Q97.8 505.1 236.3 517.0Q101.4 483.9 -9.9 462.0ZM109.0 502.0Q141.9 519.3 184.3 536.2Q147.0 509.9 115.1 490.9ZM31.3 509.2Q59.7 515.7 95.5 519.0Q62.0 506.3 34.0 498.1ZM407.4 492.2Q325.1 506.7 250.7 579.1Q333.0 523.2 416.6 511.6ZM322.1 525.8Q291.7 545.9 272.8 587.2Q298.4 552.1 330.0 533.1ZM-14.7 551.7Q86.0 593.8 217.2 620.9Q90.5 580.4 -9.3 535.9ZM45.8 579.3Q69.6 593.6 103.6 599.3Q72.1 587.7 48.7 572.4ZM408.5 557.0Q339.3 606.1 241.1 625.1Q345.4 624.0 415.5 578.1ZM326.5 602.7Q307.2 632.4 272.9 656.1Q313.4 639.6 333.7 611.1ZM-14.3 629.3Q78.4 670.6 203.7 667.5Q82.3 653.3 -9.7 608.9ZM90.8 658.6Q120.9 685.8 169.4 699.6Q125.5 678.1 96.1 649.6ZM410.3 650.7Q342.6 686.0 252.3 691.3Q345.5 700.0 413.7 667.3ZM331.4 681.4Q313.4 706.8 282.1 726.2Q317.9 712.4 336.7 688.0ZM-14.1 698.6Q56.3 698.0 137.4 720.6Q59.9 681.1 -9.9 678.7ZM410.3 702.9Q318.5 716.7 209.6 750.7Q321.4 732.2 413.7 721.2ZM307.9 724.7Q270.9 745.3 229.6 777.0Q275.0 752.1 312.7 732.6ZM354.0 741.6Q318.9 748.8 278.1 766.0Q320.7 755.7 356.1 749.7ZM-14.5 776.3Q92.2 811.3 230.4 820.6Q96.6 792.4 -9.5 754.1ZM104.7 803.8Q149.0 837.0 211.0 865.6Q154.3 828.9 110.9 794.2ZM20.3 797.2Q40.6 808.9 70.4 807.1Q43.2 800.5 23.3 787.4ZM405.7 786.9Q308.5 849.5 181.0 907.1Q319.2 872.5 418.3 814.0ZM293.4 855.1Q275.1 889.2 246.9 926.2Q285.1 897.0 305.1 864.3ZM375.9 824.6Q345.0 850.5 302.1 872.8Q350.5 860.5 382.3 836.3ZM-14.1 848.5Q54.6 866.1 142.8 858.5Q58.1 843.0 -9.9 821.4ZM61.6 857.7Q91.8 875.6 134.3 886.4Q97.0 865.2 67.8 845.4ZM55.3 863.6Q82.8 873.6 119.6 871.7Q85.1 863.3 58.0 851.6ZM409.2 850.1Q314.3 873.8 204.1 922.2Q319.1 889.7 414.8 868.8ZM303.8 884.0Q266.5 915.1 226.6 959.5Q272.0 921.3 310.3 891.3ZM356.6 880.6Q325.0 890.0 289.9 910.6Q327.7 896.9 359.7 888.8Z' fill='rgba(26,12,2,0.86)'/></svg>`);
+const FX19_TIGER_EYES = svgUrl(
+  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 60'><defs><radialGradient id='i' cx='50%' cy='45%' r='55%'><stop offset='0' stop-color='#FFF7B0'/><stop offset='0.42' stop-color='#FFC41F'/><stop offset='1' stop-color='#B85F00'/></radialGradient></defs>` +
+    `<path d='M12 31Q30 12 52 28Q32 44 12 31Z' fill='url(#i)'/><ellipse cx='32' cy='29' rx='2.6' ry='9' fill='#140800'/><circle cx='27' cy='24' r='2' fill='#FFFFFF' opacity='0.9'/>` +
+    `<path d='M68 28Q90 12 108 31Q88 44 68 28Z' fill='url(#i)'/><ellipse cx='88' cy='29' rx='2.6' ry='9' fill='#140800'/><circle cx='83' cy='24' r='2' fill='#FFFFFF' opacity='0.9'/></svg>`
+);
+const FX19_GRASS = svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120' preserveAspectRatio='none'><path d='M30 120V58Q18 52 22 40Q16 30 28 24Q30 10 44 14Q58 8 62 22Q74 28 66 40Q72 52 58 56V120Z M330 120V66Q320 60 324 50Q318 40 330 36Q334 24 346 28Q358 24 360 36Q370 42 364 52Q368 62 352 64V120Z' fill='#030A06'/><path d='M-4.0 120 Q-0.7 94.2 2.5 77.0 Q2.0 94.2 2.9 120ZM0.4 120 Q-0.7 89.1 -4.4 68.6 Q2.6 89.1 8.6 120ZM6.9 120 Q6.0 101.1 2.6 88.5 Q9.5 101.1 15.5 120ZM11.4 120 Q11.6 91.8 9.3 73.0 Q16.0 91.8 22.3 120ZM16.5 120 Q20.6 86.9 23.9 64.9 Q25.3 86.9 28.2 120ZM22.5 120 Q27.2 78.6 32.8 50.9 Q29.7 78.6 28.7 120ZM27.9 120 Q28.4 98.5 27.4 84.2 Q31.1 98.5 34.6 120ZM36.0 120 Q39.9 97.7 43.5 82.8 Q43.7 97.7 45.5 120ZM41.8 120 Q40.2 88.9 36.2 68.1 Q42.8 88.9 48.2 120ZM46.9 120 Q48.0 85.7 47.4 62.8 Q51.4 85.7 55.4 120ZM53.8 120 Q58.5 91.1 63.6 71.9 Q61.6 91.1 61.6 120ZM61.3 120 Q64.3 96.1 66.5 80.2 Q68.1 96.1 70.7 120ZM69.7 120 Q75.8 84.5 83.1 60.8 Q78.9 84.5 77.4 120ZM74.3 120 Q74.6 92.0 72.6 73.3 Q78.9 92.0 84.8 120ZM80.7 120 Q85.8 101.1 91.0 88.4 Q89.8 101.1 90.7 120ZM87.6 120 Q91.5 81.0 95.4 55.0 Q94.7 81.0 95.5 120ZM94.5 120 Q99.9 88.1 105.7 66.8 Q103.4 88.1 103.3 120ZM103.3 120 Q102.7 90.6 99.5 71.0 Q106.7 90.6 113.3 120ZM110.8 120 Q116.9 86.5 123.2 64.1 Q121.7 86.5 122.7 120ZM116.2 120 Q115.4 92.7 111.7 74.6 Q119.4 92.7 126.2 120ZM122.5 120 Q121.0 98.0 117.0 83.3 Q123.7 98.0 129.2 120ZM130.3 120 Q131.7 98.9 131.9 84.8 Q134.7 98.9 137.8 120ZM138.7 120 Q141.7 100.1 144.0 86.8 Q145.2 100.1 147.4 120ZM147.1 120 Q148.7 82.3 148.3 57.2 Q153.2 82.3 158.3 120ZM153.2 120 Q160.3 93.4 168.0 75.6 Q164.8 93.4 164.5 120ZM158.0 120 Q158.0 97.8 156.3 83.0 Q161.0 97.8 165.3 120ZM164.4 120 Q162.7 87.9 158.2 66.4 Q165.7 87.9 172.0 120ZM170.5 120 Q176.9 93.1 184.2 75.2 Q180.7 93.1 179.9 120ZM177.9 120 Q182.2 89.6 186.3 69.4 Q186.1 89.6 187.6 120ZM182.2 120 Q188.4 80.4 195.0 54.0 Q192.7 80.4 192.9 120ZM190.2 120 Q189.5 92.6 186.5 74.3 Q192.9 92.6 198.6 120ZM197.4 120 Q196.9 100.5 194.7 87.5 Q199.5 100.5 203.8 120ZM202.2 120 Q200.1 93.8 195.3 76.4 Q202.6 93.8 208.5 120ZM206.9 120 Q205.6 99.6 201.5 85.9 Q208.9 99.6 215.1 120ZM215.3 120 Q215.4 87.3 213.8 65.4 Q218.1 87.3 222.2 120ZM221.0 120 Q225.8 93.3 231.4 75.4 Q228.5 93.3 227.8 120ZM230.0 120 Q229.4 90.8 226.2 71.4 Q232.9 90.8 238.9 120ZM234.5 120 Q239.4 93.8 244.9 76.3 Q242.5 93.8 242.1 120ZM239.3 120 Q243.1 101.4 245.7 89.1 Q247.7 101.4 251.0 120ZM244.0 120 Q246.1 89.0 247.7 68.3 Q248.6 89.0 250.2 120ZM252.9 120 Q254.1 81.3 253.3 55.5 Q258.2 81.3 263.1 120ZM258.8 120 Q262.2 98.0 264.7 83.3 Q266.5 98.0 269.4 120ZM266.7 120 Q271.4 94.1 276.6 76.8 Q274.3 94.1 274.0 120ZM275.6 120 Q281.4 81.5 287.4 55.9 Q285.7 81.5 286.4 120ZM283.3 120 Q284.9 96.6 285.0 80.9 Q288.5 96.6 292.4 120ZM287.4 120 Q287.8 101.3 286.5 88.9 Q290.9 101.3 295.1 120ZM294.9 120 Q301.0 79.0 308.0 51.7 Q304.5 79.0 303.6 120ZM303.8 120 Q304.1 79.1 302.3 51.8 Q307.3 79.1 312.0 120ZM309.0 120 Q312.1 97.3 315.1 82.1 Q315.0 97.3 316.2 120ZM317.5 120 Q321.4 81.8 325.0 56.4 Q324.9 81.8 326.4 120ZM325.5 120 Q331.7 100.0 338.7 86.6 Q335.7 100.0 335.4 120ZM333.4 120 Q333.5 84.0 331.4 60.0 Q337.0 84.0 342.3 120ZM341.3 120 Q348.3 94.0 356.2 76.7 Q352.7 94.0 352.1 120ZM347.3 120 Q352.6 92.4 357.6 73.9 Q357.3 92.4 359.0 120ZM352.2 120 Q357.5 99.0 363.7 84.9 Q360.2 99.0 359.1 120ZM360.2 120 Q367.3 98.5 375.3 84.2 Q371.7 98.5 371.2 120ZM367.5 120 Q367.3 93.6 364.7 76.0 Q371.0 93.6 376.8 120ZM371.6 120 Q374.7 78.7 377.0 51.2 Q378.7 78.7 381.4 120ZM380.2 120 Q386.2 91.6 392.4 72.6 Q390.7 91.6 391.5 120ZM385.3 120 Q385.5 96.0 384.0 79.9 Q388.6 96.0 393.0 120ZM392.2 120 Q391.8 95.8 389.1 79.6 Q395.2 95.8 400.7 120ZM400.8 120 Q404.0 93.5 406.8 75.8 Q407.5 93.5 409.5 120Z' fill='#020604'/></svg>`);
+const FX19_MANGROVE = svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 110' preserveAspectRatio='none'><g fill='#06241F'><circle cx='-10' cy='20' r='23'/><circle cx='10' cy='9' r='25'/><circle cx='24' cy='-1' r='23'/><circle cx='38' cy='-1' r='29'/><circle cx='58' cy='10' r='28'/><circle cx='76' cy='10' r='24'/><circle cx='99' cy='10' r='18'/><circle cx='116' cy='16' r='20'/><circle cx='136' cy='15' r='25'/><circle cx='161' cy='11' r='23'/><circle cx='181' cy='13' r='24'/><circle cx='201' cy='7' r='25'/><circle cx='226' cy='19' r='27'/><circle cx='251' cy='10' r='20'/><circle cx='277' cy='-2' r='29'/><circle cx='292' cy='-4' r='23'/><circle cx='309' cy='13' r='17'/><circle cx='332' cy='-2' r='30'/><circle cx='355' cy='-2' r='27'/><circle cx='380' cy='0' r='31'/><circle cx='405' cy='8' r='22'/></g><path d='M18 20 Q23 60 9 83' stroke='#05201B' stroke-width='2.2' fill='none' stroke-linecap='round'/><path d='M24 20 Q24 60 19 76' stroke='#05201B' stroke-width='2.2' fill='none' stroke-linecap='round'/><path d='M30 20 Q27 60 36 71' stroke='#05201B' stroke-width='2.2' fill='none' stroke-linecap='round'/><path d='M46 20 Q47 60 44 71' stroke='#05201B' stroke-width='2.2' fill='none' stroke-linecap='round'/><path d='M52 20 Q49 60 55 85' stroke='#05201B' stroke-width='2.2' fill='none' stroke-linecap='round'/><path d='M58 20 Q51 60 72 94' stroke='#05201B' stroke-width='2.2' fill='none' stroke-linecap='round'/><path d='M352 20 Q360 60 341 78' stroke='#05201B' stroke-width='2.2' fill='none' stroke-linecap='round'/><path d='M358 20 Q351 60 366 78' stroke='#05201B' stroke-width='2.2' fill='none' stroke-linecap='round'/><path d='M364 20 Q358 60 362 97' stroke='#05201B' stroke-width='2.2' fill='none' stroke-linecap='round'/><path d='M380 20 Q385 60 373 74' stroke='#05201B' stroke-width='2.2' fill='none' stroke-linecap='round'/><path d='M386 20 Q393 60 388 91' stroke='#05201B' stroke-width='2.2' fill='none' stroke-linecap='round'/><path d='M392 20 Q385 60 380 91' stroke='#05201B' stroke-width='2.2' fill='none' stroke-linecap='round'/></svg>`);
+const FX19_DROP = (x, y, r, trail) =>
+  (trail > r ? `<path d='M${x} ${y - trail}L${x} ${y - r}' stroke='rgba(210,232,255,0.16)' stroke-width='${Math.max(0.9, r * 0.36)}' stroke-linecap='round'/>` : "") +
+  `<ellipse cx='${x}' cy='${y}' rx='${r}' ry='${r * 1.25}' fill='rgba(195,222,255,0.28)' stroke='rgba(255,255,255,0.38)' stroke-width='0.6'/>` +
+  `<circle cx='${x - r * 0.35}' cy='${y - r * 0.45}' r='${Math.max(0.7, r * 0.28)}' fill='rgba(255,255,255,0.8)'/>`;
+const FX19_LEAF = (x, y, a, c) =>
+  `<g transform='translate(${x} ${y}) rotate(${a})'><path d='M-14 0Q0 -9 14 0Q0 9 -14 0Z' fill='${c}'/><path d='M-12 0H12' stroke='rgba(0,40,20,0.35)' stroke-width='0.8'/></g>`;
+const FX19_DOTS = (pts, c) => pts.map(([x, y, r]) => `<circle cx='${x}' cy='${y}' r='${r}' fill='${c}'/>`).join("");
+Object.assign(FX_LAYERS, {
+  tiger: {
+    w: 46,
+    h: 46,
+    // fine fur under the stripes
+    layers: [[`<path d='M6 8l3 7M20 4l2 8M34 10l3 6M12 28l2 7M28 26l3 7M40 34l2 6M4 40l3 5' stroke='rgba(120,50,0,0.16)' stroke-width='1.1' stroke-linecap='round'/>`, "breathe", 6, 0]],
+    sheen: "linear-gradient(105deg, transparent 40%, rgba(255,236,190,0.26) 49%, transparent 58%)",
+  },
+  monsoon: {
+    w: 120,
+    h: 170,
+    layers: [
+      // drops resting on the glass
+      [[[10, 14, 1.6], [44, 34, 2.4], [92, 20, 1.4], [70, 70, 2.9], [20, 98, 1.9], [104, 112, 2.2], [54, 136, 1.5], [86, 158, 2.6], [30, 154, 1.2]].map(([x, y, r]) => FX19_DROP(x, y, r, 0)).join(""), "breathe", 7, 0],
+      // and a few running down, leaving a thin wet line
+      [FX19_DROP(28, 60, 4.2, 24) + FX19_DROP(96, 140, 3.4, 16), "slide", 15, 0],
+      [FX19_DROP(70, 30, 3, 12) + FX19_DROP(16, 128, 4.6, 28), "slide", 21, -8],
+    ],
+  },
+  fireflies: {
+    w: 90,
+    h: 90,
+    layers: [[FX19_DOTS([[12, 18, 0.8], [60, 8, 0.6], [80, 52, 0.7], [34, 70, 0.6]], "rgba(220,255,200,0.4)"), "twinkle", 3.6, 0]],
+  },
+  sundarbans: {
+    w: 180,
+    h: 70,
+    layers: [
+      [`<path d='M0 22Q45 10 90 22T180 22' fill='none' stroke='rgba(190,255,235,0.2)' stroke-width='1.6'/><path d='M0 54Q45 44 90 54T180 54' fill='none' stroke='rgba(190,255,235,0.13)' stroke-width='1.3'/>`, "flow", 16, 0],
+      [sparkle(40, 36, 2.2, "rgba(255,250,210,0.6)") + sparkle(132, 12, 1.6, "rgba(255,250,210,0.5)"), "twinkle", 2.8, -1],
+    ],
+    big: {
+      w: 260,
+      h: 220,
+      layers: [[FX19_LEAF(60, 70, 18, "rgba(116,190,92,0.78)") + FX19_LEAF(190, 160, -24, "rgba(214,172,64,0.75)"), "flowleaf", 34, 0]],
+    },
+    sheen: "linear-gradient(100deg, transparent 38%, rgba(255,246,200,0.16) 48%, transparent 58%)",
+  },
+  starfall: {
+    w: 90,
+    h: 90,
+    layers: [
+      [FX19_DOTS([[8, 12, 1.1], [52, 6, 0.8], [30, 34, 1], [70, 44, 1.3], [14, 62, 0.9], [46, 72, 1.2], [84, 84, 0.8]], "rgba(255,255,255,0.75)"), "twinkle", 3.2, 0],
+      [FX19_DOTS([[22, 22, 0.6], [66, 18, 0.5], [40, 52, 0.6], [78, 66, 0.5], [6, 86, 0.6]], "rgba(200,210,255,0.6)"), "twinkle", 4.4, -2],
+    ],
+    big: { w: 170, h: 170, layers: [[sparkle(40, 50, 4, "rgba(255,255,255,0.85)") + sparkle(130, 120, 3, "rgba(255,230,250,0.8)"), "spark", 3.6, -1]] },
+  },
+  multiverse: {
+    w: 80,
+    h: 80,
+    layers: [[FX19_DOTS([[10, 10, 0.9], [54, 18, 0.7], [30, 46, 0.8], [70, 60, 1], [16, 72, 0.6]], "rgba(230,210,255,0.6)"), "twinkle", 3.4, 0]],
+  },
+});
+
+// The parts of these themes that aren't a repeating pattern.
+const FX19_FLIES = [
+  [8, 62, 5, "a", 9, 3.2], [22, 78, 4, "b", 11, 2.6], [36, 58, 6, "c", 8, 3.8], [52, 70, 4, "a", 12, 2.9], [66, 52, 5, "b", 10, 3.4],
+  [80, 74, 4, "c", 9, 2.7], [90, 60, 5, "a", 13, 3.6], [14, 40, 4, "b", 10, 3.1], [44, 30, 5, "c", 12, 2.8], [72, 34, 4, "a", 11, 3.3],
+  [28, 18, 3, "b", 9, 2.5], [60, 12, 4, "c", 10, 3.9], [86, 22, 3, "a", 12, 3],
+];
+function themeFxExtra19(fx, k, small) {
+  if (fx === "tiger") {
+    return (
+      <>
+        <span className="loop-fx-tiger" style={{ inset: "-3%", backgroundImage: FX19_TIGER_STRIPES }} />
+        <span className="loop-fx-shade" style={{ top: small ? "-14%" : "-6%", insetInlineEnd: small ? "-18%" : "-10%", width: 190 * k, height: 130 * k }} />
+        <span className="loop-fx-eyes" data-tiger-eyes="" style={{ top: small ? "5%" : "3%", insetInlineEnd: small ? "4%" : "6%", width: 74 * k, height: 37 * k, backgroundImage: FX19_TIGER_EYES }} />
+      </>
+    );
+  }
+  if (fx === "monsoon") return <span className="loop-fx-fog" />;
+  if (fx === "fireflies") {
+    return (
+      <>
+        {FX19_FLIES.map(([x, y, s, v, wd, bd], i) => (
+          <span
+            key={i}
+            className={`loop-fx-ffly ${v}`}
+            style={{ left: `${x}%`, top: `${y}%`, width: Math.max(3, (s + 2) * (small ? 0.7 : 1)), height: Math.max(3, (s + 2) * (small ? 0.7 : 1)), animationDuration: `${wd}s, ${bd}s`, animationDelay: `${-i * 0.9}s, ${-i * 0.6}s` }}
+          />
+        ))}
+        <span className="loop-fx-grass" style={{ height: small ? "24%" : "17%", backgroundImage: FX19_GRASS }} />
+      </>
+    );
+  }
+  if (fx === "sundarbans") return <span className="loop-fx-mangrove" style={{ height: small ? "30%" : "15%", backgroundImage: FX19_MANGROVE }} />;
+  if (fx === "starfall") {
+    return (
+      <>
+        <span className="loop-fx-milky" />
+        {[
+          [78, 6, 7, 0],
+          [46, 20, 9.5, -3.2],
+          [96, 34, 12, -7.5],
+        ].map(([x, y, d, dl], i) => (
+          <span key={i} className="loop-fx-meteor" style={{ left: `${x}%`, top: `${y}%`, width: 130 * k, animationDuration: `${d}s`, animationDelay: `${dl}s` }} />
+        ))}
+      </>
+    );
+  }
+  if (fx === "multiverse") {
+    const ring = (w, cls, extra = {}) => <span className={cls} style={{ width: `${w}%`, marginLeft: `${-w / 2}%`, marginTop: `${-w / 2}%`, ...extra }} />;
+    return (
+      <>
+        {ring(130, "loop-fx-mv-glow")}
+        {ring(46, "loop-fx-mv-core")}
+        {ring(64, "loop-fx-mv-ring")}
+        {ring(82, "loop-fx-mv-ring2")}
+        {[
+          [96, 26, 13, "radial-gradient(circle at 35% 30%, #A8FFE6, #1FB58F 60%, #0B4A3A)"],
+          [118, 38, 9, "radial-gradient(circle at 35% 30%, #FFE3A8, #FF8A1F 60%, #6A2A00)"],
+          [140, 54, 16, "radial-gradient(circle at 35% 30%, #F3C8FF, #B44CFF 60%, #3A0B66)"],
+        ].map(([w, d, s, bg], i) => (
+          <span key={i} className="loop-fx-mv-orbit" style={{ width: `${w}%`, marginLeft: `${-w / 2}%`, marginTop: `${-w / 2}%`, animationDuration: `${d}s`, animationDirection: i === 1 ? "reverse" : "normal" }}>
+            <span className="loop-fx-mv-world" style={{ width: s * k, height: s * k, background: bg }} />
+          </span>
+        ))}
+      </>
+    );
+  }
+  return null;
+}
+const THEME_FX_CSS_19 = `
+  .loop-fx > .loop-fx-tiger { background-size: cover; background-position: center; animation: loopFxlProwl 9s ease-in-out infinite alternate; }
+  .loop-fx > .loop-fx-shade { border-radius: 50%; background: radial-gradient(closest-side, rgba(24,10,0,0.78), rgba(24,10,0,0.35) 60%, transparent); }
+  .loop-fx > .loop-fx-eyes { background-size: contain; background-repeat: no-repeat; filter: drop-shadow(0 0 5px rgba(255,190,40,0.9)); transform-origin: 50% 50%; animation: loopFxBlink 7s ease-in-out infinite, loopFxEyeGlow 3.4s ease-in-out infinite alternate; }
+  @keyframes loopFxBlink { 0%, 90%, 100% { transform: scaleY(1); } 93%, 95% { transform: scaleY(0.08); } }
+  @keyframes loopFxEyeGlow { from { opacity: 0.7; } to { opacity: 1; } }
+  .loop-fx > .loop-fxl-slide { top: calc(var(--th) * -1); animation-name: loopFxlSlide; animation-timing-function: linear; }
+  @keyframes loopFxlSlide { 0% { transform: translate3d(0, 0, 0); } 30% { transform: translate3d(1px, calc(var(--th) * 0.3), 0); } 55% { transform: translate3d(-1px, calc(var(--th) * 0.55), 0); } 100% { transform: translate3d(0, var(--th), 0); } }
+  .loop-fx > .loop-fx-fog { inset: 0; background: linear-gradient(180deg, rgba(200,220,255,0.06), rgba(200,220,255,0) 40%, rgba(200,220,255,0.08)); }
+  .loop-fx > .loop-fx-ffly { border-radius: 50%; background: radial-gradient(circle, #F6FFC0 0 32%, #C8F560 58%, rgba(200,245,96,0) 74%); box-shadow: 0 0 12px 4px rgba(200,245,96,0.5); animation-name: loopFxWanderA, loopFxBlink2; animation-iteration-count: infinite; animation-timing-function: ease-in-out; animation-direction: alternate, normal; }
+  .loop-fx > .loop-fx-ffly.b { animation-name: loopFxWanderB, loopFxBlink2; }
+  .loop-fx > .loop-fx-ffly.c { animation-name: loopFxWanderC, loopFxBlink2; }
+  @keyframes loopFxWanderA { 0% { transform: translate3d(0, 0, 0); } 35% { transform: translate3d(14px, -16px, 0); } 70% { transform: translate3d(-8px, -28px, 0); } 100% { transform: translate3d(10px, -40px, 0); } }
+  @keyframes loopFxWanderB { 0% { transform: translate3d(0, 0, 0); } 30% { transform: translate3d(-16px, -10px, 0); } 65% { transform: translate3d(-4px, -26px, 0); } 100% { transform: translate3d(-20px, -34px, 0); } }
+  @keyframes loopFxWanderC { 0% { transform: translate3d(0, 0, 0); } 40% { transform: translate3d(10px, 12px, 0); } 75% { transform: translate3d(22px, -6px, 0); } 100% { transform: translate3d(6px, -20px, 0); } }
+  @keyframes loopFxBlink2 { 0%, 100% { opacity: 0.12; } 35%, 60% { opacity: 1; } }
+  .loop-fx > .loop-fx-grass { left: -2%; right: -2%; bottom: -1px; background-size: 100% 100%; }
+  .loop-fx > .loop-fxl-flow { right: calc(var(--tw) * -1); animation-name: loopFxlFlow; animation-timing-function: linear; }
+  @keyframes loopFxlFlow { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(calc(var(--tw) * -1), 0, 0); } }
+  .loop-fx > .loop-fxl-flowleaf { right: calc(var(--tw) * -1); animation-name: loopFxlFlowLeaf; animation-timing-function: linear; }
+  @keyframes loopFxlFlowLeaf { 0% { transform: translate3d(0, 0, 0); } 25% { transform: translate3d(calc(var(--tw) * -0.25), 5px, 0); } 50% { transform: translate3d(calc(var(--tw) * -0.5), 0, 0); } 75% { transform: translate3d(calc(var(--tw) * -0.75), -5px, 0); } 100% { transform: translate3d(calc(var(--tw) * -1), 0, 0); } }
+  .loop-fx > .loop-fx-mangrove { left: -3%; right: -3%; top: -1px; background-size: 100% 100%; }
+  .loop-fx > .loop-fx-milky { inset: -10% -30%; background: linear-gradient(115deg, transparent 32%, rgba(160,150,255,0.10) 43%, rgba(255,215,250,0.15) 50%, rgba(160,150,255,0.10) 57%, transparent 68%); animation: loopFxlBreathe 9s ease-in-out infinite alternate; }
+  .loop-fx > .loop-fx-meteor { height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, rgba(190,210,255,0.55) 70%, #FFFFFF); transform-origin: 0 50%; opacity: 0; animation: loopFxMeteor linear infinite; }
+  @keyframes loopFxMeteor { 0% { transform: rotate(146deg) translateX(0); opacity: 0; } 2% { opacity: 1; } 11% { transform: rotate(146deg) translateX(260px); opacity: 0; } 100% { transform: rotate(146deg) translateX(260px); opacity: 0; } }
+  .loop-fx > .loop-fx-mv-glow, .loop-fx > .loop-fx-mv-core, .loop-fx > .loop-fx-mv-ring, .loop-fx > .loop-fx-mv-ring2, .loop-fx > .loop-fx-mv-orbit { left: 50%; top: 42%; aspect-ratio: 1 / 1; border-radius: 50%; }
+  .loop-fx > .loop-fx-mv-glow { background: radial-gradient(circle, rgba(190,80,255,0.42) 0%, rgba(80,40,200,0.18) 34%, transparent 62%); animation: loopFxGlow 6s ease-in-out infinite; }
+  .loop-fx > .loop-fx-mv-core { background: conic-gradient(from 90deg, rgba(255,255,255,0), rgba(180,120,255,0.6), rgba(0,229,255,0.4), rgba(255,43,214,0.5), rgba(255,255,255,0)); filter: blur(10px); animation: loopFxSpin 7s linear infinite reverse; }
+  .loop-fx > .loop-fx-mv-ring { background: conic-gradient(from 0deg, #00E5FF, #7B2FFF, #FF2BD6, #FFB21A, #00E5FF); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); filter: drop-shadow(0 0 8px rgba(160,90,255,0.85)); animation: loopFxSpin 14s linear infinite; }
+  .loop-fx > .loop-fx-mv-ring2 { background: repeating-conic-gradient(from 0deg, rgba(190,150,255,0.75) 0deg 7deg, transparent 7deg 15deg); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px)); animation: loopFxSpin 26s linear infinite reverse; }
+  .loop-fx > .loop-fx-mv-orbit { border: 1px solid rgba(200,170,255,0.12); animation: loopFxSpin linear infinite; }
+  .loop-fx-mv-world { position: absolute; left: 50%; top: 0; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 10px rgba(255,255,255,0.35); }
+  @keyframes loopFxSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+`;
+
 function FxLayers({ spec, k }) {
   const w = +(spec.w * k).toFixed(2);
   const h = +(spec.h * k).toFixed(2);
@@ -35630,7 +37448,7 @@ function ThemeFx({ fx, small = false }) {
   if (!fx) return null;
   if (!FX_CSS_ADDED && typeof document !== "undefined") {
     const el = document.createElement("style");
-    el.textContent = THEME_FX_CSS;
+    el.textContent = THEME_FX_CSS + THEME_FX_CSS_19;
     document.head.appendChild(el);
     FX_CSS_ADDED = true;
   }
@@ -35660,6 +37478,8 @@ function ThemeFx({ fx, small = false }) {
         <span className="loop-fx-grid" data-neon-grid="" style={small ? { height: "38%" } : { height: "60%", transform: "perspective(800px) rotateX(45deg)", opacity: 0.72 }} />
       </>
     );
+  } else {
+    extra = themeFxExtra19(fx, k, small);
   }
   return (
     <span aria-hidden="true" className="loop-fx" data-fx={fx} style={{ position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none", zIndex: -1 }}>
@@ -40128,11 +41948,7 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
                 icon={<Ghost size={17} color="var(--text)" />}
                 label="Vanish mode"
                 onClick={toggleVanish}
-                trailing={
-                  <span className="rounded-full shrink-0" style={{ width: 38, height: 22, background: vanishOn ? ACCENT : "var(--toggle-off)", position: "relative" }}>
-                    <span className="rounded-full bg-white absolute" style={{ width: 18, height: 18, top: 2, left: vanishOn ? 18 : 2, transition: "left 0.15s" }} />
-                  </span>
-                }
+                trailing={<LoopSwitch on={vanishOn} />}
               />
             )}
             {isGroup && (
@@ -40642,7 +42458,7 @@ function CommentsScreen({ postId, postOwnerId, onBack }) {
                   <span style={{ fontWeight: 600 }}>{c.username}</span> {c.content}
                 </p>
                 {c.user_id === userId && (
-                  <button onClick={() => deleteComment(c)} className="text-[10px] mt-1" style={{ color: "var(--accent-start)" }}>
+                  <button onClick={() => deleteComment(c)} className="text-[10px] mt-1" style={{ color: "var(--heart)" }}>
                     Delete
                   </button>
                 )}
@@ -41355,12 +43171,17 @@ function ModerationScreen({ onBack }) {
         )}
       </div>
 
-      <div className="flex shrink-0" style={{ borderBottom: "1px solid var(--border-subtle)" }}>
+      <div className="flex shrink-0 overflow-x-auto px-1" style={{ borderBottom: "1px solid var(--border-subtle)", scrollbarWidth: "none" }} data-mod-tabs="">
         {tabs.map(([k, label]) => (
           <button
             key={k}
-            onClick={() => setTab(k)}
-            className="flex-1 h-11 text-[13px]"
+            onClick={(e) => {
+              setTab(k);
+              try {
+                e.currentTarget.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+              } catch {}
+            }}
+            className="shrink-0 px-3.5 h-11 text-[13.5px] whitespace-nowrap"
             style={{
               color: tab === k ? "var(--text)" : "var(--text-muted)",
               fontWeight: tab === k ? 700 : 500,
@@ -41905,6 +43726,7 @@ function LoopApp() {
     // does this every minute; this is the backup if pg_cron is off.
     loadAppConfig();
     loadMyBadge();
+    tidyUnarchivedStories();
     supabase.rpc("bell_send_due").then(
       () => {},
       () => {}
