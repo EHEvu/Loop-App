@@ -151,6 +151,7 @@ import {
   ZoomIn,
   Move,
   SunMoon,
+  SwitchCamera,
   EyeOff,
   Zap,
   Pipette,
@@ -239,7 +240,7 @@ let I18N_DICT = null;
 let I18N_PACK_V = 0; // which version of Loop the saved language file belongs to
 // The language files that go with this version of the app (public/locales,
 // "v" inside each file). Raise both together when new words are added.
-const LANG_PACK_NEEDED = 19;
+const LANG_PACK_NEEDED = 20;
 let I18N_RTL = false;
 let I18N_PATTERNS = null;
 let I18N_CACHE = new Map();
@@ -264,6 +265,21 @@ const TRJOIN_ONLY = new Set([
   "This channel has received {0} from {1} people.",
   "{0} payments · ৳{1} in total",
   "@{0} gets {1}.",
+  "{0}-day streak",
+  "You and {0} have both sent messages {1} days in a row.",
+  "⏳ Ends in {0} hours — send a message to keep it.",
+  "Your best: {0} days",
+  "Your {0}-day streak with {1} ended",
+  "Free restores left this month: {0} of {1}",
+  "Restore for {0}",
+  "You have {0} Stars. Get more in Settings → Loop Stars.",
+  "Your {0}-day streak ended",
+  "🔥 {0}-day streak!",
+  "🔥 {0}-day streak is back!",
+  "Double-tap now sends {0}",
+  "{0} themes chosen",
+  "{0} fonts chosen",
+  "Done ({0})",
 ]);
 function readPack(code) {
   try {
@@ -848,8 +864,8 @@ function createDemoClient(mode) {
         created_at: ago(60 * 24),
       },
     ],
-    channels: [{ id: CH, owner_id: TEAM, name: "Loop Updates", description: "What's new in Loop", avatar_url: face("#141E30", "#243B55", "♾"), reactions: null, created_at: ago(60 * 24 * 30), theme: "default", chat_font: "default", paid_reactions: true },
-      { id: CHM, owner_id: ME, name: "My travel notes", description: "Trips, tips and photos from the road", avatar_url: face("#0F9B8E", "#38EF7D", "🧭"), reactions: null, created_at: ago(60 * 24 * 12), theme: "default", chat_font: "default", paid_reactions: true },
+    channels: [{ id: CH, owner_id: TEAM, name: "Loop Updates", description: "What's new in Loop", avatar_url: face("#141E30", "#243B55", "♾"), reactions: null, created_at: ago(60 * 24 * 30), theme: "default", chat_font: "default", paid_reactions: true, welcome_message: null, sign_messages: false, show_author_profiles: false, replies_enabled: true, auto_translate: false, flag_reactions: true },
+      { id: CHM, owner_id: ME, name: "My travel notes", description: "Trips, tips and photos from the road", avatar_url: face("#0F9B8E", "#38EF7D", "🧭"), reactions: null, created_at: ago(60 * 24 * 12), theme: "default", chat_font: "default", paid_reactions: true, welcome_message: null, sign_messages: false, show_author_profiles: false, replies_enabled: true, auto_translate: false, flag_reactions: true },
     ],
     channel_members: [
       { channel_id: CH, user_id: ME, muted: false, last_seen_at: ago(60), joined_at: ago(60 * 24 * 10) },
@@ -1024,7 +1040,7 @@ function createDemoClient(mode) {
     comments: { parent_id: null, edited_at: null, pinned_at: null },
     conversations: { is_group: false, vanish_mode: false, theme: "default", chat_font: "default" },
     channel_posts: { pinned: false, edited_at: null },
-    channels: { paid_reactions: false },
+    channels: { paid_reactions: false, welcome_message: null, sign_messages: false, show_author_profiles: false, replies_enabled: true, auto_translate: false, flag_reactions: true },
   };
 
   const cmp = (v, op, val) => {
@@ -1200,6 +1216,10 @@ function createDemoClient(mode) {
   const count = (table, pred) => (db[table] || []).filter(pred).length;
   const relationOf = (id) => db.profiles.find((p) => p.id === id);
   const starCfg = () => (db.app_config.find((r) => r.key === "stars") || {}).value || {};
+  const starsLive = () => starCfg().enabled !== false;
+  const needStars = () => {
+    if (!starsLive()) throw new Error("stars_off");
+  };
   const starWallet = (uid) => {
     db.star_wallets = db.star_wallets || [];
     let w = db.star_wallets.find((x) => x.user_id === uid);
@@ -1223,7 +1243,52 @@ function createDemoClient(mode) {
         };
       }),
     post_share_counts: ({ p_ids = [] }) => p_ids.map((id) => ({ post_id: id, shares: Math.round(((base[id] || [0])[0] || 0) / 9) })),
-    my_relations: () => [],
+    push_test_me: () => ({ batch: uuid(), token: "demo" }),
+    my_streaks: () => {
+      const now = new Date();
+      const today = localDayStr(now);
+      const sentToday = (cid, uid) => db.messages.some((m) => m.conversation_id === cid && m.sender_id === uid && localDayStr(new Date(m.created_at)) === today);
+      db.demo_streaks = db.demo_streaks || [
+        { conversation_id: C1, other_id: NADIA, base: 12, best: 30, lost: null },
+        { conversation_id: C2, other_id: RAFI, base: 0, best: 23, lost: 23 },
+      ];
+      return db.demo_streaks.map((s) => {
+        const done = s.base > 0 && sentToday(s.conversation_id, ME) && sentToday(s.conversation_id, s.other_id);
+        return { conversation_id: s.conversation_id, other_id: s.other_id, streak: s.base + (done ? 1 : 0), today_done: done, hours_left: done || !s.base ? null : Math.max(1, 24 - now.getHours()), lost: s.lost, best: Math.max(s.best, s.base + (done ? 1 : 0)) };
+      });
+    },
+    streak_restore_info: () => {
+      const used = (db.demo_restores || []).filter((r) => !r.paid).length;
+      const w = (db.star_wallets || []).find((x) => x.user_id === ME) || {};
+      return { free_left: Math.max(0, 1 - used), free_total: 1, price: Number(((db.app_config.find((r) => r.key === "streaks") || {}).value || {}).restore_stars) || 50, stars: (w.balance || 0) + (w.bonus || 0), stars_on: starsLive() };
+    },
+    streak_restore: ({ p_conversation, p_pay }) => {
+      rpcs.my_streaks();
+      const s = (db.demo_streaks || []).find((x) => x.conversation_id === p_conversation);
+      if (!s || !s.lost) throw new Error("nothing_to_restore");
+      const info = rpcs.streak_restore_info();
+      let paid = 0;
+      if (info.free_left <= 0) {
+        if (!info.stars_on) throw new Error("no_free_restores");
+        if (!p_pay) throw new Error("needs_payment");
+        if (info.stars < info.price) throw new Error("not_enough_stars");
+        const w = starWallet(ME);
+        const fromBonus = Math.min(w.bonus, info.price);
+        w.bonus -= fromBonus;
+        w.balance -= info.price - fromBonus;
+        starLog(ME, -info.price, fromBonus, "restore");
+        paid = info.price;
+      }
+      s.base = s.lost + s.base;
+      s.lost = null;
+      (db.demo_restores = db.demo_restores || []).push({ paid });
+      return { streak: s.base, paid };
+    },
+    set_my_clock: () => null,
+    my_relations: () => [
+      ...(db.user_relations || []).filter((r) => r.user_id === ME).map((r) => ({ user_id: r.target_id, kind: r.kind })),
+      ...(db.user_relations || []).filter((r) => r.target_id === ME && r.kind === "blocked").map((r) => ({ user_id: r.user_id, kind: "blocked_by" })),
+    ],
     hidden_commenters: () => [],
     my_unread_count: () =>
       db.conversations.filter((c) => {
@@ -1518,6 +1583,7 @@ function createDemoClient(mode) {
       const s = starCfg();
       const used = (db.star_ad_views || []).filter((v) => v.user_id === ME && v.claimed_at && Date.now() - new Date(v.claimed_at).getTime() < 86400000).length;
       return {
+        off: !starsLive(),
         stars: (w.balance || 0) + (w.bonus || 0),
         earned: (w.earned || 0) + (w.earned_bonus || 0),
         ad_stars: Number(s.ad_stars || 0),
@@ -1529,9 +1595,10 @@ function createDemoClient(mode) {
     stars_shop: () => {
       const s = starCfg();
       const pay = (db.app_config.find((r) => r.key === "support_pay") || {}).value || {};
-      return { open: !!s.open, packs: s.packs || [], bkash: pay.bkash || "", nagad: pay.nagad || "", bkash_open: !!pay.bkash, nagad_open: !!pay.nagad };
+      return { open: !!s.open && starsLive(), off: !starsLive(), packs: s.packs || [], bkash: pay.bkash || "", nagad: pay.nagad || "", bkash_open: !!pay.bkash, nagad_open: !!pay.nagad };
     },
     stars_buy: ({ p_stars, p_method, p_payer, p_trx }) => {
+      needStars();
       const pk = (starCfg().packs || []).find((x) => Number(x[0]) === Number(p_stars));
       if (!pk) throw new Error("bad_pack");
       const trx = String(p_trx || "").replace(/\s/g, "").toUpperCase();
@@ -1558,6 +1625,7 @@ function createDemoClient(mode) {
       return null;
     },
     stars_ad_start: () => {
+      needStars();
       const s = starCfg();
       if (!(Number(s.ad_stars) > 0)) throw new Error("ads_off");
       if (rpcs.stars_me().ads_left <= 0) throw new Error("daily_limit");
@@ -1569,6 +1637,7 @@ function createDemoClient(mode) {
       return { ...ad, view_id: v.id, seconds: Math.min(60, Math.max(5, Number(s.ad_seconds) || 15)), stars: Number(s.ad_stars) };
     },
     stars_ad_claim: ({ p_view }) => {
+      needStars();
       const s = starCfg();
       const v = (db.star_ad_views || []).find((x) => x.id === p_view && x.user_id === ME);
       if (!v) throw new Error("not_found");
@@ -1583,6 +1652,7 @@ function createDemoClient(mode) {
       return rpcs.stars_me();
     },
     send_paid_reaction: ({ p_post, p_stars, p_anonymous }) => {
+      needStars();
       const n = Math.round(Number(p_stars));
       if (!(n >= 1 && n <= 2500)) throw new Error("bad_amount");
       const post = db.channel_posts.find((x) => x.id === p_post);
@@ -1611,6 +1681,7 @@ function createDemoClient(mode) {
       return { stars: w.balance + w.bonus, total: all.reduce((s, x) => s + x.stars, 0), mine: r.stars };
     },
     channel_post_stars: ({ p_ids }) => {
+      if (!starsLive()) return [];
       const ids = new Set(p_ids || []);
       const by = {};
       (db.channel_star_reactions || []).forEach((r) => {
@@ -1622,6 +1693,7 @@ function createDemoClient(mode) {
       return Object.values(by);
     },
     channel_post_top_senders: ({ p_post }) => {
+      if (!starsLive()) return [];
       const list = (db.channel_star_reactions || []).filter((r) => r.post_id === p_post && r.stars > 0);
       const named = list
         .filter((r) => !r.anonymous || r.user_id === ME)
@@ -1650,7 +1722,8 @@ function createDemoClient(mode) {
         .filter((m) => m.day === day && (m.user_id === ME || following.has(m.user_id)))
         .map((m) => {
           const p = relationOf(m.user_id) || {};
-          return { user_id: m.user_id, username: p.username, avatar_url: p.avatar_url, late_minutes: m.late_minutes || 0, created_at: m.created_at, media_url: mine || m.user_id === ME ? m.media_url : null };
+          const see = mine || m.user_id === ME;
+          return { user_id: m.user_id, username: p.username, avatar_url: p.avatar_url, late_minutes: m.late_minutes || 0, created_at: m.created_at, media_url: see ? m.media_url : null, media_type: m.media_type || null, media2_url: see ? m.media2_url || null : null, media2_type: m.media2_type || null, thumb_url: see ? m.thumb_url || null : null, first_cam: m.first_cam || null };
         })
         .sort((a, b) => (a.user_id === ME ? -1 : b.user_id === ME ? 1 : String(b.created_at).localeCompare(String(a.created_at))));
     },
@@ -2445,6 +2518,22 @@ const THEME_CSS = `
     100% { transform: translateY(0); opacity: 1; }
   }
   @keyframes loopFade { from { opacity: 0; } to { opacity: 1; } }
+  .loop-dt-pop { position: fixed; z-index: 200; pointer-events: none; font-size: 64px; line-height: 1; opacity: 0; transform: translate(-50%, -50%) scale(0); animation: loopDtPop 0.9s cubic-bezier(0.2, 1.3, 0.4, 1) forwards; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.35)); }
+  @keyframes loopDtPop { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.2); } 22% { opacity: 1; transform: translate(-50%, -50%) scale(1.18); } 40% { transform: translate(-50%, -50%) scale(0.94); } 58% { transform: translate(-50%, -50%) scale(1.03); } 78% { opacity: 1; transform: translate(-50%, -52%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -78%) scale(0.86); } }
+  @media (prefers-reduced-motion: reduce) { .loop-dt-pop { animation: loopFade 0.5s ease-out reverse forwards; opacity: 1; transform: translate(-50%, -50%); } }
+  .loop-moment-drop { animation: loopMomentDrop 0.45s cubic-bezier(0.2, 1.2, 0.4, 1); }
+  @keyframes loopMomentDrop { from { opacity: 0; transform: translateY(-24px) scale(0.96); } to { opacity: 1; transform: none; } }
+  .loop-streak-flame { display: inline-block; animation: loopFlame 1.6s ease-in-out infinite; transform-origin: 50% 90%; }
+  @keyframes loopFlame { 0%, 100% { transform: scale(1) rotate(-2deg); } 50% { transform: scale(1.08) rotate(2deg); } }
+  @media (prefers-reduced-motion: reduce) { .loop-streak-flame { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .loop-moment-drop { animation: loopFade 0.2s ease-out; } }
+  .loop-press { transition: transform 0.22s cubic-bezier(0.3, 1.5, 0.5, 1), filter 0.18s ease; -webkit-tap-highlight-color: transparent; }
+  .loop-press:not(:disabled):active { transform: scale(0.955); filter: brightness(0.92); transition-duration: 0.07s; }
+  .loop-press-done { animation: loopPressDone 0.45s cubic-bezier(0.2, 1.4, 0.4, 1); }
+  @keyframes loopPressDone { 0% { opacity: 0; transform: scale(0.3) rotate(-12deg); } 60% { opacity: 1; transform: scale(1.18) rotate(0); } 100% { transform: scale(1); } }
+  .loop-press-ring { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 9999px; opacity: 0; pointer-events: none; animation: loopPressRing 0.6s ease-out; }
+  @keyframes loopPressRing { 0% { opacity: 0.35; transform: scale(0.4); } 100% { opacity: 0; transform: scale(9); } }
+  @media (prefers-reduced-motion: reduce) { .loop-press, .loop-press:not(:disabled):active { transition: none; transform: none; } .loop-press-done, .loop-press-ring { animation: none; } }
   .loop-opt-ic { width: 36px; height: 36px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     background: rgba(128,128,128,0.14);
     background: color-mix(in srgb, var(--accent-solid) 14%, var(--surface)); }
@@ -3512,7 +3601,7 @@ const CHAT_MORE_REACTIONS = [
   "\u{1F44E}", "\u{1F494}", "\u{1F91D}", "\u{1F60E}", "\u{1F97A}", "\u{1F440}", "✨",
 ];
 
-function ReactionContextOverlay({ anchor, align = "left", quick = [], more = [], current, onReact, onMoreEmoji, actions = [], onClose, lead = null }) {
+function ReactionContextOverlay({ anchor, align = "left", quick = [], more = [], current, onReact, onMoreEmoji, actions = [], onClose, lead = null, gridTail = null }) {
   const [expanded, setExpanded] = useState(false);
   useEffect(() => {
     try {
@@ -3528,7 +3617,7 @@ function ReactionContextOverlay({ anchor, align = "left", quick = [], more = [],
   const R = Math.min(frame.right, vw) - pad;
   const T = Math.max(frame.top, 0) + pad + 6;
   const B = Math.min(frame.bottom, vh) - pad;
-  const hasMore = more.length > quick.length || !!onMoreEmoji;
+  const hasMore = more.length > quick.length || !!onMoreEmoji || !!gridTail;
   const cell = 40;
   const barW = Math.min(R - L, (quick.length + (lead ? 1 : 0)) * cell + (hasMore ? cell : 0) + 14);
   const barH = 52;
@@ -3560,7 +3649,7 @@ function ReactionContextOverlay({ anchor, align = "left", quick = [], more = [],
   };
   const barAbove = barTop < anchor.top;
   const gridList = more.length ? more : quick;
-  const gridRows = Math.ceil((gridList.length + (onMoreEmoji ? 1 : 0)) / 7);
+  const gridRows = Math.ceil((gridList.length + (onMoreEmoji ? 1 : 0) + (gridTail ? 1 : 0)) / 7);
   const gridH = Math.min(5, gridRows) * cell + 16;
 
   const emo = (e, still) => (
@@ -3640,6 +3729,7 @@ function ReactionContextOverlay({ anchor, align = "left", quick = [], more = [],
         >
           <div className="grid" style={{ gridTemplateColumns: `repeat(7, ${cell - 2}px)`, justifyContent: "space-between", rowGap: 2 }}>
             {gridList.map((e) => emo(e, true))}
+            {gridTail}
             {onMoreEmoji && (
               <button
                 onClick={onMoreEmoji}
@@ -3859,17 +3949,17 @@ function AdjustPreviewEditor({ post, onBack, onSaved }) {
       </div>
       {err && <p className="text-xs mt-3" style={{ color: "var(--heart)" }}>{err}</p>}
       <div className="flex gap-2 mt-4">
-        <button onClick={onBack} className="flex-1 rounded-xl h-11 text-sm" style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)", fontWeight: 600 }}>
+        <button onClick={onBack} className="flex-1 rounded-xl h-11 text-sm loop-press" style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)", fontWeight: 600 }}>
           Back
         </button>
         <button
           onClick={() => setPos({ x: 50, y: 50, z: 1 })}
-          className="flex-1 rounded-xl h-11 text-sm"
+          className="flex-1 rounded-xl h-11 text-sm loop-press"
           style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)", fontWeight: 600 }}
         >
           Reset
         </button>
-        <button onClick={save} disabled={busy} className="flex-1 rounded-xl h-11 text-sm" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700, opacity: busy ? 0.6 : 1 }}>
+        <button onClick={save} disabled={busy} className="flex-1 rounded-xl h-11 text-sm loop-press" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700, opacity: busy ? 0.6 : 1 }}>
           {busy ? "Saving…" : "Save"}
         </button>
       </div>
@@ -4094,7 +4184,8 @@ const APP_CONFIG_DEFAULTS = {
   media: { worker: "", uploads: false, old: false },
   ads: { enabled: false, feed_every: 8, stories_every: 5, loops_every: 7, explore_every: 15 },
   badge_rules: { min_days: 30, min_posts: 5 },
-  stars: { open: true, packs: [[50, 50], [100, 95], [250, 230], [500, 450], [1000, 880]], ad_stars: 1, ad_daily: 5, ad_seconds: 15 },
+  stars: { enabled: true, open: true, packs: [[50, 50], [100, 95], [250, 230], [500, 450], [1000, 880]], ad_stars: 1, ad_daily: 5, ad_seconds: 15 },
+  streaks: { restore_stars: 50 },
 };
 const APP_CONFIG_EVENT = "loop:config";
 const APP_CONFIG_KEY = "loop_app_config";
@@ -4139,6 +4230,11 @@ function loadAppConfig(force) {
     );
   return appConfigPromise;
 }
+// v20: is the whole Loop Stars system switched on? (Admin → Settings → Stars)
+function starsOn(cfg) {
+  return ((cfg || appConfig()).stars || {}).enabled !== false;
+}
+
 function useAppConfig() {
   const [cfg, setCfg] = useState(appConfig());
   useEffect(() => {
@@ -4810,7 +4906,7 @@ function VerificationRequestScreen({ onBack }) {
             <button
               onClick={submit}
               disabled={!canSend}
-              className="w-full rounded-xl h-12 text-sm mt-4"
+              className="w-full rounded-xl h-12 text-sm mt-4 loop-press"
               style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700, opacity: canSend ? 1 : 0.45 }}
             >
               {busy ? "Sending…" : `I've paid ৳${price} — send request`}
@@ -4988,7 +5084,7 @@ function SupportLoopScreen({ onBack, Header }) {
           <label className="text-[11px] block mb-1.5" style={{ color: "var(--text-muted)" }}>A message for the team (optional)</label>
           <textarea value={note} onChange={(e) => setNote(e.target.value.slice(0, 300))} rows={2} className="w-full rounded-xl px-4 py-3 text-sm outline-none resize-none" style={box} />
           {err && <p className="text-xs mt-2" style={{ color: err === "Link copied" ? "var(--text-muted)" : "var(--heart)" }}>{err}</p>}
-          <button onClick={submit} disabled={!ok} className="w-full rounded-xl h-12 text-sm mt-3" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700, opacity: ok ? 1 : 0.45 }}>
+          <button onClick={submit} disabled={!ok} className="w-full rounded-xl h-12 text-sm mt-3 loop-press" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700, opacity: ok ? 1 : 0.45 }}>
             {busy ? "Sending…" : `I've sent ৳${value >= 10 ? value : ""} — let the team know`}
           </button>
           <p className="text-[11px] text-center mt-2" style={{ color: "var(--text-muted)", lineHeight: 1.5 }}>Gifts are not refundable and don't buy anything in the app. Loop never asks for your PIN or OTP.</p>
@@ -5010,7 +5106,7 @@ function SupportLoopScreen({ onBack, Header }) {
       )}
 
       <div className="mx-4 mt-4 mb-10">
-        <button onClick={share} className="w-full rounded-xl h-11 text-sm" style={{ background: "var(--surface)", color: "var(--text)", border: "1px solid var(--border)", fontWeight: 700 }}>
+        <button onClick={share} className="w-full rounded-xl h-11 text-sm loop-press" style={{ background: "var(--surface)", color: "var(--text)", border: "1px solid var(--border)", fontWeight: 700 }}>
           Share Loop with friends
         </button>
         <p className="text-[11px] text-center mt-2" style={{ color: "var(--text-muted)" }}>Telling a friend helps just as much.</p>
@@ -5102,6 +5198,7 @@ function starsErrorText(m) {
   const s = m || "";
   if (/stars_|star_|send_paid_reaction|channel_post_stars|channel_post_top_senders|channel_star_summary|paid_reactions/.test(s) && /does not exist|schema cache|not find/i.test(s))
     return "This starts working once loop-step-25 has been run.";
+  if (/stars_off/.test(s)) return "Stars aren't available right now.";
   if (/not_enough_stars/.test(s)) return "You don't have enough Stars for that.";
   if (/paid_reactions_off/.test(s)) return "This channel doesn't take Stars right now.";
   if (/join_first/.test(s)) return "Join the channel to send Stars";
@@ -5324,7 +5421,7 @@ function PaidReactionSheet({ post, channel, canSend, onClose, onSent, onGetStars
               </p>
             </>
           ) : (
-            <button onClick={onClose} className="w-full rounded-2xl h-12 text-[15px]" style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)", fontWeight: 700 }}>
+            <button onClick={onClose} className="w-full rounded-2xl h-12 text-[15px] loop-press" style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)", fontWeight: 700 }}>
               Done
             </button>
           )}
@@ -5541,7 +5638,7 @@ function StarsScreen({ onBack, Header }) {
   const chip = (on) => ({ fontWeight: 700, background: on ? "var(--text)" : "var(--surface)", color: on ? "var(--bg)" : "var(--text)", border: "1px solid var(--border)" });
   const card = { background: "var(--surface)", border: "1px solid var(--border)" };
   const statusText = { pending: "Being checked", approved: "Added ✓", rejected: "Payment not found" };
-  const kindText = { buy: "Bought Stars", ad: "Watched an ad", sent: "Paid Reaction", received: "Received — kept for you", admin: "Added by Loop", refund: "Returned to you" };
+  const kindText = { buy: "Bought Stars", ad: "Watched an ad", sent: "Paid Reaction", received: "Received — kept for you", admin: "Added by Loop", refund: "Returned to you", restore: "Restored a streak" };
   const stars = Number(me?.stars || 0);
   const earned = Number(me?.earned || 0);
   const adStars = Number(me?.ad_stars || 0);
@@ -5900,6 +5997,87 @@ function StarQueue({ flash }) {
   );
 }
 
+// ---- Moderation → app settings → Stars → price of a streak restore (v20) ----
+function AdminStreakPrice({ flash }) {
+  const cfg = useAppConfig();
+  const [v, setV] = useState(String((cfg.streaks || {}).restore_stars ?? 50));
+  const [busy, setBusy] = useState(false);
+  const save = async () => {
+    const n = Math.round(Number(v));
+    if (!(n >= 1 && n <= 10000)) {
+      flash("Choose between 1 and 10,000 Stars.");
+      return;
+    }
+    setBusy(true);
+    const { error } = await supabase.rpc("admin_set_config", { p_key: "streaks", p_value: { restore_stars: n } });
+    setBusy(false);
+    if (error) {
+      flash(/unknown_setting/.test(error.message) ? "This starts working once loop-step-26 has been run." : error.message);
+      return;
+    }
+    await loadAppConfig(true);
+    flash("Changes saved");
+  };
+  return (
+    <div className="px-3.5 pb-3.5" data-streak-price="">
+      <p className="text-[12px] mb-2 rounded-xl px-3 py-2" style={{ color: "var(--text-secondary)", background: "var(--bg-sunken)", lineHeight: 1.45 }}>
+        Restoring a lost 🔥 streak is free once a month (Prime 2, Elite 3, Supreme 5). After that it costs this many Stars.
+      </p>
+      <div className="flex items-center gap-2">
+        <span className="flex items-center gap-1.5 flex-1 min-w-0 rounded-xl px-3 h-10" style={{ background: "var(--bg-sunken)", border: "1px solid var(--border)" }}>
+          <GoldStar size={14} />
+          <input value={v} onChange={(e) => setV(e.target.value.replace(/[^0-9]/g, "").slice(0, 5))} inputMode="numeric" className="flex-1 min-w-0 bg-transparent outline-none text-sm" style={{ color: "var(--text)" }} aria-label="Stars for a streak restore" />
+        </span>
+        <button onClick={save} disabled={busy} className="rounded-xl px-4 h-10 text-[13px] shrink-0" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700, opacity: busy ? 0.6 : 1 }}>
+          Save
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ---- Moderation → app settings → Stars → the master switch (v20) ----
+// For legal trouble: one tap hides the whole Stars system for everyone.
+function StarsMasterSwitch({ flash }) {
+  const cfg = useAppConfig();
+  const on = starsOn(cfg);
+  const [busy, setBusy] = useState(false);
+  const flip = async () => {
+    const next = !on;
+    const ask = next
+      ? "Turn Loop Stars back on for everyone?"
+      : "Turn off Loop Stars for everyone? Buying, sending and free Stars stop and every Star button disappears. Everyone's Stars are kept and come back when you turn it on again.";
+    if (!window.confirm(trText(ask))) return;
+    setBusy(true);
+    const value = { ...APP_CONFIG_DEFAULTS.stars, ...(cfg.stars || {}), enabled: next };
+    const { error } = await supabase.rpc("admin_set_config", { p_key: "stars", p_value: value });
+    setBusy(false);
+    if (error) {
+      flash(/unknown_setting/.test(error.message) ? "This starts working once loop-step-25 has been run." : starsErrorText(error.message));
+      return;
+    }
+    await loadAppConfig(true);
+    flash(next ? "Loop Stars are on" : "Loop Stars are off for everyone");
+  };
+  return (
+    <button
+      onClick={flip}
+      disabled={busy}
+      data-stars-master={on ? "on" : "off"}
+      className="w-full flex items-center justify-between gap-3 rounded-2xl px-3.5 py-3 mb-3 text-start transition-transform active:scale-[0.99]"
+      style={{ background: on ? "var(--bg-sunken)" : "rgba(237,73,86,0.1)", border: `1px solid ${on ? "var(--border)" : "var(--heart)"}`, opacity: busy ? 0.6 : 1 }}
+    >
+      <span className="min-w-0">
+        <span className="block text-[14px]" style={{ color: "var(--text)", fontWeight: 700 }}>Loop Stars for everyone</span>
+        <span className="block text-[11.5px] mt-0.5" style={{ color: on ? "var(--text-muted)" : "var(--heart)", lineHeight: 1.4 }}>
+          {on ? "On — people can buy, send and earn Stars." : "Off — Stars are hidden everywhere. Everyone's Stars are kept."}
+        </span>
+      </span>
+      <LoopSwitch on={on} />
+    </button>
+  );
+}
+
 // ---- Moderation → app settings → Stars (admins) ----
 function AdminStarsSettings({ flash, onSaved }) {
   const cfg = useAppConfig();
@@ -5925,7 +6103,7 @@ function AdminStarsSettings({ flash, onSaved }) {
       flash(starsErrorText("bad_stars_setting"));
       return;
     }
-    const value = { open, packs: list, ad_stars: clamp(adStars, 0, 100, 1), ad_daily: clamp(adDaily, 0, 50, 5), ad_seconds: clamp(adSecs, 5, 60, 15) };
+    const value = { enabled: starsOn(), open, packs: list, ad_stars: clamp(adStars, 0, 100, 1), ad_daily: clamp(adDaily, 0, 50, 5), ad_seconds: clamp(adSecs, 5, 60, 15) };
     setBusy(true);
     const { error } = await supabase.rpc("admin_set_config", { p_key: "stars", p_value: value });
     setBusy(false);
@@ -5939,6 +6117,7 @@ function AdminStarsSettings({ flash, onSaved }) {
   };
   return (
     <div className="px-3.5 pb-3.5" data-stars-settings="">
+      <StarsMasterSwitch flash={flash} />
       <p className="text-[12px] mb-2.5 rounded-xl px-3 py-2" style={{ color: "var(--text-secondary)", background: "var(--bg-sunken)", lineHeight: 1.45 }}>
         People pay for Stars to the numbers in Support gifts, and you check each payment under Stars here. For free Stars, add an ad in Ads and tick “Stars reward”.
       </p>
@@ -6208,7 +6387,8 @@ function AdminAppSettings({ flash }) {
         </div>
       )}
       <div className="h-px" style={{ background: "var(--border)" }} />
-      {head("stars", <GoldStar size={16} />, "Stars", "Star prices and free Stars for ads")}
+      {head("stars", <GoldStar size={16} />, "Stars", starsOn(cfg) ? "Star prices and free Stars for ads" : "Off for everyone")}
+      {open === "stars" && <AdminStreakPrice flash={flash} />}
       {open === "stars" && <AdminStarsSettings flash={flash} onSaved={() => setOpen(null)} />}
       <div className="h-px" style={{ background: "var(--border)" }} />
       {head("uploads", <Film size={16} color="var(--text-muted)" />, "Videos", "Upload size and the copy people watch")}
@@ -7472,7 +7652,7 @@ function ChannelWelcomeScreen({ channel, onClose, onSaved }) {
           </>
         )}
         {channel.welcome_message && (
-          <button onClick={() => save("")} disabled={busy} className="w-full h-11 text-sm mt-5 rounded-xl" style={{ color: "var(--heart)", fontWeight: 700, background: "var(--surface)" }}>
+          <button onClick={() => save("")} disabled={busy} className="w-full h-11 text-sm mt-5 rounded-xl loop-press" style={{ color: "var(--heart)", fontWeight: 700, background: "var(--surface)" }}>
             Remove welcome message
           </button>
         )}
@@ -7833,14 +8013,25 @@ function RepostNoteSheet({ post, meId, initialNote = "", onClose, onSaved, onUnd
     inputRef.current?.blur();
     onSaved(note || "", me);
   };
-  const lifted = typing || kb > 40;
+  const lifted = kb > 40;
+  const downOnBack = React.useRef(false);
+  const wasTyping = React.useRef(false);
   const avatar = lifted ? 58 : 86;
   return (
     <div
       className="fixed inset-0 z-[95]"
       style={{ background: "rgba(0,0,0,0.74)", backdropFilter: "blur(6px)" }}
-      onClick={() => {
-        if (typing) {
+      onPointerDown={(e) => {
+        downOnBack.current = e.target === e.currentTarget;
+        // the box loses focus before the tap ends, so remember it now
+        wasTyping.current = typing;
+      }}
+      onClick={(e) => {
+        // only a tap that started and ended on the dark background
+        if (e.target !== e.currentTarget || !downOnBack.current) return;
+        downOnBack.current = false;
+        if (typing || wasTyping.current) {
+          wasTyping.current = false;
           inputRef.current?.blur();
           return;
         }
@@ -8404,7 +8595,7 @@ function QuickEmojiSheet({ current, onSave, onClose }) {
         <div className="flex gap-2 mt-4">
           <button
             onClick={() => setPicked(STORY_QUICK_REACTIONS)}
-            className="flex-1 rounded-xl h-11 text-sm"
+            className="flex-1 rounded-xl h-11 text-sm loop-press"
             style={{ background: "var(--surface)", color: "var(--text)", fontWeight: 600 }}
           >
             Reset
@@ -8412,7 +8603,7 @@ function QuickEmojiSheet({ current, onSave, onClose }) {
           <button
             onClick={() => picked.length && onSave(picked)}
             disabled={!picked.length}
-            className="flex-1 rounded-xl h-11 text-sm"
+            className="flex-1 rounded-xl h-11 text-sm loop-press"
             style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700, opacity: picked.length ? 1 : 0.5 }}
           >
             Save
@@ -8508,7 +8699,7 @@ function DevicePermissionsScreen({ onBack }) {
                   await askPermission(p);
                   await refresh();
                 }}
-                className="w-full rounded-xl h-11 text-sm mb-3"
+                className="w-full rounded-xl h-11 text-sm mb-3 loop-press"
                 style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700 }}
               >
                 Allow
@@ -8761,7 +8952,7 @@ function CreateChannelSheet({ onClose, onCreated }) {
         <button
           onClick={create}
           disabled={busy}
-          className="w-full rounded-xl h-11 text-sm"
+          className="w-full rounded-xl h-11 text-sm loop-press"
           style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700, opacity: busy ? 0.6 : 1 }}
         >
           {busy ? "Creating…" : "Create channel"}
@@ -8791,6 +8982,7 @@ function ChannelSettingsScreen({ channel, owner, onClose, onSaved, onChanged, on
   const [picked, setPicked] = useState(initial.length ? initial : CHANNEL_DEFAULT_REACTIONS);
   const [replies, setReplies] = useState(channel.replies_enabled !== false);
   const [paid, setPaid] = useState(!!channel.paid_reactions);
+  const [flags, setFlags] = useState(channel.flag_reactions !== false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const fileRef = React.useRef(null);
@@ -8828,6 +9020,7 @@ function ChannelSettingsScreen({ channel, owner, onClose, onSaved, onChanged, on
       ...("replies_enabled" in channel ? { replies_enabled: replies } : {}),
       ...("auto_translate" in channel ? { auto_translate: autoTr } : {}),
       ...("paid_reactions" in channel ? { paid_reactions: paid } : {}),
+      ...("flag_reactions" in channel ? { flag_reactions: flags } : {}),
     };
     const { error } = await supabase.from("channels").update(patch).eq("id", channel.id);
     setBusy(false);
@@ -8938,11 +9131,28 @@ function ChannelSettingsScreen({ channel, owner, onClose, onSaved, onChanged, on
             })}
           </div>
         )}
-        <ChannelStarsSetting
+        {mode !== "none" && "flag_reactions" in channel && (
+          <button
+            onClick={() => setFlags((v) => !v)}
+            className="w-full flex items-center justify-between gap-3 px-4 py-3 text-start"
+            style={{ borderTop: mode === "some" ? "none" : "1px solid var(--border-subtle)", borderBottom: "1px solid var(--border-subtle)", marginTop: mode === "some" ? 12 : 0 }}
+            data-flag-switch=""
+          >
+            <span className="flex items-center gap-3 min-w-0">
+              <span style={{ fontSize: 20, lineHeight: 1 }}>{myFlag()}</span>
+              <span className="min-w-0">
+                <span className="block text-sm" style={{ color: "var(--text)" }}>Flag reactions</span>
+                <span className="block text-[11px]" style={{ color: "var(--text-muted)" }}>Members can react with their country's flag</span>
+              </span>
+            </span>
+            <LoopSwitch on={flags} small />
+          </button>
+        )}
+        {starsOn() && <ChannelStarsSetting
           channel={channel}
           on={paid}
           onToggle={() => ("paid_reactions" in channel ? setPaid((v) => !v) : setErr("This starts working once loop-step-25 has been run."))}
-        />
+        />}
         {"replies_enabled" in channel && (
           <>
             <p className="px-4 pt-5 pb-1 text-[13px]" style={{ color: "var(--text-muted)", fontWeight: 600 }}>Replies</p>
@@ -8998,7 +9208,7 @@ function ChannelSettingsScreen({ channel, owner, onClose, onSaved, onChanged, on
         <div className="px-4 pt-8">
           <button
             onClick={remove}
-            className="w-full rounded-xl h-11 text-sm"
+            className="w-full rounded-xl h-11 text-sm loop-press"
             style={{ background: "var(--surface)", color: "var(--heart)", border: "1px solid var(--border)", fontWeight: 700 }}
           >
             Delete channel
@@ -9295,7 +9505,7 @@ function ChannelInfoScreen({ channel, owner, me, isOwner, membership, members, p
   const media = posts.filter((x) => x.image_url).slice().reverse();
   const linkPosts = posts.filter((x) => /https?:\/\//.test(x.content || "")).slice().reverse();
   const hits = q.trim() ? posts.filter((x) => (x.content || "").toLowerCase().includes(q.trim().toLowerCase())).slice().reverse() : [];
-  const theme = withPhoto(themeOf(channel.theme), channel.theme_image);
+  const theme = withPhoto(themeOf(channel.theme, channel.theme_pool), channel.theme_image);
 
   const Action = ({ icon, label, onClick }) => (
     <button onClick={onClick} className="flex flex-col items-center gap-1.5 w-20 transition-transform active:scale-95">
@@ -9404,7 +9614,7 @@ function ChannelInfoScreen({ channel, owner, me, isOwner, membership, members, p
             <Row
               icon={<Palette size={22} color="var(--text)" />}
               title="Theme & font"
-              sub={`${theme.photo ? "Your photo" : themeOf(channel.theme).name} · ${fontOf(channel.chat_font).name}`}
+              sub={`${theme.photo ? "Your photo" : themeOf(channel.theme, channel.theme_pool).name} · ${fontOf(channel.chat_font, channel.font_pool).name}`}
               onClick={onTheme}
             />
           )}
@@ -9490,6 +9700,7 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
   const [themeOpen, setThemeOpen] = useState(false);
   const [flash, setFlash] = useState("");
   const [ctx, setCtx] = useState(null); // { post, rect, withActions } — the long-press layer
+  const [flagFor, setFlagFor] = useState(null); // post whose flag list is open
   const [isAdmin, setIsAdmin] = useState(false);
   const [authors, setAuthors] = useState({}); // postId -> profile of who wrote it
   const [translated, setTranslated] = useState({}); // postId -> true when you asked for a translation
@@ -9509,10 +9720,16 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
   const signed = !!channel?.sign_messages;
   const showAuthors = signed && !!channel?.show_author_profiles;
   const repliesOn = channel?.replies_enabled !== false;
-  const paidOn = !!channel?.paid_reactions;
-  const theme = withPhoto(themeOf(channel?.theme), channel?.theme_image);
+  const appCfg = useAppConfig();
+  // Flags: only once the owner's switch exists (loop-step-26), and only where reactions are on.
+  const flagsOn = allowed.length > 0 && !!channel && "flag_reactions" in channel && channel.flag_reactions !== false;
+  const canReactWith = (emo) => allowed.includes(emo) || (flagsOn && isFlagReaction(emo));
+  const starsLive = starsOn(appCfg);
+  const paidOn = starsLive && !!channel?.paid_reactions;
+  const styleCap = useStyleCap(channel?.style_by);
+  const theme = withPhoto(themeOf(channel?.theme, channel?.theme_pool, styleCap), channel?.theme_image);
   const themed = !!theme.bg;
-  const font = fontOf(channel?.chat_font);
+  const font = fontOf(channel?.chat_font, channel?.font_pool, styleCap);
   const bubbleBg = themed ? "var(--surface)" : "var(--bg)";
   const say = (m) => {
     setFlash(m);
@@ -9682,7 +9899,7 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
       ? await supabase.from("channel_reactions").delete().eq("post_id", postId).eq("user_id", me)
       : await supabase.from("channel_reactions").upsert({ post_id: postId, user_id: me, emoji }, { onConflict: "post_id,user_id" });
     if (err) {
-      say(err.message);
+      say(/flags_off|reaction_not_allowed/.test(err.message || "") ? trText("This reaction isn't available here.") : err.message);
       loadPosts(false);
     }
   };
@@ -10003,7 +10220,7 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
                   </div>
                 </div>
                 <div style={{ marginLeft: 40, maxWidth: "84%" }}>
-                  {(repliesOn || allowed.length > 0 || st.total > 0 || (paidOn && !isOwner)) && (
+                  {(repliesOn || allowed.length > 0 || (starsLive && st.total > 0) || (paidOn && !isOwner)) && (
                     <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
                       {repliesOn && (
                         <button
@@ -10014,7 +10231,7 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
                           <Reply size={15} /> {rc > 0 && formatCount(rc)}
                         </button>
                       )}
-                      {st.total > 0 && <ChannelStarChip postId={post.id} total={st.total} mine={st.mine} onClick={() => openStars(post)} />}
+                      {starsLive && st.total > 0 && <ChannelStarChip postId={post.id} total={st.total} mine={st.mine} onClick={() => openStars(post)} />}
                       {allowed.length > 0 &&
                         shownChips.map(([emo, n]) => {
                           const mineOn = myReaction[post.id] === emo;
@@ -10022,7 +10239,7 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
                             <button
                               key={emo}
                               data-chrx={`${post.id}-${emo}`}
-                              onClick={() => allowed.includes(emo) && react(post.id, emo)}
+                              onClick={() => canReactWith(emo) && react(post.id, emo)}
                               className="flex items-center gap-1 rounded-full px-2.5 h-8 text-[13px] transition-transform active:scale-95"
                               style={{
                                 ...pill,
@@ -10131,11 +10348,11 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
             </div>
           </>
         ) : membership ? (
-          <button onClick={toggleMute} className="w-full h-11 text-sm rounded-xl" style={{ background: "var(--surface)", color: "var(--text)", fontWeight: 700 }}>
+          <button onClick={toggleMute} className="w-full h-11 text-sm rounded-xl loop-press" style={{ background: "var(--surface)", color: "var(--text)", fontWeight: 700 }}>
             {membership.muted ? "Unmute" : "Mute"}
           </button>
         ) : (
-          <button onClick={join} disabled={!channel} className="w-full h-11 text-sm rounded-xl" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700 }}>
+          <button onClick={join} disabled={!channel} className="w-full h-11 text-sm rounded-xl loop-press" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700 }}>
             Join channel
           </button>
         )}
@@ -10244,6 +10461,26 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
                 ) : null
               }
               current={myReaction[post.id]}
+              gridTail={
+                flagsOn ? (
+                  <button
+                    onClick={(ev) => {
+                      ev.stopPropagation();
+                      close();
+                      setFlagFor(post);
+                    }}
+                    aria-label={trText("Flags")}
+                    className="relative flex items-center justify-center rounded-full shrink-0 transition-transform active:scale-110"
+                    style={{ width: 38, height: 38, background: isFlagReaction(myReaction[post.id]) ? "var(--active-highlight)" : "transparent" }}
+                    data-flag-slot=""
+                  >
+                    <span style={{ fontSize: 27, lineHeight: 1 }}>{isFlagReaction(myReaction[post.id]) ? myReaction[post.id] : myFlag()}</span>
+                    <span className="absolute rounded-full flex items-center justify-center" style={{ insetInlineEnd: -1, bottom: -1, width: 16, height: 16, background: "var(--accent-solid)", border: "2px solid var(--surface-raised)" }}>
+                      <Plus size={9} color="var(--on-accent)" strokeWidth={3.4} />
+                    </span>
+                  </button>
+                ) : null
+              }
               onReact={(e) => {
                 close();
                 react(post.id, e);
@@ -10254,7 +10491,18 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
           );
         })()}
 
-      {starFor && channel && (
+      {flagFor && (
+        <FlagPickerSheet
+          current={myReaction[flagFor.id]}
+          onClose={() => setFlagFor(null)}
+          onPick={(f) => {
+            const p = flagFor;
+            setFlagFor(null);
+            react(p.id, f);
+          }}
+        />
+      )}
+      {starFor && channel && starsLive && (
         <PaidReactionSheet
           post={starFor}
           channel={channel}
@@ -10273,7 +10521,7 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
           }}
         />
       )}
-      {starsShop && (
+      {starsShop && starsLive && (
         <div className="absolute inset-0 z-[96] flex flex-col" style={{ background: "var(--bg)" }}>
           <StarsScreen onBack={() => setStarsShop(false)} />
         </div>
@@ -10289,7 +10537,7 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
               className="w-full rounded-xl px-3 py-2.5 text-sm outline-none resize-none mb-2.5"
               style={{ background: "var(--bg-sunken)", border: "1px solid var(--border)", color: "var(--text)" }}
             />
-            <button onClick={saveEdit} className="w-full rounded-xl h-11 text-sm" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700 }}>
+            <button onClick={saveEdit} className="w-full rounded-xl h-11 text-sm loop-press" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700 }}>
               Save
             </button>
           </div>
@@ -10355,10 +10603,12 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
           theme={channel.theme || "default"}
           font={channel.chat_font || "default"}
           image={channel.theme_image || null}
+          themePool={channel.theme_pool || null}
+          fontPool={channel.font_pool || null}
           title="Channel theme"
           onClose={() => setThemeOpen(false)}
-          onApplied={(t, f, img) => {
-            setChannel((c) => ({ ...c, theme: t, chat_font: f, theme_image: img }));
+          onApplied={(t, f, img, pools) => {
+            setChannel((c) => ({ ...c, theme: t, chat_font: f, theme_image: img, ...(pools || {}), style_by: me || c.style_by }));
             setThemeOpen(false);
           }}
         />
@@ -11369,7 +11619,7 @@ function LoginActivityScreen({ onBack }) {
               <button
                 onClick={logOutOthers}
                 disabled={busy === "all"}
-                className="w-full rounded-xl h-11 text-sm"
+                className="w-full rounded-xl h-11 text-sm loop-press"
                 style={{ background: "var(--surface)", color: "var(--heart)", border: "1px solid var(--border)", fontWeight: 700, opacity: busy === "all" ? 0.6 : 1 }}
               >
                 {busy === "all" ? "Logging out…" : "Log out of all other devices"}
@@ -13173,7 +13423,7 @@ function StickerEditorSheet({ type, onDone, onClose }) {
         )}
         {err && <p className="text-xs mb-2" style={{ color: "var(--heart)" }}>{err}</p>}
         {type !== "mention" && type !== "highlight" && (
-          <button onClick={done} className="w-full rounded-xl h-11 text-sm mt-1" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700 }}>
+          <button onClick={done} className="w-full rounded-xl h-11 text-sm mt-1 loop-press" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700 }}>
             Add to story
           </button>
         )}
@@ -13441,7 +13691,7 @@ function StoryStickerLayer({ story, isOwner, currentUserId, onOpenProfile, setSh
             <button
               onClick={sendAnswer}
               disabled={!answerText.trim()}
-              className="w-full rounded-xl h-11 text-sm"
+              className="w-full rounded-xl h-11 text-sm loop-press"
               style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700, opacity: answerText.trim() ? 1 : 0.5 }}
             >
               Send
@@ -20113,7 +20363,7 @@ function HashtagMenuSheet({ tag, onClose }) {
           <p className="text-[13px] mt-1.5" style={{ color: "var(--text-muted)", lineHeight: 1.5 }}>
             We'll review this hashtag. If its posts go against our Community Guidelines, we'll hide them.
           </p>
-          <button onClick={onClose} className="mt-5 rounded-xl h-11 w-full text-[14px]" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700 }}>
+          <button onClick={onClose} className="mt-5 rounded-xl h-11 w-full text-[14px] loop-press" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700 }}>
             Done
           </button>
         </div>
@@ -20413,10 +20663,10 @@ function LogoutSheet({ onClose, onLogout }) {
         <p className="text-[13px] text-center mt-1.5 mb-4" style={{ color: "var(--text-muted)", lineHeight: 1.45 }}>
           Next time you can open your account with one tap. Don't save it on a phone that other people use.
         </p>
-        <button disabled={busy} onClick={() => run(true)} data-logout-save="" className="w-full rounded-xl h-11 text-[14px]" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700 }}>
+        <button disabled={busy} onClick={() => run(true)} data-logout-save="" className="w-full rounded-xl h-11 text-[14px] loop-press" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700 }}>
           Save and log out
         </button>
-        <button disabled={busy} onClick={() => run(false)} data-logout-nosave="" className="w-full rounded-xl h-11 text-[14px] mt-2" style={{ background: "var(--bg-sunken)", color: "var(--text)", fontWeight: 700 }}>
+        <button disabled={busy} onClick={() => run(false)} data-logout-nosave="" className="w-full rounded-xl h-11 text-[14px] mt-2 loop-press" style={{ background: "var(--bg-sunken)", color: "var(--text)", fontWeight: 700 }}>
           Log out without saving
         </button>
       </div>
@@ -20886,18 +21136,232 @@ const frameOf = (video) => {
   return c;
 };
 
+// ---- v20: Today's Loop sound ----
+// Made right here with the phone's sound chip (nothing to download): soft
+// bell-like notes that are pleasant even the hundredth time. Three to pick
+// from in Settings → Notifications. `at` lets the same tune be drawn into a
+// file (for previews); normally it plays straight away.
+const LOOP_SOUNDS = [
+  { key: "chime", name: "Chime" },
+  { key: "spark", name: "Spark" },
+  { key: "bloom", name: "Bloom" },
+];
+function loopSoundGraph(ctx, dest, kind, at) {
+  const t0 = at ?? ctx.currentTime + 0.03;
+  // a soft bell: the note, a quiet "ring" a little above it, a tiny shimmer
+  const bell = (f, start, dur, gain) => {
+    [
+      [1, gain, "sine"],
+      [2.756, gain * 0.16, "sine"],
+      [5.404, gain * 0.05, "sine"],
+    ].forEach(([mul, g0, type], k) => {
+      const o = ctx.createOscillator();
+      o.type = type;
+      o.frequency.setValueAtTime(f * mul, start);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.linearRampToValueAtTime(g0, start + (k ? 0.004 : 0.012));
+      g.gain.exponentialRampToValueAtTime(0.0001, start + dur * (k ? 0.45 : 1));
+      o.connect(g);
+      g.connect(dest);
+      o.start(start);
+      o.stop(start + dur + 0.05);
+    });
+  };
+  // a round, wooden "marimba" tap
+  const mallet = (f, start, dur, gain) => {
+    const o = ctx.createOscillator();
+    o.type = "triangle";
+    o.frequency.setValueAtTime(f, start);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.linearRampToValueAtTime(gain, start + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    o.connect(g);
+    g.connect(dest);
+    o.start(start);
+    o.stop(start + dur + 0.05);
+  };
+  if (kind === "spark") {
+    mallet(1046.5, t0, 0.32, 0.5);
+    mallet(1568.0, t0 + 0.11, 0.42, 0.42);
+    bell(2093.0, t0 + 0.22, 0.75, 0.16);
+    return 1.0;
+  }
+  if (kind === "bloom") {
+    [440.0, 554.37, 659.25].forEach((f, k) => bell(f, t0 + k * 0.05, 1.25, 0.24));
+    bell(1318.5, t0 + 0.32, 0.9, 0.1);
+    return 1.45;
+  }
+  // "chime": a little rising loop of three notes and a sparkle on top
+  bell(659.25, t0, 0.9, 0.34);
+  bell(830.61, t0 + 0.12, 0.9, 0.3);
+  bell(987.77, t0 + 0.24, 1.1, 0.3);
+  bell(1318.51, t0 + 0.42, 0.95, 0.12);
+  return 1.45;
+}
+let loopAudioCtx = null;
+function playLoopSound(kind, volume = 0.6) {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    loopAudioCtx = loopAudioCtx || new Ctx();
+    const ctx = loopAudioCtx;
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    const out = ctx.createGain();
+    out.gain.value = volume;
+    out.connect(ctx.destination);
+    loopSoundGraph(ctx, out, LOOP_SOUNDS.some((s) => s.key === kind) ? kind : "chime");
+  } catch {}
+}
+// Phones only allow sound after a tap: wake the sound chip on the first one.
+if (typeof window !== "undefined") {
+  const wake = () => {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      loopAudioCtx = loopAudioCtx || new Ctx();
+      if (loopAudioCtx.state === "suspended") loopAudioCtx.resume().catch(() => {});
+    } catch {}
+    window.removeEventListener("pointerdown", wake, true);
+  };
+  window.addEventListener("pointerdown", wake, true);
+}
+const MOMENT_SOUND_KEY = "loop_moment_sound";
+function momentSoundChoice() {
+  try {
+    const v = localStorage.getItem(MOMENT_SOUND_KEY);
+    if (v === "off" || LOOP_SOUNDS.some((s) => s.key === v)) return v;
+  } catch {}
+  return "chime";
+}
+
+// ---- v20: Today's Loop — photo or 3–5 s video, one camera at a time ----
+// Tap the button for a photo, hold it for a video (3 to 5 seconds). First
+// one camera (back to start with, or flip it), then the other — or Skip and
+// share just one. Friends see it like BeReal: one big, the other small in
+// the corner; tap the small one to swap.
+const MOMENT_MIN_MS = 3000;
+const MOMENT_MAX_MS = 5000;
+function momentVideoType() {
+  try {
+    if (typeof MediaRecorder === "undefined") return null;
+    for (const t of ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"]) {
+      if (MediaRecorder.isTypeSupported?.(t)) return t;
+    }
+  } catch {}
+  return null;
+}
+// A still picture of what the camera sees (a selfie is turned the way you saw it).
+function momentStill(video, mirror) {
+  const c = document.createElement("canvas");
+  c.width = video.videoWidth || 720;
+  c.height = video.videoHeight || 960;
+  const x = c.getContext("2d");
+  if (mirror) {
+    x.translate(c.width, 0);
+    x.scale(-1, 1);
+  }
+  x.drawImage(video, 0, 0, c.width, c.height);
+  return c;
+}
+const canvasBlob = (c, q = 0.86) => new Promise((res) => c.toBlob(res, "image/jpeg", q));
+// The first frame of a recorded or chosen video, as a still.
+function videoStill(url, mirror) {
+  return new Promise((res) => {
+    const v = document.createElement("video");
+    v.muted = true;
+    v.playsInline = true;
+    v.preload = "auto";
+    v.src = url;
+    const done = () => {
+      try {
+        res(momentStill(v, mirror));
+      } catch {
+        res(null);
+      }
+    };
+    v.onloadeddata = () => {
+      try {
+        v.currentTime = Math.min(0.15, (v.duration || 1) / 4);
+      } catch {
+        done();
+      }
+    };
+    v.onseeked = done;
+    v.onerror = () => res(null);
+    setTimeout(() => res(null), 4000);
+  });
+}
+function videoSeconds(url) {
+  return new Promise((res) => {
+    const v = document.createElement("video");
+    v.preload = "metadata";
+    v.src = url;
+    v.onloadedmetadata = () => res(Number.isFinite(v.duration) ? v.duration : null);
+    v.onerror = () => res(null);
+    setTimeout(() => res(null), 4000);
+  });
+}
+
+// One shot (photo or looping silent video). A selfie video is turned the way you saw it.
+function MomentShot({ url, type, front, className = "", style }) {
+  if (type === "video")
+    return <video src={url} autoPlay loop muted playsInline className={className} style={{ ...style, transform: front ? "scaleX(-1)" : undefined }} data-moment-video="" />;
+  return <img src={url} alt="" draggable={false} className={className} style={style} />;
+}
+// BeReal-style: the first shot big, the second small in the corner.
+function MomentPair({ first, second, big = true }) {
+  const [swap, setSwap] = useState(false);
+  const main = swap && second ? second : first;
+  const small = swap && second ? first : second;
+  return (
+    <div className="relative max-w-full max-h-full" style={{ aspectRatio: "3 / 4", height: "100%" }} data-moment-pair="">
+      <MomentShot url={main.url} type={main.type} front={main.front} className="w-full h-full object-cover rounded-2xl" style={{ background: "#111" }} />
+      {small && (
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            setSwap((v) => !v);
+          }}
+          aria-label="Swap"
+          className="absolute top-3 start-3 rounded-xl overflow-hidden transition-transform active:scale-95"
+          style={{ width: big ? "30%" : "36%", aspectRatio: "3 / 4", border: "3px solid #000", boxShadow: "0 4px 14px rgba(0,0,0,0.45)", background: "#111" }}
+          data-moment-small=""
+        >
+          <MomentShot url={small.url} type={small.type} front={small.front} className="w-full h-full object-cover" />
+        </button>
+      )}
+    </div>
+  );
+}
+// A moment from the database → the two shots (older ones are one picture).
+function momentShots(m) {
+  if (!m || !m.media_url) return null;
+  if (!m.media_type) return { first: { url: m.media_url, type: "photo" }, second: null };
+  const firstFront = m.first_cam === "front";
+  return {
+    first: { url: m.media_url, type: m.media_type, front: firstFront },
+    second: m.media2_url ? { url: m.media2_url, type: m.media2_type || "photo", front: !firstFront } : null,
+  };
+}
+// For grids: a still of the first shot.
+const momentCover = (m) => (m ? (m.media_type === "video" ? m.thumb_url || null : m.media_url) : null);
+
 function MomentCamera({ meId, day, onClose, onPosted }) {
   const videoRef = React.useRef(null);
   const streamRef = React.useRef(null);
-  const [step, setStep] = useState("back"); // back | front | preview | files
-  const [count, setCount] = useState(0);
-  const [backShot, setBackShot] = useState(null);
-  const [blob, setBlob] = useState(null);
-  const [preview, setPreview] = useState("");
+  const recRef = React.useRef(null);
+  const holdRef = React.useRef({ timer: null, started: 0, released: false, video: false });
+  const [phase, setPhase] = useState("first"); // first | second | preview | files
+  const [facing, setFacing] = useState("environment");
+  const [shots, setShots] = useState([]); // { type, blob, url, still, cam }
+  const [rec, setRec] = useState(0); // ms recorded so far (0 = not recording)
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [files, setFiles] = useState({ back: null, front: null });
-  // same start as the Today's Loop row (in the demo: when the page opened)
+  const [ready, setReady] = useState(false);
+  const [files, setFiles] = useState({ first: null, second: null });
+  const vtype = React.useMemo(momentVideoType, []);
   const due = (DEMO_MODE ? DEMO_MOMENT_AT : momentTimeFor(day).getTime()) + MOMENT_ON_TIME_MS;
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
@@ -20907,75 +21371,186 @@ function MomentCamera({ meId, day, onClose, onPosted }) {
   const stop = () => {
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
+    setReady(false);
   };
-  const start = async (facing) => {
+  const start = async (face) => {
     stop();
     if (!navigator.mediaDevices?.getUserMedia) throw new Error("no-camera");
-    const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 1706 } }, audio: false });
+    const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: face, width: { ideal: 1280 }, height: { ideal: 1706 } }, audio: false });
     streamRef.current = s;
+    setFacing(face);
     if (videoRef.current) {
       videoRef.current.srcObject = s;
       await videoRef.current.play().catch(() => {});
     }
+    setReady(true);
   };
   useEffect(() => {
-    start("environment").catch(() => setStep("files"));
-    return stop;
+    start("environment").catch(() => setPhase("files"));
+    return () => {
+      clearTimeout(holdRef.current.timer);
+      try {
+        recRef.current?.stop();
+      } catch {}
+      stop();
+    };
   }, []);
-  useEffect(() => () => preview && URL.revokeObjectURL(preview), [preview]);
-  const finish = async (back, front) => {
-    const b = await composeMoment(back, front);
-    if (!b) {
-      setError("Couldn't make the picture. Try again.");
+  useEffect(() => () => shots.forEach((s) => s.url && URL.revokeObjectURL(s.url)), []);
+  const camName = facing === "user" ? "front" : "back";
+  const afterShot = async (shot) => {
+    const list = [...shots, shot];
+    setShots(list);
+    if (list.length >= 2) {
+      stop();
+      setPhase("preview");
       return;
     }
-    setBlob(b);
-    setPreview(URL.createObjectURL(b));
-    setStep("preview");
-  };
-  const shoot = async () => {
-    const v = videoRef.current;
-    if (!v) return;
-    const back = frameOf(v);
-    setBackShot(back);
-    setStep("front");
+    setPhase("second");
     try {
-      await start("user");
-      for (let i = 3; i > 0; i--) {
-        setCount(i);
-        await new Promise((r) => setTimeout(r, 700));
-      }
-      setCount(0);
-      const front = frameOf(videoRef.current);
-      stop();
-      finish(back, front);
+      await start(facing === "user" ? "environment" : "user");
     } catch {
+      // only one camera here: share what we have
       stop();
-      finish(back, null);
+      setPhase("preview");
     }
   };
-  const fromFiles = async () => {
-    if (!files.back) return;
+  const takePhoto = async () => {
+    const v = videoRef.current;
+    if (!v || !ready) return;
+    const c = momentStill(v, facing === "user");
+    const blob = await canvasBlob(c);
+    if (!blob) return setError("Couldn't take the photo. Try again.");
+    afterShot({ type: "photo", blob, url: URL.createObjectURL(blob), still: c, cam: camName });
+  };
+  const startVideo = () => {
+    const s = streamRef.current;
+    if (!s || !vtype) return false;
+    let r;
     try {
-      const back = await loadImg(files.back);
-      const front = files.front ? await loadImg(files.front) : null;
-      finish(back, front);
+      r = new MediaRecorder(s, { mimeType: vtype, videoBitsPerSecond: 2500000 });
     } catch {
-      setError("Couldn't open that photo.");
+      return false;
+    }
+    const chunks = [];
+    const begun = Date.now();
+    const cam = camName;
+    const mirror = facing === "user";
+    r.ondataavailable = (e) => e.data && e.data.size && chunks.push(e.data);
+    r.onstop = async () => {
+      clearInterval(holdRef.current.tick);
+      setRec(0);
+      const blob = new Blob(chunks, { type: vtype.split(";")[0] });
+      if (!blob.size) return setError("Couldn't record the video. Try again.");
+      const url = URL.createObjectURL(blob);
+      const still = await videoStill(url, mirror);
+      afterShot({ type: "video", blob, url, still, cam, ms: Date.now() - begun });
+    };
+    recRef.current = r;
+    r.start(250);
+    holdRef.current.started = begun;
+    setRec(1);
+    holdRef.current.tick = setInterval(() => {
+      const t = Date.now() - begun;
+      setRec(Math.max(1, t));
+      if (t >= MOMENT_MAX_MS || (holdRef.current.released && t >= MOMENT_MIN_MS)) {
+        clearInterval(holdRef.current.tick);
+        try {
+          r.state !== "inactive" && r.stop();
+        } catch {}
+      }
+    }, 50);
+    return true;
+  };
+  // Tap = photo; hold = video (it keeps going to 3 s if you let go early, and stops at 5 s).
+  const onDown = (e) => {
+    if (busy || !ready || rec) return;
+    e.preventDefault?.();
+    holdRef.current.released = false;
+    holdRef.current.video = false;
+    clearTimeout(holdRef.current.timer);
+    holdRef.current.timer = setTimeout(() => {
+      holdRef.current.video = startVideo();
+    }, 280);
+  };
+  const onUp = () => {
+    holdRef.current.released = true;
+    if (holdRef.current.video || rec) return;
+    clearTimeout(holdRef.current.timer);
+    takePhoto();
+  };
+  const flip = () => {
+    if (phase !== "first" || rec) return;
+    start(facing === "user" ? "environment" : "user").catch(() => setError("This phone has only one camera."));
+  };
+  const retake = () => {
+    shots.forEach((s) => s.url && URL.revokeObjectURL(s.url));
+    setShots([]);
+    setError("");
+    if (files.first) {
+      setPhase("files");
+      return;
+    }
+    setPhase("first");
+    start("environment").catch(() => setPhase("files"));
+  };
+  const fromFiles = async () => {
+    if (!files.first) return;
+    setError("");
+    const make = async (f, cam) => {
+      const url = URL.createObjectURL(f);
+      if (/^video\//.test(f.type || "")) {
+        const secs = await videoSeconds(url);
+        if (secs !== null && secs > 5.6) throw new Error("long");
+        return { type: "video", blob: f, url, still: await videoStill(url, false), cam };
+      }
+      const img = await loadImg(f);
+      const c = document.createElement("canvas");
+      c.width = img.width;
+      c.height = img.height;
+      c.getContext("2d").drawImage(img, 0, 0);
+      return { type: "photo", blob: f, url, still: c, cam };
+    };
+    try {
+      const list = [await make(files.first, "back")];
+      if (files.second) list.push(await make(files.second, "front"));
+      setShots(list);
+      setPhase("preview");
+    } catch (e) {
+      setError(e?.message === "long" ? "Videos can be up to 5 seconds." : "Couldn't open that file.");
     }
   };
   const post = async () => {
-    if (!blob || busy) return;
+    if (!shots.length || busy) return;
     setBusy(true);
     setError("");
     try {
-      const path = `${meId}/${Date.now()}-moment.jpg`;
-      const { error: upErr } = await supabase.storage.from("posts").upload(path, blob, { contentType: "image/jpeg" });
-      if (upErr) throw upErr;
-      const url = supabase.storage.from("posts").getPublicUrl(path).data.publicUrl;
+      const put = async (blob, name, type) => {
+        const path = `${meId}/${Date.now()}-${name}`;
+        const { error: upErr } = await supabase.storage.from("posts").upload(path, blob, { contentType: type });
+        if (upErr) throw upErr;
+        return supabase.storage.from("posts").getPublicUrl(path).data.publicUrl;
+      };
+      const ext = (s) => (s.type === "video" ? (/mp4/.test(s.blob.type || vtype || "") ? "mp4" : "webm") : "jpg");
+      const ctype = (s) => (s.type === "video" ? (/mp4/.test(s.blob.type || vtype || "") ? "video/mp4" : "video/webm") : "image/jpeg");
+      const [a, b] = shots;
       const late = Math.max(0, Math.round((Date.now() - due) / 60000));
-      const { error: insErr } = await supabase.from("moments").insert({ user_id: meId, day, media_url: url, late_minutes: late });
+      const aUrl = await put(a.blob, `moment-1.${ext(a)}`, ctype(a));
+      const bUrl = b ? await put(b.blob, `moment-2.${ext(b)}`, ctype(b)) : null;
+      let thumb = null;
+      if (a.type === "video" && a.still) {
+        const tb = await canvasBlob(a.still, 0.8);
+        if (tb) thumb = await put(tb, "moment-1-still.jpg", "image/jpeg");
+      }
+      const row = { user_id: meId, day, media_url: aUrl, late_minutes: Math.min(1440, late), media_type: a.type, media2_url: bUrl, media2_type: b ? b.type : null, thumb_url: thumb, first_cam: a.cam };
+      let { error: insErr } = await supabase.from("moments").insert(row);
+      if (insErr && /media_type|media2|thumb_url|first_cam/.test(insErr.message || "")) {
+        // Before loop-step-26: one picture made of the two stills.
+        const pic = await composeMoment(a.still, b ? b.still : null);
+        const legacyUrl = await put(pic, "moment.jpg", "image/jpeg");
+        ({ error: insErr } = await supabase.from("moments").insert({ user_id: meId, day, media_url: legacyUrl, late_minutes: Math.min(1440, late) }));
+      }
       if (insErr) throw insErr;
+      window.dispatchEvent(new CustomEvent("loop:moment-posted"));
       onPosted();
     } catch (e) {
       setBusy(false);
@@ -20984,10 +21559,22 @@ function MomentCamera({ meId, day, onClose, onPosted }) {
   };
   const left = Math.max(0, due - now);
   const clock = `${Math.floor(left / 60000)}:${String(Math.floor((left % 60000) / 1000)).padStart(2, "0")}`;
+  const R = 37;
+  const C = 2 * Math.PI * R;
+  const recFrac = Math.min(1, rec / MOMENT_MAX_MS);
+  const first = shots[0];
+  const shotObj = (s) => (s ? { url: s.url, type: s.type, front: s.type === "video" && s.cam === "front" } : null);
   return (
     <div className="fixed inset-0 z-[150] flex flex-col" style={{ background: "#000", color: "#fff" }} data-moment-camera="" data-no-swipe="">
-      <div className="flex items-center justify-between px-3" style={{ height: 52, paddingTop: "env(safe-area-inset-top, 0px)" }}>
-        <button onClick={() => { stop(); onClose(); }} aria-label="Close" className="p-2">
+      <div className="flex items-center justify-between px-3" style={{ height: 52, marginTop: "env(safe-area-inset-top, 0px)" }}>
+        <button
+          onClick={() => {
+            stop();
+            onClose();
+          }}
+          aria-label="Close"
+          className="p-2"
+        >
           <X size={24} color="#fff" />
         </button>
         <span className="text-[15px]" style={{ fontWeight: 800 }}>Today's Loop</span>
@@ -20996,56 +21583,89 @@ function MomentCamera({ meId, day, onClose, onPosted }) {
         </span>
       </div>
       <div className="flex-1 min-h-0 relative flex items-center justify-center px-3">
-        {step === "preview" ? (
-          <img src={preview} alt="" className="max-w-full max-h-full rounded-2xl" data-moment-preview="" />
-        ) : step === "files" ? (
+        {phase === "preview" ? (
+          <MomentPair first={shotObj(shots[0])} second={shotObj(shots[1])} />
+        ) : phase === "files" ? (
           <div className="w-full max-w-[320px] text-center">
             <p className="text-[14px] mb-4" style={{ color: "rgba(255,255,255,0.8)", lineHeight: 1.5 }}>
-              Loop can't open the camera here. Take or choose two photos instead.
+              Loop can't open the camera here. Take or choose a photo or a short video instead.
             </p>
             {[
-              ["back", "Back camera photo", "environment"],
-              ["front", "Selfie", "user"],
+              ["first", "Back camera", "environment"],
+              ["second", "Front camera (optional)", "user"],
             ].map(([k, label, cap]) => (
               <label key={k} className="flex items-center justify-between rounded-xl px-4 h-12 mb-2 cursor-pointer" style={{ background: "rgba(255,255,255,0.1)" }}>
                 <span className="text-[14px]" style={{ fontWeight: 600 }}>{label}</span>
                 <span className="text-[12px]" style={{ color: files[k] ? "#7CFFB2" : "rgba(255,255,255,0.6)" }}>{files[k] ? "✓" : "Choose"}</span>
-                <input type="file" accept="image/*" capture={cap} className="hidden" data-moment-file={k} onChange={(e) => setFiles((f) => ({ ...f, [k]: e.target.files?.[0] || null }))} />
+                <input type="file" accept="image/*,video/*" capture={cap} className="hidden" data-moment-file={k} onChange={(e) => setFiles((f) => ({ ...f, [k]: e.target.files?.[0] || null }))} />
               </label>
             ))}
-            <button disabled={!files.back} onClick={fromFiles} className="w-full rounded-xl h-11 mt-2 text-[14px]" style={{ background: "#fff", color: "#000", fontWeight: 700, opacity: files.back ? 1 : 0.4 }}>
+            <button disabled={!files.first} onClick={fromFiles} className="w-full rounded-xl h-11 mt-2 text-[14px] loop-press" style={{ background: "#fff", color: "#000", fontWeight: 700, opacity: files.first ? 1 : 0.4 }}>
               Next
             </button>
           </div>
         ) : (
           <div className="relative w-full h-full rounded-2xl overflow-hidden" style={{ background: "#111" }}>
-            <video ref={videoRef} className="w-full h-full object-cover" playsInline muted style={{ transform: step === "front" ? "scaleX(-1)" : "none" }} />
-            {step === "front" && backShot && (
-              <span className="absolute top-3 start-3 rounded-xl overflow-hidden" style={{ width: 92, height: 120, border: "3px solid #000" }}>
-                <img src={backShot.toDataURL("image/jpeg", 0.6)} alt="" className="w-full h-full object-cover" />
+            <video ref={videoRef} className="w-full h-full object-cover" playsInline muted style={{ transform: facing === "user" ? "scaleX(-1)" : "none" }} />
+            {phase === "second" && first && (
+              <span className="absolute top-3 start-3 rounded-xl overflow-hidden" style={{ width: 92, height: 122, border: "3px solid #000" }} data-moment-first="">
+                <MomentShot url={first.url} type={first.type} front={first.type === "video" && first.cam === "front"} className="w-full h-full object-cover" />
               </span>
             )}
-            {count > 0 && <span className="absolute inset-0 flex items-center justify-center text-[64px]" style={{ fontWeight: 800, textShadow: "0 2px 12px rgba(0,0,0,0.6)" }}>{count}</span>}
+            {phase === "first" && !rec && (
+              <button onClick={flip} aria-label="Switch camera" className="absolute top-3 end-3 w-11 h-11 rounded-full flex items-center justify-center" style={{ background: "rgba(0,0,0,0.45)" }} data-moment-flip="">
+                <SwitchCamera size={22} color="#fff" />
+              </button>
+            )}
+            {rec > 0 && (
+              <span className="absolute top-3 start-1/2 -translate-x-1/2 rounded-full px-3 py-1 text-[13px] tabular-nums flex items-center gap-1.5" style={{ background: "rgba(0,0,0,0.55)", fontWeight: 700 }} data-moment-rec="">
+                <span className="rounded-full loop-dot-pulse" style={{ width: 8, height: 8, background: "#FF3040" }} />
+                {(rec / 1000).toFixed(1)}s
+              </span>
+            )}
           </div>
         )}
       </div>
       {error && <p className="text-center text-[12px] px-4 pt-2" style={{ color: "#FF8A8A" }}>{error}</p>}
-      <div className="flex items-center justify-center gap-6 py-5" style={{ paddingBottom: "calc(20px + env(safe-area-inset-bottom, 0px))" }}>
-        {step === "back" && (
-          <button onClick={shoot} aria-label="Take photo" data-moment-shoot="" className="rounded-full" style={{ width: 74, height: 74, border: "5px solid #fff", background: "rgba(255,255,255,0.15)" }} />
-        )}
-        {step === "front" && <p className="text-[14px]" style={{ fontWeight: 700 }}>Now smile! 😄</p>}
-        {step === "preview" && (
+      <div className="flex items-center justify-center gap-6 pt-4" style={{ paddingBottom: "calc(18px + env(safe-area-inset-bottom, 0px))", minHeight: 118 }}>
+        {(phase === "first" || phase === "second") && (
           <>
+            <span className="w-16 text-center text-[12px]" style={{ color: "rgba(255,255,255,0.7)" }}>
+              {phase === "second" ? (facing === "user" ? trText("Front camera") : trText("Back camera")) : ""}
+            </span>
             <button
-              onClick={() => {
-                setBlob(null);
-                setStep(files.back ? "files" : "back");
-                if (!files.back) start("environment").catch(() => setStep("files"));
-              }}
-              className="rounded-full px-5 h-11 text-[14px]"
-              style={{ background: "rgba(255,255,255,0.14)", fontWeight: 700 }}
+              onPointerDown={onDown}
+              onPointerUp={onUp}
+              onPointerLeave={() => rec && (holdRef.current.released = true)}
+              onPointerCancel={() => rec && (holdRef.current.released = true)}
+              onContextMenu={(e) => e.preventDefault()}
+              aria-label="Take photo or hold for video"
+              data-moment-shoot=""
+              className="relative rounded-full flex items-center justify-center"
+              style={{ width: 84, height: 84, touchAction: "none", WebkitTouchCallout: "none", userSelect: "none", opacity: ready ? 1 : 0.5 }}
             >
+              <svg width="84" height="84" viewBox="0 0 84 84" className="absolute inset-0" aria-hidden="true">
+                <circle cx="42" cy="42" r={R} fill="none" stroke="#fff" strokeWidth="5" opacity={rec ? 0.35 : 1} />
+                {rec > 0 && <circle cx="42" cy="42" r={R} fill="none" stroke="#FF3040" strokeWidth="5" strokeDasharray={C} strokeDashoffset={C * (1 - recFrac)} transform="rotate(-90 42 42)" strokeLinecap="round" />}
+                {rec > 0 && <circle cx={42 + R * Math.cos(-Math.PI / 2 + 2 * Math.PI * (MOMENT_MIN_MS / MOMENT_MAX_MS))} cy={42 + R * Math.sin(-Math.PI / 2 + 2 * Math.PI * (MOMENT_MIN_MS / MOMENT_MAX_MS))} r="3" fill="#fff" />}
+              </svg>
+              <span className="rounded-full transition-all" style={{ width: rec ? 30 : 62, height: rec ? 30 : 62, borderRadius: rec ? 8 : 999, background: rec ? "#FF3040" : "rgba(255,255,255,0.18)" }} />
+            </button>
+            <span className="w-16 flex justify-center">
+              {phase === "second" && !rec && (
+                <button onClick={() => {
+                  stop();
+                  setPhase("preview");
+                }} className="rounded-full px-3.5 h-9 text-[13px]" style={{ background: "rgba(255,255,255,0.14)", fontWeight: 700 }} data-moment-skip="">
+                  Skip
+                </button>
+              )}
+            </span>
+          </>
+        )}
+        {phase === "preview" && (
+          <>
+            <button onClick={retake} className="rounded-full px-5 h-11 text-[14px]" style={{ background: "rgba(255,255,255,0.14)", fontWeight: 700 }}>
               Retake
             </button>
             <button onClick={post} disabled={busy} data-moment-post="" className="rounded-full px-7 h-11 text-[14px] flex items-center gap-2" style={{ background: "#fff", color: "#000", fontWeight: 800 }}>
@@ -21054,8 +21674,137 @@ function MomentCamera({ meId, day, onClose, onPosted }) {
           </>
         )}
       </div>
+      {(phase === "first" || phase === "second") && (
+        <p className="text-center text-[11.5px] pb-3 -mt-2" style={{ color: "rgba(255,255,255,0.55)" }}>
+          {vtype ? "Tap for a photo · hold for a 3–5 second video" : "Tap for a photo"}
+        </p>
+      )}
     </div>
   );
+}
+
+// ---- When it's time: a banner on top and Loop's own sound (if the app is open) ----
+let pendingMomentOpen = false;
+function MomentAlert({ meId }) {
+  const [show, setShow] = useState(false);
+  const [camera, setCamera] = useState(false);
+  const [now, setNow] = useState(Date.now());
+  const day = localDayStr();
+  const at = DEMO_MODE ? DEMO_MOMENT_AT : momentTimeFor(day).getTime();
+  const seenKey = `loop_moment_alert:${day}`;
+  useEffect(() => {
+    if (!meId) return;
+    let off = false;
+    let timer = null;
+    const fire = async () => {
+      if (off) return;
+      try {
+        if (localStorage.getItem(seenKey)) return;
+        localStorage.setItem(seenKey, "1");
+      } catch {}
+      // already shared today? then no banner
+      const { data } = await supabase.rpc("moments_today", { p_day: day });
+      if (off || (Array.isArray(data) && data.some((r) => r.user_id === meId))) return;
+      setShow(true);
+      const snd = momentSoundChoice();
+      if (snd !== "off") playLoopSound(snd, 1);
+      try {
+        navigator.vibrate?.([60, 80, 60]);
+      } catch {}
+    };
+    const wait = at - Date.now();
+    if (pendingMomentOpen) {
+      pendingMomentOpen = false;
+      setCamera(true);
+    } else if (wait <= 0 && Date.now() - at < MOMENT_ON_TIME_MS) fire();
+    else if (wait > 0 && wait < 24 * 3600 * 1000) timer = setTimeout(fire, wait);
+    const openNow = () => setCamera(true);
+    window.addEventListener("loop:open-moment", openNow);
+    return () => {
+      off = true;
+      clearTimeout(timer);
+      window.removeEventListener("loop:open-moment", openNow);
+    };
+  }, [meId, day]);
+  useEffect(() => {
+    if (!show) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    // like a phone's own banner: it slides away by itself (the row on Home stays)
+    const hide = setTimeout(() => setShow(false), 12000);
+    return () => {
+      clearInterval(t);
+      clearTimeout(hide);
+    };
+  }, [show]);
+  const left = Math.max(0, at + MOMENT_ON_TIME_MS - now);
+  const mmss = `${Math.floor(left / 60000)}:${String(Math.floor((left % 60000) / 1000)).padStart(2, "0")}`;
+  return (
+    <>
+      {show && !camera && (
+        <div className="fixed inset-x-0 z-[140] flex justify-center px-3 pointer-events-none" style={{ top: "calc(8px + env(safe-area-inset-top, 0px))" }}>
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => setCamera(true)}
+            className="pointer-events-auto w-full max-w-[440px] flex items-center gap-3 rounded-2xl ps-3 pe-1.5 py-2.5 loop-moment-drop cursor-pointer"
+            style={{ background: "var(--surface-raised)", border: "1px solid var(--border)", boxShadow: "0 14px 40px rgba(0,0,0,0.35)" }}
+            data-moment-alert=""
+          >
+            <span className="relative shrink-0 rounded-xl flex items-center justify-center" style={{ width: 42, height: 42, background: ACCENT }}>
+              <Zap size={21} color="var(--on-accent)" fill="var(--on-accent)" strokeWidth={1.6} />
+            </span>
+            <span className="flex-1 min-w-0">
+              <span className="block text-[14.5px] leading-snug" style={{ color: "var(--text)", fontWeight: 800 }}>Time for Today's Loop!</span>
+              <span className="block text-[12.5px] tabular-nums truncate" style={{ color: "var(--accent-solid)", fontWeight: 700 }}>
+                {left > 0 ? trJoin("{0} left to be on time", mmss) : trText("You can still share a late one")}
+              </span>
+            </span>
+            <span className="shrink-0 rounded-full flex items-center justify-center" style={{ width: 40, height: 40, background: ACCENT }} aria-label="Share" data-moment-alert-go="">
+              <Camera size={18} color="var(--on-accent)" strokeWidth={2.2} />
+            </span>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setShow(false);
+              }}
+              aria-label="Close"
+              className="shrink-0 w-8 h-8 flex items-center justify-center"
+            >
+              <X size={17} color="var(--text-muted)" />
+            </button>
+          </div>
+        </div>
+      )}
+      {camera && meId && (
+        <MomentCamera
+          meId={meId}
+          day={day}
+          onClose={() => {
+            setCamera(false);
+            setShow(false);
+          }}
+          onPosted={() => {
+            setCamera(false);
+            setShow(false);
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+// ---- Your phone's clock and language, for notifications at the right time ----
+async function syncMyClock() {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    const lang = I18N_CODE || "en";
+    const key = "loop_clock";
+    const today = localDayStr();
+    const want = `${tz}|${lang}|${today}`;
+    if (localStorage.getItem(key) === want) return;
+    const { error } = await supabase.rpc("set_my_clock", { p_tz: tz, p_lang: lang });
+    if (!error) localStorage.setItem(key, want);
+  } catch {}
 }
 
 // ---- Today's Loop viewer (v19): everyone who shared, one after another ----
@@ -21162,7 +21911,12 @@ function MomentViewer({ list, start = 0, meId, onClose }) {
         onClick={onTap}
         style={{ transform: `translate3d(${drag.x}px, ${drag.y}px, 0)`, transition: touch.current ? "none" : "transform 0.2s ease-out", opacity: drag.y ? Math.max(0.4, 1 - drag.y / 400) : 1 }}
       >
-        <img key={m.user_id} src={m.media_url} alt="" draggable={false} className="max-w-full max-h-full rounded-2xl" style={{ animation: "loopFade 0.18s ease-out" }} data-moment-img={m.username} />
+        <div key={m.user_id} className="h-full max-w-full flex items-center justify-center" style={{ animation: "loopFade 0.18s ease-out" }} data-moment-img={m.username}>
+          {(() => {
+            const sh = momentShots(m);
+            return sh ? <MomentPair first={sh.first} second={sh.second} /> : null;
+          })()}
+        </div>
       </div>
     </div>
   );
@@ -21197,6 +21951,11 @@ function TodaysLoopRow({ meId }) {
   useEffect(() => {
     if (open && meId) load();
   }, [open, meId]);
+  useEffect(() => {
+    const again = () => load();
+    window.addEventListener("loop:moment-posted", again);
+    return () => window.removeEventListener("loop:moment-posted", again);
+  }, []);
   if (!open || !meId || rows === null) return null;
   const mine = rows.find((r) => r.user_id === meId);
   const others = rows.filter((r) => r.user_id !== meId);
@@ -21234,7 +21993,7 @@ function TodaysLoopRow({ meId }) {
           <span className="flex items-center shrink-0" data-moment-faces="">
             {[mine, ...others].slice(0, 4).map((m, i) => (
               <span key={m.user_id} className="rounded-full overflow-hidden" style={{ width: 30, height: 30, marginInlineStart: i ? -9 : 0, border: "2px solid var(--surface)", background: "var(--bg-sunken)" }}>
-                {m.media_url ? <img src={m.media_url} alt="" className="w-full h-full object-cover" /> : <Avatar username={m.username} avatarUrl={m.avatar_url} size={26} />}
+                {momentCover(m) ? <img src={momentCover(m)} alt="" className="w-full h-full object-cover" /> : <Avatar username={m.username} avatarUrl={m.avatar_url} size={26} />}
               </span>
             ))}
             <ChevronRight size={18} color="var(--text-muted)" style={{ marginInlineStart: 4 }} />
@@ -21261,7 +22020,16 @@ function TodaysLoopRow({ meId }) {
                 style={{ aspectRatio: "3 / 4", background: "var(--bg-sunken)" }}
                 data-moment-friend={m.username}
               >
-                {m.media_url ? <img src={m.media_url} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover" /> : <span className="absolute inset-0 flex items-center justify-center"><Lock size={20} color="var(--text-muted)" /></span>}
+                {m.media_url ? (
+                  momentCover(m) ? <img src={momentCover(m)} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover" /> : <video src={m.media_url} muted playsInline preload="metadata" className="absolute inset-0 w-full h-full object-cover" />
+                ) : (
+                  <span className="absolute inset-0 flex items-center justify-center"><Lock size={20} color="var(--text-muted)" /></span>
+                )}
+                {m.media_url && (m.media_type === "video" || m.media2_type === "video") && (
+                  <span className="absolute bottom-1.5 end-1.5 rounded-full flex items-center justify-center" style={{ width: 20, height: 20, background: "rgba(0,0,0,0.55)" }}>
+                    <Play size={10} color="#fff" fill="#fff" />
+                  </span>
+                )}
                 <span className="absolute bottom-0 inset-x-0 text-[11px] py-1 px-1.5 truncate text-center" style={{ background: "linear-gradient(transparent, rgba(0,0,0,0.7))", color: "#fff", fontWeight: 700 }}>
                   {m.user_id === meId ? trText("You") : m.username}
                   {m.late_minutes > 0 ? ` · ${trText("late")}` : ""}
@@ -21451,7 +22219,7 @@ function ChallengeCard({ meId }) {
                 </div>
               </div>
             )}
-            <button onClick={join} className="w-full mt-5 rounded-xl h-12 text-[15px] flex items-center justify-center gap-2" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 800 }}>
+            <button onClick={join} className="w-full mt-5 rounded-xl h-12 text-[15px] flex items-center justify-center gap-2 loop-press" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 800 }}>
               <span translate="no" style={{ display: "contents" }}>{trJoin("{0} Join with Add Yours", <Camera size={17} color="var(--on-accent)" />)}</span>
             </button>
           </div>
@@ -26842,6 +27610,8 @@ const NOTIF_CATEGORIES = [
   { key: "follows", label: "New followers", hint: "When someone starts following you" },
   { key: "messages", label: "Messages", hint: "New direct and group messages" },
   { key: "collections", label: "Shared collections", hint: "When someone adds to a collection you share" },
+  { key: "moments", label: "Today's Loop", hint: "When it's time to share today's Loop" },
+  { key: "streaks", label: "Streaks", hint: "When a 🔥 streak with a friend is about to end" },
 ];
 
 const NOTIF_PROMPT_KEY = "loop_notif_prompt_snooze";
@@ -26917,6 +27687,74 @@ function NotificationPrompt({ userId }) {
         </button>
       </div>
     </>
+  );
+}
+
+// Settings → Notifications → Today's Loop sound (with a listen button).
+function MomentSoundPicker() {
+  const [pick, setPick] = useState(momentSoundChoice);
+  const choose = (k) => {
+    setPick(k);
+    try {
+      localStorage.setItem(MOMENT_SOUND_KEY, k);
+    } catch {}
+    if (k !== "off") playLoopSound(k, 1);
+  };
+  return (
+    <>
+      <p className="text-[10px] uppercase tracking-wide mt-5 mb-1.5 px-1" style={{ color: "var(--text-muted)" }}>Today's Loop sound</p>
+      <div className="rounded-xl overflow-hidden" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-moment-sounds="">
+        {[...LOOP_SOUNDS, { key: "off", name: "No sound" }].map((s, i) => (
+          <button key={s.key} onClick={() => choose(s.key)} className="w-full flex items-center gap-3 px-4 py-3.5 text-start" style={{ borderTop: i > 0 ? "1px solid var(--border)" : "none" }} data-sound={s.key}>
+            <span className="w-8 h-8 rounded-full flex items-center justify-center shrink-0" style={{ background: "var(--bg-sunken)" }}>
+              {s.key === "off" ? <VolumeX size={15} color="var(--text-muted)" /> : <Play size={13} color="var(--text)" fill="var(--text)" style={{ marginInlineStart: 2 }} />}
+            </span>
+            <span className="flex-1 text-sm" style={{ color: "var(--text)", fontWeight: pick === s.key ? 700 : 400 }}>{s.name}</span>
+            {pick === s.key && <Check size={18} color="var(--accent-solid)" strokeWidth={2.6} />}
+          </button>
+        ))}
+      </div>
+      <p className="text-[11px] mt-1.5 px-1" style={{ color: "var(--text-muted)", lineHeight: 1.45 }}>
+        Plays when it's time and Loop is open. With Loop closed, your phone uses its own notification sound.
+      </p>
+    </>
+  );
+}
+
+// Settings → Notifications → "Send a test notification" (to your own phones).
+function PushTestRow() {
+  const [state, setState] = useState(null); // null | "busy" | { ok, text }
+  const run = async () => {
+    setState("busy");
+    const { data, error } = await supabase.rpc("push_test_me");
+    if (error) {
+      const m = error.message || "";
+      setState({ ok: false, text: /no_devices/.test(m) ? trText("Turn on notifications on this phone first.") : /too_many_tests/.test(m) ? trText("That's enough tests for now. Try again in an hour.") : /push_test_me|function|schema cache/.test(m) ? trText("This starts working once loop-step-26 has been run.") : m });
+      return;
+    }
+    if (DEMO_MODE) {
+      setState({ ok: true, text: trText("Sent! It should pop up in a moment.") });
+      return;
+    }
+    const res = await supabase.functions.invoke("loop-push", { body: data });
+    if (res.error || !res.data) {
+      setState({ ok: false, text: trText("The loop-push function isn't set up yet.") });
+      return;
+    }
+    setState(res.data.sent > 0 ? { ok: true, text: trText("Sent! It should pop up in a moment.") } : { ok: false, text: (res.data.errors || [])[0] || trText("Couldn't reach your phone. Turn notifications off and on again.") });
+  };
+  return (
+    <div className="mt-5">
+      <button onClick={run} disabled={state === "busy"} className="w-full rounded-xl h-11 text-[14px] flex items-center justify-center gap-2 loop-press" style={{ background: "var(--surface)", color: "var(--text)", border: "1px solid var(--border)", fontWeight: 700, opacity: state === "busy" ? 0.6 : 1 }} data-push-test="">
+        <Bell size={16} />
+        {state === "busy" ? "Sending…" : "Send a test notification"}
+      </button>
+      {state && state !== "busy" && (
+        <p className="text-[12px] mt-2 px-1" style={{ color: state.ok ? "var(--text-secondary)" : "var(--heart)" }} data-push-test-result="">
+          {state.text}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -27042,6 +27880,8 @@ function NotificationsSettings({ userId, onBack }) {
               );
             })}
           </div>
+          <MomentSoundPicker />
+          {deviceOn && <PushTestRow />}
         </div>
       )}
     </div>
@@ -27428,10 +28268,10 @@ function ColorPickerSheet({ title = "Pick a colour", value, onDone, onClose }) {
           </>
         )}
         <div className="flex gap-2.5 mt-5">
-          <button onClick={onClose} className="flex-1 rounded-2xl h-12 text-[15px]" style={{ background: "var(--bg-sunken)", color: "var(--text)", fontWeight: 700, border: "1px solid var(--border)" }}>
+          <button onClick={onClose} className="flex-1 rounded-2xl h-12 text-[15px] loop-press" style={{ background: "var(--bg-sunken)", color: "var(--text)", fontWeight: 700, border: "1px solid var(--border)" }}>
             Cancel
           </button>
-          <button onClick={done} className="flex-1 rounded-2xl h-12 text-[15px]" style={{ background: hex, color: textOn(hex), fontWeight: 800 }} data-color-done="">
+          <button onClick={done} className="flex-1 rounded-2xl h-12 text-[15px] loop-press" style={{ background: hex, color: textOn(hex), fontWeight: 800 }} data-color-done="">
             Done
           </button>
         </div>
@@ -27475,6 +28315,9 @@ function AccentPicker({ pickerStart, pickerEnd, setPickerStart, setPickerEnd, ac
       </span>
     </button>
   );
+  const [applied, setApplied] = useState(0);
+  const appliedTimer = React.useRef(null);
+  useEffect(() => () => clearTimeout(appliedTimer.current), []);
   return (
     <div data-accent-picker="">
       {/* live preview */}
@@ -27541,11 +28384,32 @@ function AccentPicker({ pickerStart, pickerEnd, setPickerStart, setPickerEnd, ac
         {chip("end", pickerEnd)}
       </div>
       <div className="flex items-center gap-2 mb-4">
-        <button onClick={() => onAccentChange?.(pickerStart, pickerEnd)} className="flex-1 rounded-2xl h-12 text-[15px]" style={{ background: grad, color: onText, fontWeight: 800, boxShadow: "0 6px 18px rgba(0,0,0,0.18)" }} data-accent-use="">
-          Use custom colour
+        <button
+          onClick={() => {
+            onAccentChange?.(pickerStart, pickerEnd);
+            try {
+              navigator.vibrate?.(12);
+            } catch {}
+            clearTimeout(appliedTimer.current);
+            setApplied((n) => n + 1);
+            appliedTimer.current = setTimeout(() => setApplied(0), 1400);
+          }}
+          className="flex-1 rounded-2xl h-12 text-[15px] loop-press relative overflow-hidden"
+          style={{ background: grad, color: onText, fontWeight: 800, boxShadow: "0 6px 18px rgba(0,0,0,0.18)" }}
+          data-accent-use=""
+          data-applied={applied ? "1" : undefined}
+        >
+          {applied ? (
+            <span key={applied} className="loop-press-done inline-flex items-center justify-center" aria-hidden="true">
+              <Check size={24} color={onText} strokeWidth={3} />
+            </span>
+          ) : (
+            "Use custom colour"
+          )}
+          {applied > 0 && <span key={"r" + applied} className="loop-press-ring" style={{ background: onText }} />}
         </button>
         {isCustomized && (
-          <button onClick={onReset} className="rounded-2xl h-12 px-4 text-[14px]" style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)", fontWeight: 700 }}>
+          <button onClick={onReset} className="rounded-2xl h-12 px-4 text-[14px] loop-press" style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)", fontWeight: 700 }}>
             Reset
           </button>
         )}
@@ -28258,7 +29122,7 @@ function SettingsScreen({
   }
 
   if (view === "support") return <SupportLoopScreen onBack={() => setView("menu")} Header={Header} />;
-  if (view === "stars") return <StarsScreen onBack={() => setView("menu")} Header={Header} />;
+  if (view === "stars" && starsOn()) return <StarsScreen onBack={() => setView("menu")} Header={Header} />;
   if (view === "invite") return <InviteFriendsScreen onBack={() => setView("menu")} Header={Header} />;
   if (view === "rewind") return <LoopRewindScreen onBack={() => setView("menu")} />;
 
@@ -28297,7 +29161,7 @@ function SettingsScreen({
           <button
             onClick={requestDeletion}
             disabled={delBusy}
-            className="w-full rounded-xl h-12 text-sm mt-4"
+            className="w-full rounded-xl h-12 text-sm mt-4 loop-press"
             style={{ background: "var(--heart)", color: "#fff", fontWeight: 700, opacity: delBusy ? 0.6 : 1 }}
           >
             {delBusy ? "Please wait…" : "Delete account"}
@@ -28319,7 +29183,7 @@ function SettingsScreen({
         { icon: KeyRound, label: "Password and security", onClick: () => setView("security") },
         { icon: Shield, label: "Account status", onClick: () => setView("status") },
         { icon: BadgeCheck, label: "Verified badge", onClick: () => setView("verify") },
-        { icon: GoldStarIcon, label: "Loop Stars", value: starsMe ? Number(starsMe.stars || 0).toLocaleString(I18N_LOCALE) : undefined, onClick: () => setView("stars") },
+        ...(starsOn() && !starsMe?.off ? [{ icon: GoldStarIcon, label: "Loop Stars", value: starsMe ? Number(starsMe.stars || 0).toLocaleString(I18N_LOCALE) : undefined, onClick: () => setView("stars") }] : []),
         { icon: Wifi, label: "Media quality", onClick: () => setView("media") },
       ],
     },
@@ -28945,7 +29809,7 @@ function LockScreen({ onUnlock, onForget }) {
       <button
         onClick={tryUnlock}
         disabled={busy}
-        className="mt-6 w-full rounded-xl h-12 text-sm"
+        className="mt-6 w-full rounded-xl h-12 text-sm loop-press"
         style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700, opacity: busy ? 0.6 : 1 }}
       >
         {busy ? "Waiting…" : "Unlock"}
@@ -29211,7 +30075,7 @@ function TimeNudge({ kind, minutes, onClose, onSnooze }) {
             ? `You've spent ${minutes} minutes on Loop today — the limit you set.`
             : `You've been scrolling for ${minutes} minutes. Stretch, drink some water, look away for a moment.`}
         </p>
-        <button onClick={onClose} className="mt-5 w-full rounded-xl h-11 text-sm" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700 }}>
+        <button onClick={onClose} className="mt-5 w-full rounded-xl h-11 text-sm loop-press" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700 }}>
           {kind === "limit" ? "Close for today" : "OK"}
         </button>
         <button onClick={onSnooze} className="mt-1 w-full h-10 text-sm" style={{ color: "var(--text-muted)", fontWeight: 600 }}>
@@ -29423,7 +30287,7 @@ function HiddenWordsScreen({ onBack }) {
           className="w-full rounded-2xl px-4 py-3 text-sm outline-none resize-none"
           style={{ background: "var(--bg-sunken)", border: "1px solid var(--border)", color: "var(--text)" }}
         />
-        <button onClick={save} disabled={saving} className="w-full rounded-xl h-11 text-sm mt-3" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700, opacity: saving ? 0.6 : 1 }}>
+        <button onClick={save} disabled={saving} className="w-full rounded-xl h-11 text-sm mt-3 loop-press" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700, opacity: saving ? 0.6 : 1 }}>
           {saving ? "Saving…" : "Save"}
         </button>
         {note && <p className="text-xs text-center mt-2" style={{ color: "var(--text-muted)" }}>{note}</p>}
@@ -29795,7 +30659,7 @@ function DownloadDataScreen({ currentUserId, onBack, Header }) {
         <button
           onClick={build}
           disabled={busy}
-          className="w-full rounded-xl h-12 text-sm"
+          className="w-full rounded-xl h-12 text-sm loop-press"
           style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700, opacity: busy ? 0.6 : 1 }}
         >
           {busy ? "Building your file…" : done ? "Download again" : "Download"}
@@ -31288,7 +32152,7 @@ function EditProfileScreen({ currentUserId: passedUserId, onBack, onSaved }) {
           <button
             type="button"
             onClick={() => setAvatarVideoPlays((v) => !v)}
-            className="w-full flex items-center justify-between rounded-2xl px-4 h-12 mb-2"
+            className="w-full flex items-center justify-between rounded-2xl px-4 h-12 mb-2 loop-press"
             style={{ background: "var(--bg-sunken)", border: "1px solid var(--border)" }}
           >
             <span className="text-start">
@@ -32836,8 +33700,8 @@ function ProfileTabIcon({ kind, active }) {
   const c = active ? "var(--text)" : "var(--text-muted)";
   const w = active ? 1.9 : 1.5;
   const common = {
-    width: 24,
-    height: 24,
+    width: 27,
+    height: 27,
     viewBox: "0 0 24 24",
     fill: "none",
     stroke: c,
@@ -32872,7 +33736,7 @@ function ProfileTabIcon({ kind, active }) {
   }
 
   if (kind === "reposts") {
-    return <RepostIcon size={24} color={c} strokeWidth={w} />;
+    return <RepostIcon size={27} color={c} strokeWidth={w} />;
   }
 
   // tagged — a person inside a frame
@@ -33389,7 +34253,7 @@ function DeactivateAccountView({ username, Header, onBack }) {
             {err}
           </p>
         )}
-        <button onClick={go} disabled={busy} className="w-full rounded-xl h-12 text-sm mt-4" style={{ background: "var(--text)", color: "var(--bg)", fontWeight: 700, opacity: busy ? 0.6 : 1 }} data-deactivate-go="">
+        <button onClick={go} disabled={busy} className="w-full rounded-xl h-12 text-sm mt-4 loop-press" style={{ background: "var(--text)", color: "var(--bg)", fontWeight: 700, opacity: busy ? 0.6 : 1 }} data-deactivate-go="">
           {busy ? "Please wait…" : "Deactivate account"}
         </button>
         <button onClick={onBack} className="w-full h-11 text-sm mt-2" style={{ color: "var(--text)", fontWeight: 600 }}>
@@ -33421,7 +34285,7 @@ function DeactivatedScreen({ onReactivate, onLogout }) {
           setBusy(false);
         }}
         disabled={busy}
-        className="mt-6 w-full rounded-xl h-12 text-sm"
+        className="mt-6 w-full rounded-xl h-12 text-sm loop-press"
         style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700, opacity: busy ? 0.6 : 1 }}
       >
         Reactivate account
@@ -34370,7 +35234,7 @@ function ProfileScreen({ userId, initialHighlightId, onHighlightOpened, onMessag
                   setTab(t);
                 }
               }}
-              className="w-full flex items-center justify-center py-3"
+              className="w-full flex items-center justify-center py-[10.5px]"
               style={{ borderBottom: tab === t ? "1.5px solid var(--text)" : "1.5px solid transparent" }}
             >
               <span className="relative inline-flex">
@@ -35217,6 +36081,164 @@ function InboxToast({ toast, onUndo }) {
   );
 }
 
+// ---- v20: Streaks 🔥 — days in a row you and a friend both sent a message ----
+// Shown from 3 days. ⏳ when today isn't done and it ends within 4 hours,
+// 💯 on every hundred. A lost streak can be brought back within 48 hours.
+const STREAK_EVENT = "loop:streaks";
+const STREAK_MILESTONES = [3, 7, 10, 30, 50, 100, 150, 200, 300, 365, 500, 1000];
+let streakCache = { at: 0, map: {} };
+let streakLoading = null;
+function loadStreaks(force) {
+  if (!force && Date.now() - streakCache.at < 60000) return Promise.resolve(streakCache.map);
+  if (streakLoading && !force) return streakLoading;
+  streakLoading = (async () => {
+    try {
+      const { data, error } = await supabase.rpc("my_streaks");
+      if (!error && Array.isArray(data)) {
+        streakCache = { at: Date.now(), map: Object.fromEntries(data.map((r) => [r.conversation_id, r])) };
+        if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(STREAK_EVENT));
+      }
+    } catch {}
+    streakLoading = null;
+    return streakCache.map;
+  })();
+  return streakLoading;
+}
+function useStreaks() {
+  const [map, setMap] = useState(streakCache.map);
+  useEffect(() => {
+    const on = () => setMap({ ...streakCache.map });
+    window.addEventListener(STREAK_EVENT, on);
+    loadStreaks().then(on);
+    return () => window.removeEventListener(STREAK_EVENT, on);
+  }, []);
+  return map;
+}
+const streakShown = (s) => !!s && Number(s.streak) >= 3;
+const streakEnding = (s) => streakShown(s) && !s.today_done && s.hours_left != null && Number(s.hours_left) <= 4;
+function StreakBadge({ s, size = 12, onClick }) {
+  if (!streakShown(s)) return null;
+  const n = Number(s.streak);
+  const body = (
+    <>
+      <span aria-hidden="true">🔥</span>
+      <span className="tabular-nums">{n.toLocaleString(I18N_LOCALE)}</span>
+      {n % 100 === 0 && <span aria-hidden="true">💯</span>}
+      {streakEnding(s) && <span aria-hidden="true">⏳</span>}
+    </>
+  );
+  const style = { fontSize: size, fontWeight: 700, color: "var(--text)", lineHeight: 1 };
+  return onClick ? (
+    <button onClick={onClick} className="inline-flex items-center gap-0.5 shrink-0 rounded-full px-1.5 py-0.5 transition-transform active:scale-95" style={{ ...style, background: "var(--bg-sunken)" }} aria-label={trJoin("{0}-day streak", n)} data-streak={n}>
+      {body}
+    </button>
+  ) : (
+    <span className="inline-flex items-center gap-0.5 shrink-0" style={style} aria-label={trJoin("{0}-day streak", n)} data-streak={n}>
+      {body}
+    </span>
+  );
+}
+
+// About this streak (tap the 🔥 in a chat).
+function StreakInfoSheet({ s, name, onClose }) {
+  const n = Number(s.streak);
+  return (
+    <StorySheetShell title={trJoin("{0}-day streak", n)} onClose={onClose}>
+      <div className="px-5 pb-7 text-center" data-streak-info="">
+        <div className="text-[58px] leading-none my-2 loop-streak-flame">🔥</div>
+        <p className="text-[30px] tabular-nums" style={{ color: "var(--text)", fontWeight: 800 }}>{n.toLocaleString(I18N_LOCALE)}</p>
+        <p className="text-[14px] mt-2" style={{ color: "var(--text-secondary)", lineHeight: 1.5 }}>
+          {trJoin("You and {0} have both sent messages {1} days in a row.", name, n)}
+        </p>
+        <p className="text-[13px] mt-3 rounded-2xl px-4 py-3" style={{ color: "var(--text)", background: "var(--bg-sunken)", lineHeight: 1.5 }}>
+          {streakEnding(s)
+            ? trJoin("⏳ Ends in {0} hours — send a message to keep it.", s.hours_left)
+            : s.today_done
+            ? trText("✅ Done for today. Keep it going tomorrow!")
+            : trText("Keep it going: both of you send at least one message every day.")}
+        </p>
+        {Number(s.best) > n && <p className="text-[12px] mt-3" style={{ color: "var(--text-muted)" }}>{trJoin("Your best: {0} days", Number(s.best))}</p>}
+      </div>
+    </StorySheetShell>
+  );
+}
+
+// Bring back a lost streak (free ones first, then Stars).
+function StreakRestoreSheet({ conversationId, lost, name, onClose, onRestored }) {
+  const [info, setInfo] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  useEffect(() => {
+    supabase.rpc("streak_restore_info", { p_conversation: conversationId }).then(({ data, error }) => setInfo(error ? { error: error.message } : data || {}));
+  }, [conversationId]);
+  const go = async (pay) => {
+    setBusy(true);
+    setErr("");
+    const { data, error } = await supabase.rpc("streak_restore", { p_conversation: conversationId, p_pay: !!pay });
+    setBusy(false);
+    if (error) {
+      const m = error.message || "";
+      setErr(
+        /not_enough_stars/.test(m)
+          ? trText("You don't have enough Stars for that.")
+          : /nothing_to_restore/.test(m)
+          ? trText("This streak can't be restored any more.")
+          : /no_free_restores|stars_off/.test(m)
+          ? trText("No free restores left this month.")
+          : /streak_restore|function|schema cache/.test(m)
+          ? trText("This starts working once loop-step-26 has been run.")
+          : m
+      );
+      return;
+    }
+    onRestored(Number(data?.streak) || lost);
+  };
+  const free = Number(info?.free_left) || 0;
+  const price = Number(info?.price) || 50;
+  const canPay = !!info?.stars_on && starsOn();
+  return (
+    <StorySheetShell title="Restore streak" onClose={onClose}>
+      <div className="px-5 pb-7 text-center" data-streak-restore="">
+        <div className="text-[54px] leading-none my-2" style={{ filter: "grayscale(0.6)", opacity: 0.85 }}>🔥</div>
+        <p className="text-[16px]" style={{ color: "var(--text)", fontWeight: 800 }}>{trJoin("Your {0}-day streak with {1} ended", lost, name)}</p>
+        <p className="text-[13px] mt-1.5" style={{ color: "var(--text-secondary)", lineHeight: 1.5 }}>You can bring it back within 48 hours after it ends.</p>
+        {!info ? (
+          <div className="flex justify-center py-6">
+            <LoopSpinner size={22} />
+          </div>
+        ) : info.error ? (
+          <p className="text-[12.5px] mt-4" style={{ color: "var(--heart)" }}>
+            {/streak|function|schema cache/.test(info.error) ? trText("This starts working once loop-step-26 has been run.") : info.error}
+          </p>
+        ) : (
+          <>
+            <p className="text-[12.5px] mt-4" style={{ color: "var(--text-muted)" }} data-restore-free={free}>
+              {trJoin("Free restores left this month: {0} of {1}", free, Number(info.free_total) || 1)}
+            </p>
+            {free > 0 ? (
+              <button onClick={() => go(false)} disabled={busy} className="w-full rounded-2xl h-12 mt-3 text-[15px] loop-press" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 800, opacity: busy ? 0.6 : 1 }} data-restore-go="free">
+                {busy ? "…" : trText("Restore for free")}
+              </button>
+            ) : canPay ? (
+              <>
+                <button onClick={() => go(true)} disabled={busy || Number(info.stars) < price} className="w-full rounded-2xl h-12 mt-3 text-[15px] flex items-center justify-center gap-1.5" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 800, opacity: busy || Number(info.stars) < price ? 0.55 : 1 }} data-restore-go="stars">
+                  <span translate="no" style={{ display: "contents" }}>{trJoin("Restore for {0}", <><GoldStar size={16} ink /> {starNum(price)}</>)}</span>
+                </button>
+                <p className="text-[12px] mt-2" style={{ color: "var(--text-muted)" }}>
+                  {Number(info.stars) < price ? trJoin("You have {0} Stars. Get more in Settings → Loop Stars.", starNum(Number(info.stars) || 0)) : trJoin("You have {0} Stars", starNum(Number(info.stars) || 0))}
+                </p>
+              </>
+            ) : (
+              <p className="text-[13px] mt-3" style={{ color: "var(--text-secondary)" }}>No free restores left this month.</p>
+            )}
+            {err && <p className="text-[12.5px] mt-3" style={{ color: "var(--heart)" }}>{err}</p>}
+          </>
+        )}
+      </div>
+    </StorySheetShell>
+  );
+}
+
 function MessagesScreen({ onBack, startWith, asTab = false, onChatOpenChange }) {
   const [userId, setUserId] = useState(null);
   const [conversations, setConversations] = useState([]);
@@ -35226,6 +36248,8 @@ function MessagesScreen({ onBack, startWith, asTab = false, onChatOpenChange }) 
   const [searching, setSearching] = useState(false);
   const [openChat, setOpenChat] = useState(null);
   const [creatingGroup, setCreatingGroup] = useState(false);
+  const streaks = useStreaks();
+  const [groupWith, setGroupWith] = useState(null); // someone already in the new group
   const [rowMenu, setRowMenu] = useState(null); // conversation object
   const [inboxTab, setInboxTab] = useState("chats"); // chats | channels
   const [requests, setRequests] = useState([]); // chats from people you don't follow
@@ -35482,6 +36506,7 @@ function MessagesScreen({ onBack, startWith, asTab = false, onChatOpenChange }) 
   };
 
   const backToList = () => {
+    loadStreaks(true);
     setOpenChat(null);
     setCreatingGroup(false);
     setQuery("");
@@ -35493,7 +36518,11 @@ function MessagesScreen({ onBack, startWith, asTab = false, onChatOpenChange }) 
     return (
       <NewGroupScreen
         currentUserId={userId}
-        onBack={() => setCreatingGroup(false)}
+        preselect={groupWith}
+        onBack={() => {
+          setCreatingGroup(false);
+          setGroupWith(null);
+        }}
         onCreated={(convo) => {
           setCreatingGroup(false);
           setOpenChat(convo);
@@ -35514,6 +36543,11 @@ function MessagesScreen({ onBack, startWith, asTab = false, onChatOpenChange }) 
         onBack={backToList}
         isRequest={!!openChat.isRequest}
         onAccepted={() => setOpenChat((o) => (o ? { ...o, isRequest: false } : o))}
+        onNewGroupWith={(u) => {
+          setGroupWith(u ? { id: u.id, username: u.username, avatar_url: u.avatar_url || null } : null);
+          setOpenChat(null);
+          setCreatingGroup(true);
+        }}
       />
     );
   }
@@ -35588,6 +36622,7 @@ function MessagesScreen({ onBack, startWith, asTab = false, onChatOpenChange }) 
                   <p className="text-[14px] truncate flex items-center gap-1.5" style={{ color: "var(--text)", fontWeight: c.unread > 0 ? 700 : 600 }}>
                     {c.pinned && <Pin size={11} color="var(--text-muted)" style={{ flexShrink: 0 }} />}
                     <span className="truncate">{c.displayName}</span>
+                    {!c.isGroup && <StreakBadge s={streaks[c.conversationId]} />}
                     {c.mutedMessages && <VolumeX size={11} color="var(--text-muted)" style={{ flexShrink: 0 }} />}
                   </p>
                   <p className="text-[13px] truncate mt-0.5" style={{ color: c.unread > 0 ? "var(--text)" : "var(--text-muted)", fontWeight: c.unread > 0 ? 600 : 400 }}>
@@ -35827,11 +36862,11 @@ function MessagesScreen({ onBack, startWith, asTab = false, onChatOpenChange }) 
   );
 }
 
-function NewGroupScreen({ currentUserId, onBack, onCreated }) {
+function NewGroupScreen({ currentUserId, onBack, onCreated, preselect = null }) {
   const [title, setTitle] = useState("");
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
-  const [selected, setSelected] = useState([]); // array of {id, username, avatar_url}
+  const [selected, setSelected] = useState(() => (preselect?.id ? [preselect] : [])); // array of {id, username, avatar_url}
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState("");
 
@@ -36074,6 +37109,10 @@ function EmojiKeyboard({ onPick, cols = 8, size = 26, dark = false }) {
   const scrollRef = React.useRef(null);
   const secRefs = React.useRef({});
   const lockRef = React.useRef(0);
+  const animRef = React.useRef(0);
+  useEffect(() => () => cancelAnimationFrame(animRef.current), []);
+  // Where a group starts inside the scrolling list (not the whole keyboard).
+  const posOf = (node, el) => node.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop;
   const holdRef = React.useRef(null);
   const heldRef = React.useRef(false);
   // Real sizes of one emoji and one heading, so groups not drawn yet still
@@ -36097,7 +37136,7 @@ function EmojiKeyboard({ onPick, cols = 8, size = 26, dark = false }) {
     let cur = sections[0].key;
     for (const s of sections) {
       const node = secRefs.current[s.key];
-      if (node && node.offsetTop - el.scrollTop <= 24) cur = s.key;
+      if (node && posOf(node, el) - el.scrollTop <= 24) cur = s.key;
     }
     if (el.scrollTop + el.clientHeight >= el.scrollHeight - 4) cur = sections[sections.length - 1].key;
     if (cur !== active) setActive(cur);
@@ -36106,13 +37145,42 @@ function EmojiKeyboard({ onPick, cols = 8, size = 26, dark = false }) {
     const el = scrollRef.current;
     const node = secRefs.current[key];
     if (!el || !node) return;
-    lockRef.current = Date.now() + 750;
+    cancelAnimationFrame(animRef.current);
+    lockRef.current = Date.now() + 60000;
     setActive(key);
-    el.scrollTo ? el.scrollTo({ top: node.offsetTop, behavior: "smooth" }) : (el.scrollTop = node.offsetTop);
-    // Groups drawn on the way can shift things a little — settle exactly.
-    setTimeout(() => {
-      if (Math.abs(node.offsetTop - el.scrollTop) > 2) el.scrollTop = node.offsetTop;
-    }, 620);
+    const maxTop = () => Math.max(0, el.scrollHeight - el.clientHeight);
+    const goal = () => Math.min(posOf(node, el), maxTop());
+    // A far group: start a short way before it, so the groups in between
+    // never have to be drawn, then glide the last bit.
+    const near = 320;
+    const first = goal();
+    let from = el.scrollTop;
+    if (Math.abs(first - from) > near) {
+      from = first - Math.sign(first - from) * near;
+      el.scrollTop = from;
+      from = el.scrollTop;
+    }
+    const t0 = performance.now();
+    const dur = 230;
+    let still = 0;
+    const tick = (now) => {
+      const k = Math.min(1, (now - t0) / dur);
+      const e = 1 - Math.pow(1 - k, 3);
+      const g = goal(); // measured again every frame: drawing can move it
+      if (k < 1) {
+        el.scrollTop = from + (g - from) * e;
+        animRef.current = requestAnimationFrame(tick);
+        return;
+      }
+      // Settle: stay on the heading until nothing moves for a few frames.
+      if (Math.abs(el.scrollTop - g) > 0.5) {
+        el.scrollTop = g;
+        still = 0;
+      } else still++;
+      if (still < 4) animRef.current = requestAnimationFrame(tick);
+      else lockRef.current = Date.now() + 80;
+    };
+    animRef.current = requestAnimationFrame(tick);
   };
   const pick = (e) => {
     pushRecentEmoji(e);
@@ -36145,7 +37213,7 @@ function EmojiKeyboard({ onPick, cols = 8, size = 26, dark = false }) {
           </button>
         ))}
       </div>
-      <div ref={scrollRef} onScroll={onScroll} className="flex-1 min-h-0 overflow-y-auto px-2 pb-3" style={{ overscrollBehavior: "contain" }} data-no-swipe="">
+      <div ref={scrollRef} onScroll={onScroll} onTouchStart={() => { cancelAnimationFrame(animRef.current); lockRef.current = 0; }} onWheel={() => { cancelAnimationFrame(animRef.current); lockRef.current = 0; }} className="flex-1 min-h-0 overflow-y-auto px-2 pb-3" style={{ overscrollBehavior: "contain" }} data-no-swipe="">
         {sections.map((s) => {
           const rows = Math.ceil(s.items.length / cols);
           return (
@@ -36277,6 +37345,138 @@ function EmojiPickerSheet({ onPick, onClose, title = "Choose a reaction" }) {
         <EmojiKeyboard onPick={onPick} />
       </div>
     </>
+  );
+}
+
+// ---- v20: flag reactions in channels ----
+// The empty spot at the end of a channel's reaction grid holds a flag: the
+// flag of the country this phone is set to (from its time zone), or a plain
+// white flag. Tapping it opens every flag, with a search by country name.
+// The same flags are left out as in the big emoji list.
+const FLAG_TZ = "AD:EAndorra;AE:SDubai;AF:SKabul;AG:AAntigua;AI:AAnguilla;AL:ETirane;AM:SYerevan;AO:FLuanda;AQ:NCasey NDavis NDumontDUrville NMawson NMcMurdo NPalmer NRothera NSouth_Pole NSyowa NTroll NVostok;AR:AArgentina/Buenos_Aires AArgentina/Catamarca AArgentina/ComodRivadavia AArgentina/Cordoba AArgentina/Jujuy AArgentina/La_Rioja AArgentina/Mendoza AArgentina/Rio_Gallegos AArgentina/Salta AArgentina/San_Juan AArgentina/San_Luis AArgentina/Tucuman AArgentina/Ushuaia ABuenos_Aires ACatamarca ACordoba AJujuy AMendoza ARosario;AS:PPago_Pago PSamoa ~US/Samoa;AT:EVienna;AU:NMacquarie UACT UAdelaide UBrisbane UBroken_Hill UCanberra UCurrie UDarwin UEucla UHobart ULHI ULindeman ULord_Howe UMelbourne UNSW UNorth UPerth UQueensland USouth USydney UTasmania UVictoria UWest UYancowinna;AW:AAruba;AZ:SBaku;BA:ESarajevo;BB:ABarbados;BD:SDacca SDhaka;BE:EBrussels;BF:FOuagadougou;BG:ESofia;BH:SBahrain;BI:FBujumbura;BJ:FPorto-Novo;BM:TBermuda;BN:SBrunei;BO:ALa_Paz;BR:AAraguaina ABahia ABelem ABoa_Vista ACampo_Grande ACuiaba AEirunepe AFortaleza AMaceio AManaus ANoronha APorto_Acre APorto_Velho ARecife ARio_Branco ASantarem ASao_Paulo ~Brazil/Acre ~Brazil/DeNoronha ~Brazil/East ~Brazil/West;BS:ANassau;BT:SThimbu SThimphu;BW:FGaborone;BY:EMinsk;BZ:ABelize;CA:AAtikokan ABlanc-Sablon ACambridge_Bay ACoral_Harbour ACreston ADawson ADawson_Creek AEdmonton AFort_Nelson AGlace_Bay AGoose_Bay AHalifax AInuvik AIqaluit AMoncton AMontreal ANipigon APangnirtung ARainy_River ARankin_Inlet ARegina AResolute ASt_Johns ASwift_Current AThunder_Bay AToronto AVancouver AWhitehorse AWinnipeg AYellowknife ~Canada/Atlantic ~Canada/Central ~Canada/Eastern ~Canada/Mountain ~Canada/Newfoundland ~Canada/Pacific ~Canada/Saskatchewan ~Canada/Yukon;CC:ICocos;CD:FKinshasa FLubumbashi;CF:FBangui;CG:FBrazzaville;CH:EBusingen EZurich;CI:FAbidjan;CK:PRarotonga;CL:ACoyhaique APunta_Arenas ASantiago PEaster ~Chile/Continental ~Chile/EasterIsland;CM:FDouala;CN:SChongqing SChungking SHarbin SKashgar SShanghai SUrumqi ~PRC;CO:ABogota;CR:ACosta_Rica;CU:AHavana ~Cuba;CV:TCape_Verde;CW:ACuracao AKralendijk ALower_Princes;CX:IChristmas;CY:ENicosia SFamagusta SNicosia;CZ:EBratislava EPrague;DE:EBerlin;DJ:FDjibouti;DK:ECopenhagen;DM:ADominica;DO:ASanto_Domingo;DZ:FAlgiers;EC:AGuayaquil PGalapagos;EE:ETallinn;EG:FCairo ~Egypt;EH:FEl_Aaiun;ER:FAsmara FAsmera;ES:EMadrid FCeuta TCanary;ET:FAddis_Ababa;FI:EHelsinki EMariehamn;FJ:PFiji;FK:TStanley;FM:PChuuk PKosrae PPohnpei PPonape PTruk PYap;FO:TFaeroe TFaroe;FR:EParis;GA:FLibreville;GB:EBelfast ELondon ~GB ~GB-Eire;GD:AGrenada;GE:STbilisi;GF:ACayenne;GG:EGuernsey;GH:FAccra;GI:EGibraltar;GL:ADanmarkshavn AGodthab ANuuk AScoresbysund AThule;GM:FBanjul;GN:FConakry;GP:AGuadeloupe;GQ:FMalabo;GR:EAthens;GS:TSouth_Georgia;GT:AGuatemala;GU:PGuam;GW:FBissau;GY:AGuyana;HK:SHong_Kong ~Hongkong;HN:ATegucigalpa;HR:EZagreb;HT:APort-au-Prince;HU:EBudapest;ID:SJakarta SJayapura SMakassar SPontianak SUjung_Pandang;IE:EDublin ~Eire;IL:SJerusalem STel_Aviv ~Israel;IM:EIsle_of_Man;IN:SCalcutta SKolkata;IO:IChagos;IQ:SBaghdad;IR:STehran ~Iran;IS:TReykjavik ~Iceland;IT:ERome ESan_Marino EVatican;JE:EJersey;JM:AJamaica ~Jamaica;JO:SAmman;JP:STokyo ~Japan;KE:FNairobi;KG:SBishkek;KH:SPhnom_Penh;KI:PEnderbury PKanton PKiritimati PTarawa;KM:IComoro;KN:ASt_Kitts;KP:SPyongyang;KR:SSeoul ~ROK;KW:SKuwait;KY:ACayman;KZ:SAlmaty SAqtau SAqtobe SAtyrau SOral SQostanay SQyzylorda;LA:SVientiane;LB:SBeirut;LC:ASt_Lucia;LI:EVaduz;LK:SColombo;LR:FMonrovia;LS:FMaseru;LT:EVilnius;LU:ELuxembourg;LV:ERiga;LY:FTripoli ~Libya;MA:FCasablanca;MC:EMonaco;MD:EChisinau ETiraspol;MG:IAntananarivo;MH:PKwajalein PMajuro ~Kwajalein;MK:ESkopje;ML:FBamako FTimbuktu;MM:SRangoon SYangon;MN:SChoibalsan SHovd SUlaanbaatar SUlan_Bator;MO:SMacao SMacau;MP:PSaipan;MQ:AMartinique;MR:FNouakchott;MS:AMontserrat;MT:EMalta;MU:IMauritius;MV:IMaldives;MW:FBlantyre;MX:ABahia_Banderas ACancun AChihuahua ACiudad_Juarez AEnsenada AHermosillo AMatamoros AMazatlan AMerida AMexico_City AMonterrey AOjinaga ASanta_Isabel ATijuana ~Mexico/BajaNorte ~Mexico/BajaSur ~Mexico/General;MY:SKuala_Lumpur SKuching;MZ:FMaputo;NA:FWindhoek;NC:PNoumea;NE:FNiamey;NF:PNorfolk;NG:FLagos;NI:AManagua;NL:EAmsterdam;NO:EOslo RLongyearbyen TJan_Mayen;NP:SKathmandu SKatmandu;NR:PNauru;NU:PNiue;NZ:PAuckland PChatham ~NZ ~NZ-CHAT;OM:SMuscat;PA:APanama;PE:ALima;PF:PGambier PMarquesas PTahiti;PG:PBougainville PPort_Moresby;PH:SManila;PK:SKarachi;PL:EWarsaw ~Poland;PM:AMiquelon;PN:PPitcairn;PR:APuerto_Rico;PS:SGaza SHebron;PT:ELisbon TAzores TMadeira ~Portugal;PW:PPalau;PY:AAsuncion;QA:SQatar;RE:IReunion;RO:EBucharest;RS:EBelgrade EPodgorica;RU:EAstrakhan EKaliningrad EKirov EMoscow ESamara ESaratov EUlyanovsk EVolgograd SAnadyr SBarnaul SChita SIrkutsk SKamchatka SKhandyga SKrasnoyarsk SMagadan SNovokuznetsk SNovosibirsk SOmsk SSakhalin SSrednekolymsk STomsk SUst-Nera SVladivostok SYakutsk SYekaterinburg ~W-SU;RW:FKigali;SA:SRiyadh;SB:PGuadalcanal;SC:IMahe;SD:FKhartoum;SE:EStockholm;SG:SSingapore ~Singapore;SH:TSt_Helena;SI:ELjubljana;SL:FFreetown;SN:FDakar;SO:FMogadishu;SR:AParamaribo;SS:FJuba;ST:FSao_Tome;SV:AEl_Salvador;SY:SDamascus;SZ:FMbabane;TC:AGrand_Turk;TD:FNdjamena;TF:IKerguelen;TG:FLome;TH:SBangkok;TJ:SDushanbe;TK:PFakaofo;TL:SDili;TM:SAshgabat SAshkhabad;TN:FTunis;TO:PTongatapu;TR:EIstanbul SIstanbul ~Turkey;TT:AMarigot APort_of_Spain ASt_Barthelemy;TV:PFunafuti;TW:STaipei ~ROC;TZ:FDar_es_Salaam;UA:EKiev EKyiv ESimferopol EUzhgorod EZaporozhye;UG:FKampala;UM:PMidway PWake;US:AAdak AAnchorage AAtka ABoise AChicago ADenver ADetroit AFort_Wayne AIndiana/Indianapolis AIndiana/Knox AIndiana/Marengo AIndiana/Petersburg AIndiana/Tell_City AIndiana/Vevay AIndiana/Vincennes AIndiana/Winamac AIndianapolis AJuneau AKentucky/Louisville AKentucky/Monticello AKnox_IN ALos_Angeles ALouisville AMenominee AMetlakatla ANew_York ANome ANorth_Dakota/Beulah ANorth_Dakota/Center ANorth_Dakota/New_Salem APhoenix AShiprock ASitka AYakutat PHonolulu PJohnston ~Navajo ~US/Alaska ~US/Aleutian ~US/Arizona ~US/Central ~US/East-Indiana ~US/Eastern ~US/Hawaii ~US/Indiana-Starke ~US/Michigan ~US/Mountain ~US/Pacific;UY:AMontevideo;UZ:SSamarkand STashkent;VC:ASt_Vincent;VE:ACaracas;VG:ATortola;VI:ASt_Thomas AVirgin;VN:SHo_Chi_Minh SSaigon;VU:PEfate;WF:PWallis;WS:PApia;YE:SAden;YT:IMayotte;ZA:FJohannesburg;ZM:FLusaka;ZW:FHarare";
+let flagTzMap = null;
+function countryFromTimeZone() {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    if (!flagTzMap) {
+      flagTzMap = {};
+      const pre = { A: "America/", E: "Europe/", S: "Asia/", F: "Africa/", P: "Pacific/", U: "Australia/", T: "Atlantic/", I: "Indian/", N: "Antarctica/", R: "Arctic/", "~": "" };
+      FLAG_TZ.split(";").forEach((part) => {
+        const [cc, list] = part.split(":");
+        (list || "").split(" ").forEach((z) => z && (flagTzMap[(pre[z[0]] ?? "") + z.slice(1)] = cc));
+      });
+    }
+    return flagTzMap[tz] || null;
+  } catch {
+    return null;
+  }
+}
+function myCountryCode() {
+  const fromTz = countryFromTimeZone();
+  if (fromTz) return fromTz;
+  try {
+    for (const l of navigator.languages || [navigator.language]) {
+      const m = /^([a-z]{2,3})[-_]([A-Za-z]{2})$/.exec(String(l || "").split("-u-")[0]);
+      // "en-US" is just the factory setting on most phones, so it says nothing
+      if (m && !(m[1] === "en" && m[2].toUpperCase() === "US")) return m[2].toUpperCase();
+    }
+  } catch {}
+  return null;
+}
+const flagOfCountry = (cc) => (/^[A-Z]{2}$/.test(cc || "") ? String.fromCodePoint(...[...cc].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65)) : "");
+function countryOfFlag(e) {
+  const cps = [...(e || "")].map((c) => c.codePointAt(0));
+  return cps.length === 2 && cps.every((x) => x >= 0x1f1e6 && x <= 0x1f1ff) ? String.fromCharCode(...cps.map((x) => x - 0x1f1e6 + 65)) : null;
+}
+const FLAG_SUB_NAMES = { "\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}": "England", "\u{1F3F4}\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}": "Scotland", "\u{1F3F4}\u{E0067}\u{E0062}\u{E0077}\u{E006C}\u{E0073}\u{E007F}": "Wales" };
+let flagListCache = null;
+function flagList() {
+  if (flagListCache) return flagListCache;
+  const cat = EMOJI_CATS.find((c) => c.key === "flags");
+  const hidden = emojiHidden();
+  flagListCache = (cat ? cat.list.split(" ") : []).filter((e) => e && !hidden.has(e));
+  return flagListCache;
+}
+const isFlagReaction = (e) => !!e && flagList().includes(e);
+const WHITE_FLAG = "\u{1F3F3}️";
+function myFlag() {
+  const f = flagOfCountry(myCountryCode());
+  return f && flagList().includes(f) ? f : WHITE_FLAG;
+}
+
+// The flags sheet: search by country name (in the app's language or English).
+function FlagPickerSheet({ current, onPick, onClose }) {
+  const [q, setQ] = useState("");
+  const list = flagList();
+  const names = React.useMemo(() => {
+    let local = null;
+    let en = null;
+    try {
+      local = new Intl.DisplayNames([I18N_LOCALE || "en"], { type: "region" });
+    } catch {}
+    try {
+      en = new Intl.DisplayNames(["en"], { type: "region" });
+    } catch {}
+    const m = {};
+    list.forEach((e) => {
+      const cc = countryOfFlag(e);
+      const parts = [];
+      if (cc) {
+        try {
+          parts.push(local ? local.of(cc) : "");
+        } catch {}
+        try {
+          parts.push(en ? en.of(cc) : "");
+        } catch {}
+        parts.push(cc);
+      } else if (FLAG_SUB_NAMES[e]) parts.push(FLAG_SUB_NAMES[e]);
+      m[e] = { label: parts[0] || parts[1] || FLAG_SUB_NAMES[e] || "", hay: parts.filter(Boolean).join(" ").toLowerCase() };
+    });
+    return m;
+  }, []);
+  const term = q.trim().toLowerCase();
+  const shown = term ? list.filter((e) => (names[e]?.hay || "").includes(term)) : list;
+  const mine = myFlag();
+  return (
+    <StorySheetShell title="Flags" onClose={onClose}>
+      <div className="px-4 pb-2">
+        <div className="flex items-center gap-2 rounded-xl px-3 h-11" style={{ background: "var(--bg-sunken)", border: "1px solid var(--border)" }}>
+          <Search size={16} color="var(--text-muted)" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={trText("Search countries")} className="flex-1 min-w-0 bg-transparent outline-none text-[15px]" style={{ color: "var(--text)" }} data-flag-search="" />
+          {q && (
+            <button onClick={() => setQ("")} aria-label="Clear" className="p-1">
+              <X size={15} color="var(--text-muted)" />
+            </button>
+          )}
+        </div>
+      </div>
+      {!term && mine !== WHITE_FLAG && (
+        <button onClick={() => onPick(mine)} className="flex items-center gap-3 mx-4 mb-2 rounded-xl px-3 py-2.5 text-start transition-transform active:scale-[0.98]" style={{ width: "calc(100% - 2rem)", background: "var(--surface)", border: "1px solid var(--border)" }} data-flag-mine="">
+          <span style={{ fontSize: 26, lineHeight: 1 }}>{mine}</span>
+          <span className="flex-1 min-w-0 text-[14px] truncate" style={{ color: "var(--text)", fontWeight: 600 }}>{names[mine]?.label || ""}</span>
+          <span className="text-[11.5px] shrink-0" style={{ color: "var(--text-muted)" }}>Your country</span>
+        </button>
+      )}
+      <div className="grid grid-cols-7 gap-1 px-3 pb-6" data-flag-grid="">
+        {shown.map((e) => (
+          <button
+            key={e}
+            onClick={() => onPick(e)}
+            title={names[e]?.label || ""}
+            aria-label={names[e]?.label || e}
+            className="aspect-square flex items-center justify-center rounded-xl transition-transform active:scale-110"
+            style={{ fontSize: 28, lineHeight: 1, background: current === e ? "var(--active-highlight)" : "transparent" }}
+          >
+            {e}
+          </button>
+        ))}
+        {shown.length === 0 && (
+          <p className="col-span-7 text-center text-[13px] py-8" style={{ color: "var(--text-muted)" }}>
+            No flags found
+          </p>
+        )}
+      </div>
+    </StorySheetShell>
   );
 }
 
@@ -37009,6 +38209,12 @@ const CHAT_THEMES = [
     other: "rgba(255,255,255,0.14)", otherText: "#EEF6FF", muted: "rgba(238,246,255,0.62)",
   },
   {
+    key: "pe_monsoon", name: "Monsoon Night", tier: "elite", fx: "monsoon",
+    bg: `radial-gradient(circle at 18% 72%, rgba(255,170,80,0.34) 0 5%, transparent 13%), radial-gradient(circle at 74% 62%, rgba(120,190,255,0.3) 0 5%, transparent 12%), radial-gradient(circle at 52% 86%, rgba(255,120,160,0.24) 0 4%, transparent 11%), radial-gradient(circle at 86% 24%, rgba(255,222,140,0.22) 0 4%, transparent 10%), radial-gradient(circle at 30% 30%, rgba(140,255,220,0.16) 0 4%, transparent 10%), linear-gradient(180deg, #0B1422 0%, #132235 60%, #1B2C40 100%)`,
+    bubble: "linear-gradient(135deg, #5B86E5 0%, #36D1DC 100%)", on: "#FFFFFF",
+    other: "rgba(255,255,255,0.12)", otherText: "#EAF3FF", muted: "rgba(234,243,255,0.62)",
+  },
+  {
     key: "ps_aurora", name: "Aurora", tier: "supreme", fx: "aurora",
     bg: `linear-gradient(180deg, #04101A 0%, #0A1F2E 100%)`,
     bubble: "linear-gradient(135deg, #43E97B 0%, #38F9D7 50%, #7F7FD5 100%)", on: "#03131A",
@@ -37045,12 +38251,6 @@ const CHAT_THEMES = [
     other: "rgba(255,255,255,0.13)", otherText: "#EFFFFB", muted: "rgba(239,255,251,0.62)",
   },
   // v19
-  {
-    key: "pe_monsoon", name: "Monsoon Night", tier: "elite", fx: "monsoon",
-    bg: `radial-gradient(circle at 18% 72%, rgba(255,170,80,0.34) 0 5%, transparent 13%), radial-gradient(circle at 74% 62%, rgba(120,190,255,0.3) 0 5%, transparent 12%), radial-gradient(circle at 52% 86%, rgba(255,120,160,0.24) 0 4%, transparent 11%), radial-gradient(circle at 86% 24%, rgba(255,222,140,0.22) 0 4%, transparent 10%), radial-gradient(circle at 30% 30%, rgba(140,255,220,0.16) 0 4%, transparent 10%), linear-gradient(180deg, #0B1422 0%, #132235 60%, #1B2C40 100%)`,
-    bubble: "linear-gradient(135deg, #5B86E5 0%, #36D1DC 100%)", on: "#FFFFFF",
-    other: "rgba(255,255,255,0.12)", otherText: "#EAF3FF", muted: "rgba(234,243,255,0.62)",
-  },
   {
     key: "ps_fireflies", name: "Fireflies", tier: "supreme", fx: "fireflies",
     bg: `radial-gradient(120% 70% at 50% 108%, #12321F 0%, #08170F 55%, #030806 100%)`,
@@ -37253,11 +38453,6 @@ const FX_LAYERS = {
 // Every moving part only changes position, turn or brightness (cheap for
 // phones), nothing is downloaded, and with "less motion" they stand still.
 const FX19_TIGER_STRIPES = svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 800' preserveAspectRatio='xMidYMid slice'><path d='M-16.4 -9.2Q76.4 26.7 192.8 63.3Q83.9 8.3 -7.6 -30.8ZM86.5 26.4Q125.1 57.7 174.7 93.2Q131.5 50.2 94.0 17.5ZM26.1 9.8Q52.0 21.7 85.1 32.9Q55.9 13.7 30.8 0.4ZM409.6 -3.2Q338.7 12.7 255.4 45.3Q342.9 29.5 414.4 16.6ZM330.7 19.9Q309.7 31.9 287.1 51.7Q314.1 39.3 335.9 28.6ZM-16.2 56.6Q87.0 74.4 197.8 133.3Q94.1 57.2 -7.8 36.5ZM408.7 62.4Q309.4 71.2 198.8 127.2Q315.1 95.0 415.3 90.5ZM-16.9 122.4Q73.1 148.2 181.3 184.5Q81.5 126.6 -7.1 97.0ZM81.6 149.9Q116.2 171.0 157.6 197.9Q123.1 161.8 89.7 139.0ZM409.5 121.4Q325.0 149.5 222.6 186.4Q329.3 163.9 414.5 138.3ZM314.4 155.4Q290.2 179.9 261.7 210.9Q295.4 185.4 320.4 161.9ZM-13.6 197.8Q67.9 187.4 161.8 213.1Q70.6 169.6 -10.4 176.7ZM22.1 217.3Q53.5 213.0 87.7 226.9Q55.3 205.1 24.2 208.0ZM409.0 213.3Q328.3 259.5 219.0 271.7Q333.3 280.5 415.0 238.0ZM314.3 255.1Q289.7 288.0 248.8 314.3Q296.3 296.5 322.2 265.2ZM377.6 248.2Q348.8 270.9 306.6 276.5Q351.7 280.2 381.1 259.2ZM-13.9 254.0Q76.2 255.4 178.9 289.5Q79.5 241.2 -10.1 237.2ZM83.3 263.0Q118.3 273.2 154.9 297.0Q121.8 266.8 87.4 255.4ZM410.0 275.2Q310.7 286.8 193.1 323.1Q314.2 307.9 414.0 300.0ZM298.6 296.6Q265.0 316.1 229.0 348.1Q270.7 325.1 305.3 307.2ZM-16.7 338.0Q78.5 351.1 186.8 391.0Q86.5 327.4 -7.3 310.1ZM84.8 355.7Q112.6 371.8 140.3 398.1Q121.2 362.7 94.9 345.0ZM408.0 336.7Q341.2 380.3 249.1 400.4Q348.0 401.8 416.0 362.0ZM329.6 378.5Q308.8 404.0 275.8 424.4Q315.3 413.2 337.2 389.3ZM-16.3 410.0Q94.5 434.8 223.9 481.7Q101.7 414.3 -7.7 386.0ZM103.7 439.5Q141.6 464.0 183.7 498.8Q148.6 455.7 111.9 429.7ZM49.7 427.1Q80.6 433.2 114.6 449.1Q84.5 424.3 54.3 416.6ZM408.1 432.3Q325.5 472.4 225.2 523.0Q332.2 487.7 415.9 450.3ZM315.6 479.3Q291.3 504.1 262.4 535.3Q297.0 510.2 322.3 486.5ZM-14.1 487.0Q97.8 505.1 236.3 517.0Q101.4 483.9 -9.9 462.0ZM109.0 502.0Q141.9 519.3 184.3 536.2Q147.0 509.9 115.1 490.9ZM31.3 509.2Q59.7 515.7 95.5 519.0Q62.0 506.3 34.0 498.1ZM407.4 492.2Q325.1 506.7 250.7 579.1Q333.0 523.2 416.6 511.6ZM322.1 525.8Q291.7 545.9 272.8 587.2Q298.4 552.1 330.0 533.1ZM-14.7 551.7Q86.0 593.8 217.2 620.9Q90.5 580.4 -9.3 535.9ZM45.8 579.3Q69.6 593.6 103.6 599.3Q72.1 587.7 48.7 572.4ZM408.5 557.0Q339.3 606.1 241.1 625.1Q345.4 624.0 415.5 578.1ZM326.5 602.7Q307.2 632.4 272.9 656.1Q313.4 639.6 333.7 611.1ZM-14.3 629.3Q78.4 670.6 203.7 667.5Q82.3 653.3 -9.7 608.9ZM90.8 658.6Q120.9 685.8 169.4 699.6Q125.5 678.1 96.1 649.6ZM410.3 650.7Q342.6 686.0 252.3 691.3Q345.5 700.0 413.7 667.3ZM331.4 681.4Q313.4 706.8 282.1 726.2Q317.9 712.4 336.7 688.0ZM-14.1 698.6Q56.3 698.0 137.4 720.6Q59.9 681.1 -9.9 678.7ZM410.3 702.9Q318.5 716.7 209.6 750.7Q321.4 732.2 413.7 721.2ZM307.9 724.7Q270.9 745.3 229.6 777.0Q275.0 752.1 312.7 732.6ZM354.0 741.6Q318.9 748.8 278.1 766.0Q320.7 755.7 356.1 749.7ZM-14.5 776.3Q92.2 811.3 230.4 820.6Q96.6 792.4 -9.5 754.1ZM104.7 803.8Q149.0 837.0 211.0 865.6Q154.3 828.9 110.9 794.2ZM20.3 797.2Q40.6 808.9 70.4 807.1Q43.2 800.5 23.3 787.4ZM405.7 786.9Q308.5 849.5 181.0 907.1Q319.2 872.5 418.3 814.0ZM293.4 855.1Q275.1 889.2 246.9 926.2Q285.1 897.0 305.1 864.3ZM375.9 824.6Q345.0 850.5 302.1 872.8Q350.5 860.5 382.3 836.3ZM-14.1 848.5Q54.6 866.1 142.8 858.5Q58.1 843.0 -9.9 821.4ZM61.6 857.7Q91.8 875.6 134.3 886.4Q97.0 865.2 67.8 845.4ZM55.3 863.6Q82.8 873.6 119.6 871.7Q85.1 863.3 58.0 851.6ZM409.2 850.1Q314.3 873.8 204.1 922.2Q319.1 889.7 414.8 868.8ZM303.8 884.0Q266.5 915.1 226.6 959.5Q272.0 921.3 310.3 891.3ZM356.6 880.6Q325.0 890.0 289.9 910.6Q327.7 896.9 359.7 888.8Z' fill='rgba(26,12,2,0.86)'/></svg>`);
-const FX19_TIGER_EYES = svgUrl(
-  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 60'><defs><radialGradient id='i' cx='50%' cy='45%' r='55%'><stop offset='0' stop-color='#FFF7B0'/><stop offset='0.42' stop-color='#FFC41F'/><stop offset='1' stop-color='#B85F00'/></radialGradient></defs>` +
-    `<path d='M12 31Q30 12 52 28Q32 44 12 31Z' fill='url(#i)'/><ellipse cx='32' cy='29' rx='2.6' ry='9' fill='#140800'/><circle cx='27' cy='24' r='2' fill='#FFFFFF' opacity='0.9'/>` +
-    `<path d='M68 28Q90 12 108 31Q88 44 68 28Z' fill='url(#i)'/><ellipse cx='88' cy='29' rx='2.6' ry='9' fill='#140800'/><circle cx='83' cy='24' r='2' fill='#FFFFFF' opacity='0.9'/></svg>`
-);
 const FX19_GRASS = svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120' preserveAspectRatio='none'><path d='M30 120V58Q18 52 22 40Q16 30 28 24Q30 10 44 14Q58 8 62 22Q74 28 66 40Q72 52 58 56V120Z M330 120V66Q320 60 324 50Q318 40 330 36Q334 24 346 28Q358 24 360 36Q370 42 364 52Q368 62 352 64V120Z' fill='#030A06'/><path d='M-4.0 120 Q-0.7 94.2 2.5 77.0 Q2.0 94.2 2.9 120ZM0.4 120 Q-0.7 89.1 -4.4 68.6 Q2.6 89.1 8.6 120ZM6.9 120 Q6.0 101.1 2.6 88.5 Q9.5 101.1 15.5 120ZM11.4 120 Q11.6 91.8 9.3 73.0 Q16.0 91.8 22.3 120ZM16.5 120 Q20.6 86.9 23.9 64.9 Q25.3 86.9 28.2 120ZM22.5 120 Q27.2 78.6 32.8 50.9 Q29.7 78.6 28.7 120ZM27.9 120 Q28.4 98.5 27.4 84.2 Q31.1 98.5 34.6 120ZM36.0 120 Q39.9 97.7 43.5 82.8 Q43.7 97.7 45.5 120ZM41.8 120 Q40.2 88.9 36.2 68.1 Q42.8 88.9 48.2 120ZM46.9 120 Q48.0 85.7 47.4 62.8 Q51.4 85.7 55.4 120ZM53.8 120 Q58.5 91.1 63.6 71.9 Q61.6 91.1 61.6 120ZM61.3 120 Q64.3 96.1 66.5 80.2 Q68.1 96.1 70.7 120ZM69.7 120 Q75.8 84.5 83.1 60.8 Q78.9 84.5 77.4 120ZM74.3 120 Q74.6 92.0 72.6 73.3 Q78.9 92.0 84.8 120ZM80.7 120 Q85.8 101.1 91.0 88.4 Q89.8 101.1 90.7 120ZM87.6 120 Q91.5 81.0 95.4 55.0 Q94.7 81.0 95.5 120ZM94.5 120 Q99.9 88.1 105.7 66.8 Q103.4 88.1 103.3 120ZM103.3 120 Q102.7 90.6 99.5 71.0 Q106.7 90.6 113.3 120ZM110.8 120 Q116.9 86.5 123.2 64.1 Q121.7 86.5 122.7 120ZM116.2 120 Q115.4 92.7 111.7 74.6 Q119.4 92.7 126.2 120ZM122.5 120 Q121.0 98.0 117.0 83.3 Q123.7 98.0 129.2 120ZM130.3 120 Q131.7 98.9 131.9 84.8 Q134.7 98.9 137.8 120ZM138.7 120 Q141.7 100.1 144.0 86.8 Q145.2 100.1 147.4 120ZM147.1 120 Q148.7 82.3 148.3 57.2 Q153.2 82.3 158.3 120ZM153.2 120 Q160.3 93.4 168.0 75.6 Q164.8 93.4 164.5 120ZM158.0 120 Q158.0 97.8 156.3 83.0 Q161.0 97.8 165.3 120ZM164.4 120 Q162.7 87.9 158.2 66.4 Q165.7 87.9 172.0 120ZM170.5 120 Q176.9 93.1 184.2 75.2 Q180.7 93.1 179.9 120ZM177.9 120 Q182.2 89.6 186.3 69.4 Q186.1 89.6 187.6 120ZM182.2 120 Q188.4 80.4 195.0 54.0 Q192.7 80.4 192.9 120ZM190.2 120 Q189.5 92.6 186.5 74.3 Q192.9 92.6 198.6 120ZM197.4 120 Q196.9 100.5 194.7 87.5 Q199.5 100.5 203.8 120ZM202.2 120 Q200.1 93.8 195.3 76.4 Q202.6 93.8 208.5 120ZM206.9 120 Q205.6 99.6 201.5 85.9 Q208.9 99.6 215.1 120ZM215.3 120 Q215.4 87.3 213.8 65.4 Q218.1 87.3 222.2 120ZM221.0 120 Q225.8 93.3 231.4 75.4 Q228.5 93.3 227.8 120ZM230.0 120 Q229.4 90.8 226.2 71.4 Q232.9 90.8 238.9 120ZM234.5 120 Q239.4 93.8 244.9 76.3 Q242.5 93.8 242.1 120ZM239.3 120 Q243.1 101.4 245.7 89.1 Q247.7 101.4 251.0 120ZM244.0 120 Q246.1 89.0 247.7 68.3 Q248.6 89.0 250.2 120ZM252.9 120 Q254.1 81.3 253.3 55.5 Q258.2 81.3 263.1 120ZM258.8 120 Q262.2 98.0 264.7 83.3 Q266.5 98.0 269.4 120ZM266.7 120 Q271.4 94.1 276.6 76.8 Q274.3 94.1 274.0 120ZM275.6 120 Q281.4 81.5 287.4 55.9 Q285.7 81.5 286.4 120ZM283.3 120 Q284.9 96.6 285.0 80.9 Q288.5 96.6 292.4 120ZM287.4 120 Q287.8 101.3 286.5 88.9 Q290.9 101.3 295.1 120ZM294.9 120 Q301.0 79.0 308.0 51.7 Q304.5 79.0 303.6 120ZM303.8 120 Q304.1 79.1 302.3 51.8 Q307.3 79.1 312.0 120ZM309.0 120 Q312.1 97.3 315.1 82.1 Q315.0 97.3 316.2 120ZM317.5 120 Q321.4 81.8 325.0 56.4 Q324.9 81.8 326.4 120ZM325.5 120 Q331.7 100.0 338.7 86.6 Q335.7 100.0 335.4 120ZM333.4 120 Q333.5 84.0 331.4 60.0 Q337.0 84.0 342.3 120ZM341.3 120 Q348.3 94.0 356.2 76.7 Q352.7 94.0 352.1 120ZM347.3 120 Q352.6 92.4 357.6 73.9 Q357.3 92.4 359.0 120ZM352.2 120 Q357.5 99.0 363.7 84.9 Q360.2 99.0 359.1 120ZM360.2 120 Q367.3 98.5 375.3 84.2 Q371.7 98.5 371.2 120ZM367.5 120 Q367.3 93.6 364.7 76.0 Q371.0 93.6 376.8 120ZM371.6 120 Q374.7 78.7 377.0 51.2 Q378.7 78.7 381.4 120ZM380.2 120 Q386.2 91.6 392.4 72.6 Q390.7 91.6 391.5 120ZM385.3 120 Q385.5 96.0 384.0 79.9 Q388.6 96.0 393.0 120ZM392.2 120 Q391.8 95.8 389.1 79.6 Q395.2 95.8 400.7 120ZM400.8 120 Q404.0 93.5 406.8 75.8 Q407.5 93.5 409.5 120Z' fill='#020604'/></svg>`);
 const FX19_MANGROVE = svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 110' preserveAspectRatio='none'><g fill='#06241F'><circle cx='-10' cy='20' r='23'/><circle cx='10' cy='9' r='25'/><circle cx='24' cy='-1' r='23'/><circle cx='38' cy='-1' r='29'/><circle cx='58' cy='10' r='28'/><circle cx='76' cy='10' r='24'/><circle cx='99' cy='10' r='18'/><circle cx='116' cy='16' r='20'/><circle cx='136' cy='15' r='25'/><circle cx='161' cy='11' r='23'/><circle cx='181' cy='13' r='24'/><circle cx='201' cy='7' r='25'/><circle cx='226' cy='19' r='27'/><circle cx='251' cy='10' r='20'/><circle cx='277' cy='-2' r='29'/><circle cx='292' cy='-4' r='23'/><circle cx='309' cy='13' r='17'/><circle cx='332' cy='-2' r='30'/><circle cx='355' cy='-2' r='27'/><circle cx='380' cy='0' r='31'/><circle cx='405' cy='8' r='22'/></g><path d='M18 20 Q23 60 9 83' stroke='#05201B' stroke-width='2.2' fill='none' stroke-linecap='round'/><path d='M24 20 Q24 60 19 76' stroke='#05201B' stroke-width='2.2' fill='none' stroke-linecap='round'/><path d='M30 20 Q27 60 36 71' stroke='#05201B' stroke-width='2.2' fill='none' stroke-linecap='round'/><path d='M46 20 Q47 60 44 71' stroke='#05201B' stroke-width='2.2' fill='none' stroke-linecap='round'/><path d='M52 20 Q49 60 55 85' stroke='#05201B' stroke-width='2.2' fill='none' stroke-linecap='round'/><path d='M58 20 Q51 60 72 94' stroke='#05201B' stroke-width='2.2' fill='none' stroke-linecap='round'/><path d='M352 20 Q360 60 341 78' stroke='#05201B' stroke-width='2.2' fill='none' stroke-linecap='round'/><path d='M358 20 Q351 60 366 78' stroke='#05201B' stroke-width='2.2' fill='none' stroke-linecap='round'/><path d='M364 20 Q358 60 362 97' stroke='#05201B' stroke-width='2.2' fill='none' stroke-linecap='round'/><path d='M380 20 Q385 60 373 74' stroke='#05201B' stroke-width='2.2' fill='none' stroke-linecap='round'/><path d='M386 20 Q393 60 388 91' stroke='#05201B' stroke-width='2.2' fill='none' stroke-linecap='round'/><path d='M392 20 Q385 60 380 91' stroke='#05201B' stroke-width='2.2' fill='none' stroke-linecap='round'/></svg>`);
 const FX19_DROP = (x, y, r, trail) =>
@@ -37332,8 +38527,6 @@ function themeFxExtra19(fx, k, small) {
     return (
       <>
         <span className="loop-fx-tiger" style={{ inset: "-3%", backgroundImage: FX19_TIGER_STRIPES }} />
-        <span className="loop-fx-shade" style={{ top: small ? "-14%" : "-6%", insetInlineEnd: small ? "-18%" : "-10%", width: 190 * k, height: 130 * k }} />
-        <span className="loop-fx-eyes" data-tiger-eyes="" style={{ top: small ? "5%" : "3%", insetInlineEnd: small ? "4%" : "6%", width: 74 * k, height: 37 * k, backgroundImage: FX19_TIGER_EYES }} />
       </>
     );
   }
@@ -37391,10 +38584,6 @@ function themeFxExtra19(fx, k, small) {
 }
 const THEME_FX_CSS_19 = `
   .loop-fx > .loop-fx-tiger { background-size: cover; background-position: center; animation: loopFxlProwl 9s ease-in-out infinite alternate; }
-  .loop-fx > .loop-fx-shade { border-radius: 50%; background: radial-gradient(closest-side, rgba(24,10,0,0.78), rgba(24,10,0,0.35) 60%, transparent); }
-  .loop-fx > .loop-fx-eyes { background-size: contain; background-repeat: no-repeat; filter: drop-shadow(0 0 5px rgba(255,190,40,0.9)); transform-origin: 50% 50%; animation: loopFxBlink 7s ease-in-out infinite, loopFxEyeGlow 3.4s ease-in-out infinite alternate; }
-  @keyframes loopFxBlink { 0%, 90%, 100% { transform: scaleY(1); } 93%, 95% { transform: scaleY(0.08); } }
-  @keyframes loopFxEyeGlow { from { opacity: 0.7; } to { opacity: 1; } }
   .loop-fx > .loop-fxl-slide { top: calc(var(--th) * -1); animation-name: loopFxlSlide; animation-timing-function: linear; }
   @keyframes loopFxlSlide { 0% { transform: translate3d(0, 0, 0); } 30% { transform: translate3d(1px, calc(var(--th) * 0.3), 0); } 55% { transform: translate3d(-1px, calc(var(--th) * 0.55), 0); } 100% { transform: translate3d(0, var(--th), 0); } }
   .loop-fx > .loop-fx-fog { inset: 0; background: linear-gradient(180deg, rgba(200,220,255,0.06), rgba(200,220,255,0) 40%, rgba(200,220,255,0.08)); }
@@ -37585,12 +38774,6 @@ const THEME_FX_CSS = `
 // themes; "pe_daily" adds the Elite ones and "ps_daily" all of them (the
 // database checks the badge for those, like any premium theme).
 const DAILY_LEVEL = { daily: 1, pe_daily: 2, ps_daily: 3 };
-function dailyThemeFor(level) {
-  const pool = CHAT_THEMES.filter((t) => t.key !== "default" && t.bg && (!t.tier || (t.tier === "elite" ? level >= 2 : level >= 3)));
-  const d = new Date();
-  const day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
-  return pool[day % pool.length] || CHAT_THEMES[0];
-}
 
 // Style for the message area of a themed chat: the background, plus the
 // colours used inside it so received bubbles and times stay readable.
@@ -37606,12 +38789,162 @@ function chatAreaStyle(t) {
   };
 }
 
-const themeOf = (key) => (DAILY_LEVEL[key] ? { ...dailyThemeFor(DAILY_LEVEL[key]), dailyKey: key } : CHAT_THEMES.find((t) => t.key === key) || CHAT_THEMES[0]);
-const fontOf = (key) => ALL_CHAT_FONTS.find((f) => f.key === key) || CHAT_FONTS[0];
+// v20: "New font every day" next to "New theme every day", and both can
+// rotate through only the ones you choose. Premium picks keep working only
+// while the badge of whoever chose them is active (`cap`).
+const DAILY_FONT_LEVEL = { daily_font: 1, pe_daily_font: 2, ps_daily_font: 3 };
+const tierOkAt = (tier, level) => !tier || (tier === "elite" ? level >= 2 : level >= 3);
+const levelTier = (lv) => (lv >= 3 ? "supreme" : lv === 2 ? "elite" : null);
+function dayNumber() {
+  const d = new Date();
+  return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+}
+function pickOfTheDay(list, pool, salt) {
+  let use = list;
+  if (Array.isArray(pool) && pool.length) {
+    const chosen = list.filter((x) => pool.includes(x.key));
+    if (chosen.length >= 2) use = chosen;
+  }
+  return use.length ? use[(dayNumber() + salt) % use.length] : null;
+}
+function dailyThemeFor(level, pool) {
+  return pickOfTheDay(CHAT_THEMES.filter((t) => t.key !== "default" && t.bg && tierOkAt(t.tier, level)), pool, 0) || CHAT_THEMES[0];
+}
+function dailyFontFor(level, pool) {
+  return pickOfTheDay(ALL_CHAT_FONTS.filter((f) => f.key !== "default" && tierOkAt(f.tier, level)), pool, 3) || CHAT_FONTS[0];
+}
+// The badge a theme or font name needs (the "every day" ones by their level).
+const themeTierOf = (key) => (DAILY_LEVEL[key] ? levelTier(DAILY_LEVEL[key]) : (CHAT_THEMES.find((t) => t.key === key) || {}).tier || null);
+const fontTierOf = (key) => (DAILY_FONT_LEVEL[key] ? levelTier(DAILY_FONT_LEVEL[key]) : (ALL_CHAT_FONTS.find((f) => f.key === key) || {}).tier || null);
 
-function CustomiseSheet({ conversationId, table = "conversations", rowId, theme, font, image = null, title = "Chat theme", onClose, onApplied }) {
+// The badge level of whoever chose a chat's look (1 = no badge or Prime).
+const styleLevelCache = {};
+function useStyleCap(uid) {
+  const [cap, setCap] = useState(() => (uid && styleLevelCache[uid] != null ? styleLevelCache[uid] : 3));
+  useEffect(() => {
+    if (!uid) {
+      setCap(3);
+      return;
+    }
+    if (styleLevelCache[uid] != null) {
+      setCap(styleLevelCache[uid]);
+      return;
+    }
+    let off = false;
+    supabase
+      .from("profiles")
+      .select("is_verified, badge_tier, badge_until")
+      .eq("id", uid)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (error) return;
+        const lv = badgeIsActive(data) ? tierRank(data.badge_tier) : 1;
+        styleLevelCache[uid] = lv;
+        if (!off) setCap(lv);
+      });
+    return () => {
+      off = true;
+    };
+  }, [uid]);
+  return cap;
+}
+
+// Choose which themes or fonts take turns. Nothing chosen = all of them.
+function DailyPoolSheet({ kind, badge, chosen, onDone, onClose }) {
+  const isFont = kind === "font";
+  const items = isFont ? ALL_CHAT_FONTS.filter((f) => f.key !== "default") : CHAT_THEMES.filter((t) => t.key !== "default" && t.bg);
+  const [sel, setSel] = useState(() => (Array.isArray(chosen) ? chosen.filter((k) => items.some((x) => x.key === k)) : []));
+  const [note, setNote] = useState("");
+  const toggle = (x) => {
+    if (!premiumAllowed(badge, x.tier)) {
+      setNote(x.tier === "elite" ? "This is for Elite and Supreme badges. Get one in Settings → Verified." : "This is for the Supreme badge. Get it in Settings → Verified.");
+      return;
+    }
+    setNote("");
+    setSel((s) => (s.includes(x.key) ? s.filter((k) => k !== x.key) : [...s, x.key]));
+  };
+  const tooFew = sel.length === 1;
+  return (
+    <StorySheetShell title={isFont ? "Choose fonts" : "Choose themes"} onClose={onClose}>
+      <div className="px-4 pb-2" data-pool-sheet={kind}>
+        <p className="text-[12.5px] mb-3" style={{ color: "var(--text-secondary)", lineHeight: 1.45 }}>
+          {isFont ? "Each day Loop uses one of the fonts you choose. Choose none to use them all." : "Each day Loop uses one of the themes you choose. Choose none to use them all."}
+        </p>
+        {isFont ? (
+          <div className="flex flex-wrap gap-2">
+            {items.map((x) => {
+              const on = sel.includes(x.key);
+              const ok = premiumAllowed(badge, x.tier);
+              return (
+                <button
+                  key={x.key}
+                  onClick={() => toggle(x)}
+                  className="rounded-full px-3.5 h-10 text-[14px] flex items-center gap-1.5 transition-transform active:scale-95"
+                  style={{ fontFamily: x.stack, fontWeight: x.weight || 400, background: on ? "var(--accent-solid)" : "var(--surface)", color: on ? "var(--on-accent)" : "var(--text)", border: `1px solid ${on ? "var(--accent-solid)" : x.tier ? "var(--accent-solid)" : "var(--border)"}`, opacity: ok ? 1 : 0.55 }}
+                  data-pool-item={x.key}
+                >
+                  {on ? <Check size={13} strokeWidth={3} /> : !ok ? <Lock size={11} /> : null}
+                  {x.name}
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="grid grid-cols-4 gap-2">
+            {items.map((x) => {
+              const on = sel.includes(x.key);
+              const ok = premiumAllowed(badge, x.tier);
+              return (
+                <button key={x.key} onClick={() => toggle(x)} className="flex flex-col items-center gap-1 transition-transform active:scale-95" data-pool-item={x.key}>
+                  <span className="relative w-full rounded-xl overflow-hidden flex flex-col justify-end gap-0.5 p-1.5" style={{ aspectRatio: "3 / 4", background: x.bg, border: on ? "2.5px solid var(--accent-solid)" : "1px solid var(--border)", opacity: ok ? 1 : 0.55 }}>
+                    <span className="self-start rounded-full" style={{ width: "62%", height: 7, background: x.other }} />
+                    <span className="self-end rounded-full" style={{ width: "55%", height: 7, background: x.bubble }} />
+                    {on && (
+                      <span className="absolute top-1 end-1 w-4 h-4 rounded-full flex items-center justify-center" style={{ background: "var(--accent-solid)" }}>
+                        <Check size={10} color="var(--on-accent)" strokeWidth={3} />
+                      </span>
+                    )}
+                    {!ok && (
+                      <span className="absolute top-1 start-1 w-4 h-4 rounded-full flex items-center justify-center" style={{ background: "rgba(0,0,0,0.6)" }}>
+                        <Lock size={9} color="#FFFFFF" />
+                      </span>
+                    )}
+                  </span>
+                  <span className="text-[10.5px] truncate w-full text-center" style={{ color: "var(--text)", fontWeight: on ? 700 : 500 }}>{x.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+        {(note || tooFew) && (
+          <p className="text-[12px] mt-3 flex items-start gap-1.5" style={{ color: tooFew ? "var(--heart)" : "var(--text-secondary)", fontWeight: 600 }}>
+            {!tooFew && <Lock size={13} className="shrink-0 mt-0.5" />}
+            <span>{tooFew ? "Choose at least 2, or none to use them all." : note}</span>
+          </p>
+        )}
+      </div>
+      <div className="flex gap-2 px-4 pt-2 pb-6">
+        <button onClick={() => setSel([])} className="flex-1 rounded-2xl h-12 text-[14px] loop-press" style={{ background: "var(--surface)", color: "var(--text)", border: "1px solid var(--border)", fontWeight: 700 }}>
+          Use all
+        </button>
+        <button onClick={() => !tooFew && onDone(sel)} disabled={tooFew} className="flex-1 rounded-2xl h-12 text-[14px] loop-press" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700, opacity: tooFew ? 0.5 : 1 }} data-pool-done="">
+          {sel.length ? trJoin("Done ({0})", sel.length) : trText("Done")}
+        </button>
+      </div>
+    </StorySheetShell>
+  );
+}
+// `pool`: the chosen ones for "every day"; `cap`: the chooser's badge level.
+const themeOf = (key, pool, cap = 3) => (DAILY_LEVEL[key] ? { ...dailyThemeFor(Math.min(DAILY_LEVEL[key], cap), pool), dailyKey: key } : CHAT_THEMES.find((t) => t.key === key) || CHAT_THEMES[0]);
+const fontOf = (key, pool, cap = 3) => (DAILY_FONT_LEVEL[key] ? { ...dailyFontFor(Math.min(DAILY_FONT_LEVEL[key], cap), pool), dailyKey: key } : ALL_CHAT_FONTS.find((f) => f.key === key) || CHAT_FONTS[0]);
+
+function CustomiseSheet({ conversationId, table = "conversations", rowId, theme, font, image = null, themePool = null, fontPool = null, title = "Chat theme", onClose, onApplied }) {
   const [pickedTheme, setPickedTheme] = useState(theme || "default");
   const [pickedFont, setPickedFont] = useState(font || "default");
+  const [tPool, setTPool] = useState(Array.isArray(themePool) ? themePool : []);
+  const [fPool, setFPool] = useState(Array.isArray(fontPool) ? fontPool : []);
+  const [poolFor, setPoolFor] = useState(null); // "theme" | "font"
+  const dailyFont = !!DAILY_FONT_LEVEL[pickedFont];
   const [pickedImage, setPickedImage] = useState(image || null);
   const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -37624,11 +38957,11 @@ function CustomiseSheet({ conversationId, table = "conversations", rowId, theme,
   const lockedTip = (tier) =>
     setError(tier === "elite" ? "This is for Elite and Supreme badges. Get one in Settings → Verified." : "This is for the Supreme badge. Get it in Settings → Verified.");
 
-  const t = withPhoto(themeOf(pickedTheme), pickedImage);
-  const f = fontOf(pickedFont);
+  const t = withPhoto(themeOf(pickedTheme, tPool), pickedImage);
+  const f = fontOf(pickedFont, fPool);
   // A premium pick without the right badge can be tried in the preview,
   // but Apply asks for the badge instead of saving it.
-  const lockedPick = !premiumAllowed(badge, themeOf(pickedTheme).tier) || !premiumAllowed(badge, fontOf(pickedFont).tier);
+  const lockedPick = !premiumAllowed(badge, themeTierOf(pickedTheme)) || !premiumAllowed(badge, fontTierOf(pickedFont));
 
   // Your own picture from the phone becomes the background.
   const pickPhoto = async (file) => {
@@ -37650,8 +38983,8 @@ function CustomiseSheet({ conversationId, table = "conversations", rowId, theme,
   };
 
   const apply = async () => {
-    const thTier = themeOf(pickedTheme).tier;
-    const ftTier = fontOf(pickedFont).tier;
+    const thTier = themeTierOf(pickedTheme);
+    const ftTier = fontTierOf(pickedFont);
     if (!premiumAllowed(badge, thTier) || !premiumAllowed(badge, ftTier)) {
       lockedTip(!premiumAllowed(badge, thTier) ? thTier : ftTier);
       return;
@@ -37662,6 +38995,13 @@ function CustomiseSheet({ conversationId, table = "conversations", rowId, theme,
     // Only touch the photo column when the photo changed, so themes keep
     // working even before loop-step-12.sql has been run.
     if ((pickedImage || null) !== (image || null)) patch.theme_image = pickedImage || null;
+    // The chosen ones only matter while "every day" is on; send them only
+    // when they change, so this keeps working before loop-step-26.
+    const nextTPool = DAILY_LEVEL[pickedTheme] && tPool.length >= 2 ? tPool : null;
+    const nextFPool = dailyFont && fPool.length >= 2 ? fPool : null;
+    const samePool = (a, b) => JSON.stringify(a || null) === JSON.stringify(b && b.length ? b : null);
+    if (!samePool(nextTPool, themePool)) patch.theme_pool = nextTPool;
+    if (!samePool(nextFPool, fontPool)) patch.font_pool = nextFPool;
     const { error: err } = await supabase
       .from(table)
       .update(patch)
@@ -37671,13 +39011,18 @@ function CustomiseSheet({ conversationId, table = "conversations", rowId, theme,
       setError(
         /premium_needs_badge/.test(err.message)
           ? "Premium themes and fonts need an active Elite or Supreme badge."
+          : /theme_pool|font_pool/.test(err.message)
+          ? "Choosing themes and fonts starts working once loop-step-26 has been run."
           : /theme_image|chat_font|theme/.test(err.message) && /column/.test(err.message)
           ? "Your own photo needs loop-step-12.sql — run it in Supabase first."
           : err.message
       );
       return;
     }
-    onApplied(pickedTheme, pickedFont, pickedImage || null);
+    onApplied(pickedTheme, pickedFont, pickedImage || null, {
+      ...("theme_pool" in patch ? { theme_pool: patch.theme_pool } : {}),
+      ...("font_pool" in patch ? { font_pool: patch.font_pool } : {}),
+    });
   };
 
   return (
@@ -37745,10 +39090,16 @@ function CustomiseSheet({ conversationId, table = "conversations", rowId, theme,
             {DAILY_LEVEL[pickedTheme] ? trJoin("Today: {0}", t.name) : "Loop picks a different theme for this chat each day"}
           </span>
         </span>
-        <span className="rounded-full shrink-0" style={{ width: 34, height: 20, background: DAILY_LEVEL[pickedTheme] ? ACCENT : "var(--toggle-off)", position: "relative" }}>
-          <span className="rounded-full bg-white absolute" style={{ width: 16, height: 16, top: 2, left: DAILY_LEVEL[pickedTheme] ? 16 : 2, transition: "left 0.15s" }} />
-        </span>
+        <LoopSwitch on={!!DAILY_LEVEL[pickedTheme]} small />
       </button>
+      {DAILY_LEVEL[pickedTheme] && (
+        <button onClick={() => setPoolFor("theme")} className="flex items-center justify-between gap-3 mx-4 -mt-2.5 mb-4 rounded-2xl px-3.5 py-2.5 text-start" style={{ width: "calc(100% - 2rem)", background: "var(--bg-sunken)", border: "1px solid var(--border)" }} data-pool-open="theme">
+          <span className="text-[12.5px]" style={{ color: "var(--text-secondary)", fontWeight: 600 }}>{tPool.length >= 2 ? trJoin("{0} themes chosen", tPool.length) : trText("All themes take turns")}</span>
+          <span className="flex items-center gap-1 text-[12.5px] shrink-0" style={{ color: "var(--accent-solid)", fontWeight: 700 }}>
+            Choose <ChevronRight size={15} />
+          </span>
+        </button>
+      )}
       <p className="px-4 text-[12px] mb-2" style={{ color: "var(--text-muted)", fontWeight: 600 }}>Themes</p>
       <div className="grid grid-cols-3 gap-2.5 px-4">
         <button onClick={() => photoRef.current?.click()} disabled={uploading} className="flex flex-col items-center gap-1.5 transition-transform active:scale-95">
@@ -37878,6 +39229,36 @@ function CustomiseSheet({ conversationId, table = "conversations", rowId, theme,
       )}
 
       <p className="px-4 text-[12px] mt-4 mb-2" style={{ color: "var(--text-muted)", fontWeight: 600 }}>Font</p>
+      <button
+        onClick={() => {
+          if (dailyFont) {
+            setPickedFont("default");
+            return;
+          }
+          setPickedFont(premiumAllowed(badge, "supreme") ? "ps_daily_font" : premiumAllowed(badge, "elite") ? "pe_daily_font" : "daily_font");
+          setError("");
+        }}
+        className="flex items-center gap-3 rounded-2xl px-3.5 py-3 text-start mx-4 mb-3"
+        style={{ width: "calc(100% - 2rem)", background: "var(--surface)", border: `1px solid ${dailyFont ? "var(--accent-solid)" : "var(--border)"}` }}
+        data-daily-font=""
+      >
+        <Type size={20} color="var(--accent-solid)" className="shrink-0" />
+        <span className="flex-1 min-w-0">
+          <span className="block text-[13.5px]" style={{ color: "var(--text)", fontWeight: 700 }}>New font every day</span>
+          <span className="block text-[11.5px] mt-0.5" style={{ color: "var(--text-muted)", fontFamily: dailyFont ? f.stack : undefined }}>
+            {dailyFont ? trJoin("Today: {0}", f.name) : "Loop picks a different font for this chat each day"}
+          </span>
+        </span>
+        <LoopSwitch on={dailyFont} small />
+      </button>
+      {dailyFont && (
+        <button onClick={() => setPoolFor("font")} className="flex items-center justify-between gap-3 mx-4 -mt-1.5 mb-3 rounded-2xl px-3.5 py-2.5 text-start" style={{ width: "calc(100% - 2rem)", background: "var(--bg-sunken)", border: "1px solid var(--border)" }} data-pool-open="font">
+          <span className="text-[12.5px]" style={{ color: "var(--text-secondary)", fontWeight: 600 }}>{fPool.length >= 2 ? trJoin("{0} fonts chosen", fPool.length) : trText("All fonts take turns")}</span>
+          <span className="flex items-center gap-1 text-[12.5px] shrink-0" style={{ color: "var(--accent-solid)", fontWeight: 700 }}>
+            Choose <ChevronRight size={15} />
+          </span>
+        </button>
+      )}
       <div className="flex gap-2 overflow-x-auto px-4 pb-1" style={{ scrollbarWidth: "none" }}>
         {ALL_CHAT_FONTS.map((ft) => {
           const ok = premiumAllowed(badge, ft.tier);
@@ -37906,6 +39287,18 @@ function CustomiseSheet({ conversationId, table = "conversations", rowId, theme,
         })}
       </div>
 
+      {poolFor && (
+        <DailyPoolSheet
+          kind={poolFor}
+          badge={badge}
+          chosen={poolFor === "font" ? fPool : tPool}
+          onClose={() => setPoolFor(null)}
+          onDone={(list) => {
+            (poolFor === "font" ? setFPool : setTPool)(list);
+            setPoolFor(null);
+          }}
+        />
+      )}
       <div className="px-4 pt-4 pb-6">
         <button
           onClick={apply}
@@ -39495,7 +40888,7 @@ function ScheduleMessageSheet({ conversationId, currentUserId, presetText, onClo
         <button
           onClick={save}
           disabled={busy}
-          className="w-full rounded-xl h-11 text-sm mt-3"
+          className="w-full rounded-xl h-11 text-sm mt-3 loop-press"
           style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700, opacity: busy ? 0.6 : 1 }}
         >
           {busy ? "Saving…" : "Schedule"}
@@ -40321,7 +41714,110 @@ const CHAT_FX_CSS = `
 @media (prefers-reduced-motion: reduce) { .loop-cfx-rise, .loop-cfx-fall, .loop-cfx-pop, .loop-cfx-flame, .loop-cfx-spark, .loop-cfx-spark2, .loop-cfx-trail { animation-duration: .01s !important; } .loop-cfx-wiggle, .loop-cfx-firebubble, .loop-cfx-firering, .loop-cfx-ember, .loop-cfx-specks, .loop-cfx-beat, .loop-cfx-jiggle, .loop-cfx-flicker, .loop-cfx-burstpulse, .loop-cfx-bobble, .loop-cfx-shoutmarks, .loop-cfx-ink { animation: none; } .loop-cfx-burstpulse { opacity: 1; } }
 `;
 
-function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUser, currentUserId, onBack, isRequest, onAccepted }) {
+// ---- v20: double-tap a message to react (like Instagram) ----
+// The double-tap emoji is ❤️ unless you pick another one in Chat options.
+// It's kept on your account (and on this phone, so it works at once).
+const DM_QUICK_KEY = "loop_dm_quick";
+let dmQuickCache = null;
+function readDmQuick(uid) {
+  if (dmQuickCache && dmQuickCache.uid === uid) return dmQuickCache.e;
+  try {
+    const v = localStorage.getItem(DM_QUICK_KEY + ":" + (uid || ""));
+    if (v) return v;
+  } catch {}
+  return "❤️";
+}
+async function loadDmQuick(uid) {
+  if (!uid) return "❤️";
+  const { data, error } = await supabase.from("profile_private").select("dm_quick_reaction").eq("user_id", uid).maybeSingle();
+  const e = !error && data?.dm_quick_reaction ? data.dm_quick_reaction : readDmQuick(uid);
+  dmQuickCache = { uid, e };
+  try {
+    localStorage.setItem(DM_QUICK_KEY + ":" + uid, e);
+  } catch {}
+  return e;
+}
+async function saveDmQuick(uid, e) {
+  dmQuickCache = { uid, e };
+  try {
+    localStorage.setItem(DM_QUICK_KEY + ":" + uid, e);
+  } catch {}
+  if (uid) await supabase.from("profile_private").upsert({ user_id: uid, dm_quick_reaction: e }, { onConflict: "user_id" });
+}
+// The big emoji that pops over a message when you double-tap it.
+function popQuickReaction(emoji, el) {
+  if (!el || typeof document === "undefined") return;
+  const r = el.getBoundingClientRect();
+  const s = document.createElement("span");
+  s.textContent = emoji;
+  s.className = "loop-dt-pop";
+  s.setAttribute("aria-hidden", "true");
+  s.style.left = `${r.left + r.width / 2}px`;
+  s.style.top = `${r.top + r.height / 2}px`;
+  document.body.appendChild(s);
+  setTimeout(() => s.remove(), 950);
+}
+// Two quick taps on the same spot (not on a button or link inside it).
+function useDoubleTap(onDouble) {
+  const last = React.useRef({ t: 0, x: 0, y: 0, id: null });
+  return (id, e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    const tgt = e.target;
+    if (tgt && tgt.closest && tgt.closest("button, a, input, textarea, audio, video, label, [role=button], [data-no-dtap]")) return;
+    const now = Date.now();
+    const x = e.clientX || 0;
+    const y = e.clientY || 0;
+    const p = last.current;
+    if (p.id === id && now - p.t < 320 && Math.abs(x - p.x) < 36 && Math.abs(y - p.y) < 36) {
+      last.current = { t: 0, x: 0, y: 0, id: null };
+      onDouble(id, e);
+      return;
+    }
+    last.current = { t: now, x, y, id };
+  };
+}
+
+// Chat options → Mute: messages and calls, one switch each.
+function ChatMuteSheet({ conversationId, userId, onClose, onChanged }) {
+  const [flags, setFlags] = useState(null);
+  const [err, setErr] = useState("");
+  useEffect(() => {
+    supabase
+      .from("conversation_members")
+      .select("muted_messages, muted_calls")
+      .eq("conversation_id", conversationId)
+      .eq("user_id", userId)
+      .maybeSingle()
+      .then(({ data }) => setFlags({ muted_messages: !!data?.muted_messages, muted_calls: !!data?.muted_calls }));
+  }, [conversationId, userId]);
+  const flip = async (k) => {
+    if (!flags) return;
+    const next = { ...flags, [k]: !flags[k] };
+    setFlags(next);
+    setErr("");
+    const { error } = await supabase.from("conversation_members").update({ [k]: next[k] }).eq("conversation_id", conversationId).eq("user_id", userId);
+    if (error) {
+      setFlags(flags);
+      setErr(error.message);
+      return;
+    }
+    onChanged?.(next);
+  };
+  return (
+    <StorySheetShell title="Mute" onClose={onClose}>
+      <div className="pb-6" data-mute-sheet="">
+        <StoryMenuRow icon={<VolumeX size={17} color="var(--text)" />} label="Mute messages" onClick={() => flip("muted_messages")} trailing={<LoopSwitch on={!!flags?.muted_messages} />} />
+        <StoryMenuRow icon={<BellOff size={17} color="var(--text)" />} label="Mute calls" onClick={() => flip("muted_calls")} trailing={<LoopSwitch on={!!flags?.muted_calls} />} />
+        <p className="text-[11.5px] px-4 pt-2" style={{ color: "var(--text-muted)", lineHeight: 1.45 }}>
+          They won't know you muted this chat. You'll still see new messages in your inbox, without a notification.
+        </p>
+        {err && <p className="text-[12px] px-4 pt-2" style={{ color: "var(--heart)" }}>{err}</p>}
+      </div>
+    </StorySheetShell>
+  );
+}
+
+function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUser, currentUserId, onBack, isRequest, onAccepted, onNewGroupWith }) {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [text, setText] = useState("");
@@ -40373,6 +41869,7 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
   const [emojiSheetFor, setEmojiSheetFor] = useState(null);
   const [sheet, setSheet] = useState(null); // customise | invite | nicknames
   const [convoMeta, setConvoMeta] = useState({ theme: "default", chat_font: "default", theme_image: null, invite_code: null, avatar_url: null });
+  const styleCap = useStyleCap(convoMeta.style_by);
   const [sharedInfo, setSharedInfo] = useState({}); // postId -> { post, author } | null
   const [sharedOpen, setSharedOpen] = useState(null); // a shared post opened from the chat
   const vanishOn = !isGroup && !!convoMeta.vanish_mode;
@@ -40412,6 +41909,42 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
   }, [messages]);
   const [nicknames, setNicknames] = useState({}); // userId -> nickname
   const [rel, setRel] = useState(null); // block/mute lists, loaded once
+  const [dmQuick, setDmQuick] = useState(() => readDmQuick(currentUserId));
+  useEffect(() => {
+    if (currentUserId) loadDmQuick(currentUserId).then(setDmQuick);
+  }, [currentUserId]);
+  const [muteFlags, setMuteFlags] = useState(null);
+  const streaks = useStreaks();
+  const streak = !isGroup ? streaks[conversationId] : null;
+  const [streakSheet, setStreakSheet] = useState(null); // "info" | "restore"
+  // Milestones: a small celebration the first time you open the chat after one.
+  useEffect(() => {
+    if (!streakShown(streak)) return;
+    const n = Number(streak.streak);
+    const key = `loop_streak_cele:${conversationId}`;
+    let seen = 0;
+    try {
+      seen = Number(localStorage.getItem(key) || 0);
+    } catch {}
+    const hit = [...STREAK_MILESTONES].reverse().find((m) => n >= m);
+    if (!hit || hit <= seen) return;
+    try {
+      localStorage.setItem(key, String(hit));
+    } catch {}
+    const t = setTimeout(() => {
+      playEmojiShower("🔥", window.innerWidth / 2, window.innerHeight / 2);
+      noteChat(trJoin("🔥 {0}-day streak!", hit));
+    }, 500);
+    return () => clearTimeout(t);
+  }, [streak?.streak]);
+  const [chatNote, setChatNote] = useState("");
+  const chatNoteTimer = React.useRef(null);
+  useEffect(() => () => clearTimeout(chatNoteTimer.current), []);
+  const noteChat = (t) => {
+    setChatNote(t);
+    clearTimeout(chatNoteTimer.current);
+    chatNoteTimer.current = setTimeout(() => setChatNote(""), 2400);
+  };
   const [recording, setRecording] = useState(false);
   const [recordSecs, setRecordSecs] = useState(0);
   const [audioUploading, setAudioUploading] = useState(false);
@@ -40647,6 +42180,7 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
   };
 
   const afterSend = async (contentForSummary) => {
+    if (!isGroup) setTimeout(() => loadStreaks(true), 900);
     await supabase
       .from("conversations")
       .update({ last_message: contentForSummary, last_message_at: new Date().toISOString() })
@@ -40972,6 +42506,17 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
       .upsert({ message_id: m.id, user_id: currentUserId, emoji }, { onConflict: "message_id,user_id" });
   };
 
+  const onBubbleTap = useDoubleTap((id) => {
+    const m = messages.find((x) => x.id === id);
+    if (!m || m.deleted || request || blockedHere) return;
+    const mineRx = (reactions[m.id] || []).find((r) => r.user_id === currentUserId);
+    const undo = mineRx && mineRx.emoji === dmQuick;
+    if (!undo) popQuickReaction(dmQuick, bubbleRefs.current[m.id]);
+    try {
+      navigator.vibrate?.(undo ? 6 : 12);
+    } catch {}
+    react(m, dmQuick);
+  });
   const openCtx = (m) => {
     const el = bubbleRefs.current[m.id];
     if (!el || m.deleted) return;
@@ -41018,6 +42563,40 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
     await supabase.from("conversation_members").update({ hidden: true }).eq("conversation_id", conversationId).eq("user_id", currentUserId);
     onBack();
   };
+  // Chat options → Restrict / Block (and their undo) and Report.
+  const toggleChatRelation = async (kind) => {
+    if (!otherUser?.id || !rel) return;
+    const on = kind === "blocked" ? rel.blocked.has(otherUser.id) : rel.restricted.has(otherUser.id);
+    if (!on && kind === "blocked" && !window.confirm(trText(`Block ${title}? They won't be able to message you or find your profile. They won't be told.`))) return;
+    if (!on && kind === "restricted" && !window.confirm(trText(`Restrict ${title}? Their comments on your posts will only be visible to them and you. They won't be told.`))) return;
+    const { error } = on
+      ? await supabase.from("user_relations").delete().eq("user_id", currentUserId).eq("target_id", otherUser.id).eq("kind", kind)
+      : await supabase.from("user_relations").insert({ user_id: currentUserId, target_id: otherUser.id, kind });
+    if (error && !/duplicate/i.test(error.message || "")) {
+      noteChat(error.message);
+      return;
+    }
+    invalidateRelations();
+    setRel(await getRelations());
+    setSheet(null);
+    noteChat(kind === "blocked" ? (on ? trText("Unblocked") : trText("Blocked")) : on ? trText("Unrestricted") : trText("Restricted"));
+  };
+  const reportFromChat = async (reason) => {
+    setSheet(null);
+    if (!otherUser?.id) return;
+    const { error } = await supabase.from("reports").insert({ reported_user_id: otherUser.id, reporter_id: currentUserId, reason });
+    noteChat(error ? error.message : trText("Thanks — we'll review this account."));
+  };
+  useEffect(() => {
+    if (sheet !== "options" || !currentUserId) return;
+    supabase
+      .from("conversation_members")
+      .select("muted_messages, muted_calls")
+      .eq("conversation_id", conversationId)
+      .eq("user_id", currentUserId)
+      .maybeSingle()
+      .then(({ data, error }) => !error && setMuteFlags({ muted_messages: !!data?.muted_messages, muted_calls: !!data?.muted_calls }));
+  }, [sheet]);
   const blockFromRequest = async () => {
     if (!otherUser?.id || !window.confirm(trText(`Block ${title}? They won't be able to message you or find your profile. They won't be told.`))) return;
     const { error } = await supabase.from("user_relations").insert({ user_id: currentUserId, target_id: otherUser.id, kind: "blocked" });
@@ -41126,8 +42705,8 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
     return isGroup ? memberNames[userId] || "unknown" : title;
   };
 
-  const chatTheme = withPhoto(themeOf(convoMeta.theme), convoMeta.theme_image);
-  const chatFont = fontOf(convoMeta.chat_font);
+  const chatTheme = withPhoto(themeOf(convoMeta.theme, convoMeta.theme_pool, styleCap), convoMeta.theme_image);
+  const chatFont = fontOf(convoMeta.chat_font, convoMeta.font_pool, styleCap);
 
   const myLastMessage = [...messages].reverse().find((m) => m.sender_id === currentUserId && !m.deleted);
   const seen = !isGroup && myLastMessage && otherLastRead && new Date(otherLastRead) >= new Date(myLastMessage.created_at);
@@ -41220,6 +42799,16 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
           <span className="text-sm truncate" style={{ color: "var(--text)", fontWeight: 700 }}>
             {!isGroup && nicknames[otherUser?.id] ? nicknames[otherUser.id] : title}
           </span>
+          {streakShown(streak) && (
+            <StreakBadge
+              s={streak}
+              size={12.5}
+              onClick={(e) => {
+                e.stopPropagation();
+                setStreakSheet("info");
+              }}
+            />
+          )}
           {vanishOn && <Ghost size={15} color="var(--text-muted)" className="shrink-0" />}
         </button>
         <button
@@ -41251,11 +42840,18 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
         >
           <Search size={19} color={searchOpen ? "var(--accent-solid)" : "var(--text)"} />
         </button>
-        <button onClick={() => setSheet("options")} className="p-1 -me-1 shrink-0 transition-transform active:scale-90">
+        <button onClick={() => setSheet("options")} aria-label="Chat options" className="p-1 -me-1 shrink-0 transition-transform active:scale-90">
           <Ellipsis size={19} color="var(--text)" />
         </button>
       </div>
 
+      {streak && Number(streak.lost) >= 3 && !request && (
+        <button onClick={() => setStreakSheet("restore")} className="flex items-center gap-2.5 ps-3.5 pe-3 py-2 text-start" style={{ borderBottom: "1px solid var(--border-subtle)", background: "var(--bg-sunken)" }} data-streak-lost={streak.lost}>
+          <span className="text-[18px] leading-none" style={{ filter: "grayscale(0.5)" }}>🔥</span>
+          <span className="flex-1 min-w-0 text-[13px]" style={{ color: "var(--text)" }}>{trJoin("Your {0}-day streak ended", Number(streak.lost))}</span>
+          <span className="text-[13px] shrink-0" style={{ color: "var(--accent-solid)", fontWeight: 800 }}>Restore</span>
+        </button>
+      )}
       {blend.mine === "invited" && !request && (
         <div className="flex items-center gap-2.5 ps-3.5 pe-2.5 py-2" style={{ borderBottom: "1px solid var(--border-subtle)" }} data-blend-invite="">
           <Blend size={18} color="var(--accent-solid)" className="shrink-0" />
@@ -41438,6 +43034,8 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
                     e.preventDefault();
                     openCtx(m);
                   }}
+                  onPointerUp={(e) => !m.deleted && onBubbleTap(m.id, e)}
+                  data-msg={m.id}
                   className={`relative max-w-[78%]${shakeId === m.id ? " loop-cfx-shake" : ""}`}
                   style={{ WebkitUserSelect: "none", userSelect: "none", WebkitTouchCallout: "none", ...(menuFor === m.id ? { zIndex: 86 } : {}) }}
                 >
@@ -41619,24 +43217,27 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
       {blockedHere ? (
         <div className="px-4 py-4 text-center" style={{ borderTop: "1px solid var(--border-subtle)" }}>
           <p className="text-xs" style={{ color: "var(--text-muted)" }}>
-            {rel.blocked.has(otherUser.id)
-              ? "You blocked this account. Unblock them from their profile to message again."
-              : "You can't message this account."}
+            {rel.blocked.has(otherUser.id) ? "You blocked this account." : "You can't message this account."}
           </p>
+          {rel.blocked.has(otherUser.id) && (
+            <button onClick={() => toggleChatRelation("blocked")} className="mt-2.5 rounded-xl px-5 h-10 text-[13.5px]" style={{ background: "var(--surface)", color: "var(--accent-solid)", border: "1px solid var(--border)", fontWeight: 700 }} data-unblock-here="">
+              Unblock
+            </button>
+          )}
         </div>
       ) : request ? (
         <div className="px-4 pt-3" style={{ borderTop: "1px solid var(--border-subtle)", paddingBottom: "calc(14px + env(safe-area-inset-bottom, 0px))" }}>
           <p className="text-[12.5px] text-center mb-3" style={{ color: "var(--text-secondary)", lineHeight: 1.45 }}>{trJoin("{0} They won't know you've seen it until you accept.", isGroup ? "You were added to this group by someone you don't follow." : trJoin("{0} wants to send you a message.", title))}</p>
           <div className="flex gap-2">
             {!isGroup && otherUser?.id && (
-              <button onClick={blockFromRequest} className="flex-1 h-11 rounded-xl text-sm" style={{ background: "var(--surface)", color: "var(--heart)", fontWeight: 700 }}>
+              <button onClick={blockFromRequest} className="flex-1 h-11 rounded-xl text-sm loop-press" style={{ background: "var(--surface)", color: "var(--heart)", fontWeight: 700 }}>
                 Block
               </button>
             )}
-            <button onClick={deleteRequest} className="flex-1 h-11 rounded-xl text-sm" style={{ background: "var(--surface)", color: "var(--text)", fontWeight: 700 }}>
+            <button onClick={deleteRequest} className="flex-1 h-11 rounded-xl text-sm loop-press" style={{ background: "var(--surface)", color: "var(--text)", fontWeight: 700 }}>
               Delete
             </button>
-            <button onClick={acceptRequest} className="flex-1 h-11 rounded-xl text-sm" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700 }}>
+            <button onClick={acceptRequest} className="flex-1 h-11 rounded-xl text-sm loop-press" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700 }}>
               Accept
             </button>
           </div>
@@ -41951,6 +43552,47 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
                 trailing={<LoopSwitch on={vanishOn} />}
               />
             )}
+            <StoryMenuRow
+              icon={<Heart size={17} color="var(--text)" />}
+              label="Double-tap reaction"
+              onClick={() => setSheet("dtap")}
+              trailing={<span className="text-[22px] leading-none" data-dtap-now="">{dmQuick}</span>}
+            />
+            <StoryMenuRow
+              icon={muteFlags?.muted_messages || muteFlags?.muted_calls ? <VolumeX size={17} color="var(--text)" /> : <Volume2 size={17} color="var(--text)" />}
+              label="Mute"
+              onClick={() => setSheet("mute")}
+              trailing={
+                <span className="text-[13px]" style={{ color: "var(--text-muted)" }}>
+                  {muteFlags ? (muteFlags.muted_messages && muteFlags.muted_calls ? trText("Messages and calls") : muteFlags.muted_messages ? trText("Messages") : muteFlags.muted_calls ? trText("Calls") : trText("Off")) : ""}
+                </span>
+              }
+            />
+            {!isGroup && otherUser?.id && (
+              <>
+                <StoryMenuRow
+                  icon={<Users size={17} color="var(--text)" />}
+                  label="Create a group chat"
+                  onClick={() => {
+                    setSheet(null);
+                    onNewGroupWith?.(otherUser);
+                  }}
+                />
+                <div className="h-px my-1.5 mx-4" style={{ background: "var(--border)" }} />
+                <StoryMenuRow
+                  icon={<UserMinus size={17} color="var(--text)" />}
+                  label={rel?.restricted?.has(otherUser.id) ? "Unrestrict" : "Restrict"}
+                  onClick={() => toggleChatRelation("restricted")}
+                />
+                <StoryMenuRow
+                  icon={<Ban size={17} color="var(--heart)" />}
+                  label={rel?.blocked?.has(otherUser.id) ? "Unblock" : "Block"}
+                  danger
+                  onClick={() => toggleChatRelation("blocked")}
+                />
+                <StoryMenuRow icon={<Flag size={17} color="var(--heart)" />} label="Report" danger onClick={() => setSheet("report")} />
+              </>
+            )}
             {isGroup && (
               <>
                 <StoryMenuRow
@@ -41978,14 +43620,69 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
           theme={convoMeta.theme}
           font={convoMeta.chat_font}
           image={convoMeta.theme_image || null}
+          themePool={convoMeta.theme_pool || null}
+          fontPool={convoMeta.font_pool || null}
           onClose={() => setSheet(null)}
-          onApplied={(t, f, img) => {
-            setConvoMeta((prev) => ({ ...prev, theme: t, chat_font: f, theme_image: img }));
+          onApplied={(t, f, img, pools) => {
+            setConvoMeta((prev) => ({ ...prev, theme: t, chat_font: f, theme_image: img, ...(pools || {}), style_by: currentUserId }));
             setSheet(null);
           }}
         />
       )}
 
+      {streakSheet === "info" && streak && <StreakInfoSheet s={streak} name={title} onClose={() => setStreakSheet(null)} />}
+      {streakSheet === "restore" && streak && (
+        <StreakRestoreSheet
+          conversationId={conversationId}
+          lost={Number(streak.lost)}
+          name={title}
+          onClose={() => setStreakSheet(null)}
+          onRestored={(n) => {
+            setStreakSheet(null);
+            // the comeback is the celebration — no milestone note on top of it
+            try {
+              const hit = [...STREAK_MILESTONES].reverse().find((m) => n + 1 >= m);
+              if (hit) localStorage.setItem(`loop_streak_cele:${conversationId}`, String(hit));
+            } catch {}
+            loadStreaks(true);
+            loadStarsMe?.(true);
+            setTimeout(() => playEmojiShower("🔥", window.innerWidth / 2, window.innerHeight / 2), 250);
+            noteChat(trJoin("🔥 {0}-day streak is back!", n));
+          }}
+        />
+      )}
+      {sheet === "dtap" && (
+        <EmojiPickerSheet
+          title="Double-tap reaction"
+          onPick={(e) => {
+            setDmQuick(e);
+            saveDmQuick(currentUserId, e);
+            setSheet(null);
+            noteChat(trJoin("Double-tap now sends {0}", e));
+          }}
+          onClose={() => setSheet("options")}
+        />
+      )}
+      {sheet === "mute" && (
+        <ChatMuteSheet conversationId={conversationId} userId={currentUserId} onClose={() => setSheet("options")} onChanged={setMuteFlags} />
+      )}
+      {sheet === "report" && otherUser?.id && (
+        <StorySheetShell title="Report" onClose={() => setSheet("options")}>
+          <div className="pb-6" data-chat-report="">
+            <p className="text-[12.5px] px-4 pb-2" style={{ color: "var(--text-secondary)", lineHeight: 1.45 }}>
+              Why are you reporting this account? They won't know it was you.
+            </p>
+            {REPORT_REASONS.map((reason) => (
+              <StoryMenuRow key={reason} icon={<Flag size={16} color="var(--text-muted)" />} label={reason} onClick={() => reportFromChat(reason)} />
+            ))}
+          </div>
+        </StorySheetShell>
+      )}
+      {chatNote && (
+        <div className="fixed start-1/2 -translate-x-1/2 z-[120] rounded-full px-4 py-2.5 text-[13px] loop-pop" style={{ bottom: "calc(96px + env(safe-area-inset-bottom, 0px))", background: "var(--text)", color: "var(--bg)", fontWeight: 600, boxShadow: "0 8px 24px rgba(0,0,0,0.3)", maxWidth: "88vw" }} data-chat-note="">
+          {chatNote}
+        </div>
+      )}
       {sheet === "nicknames" && (
         <NicknamesSheet
           conversationId={conversationId}
@@ -43433,7 +45130,7 @@ function PendingDeletionScreen({ deleteAfter, onKeep, onLogout }) {
           setBusy(false);
         }}
         disabled={busy}
-        className="mt-6 w-full rounded-xl h-12 text-sm"
+        className="mt-6 w-full rounded-xl h-12 text-sm loop-press"
         style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700, opacity: busy ? 0.6 : 1 }}
       >
         Keep account
@@ -43618,6 +45315,9 @@ function LoopApp() {
     };
   }, []);
   const [myBan, setMyBan] = useState(null); // { until, reason } while suspended
+  useEffect(() => {
+    if (meId && !DEMO_MODE) syncMyClock();
+  }, [meId]);
   const [myDeletion, setMyDeletion] = useState(null); // { delete_after } while deletion is pending
   const [myDeactivated, setMyDeactivated] = useState(false);
   useEffect(() => {
@@ -43987,6 +45687,20 @@ function LoopApp() {
         if (ch) {
           window.history.replaceState(null, "", "/");
           setChannelOpen(ch[1]);
+          return;
+        }
+        // From a notification: Today's Loop, or a chat whose 🔥 streak is ending.
+        if (/^\/moment\/?$/.test(window.location.pathname)) {
+          window.history.replaceState(null, "", "/");
+          pendingMomentOpen = true;
+          window.dispatchEvent(new CustomEvent("loop:open-moment"));
+          return;
+        }
+        const dm = window.location.pathname.match(/^\/dm\/([a-zA-Z0-9_.]{1,30})\/?$/);
+        if (dm) {
+          window.history.replaceState(null, "", "/");
+          const { data: who } = await supabase.from("profiles").select("id, username, avatar_url").eq("username", dm[1]).maybeSingle();
+          if (who) window.dispatchEvent(new CustomEvent("loop:message-user", { detail: who }));
           return;
         }
         const sharedSound = window.location.pathname.match(/^\/audio\/([0-9a-zA-Z-]+)\/?$/);
@@ -44412,6 +46126,7 @@ function LoopApp() {
         )}
 
         <NotificationPrompt userId={meId} />
+        {meId && <MomentAlert meId={meId} />}
         <RepostToastHost />
         {timeNudge && (
           <TimeNudge
