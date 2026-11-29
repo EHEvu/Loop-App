@@ -15,9 +15,52 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Loop" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+
+    <!-- Speed: say hello to the servers Loop needs before the app asks -->
+    <link rel="preconnect" href="https://bhtbdnuapvyqdigwgyji.supabase.co" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <!-- Speed: a light picture of Loop shows at once, while the app itself loads -->
+    <style>
+      #loop-sk { --sk-bg: #fff; --sk-fill: #efefef; --sk-hi: #f8f8f8; position: fixed; inset: 0; background: var(--sk-bg); overflow: hidden; font-family: system-ui, sans-serif; }
+      html.sk-dark #loop-sk { --sk-bg: #000; --sk-fill: #1c1c1e; --sk-hi: #2a2a2d; }
+      #loop-sk .b { background: linear-gradient(90deg, var(--sk-fill) 0%, var(--sk-hi) 50%, var(--sk-fill) 100%); background-size: 200% 100%; animation: sk 1.2s ease-in-out infinite; }
+      @keyframes sk { 0% { background-position: 150% 0; } 100% { background-position: -50% 0; } }
+      @media (prefers-reduced-motion: reduce) { #loop-sk .b { animation: none; } }
+      #loop-sk .top { height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }
+      #loop-sk .logo { font: 800 28px/1 "Sora", system-ui, sans-serif; background: linear-gradient(135deg, #1d6fe0, #7b3fe4); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: -0.5px; }
+      #loop-sk .stories { display: flex; gap: 14px; padding: 6px 16px 14px; }
+      #loop-sk .st { width: 64px; height: 64px; border-radius: 50%; flex: none; }
+      #loop-sk .row { display: flex; align-items: center; gap: 10px; padding: 10px 16px; }
+      #loop-sk .av { width: 34px; height: 34px; border-radius: 50%; flex: none; }
+      #loop-sk .ln { height: 11px; border-radius: 6px; }
+      #loop-sk .media { width: 100%; aspect-ratio: 4 / 5; }
+      #loop-sk .nav { position: fixed; left: 0; right: 0; bottom: 0; height: 56px; display: flex; justify-content: space-around; align-items: center; background: var(--sk-bg); }
+      #loop-sk .dot { width: 24px; height: 24px; border-radius: 7px; }
+    </style>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("loop_theme") || "dark";
+          var dark = t === "dark" || (t === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          if (dark) document.documentElement.className += " sk-dark";
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="loop-sk" aria-hidden="true">
+        <div class="top"><span class="b dot" style="width:26px;height:26px;border-radius:8px"></span><span class="logo">Loop</span><span class="b dot" style="width:26px;height:26px;border-radius:8px"></span></div>
+        <div class="stories"><span class="b st"></span><span class="b st"></span><span class="b st"></span><span class="b st"></span><span class="b st"></span></div>
+        <div class="row"><span class="b av"></span><span style="flex:1"><span class="b ln" style="display:block;width:38%"></span><span class="b ln" style="display:block;width:24%;margin-top:7px"></span></span></div>
+        <div class="b media"></div>
+        <div class="row"><span class="b ln" style="width:30%"></span></div>
+        <div class="row" style="padding-top:0"><span class="b ln" style="width:72%"></span></div>
+        <div class="nav"><span class="b dot"></span><span class="b dot"></span><span class="b dot"></span><span class="b dot"></span><span class="b dot" style="border-radius:50%"></span></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
