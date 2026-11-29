@@ -1,16 +1,21 @@
-// Loop — service worker for push notifications.
-// This file must sit in the repo's public/ folder so it is served from the
-// site root as /sw.js — a service worker only controls the folder it is
-// served from and below.
+// Loop — service worker: notifications, and keeping Loop's own files on the
+// phone so it opens fast. This file must sit in the repo's public/ folder so
+// it is served from the site root as /sw.js.
+
+const SHELL = "loop-shell-v22";
+const FONTS = "loop-fonts-v1";
 
 self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+self.addEventListener("activate", (event) =>
+  event.waitUntil(
+    (async () => {
+      const keep = new Set([SHELL, FONTS]);
+      for (const k of await caches.keys()) if (k.startsWith("loop-") && !keep.has(k)) await caches.delete(k);
+      await self.clients.claim();
+    })()
+  )
+);
 
-// Opening pages. Loop always loads fresh from the internet — nothing is
-// cached, so an update can never get stuck behind an old copy. Only when
-// the phone is offline do we answer with a small "you're offline" page
-// instead of the browser's dinosaur. Everything that isn't a page (the
-// database, pictures, videos) is left completely alone.
 const OFFLINE_PAGE = `<!doctype html><html lang="bn"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Loop</title>
@@ -22,14 +27,80 @@ button{border:0;border-radius:12px;padding:12px 22px;font-size:14px;font-weight:
 <p>Loop needs the internet. Check your connection and try again.</p>
 <button onclick="location.reload()">Try again</button></body></html>`;
 
+// Pages: always the newest from the internet. If the internet is very slow
+// (4 s) or gone, the copy kept from last time opens instead.
+async function page(req) {
+  const cache = await caches.open(SHELL);
+  const fresh = fetch(req).then((res) => {
+    if (res && res.ok && res.type === "basic") cache.put("/", res.clone());
+    return res;
+  });
+  fresh.catch(() => {});
+  const slow = new Promise((resolve) => setTimeout(() => resolve(null), 4000));
+  try {
+    const first = await Promise.race([fresh, slow]);
+    if (first) return first;
+    const kept = await cache.match("/");
+    return kept || (await fresh.catch(() => new Response(OFFLINE_PAGE, { headers: { "Content-Type": "text/html; charset=utf-8" } })));
+  } catch (e) {
+    const kept = await cache.match("/");
+    return kept || new Response(OFFLINE_PAGE, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+  }
+}
+
+// Loop's own built files never change once made (their names change with
+// every update), so the kept copy is used straight away. Only the newest
+// few updates are kept, so the phone's storage doesn't fill up.
+const KEEP_FILES = 40;
+async function trimOld(cache) {
+  const keys = (await cache.keys()).filter((r) => new URL(r.url).pathname.startsWith("/assets/"));
+  for (let i = 0; i < keys.length - KEEP_FILES; i++) await cache.delete(keys[i]);
+}
+async function keepForever(req, name) {
+  const cache = await caches.open(name);
+  const hit = await cache.match(req);
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (res && (res.ok || res.type === "opaque")) {
+    cache
+      .put(req, res.clone())
+      .then(() => (name === SHELL ? trimOld(cache) : null))
+      .catch(() => {});
+  }
+  return res;
+}
+
+// The fonts' style file: the kept copy at once, refreshed in the background.
+async function keepFresh(req, name) {
+  const cache = await caches.open(name);
+  const hit = await cache.match(req);
+  const update = fetch(req).then((res) => {
+    if (res && (res.ok || res.type === "opaque")) cache.put(req, res.clone()).catch(() => {});
+    return res;
+  });
+  if (hit) {
+    update.catch(() => {});
+    return hit;
+  }
+  return update;
+}
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
-  if (req.mode !== "navigate") return;
-  event.respondWith(
-    fetch(req).catch(
-      () => new Response(OFFLINE_PAGE, { headers: { "Content-Type": "text/html; charset=utf-8" } })
-    )
-  );
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  if (req.mode === "navigate") {
+    event.respondWith(page(req));
+    return;
+  }
+  if (url.origin === self.location.origin) {
+    if (url.pathname.startsWith("/assets/")) event.respondWith(keepForever(req, SHELL));
+    // language files are left alone: Loop itself keeps them on the phone and checks for new words
+    return;
+  }
+  if (url.hostname === "fonts.gstatic.com") event.respondWith(keepForever(req, FONTS));
+  else if (url.hostname === "fonts.googleapis.com") event.respondWith(keepFresh(req, FONTS));
+  // everything else (the database, pictures, videos) is left alone
 });
 
 self.addEventListener("push", (event) => {
