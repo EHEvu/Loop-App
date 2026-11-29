@@ -27,24 +27,29 @@ button{border:0;border-radius:12px;padding:12px 22px;font-size:14px;font-weight:
 <p>Loop needs the internet. Check your connection and try again.</p>
 <button onclick="location.reload()">Try again</button></body></html>`;
 
-// Pages: always the newest from the internet. If the internet is very slow
-// (4 s) or gone, the copy kept from last time opens instead.
-async function page(req) {
+// Pages: the copy kept on the phone opens at once (like an installed app),
+// and the newest one is fetched in the background for the next open. When a
+// new Loop goes live, the app's own "New update available" card shows up and
+// sliding it loads the new one. The very first open (nothing kept yet) waits
+// for the internet; with no internet and nothing kept, a small offline page.
+function offline() {
+  return new Response(OFFLINE_PAGE, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+}
+async function page(event) {
   const cache = await caches.open(SHELL);
-  const fresh = fetch(req).then((res) => {
-    if (res && res.ok && res.type === "basic") cache.put("/", res.clone());
+  const kept = await cache.match("/");
+  const fresh = fetch(event.request).then((res) => {
+    if (res && res.ok && res.type === "basic") return cache.put("/", res.clone()).then(() => res, () => res);
     return res;
   });
-  fresh.catch(() => {});
-  const slow = new Promise((resolve) => setTimeout(() => resolve(null), 4000));
+  if (kept) {
+    event.waitUntil(fresh.catch(() => {}));
+    return kept;
+  }
   try {
-    const first = await Promise.race([fresh, slow]);
-    if (first) return first;
-    const kept = await cache.match("/");
-    return kept || (await fresh.catch(() => new Response(OFFLINE_PAGE, { headers: { "Content-Type": "text/html; charset=utf-8" } })));
+    return await fresh;
   } catch (e) {
-    const kept = await cache.match("/");
-    return kept || new Response(OFFLINE_PAGE, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+    return offline();
   }
 }
 
@@ -90,7 +95,7 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (req.mode === "navigate") {
-    event.respondWith(page(req));
+    event.respondWith(page(event));
     return;
   }
   if (url.origin === self.location.origin) {
