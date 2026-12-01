@@ -254,7 +254,7 @@ let I18N_DICT = null;
 let I18N_PACK_V = 0; // which version of Loop the saved language file belongs to
 // The language files that go with this version of the app (public/locales,
 // "v" inside each file). Raise both together when new words are added.
-const LANG_PACK_NEEDED = 22;
+const LANG_PACK_NEEDED = 23;
 let I18N_RTL = false;
 let I18N_PATTERNS = null;
 let I18N_CACHE = new Map();
@@ -326,6 +326,10 @@ const TRJOIN_ONLY = new Set([
   "{0} posts in this channel",
   "Invited by {0}",
   "{0} is already a member",
+  // v23
+  "{0} options · ends after {1} days",
+  "{0} days left",
+  "{0} hours left",
 ]);
 function readPack(code) {
   try {
@@ -971,7 +975,8 @@ function createDemoClient(mode) {
       { id: "d1500000-0000-4000-8000-000000000002", post_id: P(15), media_url: pic("#f7971e", "#ffd200", "☕", "Seven-layer tea"), media_type: "photo", position: 1, alt_text: null },
       { id: "d1500000-0000-4000-8000-000000000003", post_id: P(15), media_url: pic("#6a11cb", "#2575fc", "🌧️", "Rain in Sylhet"), media_type: "photo", position: 2, alt_text: null },
     ],
-    polls: [{ id: POLL1, post_id: P(4), question: "What should I read next?", created_at: ago(300) }],
+    polls: [{ id: POLL1, post_id: P(4), question: "What should I read next?", created_at: ago(300), ends_at: later(60 * 24 * 2) }],
+    problem_reports: [{ id: "d8000000-0000-4000-8000-000000000001", user_id: TANIA, message: "The camera button on Today's Loop didn't open on my phone once.", device: "Loop v23 · Android 13 · Chrome/131 · installed · 393×851", status: "open", reply: null, created_at: ago(95) }],
     poll_options: [
       { id: "d4100000-0000-4000-8000-000000000001", poll_id: POLL1, option_text: "Padma Nadir Majhi", position: 0 },
       { id: "d4100000-0000-4000-8000-000000000002", poll_id: POLL1, option_text: "Lalsalu", position: 1 },
@@ -2267,6 +2272,7 @@ function createDemoClient(mode) {
 }
 
 const supabase = DEMO_MODE ? createDemoClient(DEMO_MODE) : liveSupabase;
+if (DEMO_MODE && typeof window !== "undefined") window.__loopDemoDb = supabase;
 
 
 // A thin strip across the top while the demo is open; the app moves down
@@ -2884,6 +2890,10 @@ const THEME_CSS = `
   .loop-press-ring { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 9999px; opacity: 0; pointer-events: none; animation: loopPressRing 0.6s ease-out; }
   @keyframes loopPressRing { 0% { opacity: 0.35; transform: scale(0.4); } 100% { opacity: 0; transform: scale(9); } }
   @media (prefers-reduced-motion: reduce) { .loop-press, .loop-press:not(:disabled):active { transition: none; transform: none; } .loop-press-done, .loop-press-ring { animation: none; } }
+  [data-list-shown='0'] [data-ch-post], [data-list-shown='0'] [data-unread-divider] { opacity: 0; } [data-list-shown='1'] [data-ch-post], [data-list-shown='1'] [data-unread-divider] { transition: opacity 0.14s ease-out; }
+  @keyframes loopSubIn { from { transform: translateY(80%); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes loopSlideUp { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { [data-subline] > span, [data-poll-page] { animation: none !important; } }
   @keyframes loopPopIn { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
   .loop-swap-turn { animation: loopSwapTurn 0.42s cubic-bezier(0.3, 1.4, 0.5, 1); }
   @keyframes loopSwapTurn { from { transform: rotate(-180deg) scale(0.7); } to { transform: none; } }
@@ -4073,11 +4083,12 @@ function PollSummaryLine({ postId, currentUserId, onOpen }) {
   useEffect(() => {
     let off = false;
     (async () => {
-      const { data: poll } = await supabase.from("polls").select("id, question").eq("post_id", postId).maybeSingle();
+      let { data: poll, error: pe } = await supabase.from("polls").select("id, question, ends_at").eq("post_id", postId).maybeSingle();
+      if (pe) ({ data: poll } = await supabase.from("polls").select("id, question").eq("post_id", postId).maybeSingle());
       if (!poll || off) return;
       const { data: votes } = await supabase.from("poll_votes").select("user_id").eq("poll_id", poll.id);
       if (off) return;
-      setInfo({ q: poll.question, n: (votes || []).length, mine: (votes || []).some((v) => v.user_id === currentUserId) });
+      setInfo({ q: poll.question, n: (votes || []).length, mine: (votes || []).some((v) => v.user_id === currentUserId), ended: !!poll.ends_at && new Date(poll.ends_at).getTime() <= Date.now() });
     })().catch(() => {});
     return () => {
       off = true;
@@ -4091,6 +4102,7 @@ function PollSummaryLine({ postId, currentUserId, onOpen }) {
       <span className="text-[12.5px] shrink-0" style={{ color: "var(--text-muted)" }}>
         · {info.n === 1 ? trText("1 response") : trJoin("{0} responses", formatCount(info.n))}
         {info.mine ? ` · ${trText("You voted")}` : ""}
+        {info.ended ? ` · ${trText("Final results")}` : ""}
       </span>
     </button>
   );
@@ -4759,6 +4771,88 @@ function writeFeedCache(posts) {
     const keep = posts.slice(0, 4).map((p) => ({ ...p, cached: true }));
     localStorage.setItem(FEED_CACHE_KEY, JSON.stringify({ uid: who, at: Date.now(), posts: keep }));
   } catch {}
+}
+
+// ---- v23: the line under a name takes turns, like Instagram ----
+// "Suggested for you", the place, and the sound share one line under the
+// author's name: each shows for a few seconds, then the next slides in.
+// One clock for every post on screen, so they all move together.
+const subTick = { n: 0, subs: new Set(), timer: null };
+function useSubTick(active) {
+  const [, force] = useState(0);
+  useEffect(() => {
+    if (!active) return;
+    const fn = () => force((x) => x + 1);
+    subTick.subs.add(fn);
+    if (!subTick.timer)
+      subTick.timer = setInterval(() => {
+        if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+        subTick.n++;
+        subTick.subs.forEach((f) => f());
+      }, 3200);
+    return () => {
+      subTick.subs.delete(fn);
+      if (!subTick.subs.size && subTick.timer) {
+        clearInterval(subTick.timer);
+        subTick.timer = null;
+      }
+    };
+  }, [active]);
+  return subTick.n;
+}
+function RotatingSubline({ items, size = 11, light = false }) {
+  const list = (items || []).filter(Boolean);
+  const n = useSubTick(list.length > 1);
+  if (!list.length) return null;
+  const cur = list[n % list.length];
+  return (
+    <span className="relative block overflow-hidden min-w-0" style={{ height: Math.round(size * 1.5), color: light ? "rgba(255,255,255,0.88)" : "var(--text-secondary)", fontSize: size }} data-subline={cur.key} data-subline-count={list.length}>
+      <span key={`${cur.key}-${list.length > 1 ? n : 0}`} className="flex items-center min-w-0 h-full" style={list.length > 1 ? { animation: "loopSubIn 0.34s cubic-bezier(.2,.8,.2,1)" } : undefined}>
+        {cur.node}
+      </span>
+    </span>
+  );
+}
+// The sound of a video: its name and maker; tap for the sound's page.
+function PostSoundLine({ post, size = 11 }) {
+  const s = post.sound;
+  const label = s ? `${s.title || trText("Original audio")} · ${s.ownerName || post.username}` : trJoin("Original audio · {0}", post.username);
+  return (
+    <span
+      role="button"
+      tabIndex={0}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (s?.id) openSoundGlobal(s.id);
+      }}
+      className="flex items-center gap-1 min-w-0 cursor-pointer"
+      data-subline-sound=""
+    >
+      <Music2 size={size - 1} className="shrink-0" />
+      <span className="truncate" translate="no">{label}</span>
+    </span>
+  );
+}
+function postSublines(post, { suggested, light, size = 11 } = {}) {
+  const isVideo = !isPhotoPost(post);
+  return [
+    suggested ? { key: "suggested", node: <span className="truncate">{trText("Suggested for you")}</span> } : null,
+    post.location ? { key: "place", node: <LocationLink location={post.location} light={light} size={size} /> } : null,
+    isVideo ? { key: "sound", node: <PostSoundLine post={post} size={size} /> } : null,
+  ];
+}
+// How long a poll has left, in words.
+function pollTimeLeft(endsAt) {
+  if (!endsAt) return "";
+  const ms = new Date(endsAt).getTime() - Date.now();
+  if (ms <= 0) return trText("Final results");
+  const h = Math.floor(ms / 3600000);
+  if (h >= 24) {
+    const d = Math.ceil(h / 24);
+    return d === 1 ? trText("1 day left") : trJoin("{0} days left", d);
+  }
+  if (h >= 1) return h === 1 ? trText("1 hour left") : trJoin("{0} hours left", h);
+  return trText("Less than an hour left");
 }
 
 // ---- Little celebrations: reaction bursts and emoji showers ----
@@ -5849,6 +5943,14 @@ function repostNoteHandlers(noteFor, setNoteFor, setNotes, userId) {
   };
 }
 
+// ============================================================
+// Step 13 — shared helpers
+// ============================================================
+
+const openSoundGlobal = (id) => {
+  if (id && typeof window !== "undefined") window.dispatchEvent(new CustomEvent("loop:open-sound", { detail: id }));
+};
+
 // ---- Your own stories you've already watched ----
 // Your views of your own story aren't counted as views, so this phone keeps
 // the list, and your ring turns grey once you've watched them — like Instagram.
@@ -6842,7 +6944,8 @@ function PollBlock({ postId, currentUserId, inSheet = false }) {
   }, []);
 
   const loadPoll = async () => {
-    const { data: pollData } = await supabase.from("polls").select("id, question").eq("post_id", postId).maybeSingle();
+    let { data: pollData, error: pollErr } = await supabase.from("polls").select("id, question, ends_at").eq("post_id", postId).maybeSingle();
+    if (pollErr) ({ data: pollData } = await supabase.from("polls").select("id, question").eq("post_id", postId).maybeSingle());
     if (!pollData) {
       setLoaded(true);
       return;
@@ -6859,12 +6962,17 @@ function PollBlock({ postId, currentUserId, inSheet = false }) {
     setLoaded(true);
   };
 
+  const ended = !!poll?.ends_at && new Date(poll.ends_at).getTime() <= Date.now();
   const vote = async (optionId) => {
-    if (!currentUserId || !poll) return;
+    if (!currentUserId || !poll || ended) return;
     setVotes((prev) => [...prev.filter((v) => v.user_id !== currentUserId), { option_id: optionId, user_id: currentUserId }]);
-    await supabase
+    const { error } = await supabase
       .from("poll_votes")
       .upsert({ poll_id: poll.id, option_id: optionId, user_id: currentUserId }, { onConflict: "poll_id,user_id" });
+    if (error) {
+      if (/poll_ended/.test(error.message || "")) loopToast(trText("This poll has ended"));
+      loadPoll();
+    }
   };
 
   if (!loaded || !poll) return null;
@@ -6874,7 +6982,7 @@ function PollBlock({ postId, currentUserId, inSheet = false }) {
 
   return (
     <div className={inSheet ? "mt-3 rounded-2xl p-3.5" : "mx-4 mt-2 mb-1 rounded-xl p-3"} style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-poll-block="">
-      <p className="text-sm mb-2" style={{ color: "var(--text)", fontWeight: 600 }}>{poll.question}</p>
+      <p className="text-sm mb-2" dir="auto" translate="no" style={{ color: "var(--text)", fontWeight: 600 }}>{poll.question}</p>
       <div className="flex flex-col gap-1.5">
         {options.map((opt) => {
           const count = votes.filter((v) => v.option_id === opt.id).length;
@@ -6884,25 +6992,28 @@ function PollBlock({ postId, currentUserId, inSheet = false }) {
             <button
               key={opt.id}
               onClick={() => vote(opt.id)}
+              disabled={ended}
               className="relative rounded-lg overflow-hidden text-start px-3 py-2"
               style={{ background: "var(--bg)", border: isMine ? "1px solid var(--accent-start)" : "1px solid var(--border)" }}
             >
-              {myVote && (
+              {(myVote || ended) && (
                 <div
                   className="absolute inset-y-0 start-0"
                   style={{ width: `${pct}%`, background: "rgba(255,93,115,0.18)" }}
                 />
               )}
               <div className="relative flex items-center justify-between">
-                <span translate="no" className="text-xs" style={{ color: "var(--text)" }}>{opt.option_text}</span>
-                {myVote && <span className="text-[10px]" style={{ color: "var(--text-muted)" }}>{pct}%</span>}
+                <span translate="no" dir="auto" className="text-xs" style={{ color: "var(--text)" }}>{opt.option_text}</span>
+                {(myVote || ended) && <span className="text-[10px]" style={{ color: "var(--text-muted)" }}>{pct}%</span>}
               </div>
             </button>
           );
         })}
       </div>
-      {totalVotes > 0 && (
-        <p className="text-[10px] mt-1.5" style={{ color: "var(--text-muted)" }}>{trJoin("{0} vote{1}", totalVotes, totalVotes === 1 ? "" : "s")}</p>
+      {(totalVotes > 0 || poll.ends_at) && (
+        <p className="text-[10px] mt-1.5" style={{ color: ended ? "var(--text)" : "var(--text-muted)", fontWeight: ended ? 700 : 400 }} data-poll-left={ended ? "ended" : "open"}>
+          {[totalVotes > 0 ? trJoin("{0} vote{1}", totalVotes, totalVotes === 1 ? "" : "s") : null, poll.ends_at ? pollTimeLeft(poll.ends_at) : null].filter(Boolean).join(" · ")}
+        </p>
       )}
     </div>
   );
@@ -8839,10 +8950,7 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
               </button>
               <div className="flex flex-col leading-tight flex-1 min-w-0">
                 <PostAuthorLine post={post} onOpenProfile={onOpenProfile} />
-                {post.suggested && (
-                  <span className="text-[11px] truncate" style={{ color: "var(--text-secondary)" }}>Suggested for you</span>
-                )}
-                <LocationLink location={post.location} />
+                <RotatingSubline items={postSublines(post, { suggested: post.suggested })} />
               </div>
 
               {post.suggested && post.user_id !== userId && (
@@ -15794,4 +15902,4 @@ function LoopApp() {
   );
 }
 
-export { ACCENT, APP_CONFIG_DEFAULTS, AboutAccountSheet, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CaptionText, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifPickerSheet, GridVideoMark, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, InterestChips, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, OWN_SEEN_KEY, POST_ASPECTS, PopOnTrue, PostAuthorLine, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QUALITY_KEY, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, ScreenHeader, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TaggedPeopleLine, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VerifiedBadge, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, badgeIsActive, boostByBadge, cleanWorker, compressImage, connectionKind, dataSaverOn, describeDevice, emitLowCopy, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isWorkerAddress, jsxT, justWatched, langInfo, loadAppConfig, loadMeLite, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopToast, lowCopyJobs, markAccountExpired, markJustWatched, momentSoundChoice, momentTimeFor, needsTranslation, openAd, openProfileByUsername, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, promptBatch, pushSupported, r2Path, r2Put, readAccounts, readInterests, readQuickUnlock, readTimePrefs, readTimeSpent, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, savePack, savePushSubscription, setChatHead, showRepostToast, stashSession, suggestedPeople, supabase, svgTile, tapFollow, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useLowCopyJobs, usePeopleSearch, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutProfileOnly, writeAccounts, writeQuickUnlock };
+export { ACCENT, APP_CONFIG_DEFAULTS, AboutAccountSheet, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CaptionText, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifPickerSheet, GridVideoMark, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, InterestChips, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, OWN_SEEN_KEY, POST_ASPECTS, PopOnTrue, PostAuthorLine, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QUALITY_KEY, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TaggedPeopleLine, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VerifiedBadge, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, badgeIsActive, boostByBadge, cleanWorker, compressImage, connectionKind, dataSaverOn, describeDevice, emitLowCopy, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isWorkerAddress, jsxT, justWatched, langInfo, loadAppConfig, loadMeLite, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopToast, lowCopyJobs, markAccountExpired, markJustWatched, momentSoundChoice, momentTimeFor, needsTranslation, openAd, openProfileByUsername, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pushSupported, r2Path, r2Put, readAccounts, readInterests, readQuickUnlock, readTimePrefs, readTimeSpent, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, savePack, savePushSubscription, setChatHead, showRepostToast, stashSession, suggestedPeople, supabase, svgTile, tapFollow, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useLowCopyJobs, usePeopleSearch, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutProfileOnly, writeAccounts, writeQuickUnlock };

@@ -5,10 +5,10 @@
 // (and quietly in the background once the app is up), so Loop opens faster.
 // This file is made together with App.jsx — always upload both.
 import React, { useState, useEffect } from "react";
-import { CircleUserRound, Link2, SlidersHorizontal, MapPin, Layers, Clock, BarChart2, MessageSquareQuote, X, Plus, ChevronRight, Pencil, Music2, Settings, Video, Wifi, Search, MessageCircle, Bookmark, Mail, Lock, Bell, VolumeX, Download, Sparkles, Gauge, UserPlus, TrendingUp, Archive, Star, Smartphone, LogOut, KeyRound, Globe, Info, HandHeart, UserX, Palette, LifeBuoy, Shield, HeartOff, BadgeCheck, ArchiveRestore, Footprints, Power, Check, ChevronLeft, Trash2, AtSign, Ellipsis, WandSparkles, Undo2, PenLine, Highlighter, Brush, Eraser, Type, Sticker, RotateCw, FlipHorizontal2, Move, ZoomIn, Phone, ImagePlus, CirclePlus, Flag, Film, Wallet, Cloud, Play, Copy, UserMinus, Pin, Languages, SmilePlus, Share2, Reply, VenetianMask, SwitchCamera, ArrowUpRight, Pause, QrCode, Users, Heart, Image as ImageIcon, SendHorizontal, BellRing, Radio, ShieldAlert, Volume2, MailOpen, Inbox, Send, BarChart3, RefreshCw, ChevronDown, RotateCcw, Minimize, Maximize, Cast, PlusSquare, UserSquare2, Cake, Ban, CaseSensitive, Monitor, ArrowUpDown, EllipsisVertical, BellOff, List, PinOff, EyeOff, ExternalLink, Hash, HelpCircle, Timer, Smile, Camera, Sun, Contrast, Droplet, Thermometer, Blend, SunDim, Moon, Aperture, Focus, CircleDot, Grid3x3, CircleDashed, AlignLeft, AlignRight, AlignCenter, Pipette, ArrowLeftRight, UserCheck, Mic, Ghost, Forward, PartyPopper, CornerUpLeft, Minimize2, ArrowUp, Contact, Captions, Rocket, ChefHat, Trophy, HeartHandshake, BookOpen, Headphones, Tv, Gamepad2, GraduationCap, Hammer, UtensilsCrossed, Lightbulb, Plane, Dumbbell, Gift } from "lucide-react";
+import { CircleUserRound, Link2, SlidersHorizontal, MapPin, Layers, Clock, BarChart2, MessageSquareQuote, X, Plus, ChevronRight, Pencil, Music2, Settings, Video, Wifi, Search, MessageCircle, Bookmark, Mail, Lock, Bell, VolumeX, Download, Sparkles, Gauge, UserPlus, TrendingUp, Archive, Star, Smartphone, LogOut, KeyRound, Globe, Info, HandHeart, UserX, Palette, LifeBuoy, Shield, HeartOff, BadgeCheck, ArchiveRestore, Footprints, Power, Check, ChevronLeft, Trash2, AtSign, Ellipsis, WandSparkles, Undo2, PenLine, Highlighter, Brush, Eraser, Type, Sticker, RotateCw, FlipHorizontal2, Move, ZoomIn, Phone, ImagePlus, CirclePlus, Flag, Film, Wallet, Cloud, Play, Copy, UserMinus, Pin, Languages, SmilePlus, Share2, Reply, VenetianMask, SwitchCamera, ArrowUpRight, Pause, QrCode, Users, Heart, Image as ImageIcon, SendHorizontal, BellRing, Radio, ShieldAlert, Inbox, Volume2, MailOpen, Send, BarChart3, RefreshCw, ChevronDown, RotateCcw, Minimize, Maximize, Cast, PlusSquare, UserSquare2, Cake, Ban, CaseSensitive, Monitor, ArrowUpDown, EllipsisVertical, BellOff, List, PinOff, HelpCircle, EyeOff, ExternalLink, Hash, Timer, Smile, Camera, Sun, Contrast, Droplet, Thermometer, Blend, SunDim, Moon, Aperture, Focus, CircleDot, Grid3x3, CircleDashed, AlignLeft, AlignRight, AlignCenter, Pipette, ArrowLeftRight, UserCheck, Mic, Ghost, Forward, PartyPopper, CornerUpLeft, Minimize2, ArrowUp, Contact, Captions, Rocket, ChefHat, Trophy, HeartHandshake, BookOpen, Headphones, Tv, Gamepad2, GraduationCap, Hammer, UtensilsCrossed, Lightbulb, Plane, Dumbbell, Gift } from "lucide-react";
 import QRCode from "qrcode";
 import { supabase as liveSupabase } from "./lib/supabaseClient";
-import { ACCENT, APP_CONFIG_DEFAULTS, AboutAccountSheet, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CaptionText, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifPickerSheet, GridVideoMark, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, InterestChips, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, OWN_SEEN_KEY, POST_ASPECTS, PopOnTrue, PostAuthorLine, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QUALITY_KEY, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, ScreenHeader, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TaggedPeopleLine, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VerifiedBadge, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, badgeIsActive, boostByBadge, cleanWorker, compressImage, connectionKind, dataSaverOn, describeDevice, emitLowCopy, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isWorkerAddress, jsxT, justWatched, langInfo, loadAppConfig, loadMeLite, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopToast, lowCopyJobs, markAccountExpired, markJustWatched, momentSoundChoice, momentTimeFor, needsTranslation, openAd, openProfileByUsername, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, promptBatch, pushSupported, r2Path, r2Put, readAccounts, readInterests, readQuickUnlock, readTimePrefs, readTimeSpent, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, savePack, savePushSubscription, setChatHead, showRepostToast, stashSession, suggestedPeople, supabase, svgTile, tapFollow, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useLowCopyJobs, usePeopleSearch, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutProfileOnly, writeAccounts, writeQuickUnlock } from "./App.jsx";
+import { ACCENT, APP_CONFIG_DEFAULTS, AboutAccountSheet, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CaptionText, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifPickerSheet, GridVideoMark, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, InterestChips, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, OWN_SEEN_KEY, POST_ASPECTS, PopOnTrue, PostAuthorLine, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QUALITY_KEY, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TaggedPeopleLine, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VerifiedBadge, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, badgeIsActive, boostByBadge, cleanWorker, compressImage, connectionKind, dataSaverOn, describeDevice, emitLowCopy, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isWorkerAddress, jsxT, justWatched, langInfo, loadAppConfig, loadMeLite, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopToast, lowCopyJobs, markAccountExpired, markJustWatched, momentSoundChoice, momentTimeFor, needsTranslation, openAd, openProfileByUsername, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pushSupported, r2Path, r2Put, readAccounts, readInterests, readQuickUnlock, readTimePrefs, readTimeSpent, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, savePack, savePushSubscription, setChatHead, showRepostToast, stashSession, suggestedPeople, supabase, svgTile, tapFollow, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useLowCopyJobs, usePeopleSearch, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutProfileOnly, writeAccounts, writeQuickUnlock } from "./App.jsx";
 
 async function fetchLanguageList() {
   const res = await fetch(`/locales/index.json?v=${Date.now()}`, { cache: "no-store" });
@@ -1632,9 +1632,34 @@ function PrivateAccountNote({ requested }) {
 // ---- v22: pull up at the bottom → the next unread channel / message
 // (like Telegram). A full-width panel grows from the bottom: first an
 // arrow, then the next one's picture, name and unread count.
+// v23: Telegram look — no white panel. A dark glass pill with the words at the
+// bottom; above it a small glass button (arrow + the next one's picture) while
+// pulling, and the next one's big picture, unread count and name once letting go
+// would open it. Same dark glass on every theme so it never looks like a white strip.
+const PULL_GLASS = {
+  background: "rgba(20,23,29,0.74)",
+  backdropFilter: "blur(18px) saturate(1.5)",
+  WebkitBackdropFilter: "blur(18px) saturate(1.5)",
+  border: "1px solid rgba(255,255,255,0.09)",
+  color: "#FFFFFF",
+  boxShadow: "0 8px 24px rgba(0,0,0,0.22)",
+};
+function PullAvatarSmall({ avatar, size }) {
+  return (
+    <span className="block rounded-full overflow-hidden shrink-0" style={{ width: size, height: size }}>
+      <span style={{ display: "block", width: 64, height: 64, transform: `scale(${size / 64})`, transformOrigin: "0 0" }}>{avatar}</span>
+    </span>
+  );
+}
 function PullNextPill({ pull, kind, name, avatar, unread, bottom, onTap, none }) {
+  const ready = !!pull && !none && pull >= PULL_NEXT_AT;
+  useEffect(() => {
+    if (ready)
+      try {
+        navigator.vibrate?.(8);
+      } catch {}
+  }, [ready]);
   if (!pull) return null;
-  const ready = pull >= PULL_NEXT_AT;
   const prog = Math.min(1, pull / PULL_NEXT_AT);
   const isCh = kind === "channel";
   const label = none
@@ -1648,46 +1673,45 @@ function PullNextPill({ pull, kind, name, avatar, unread, bottom, onTap, none })
     : isCh
     ? trText("Pull up to go to the next unread channel")
     : trText("Pull up to go to the next unread message");
-  const hgt = Math.round(46 + Math.min(pull, 120) * 0.62);
+  const rise = Math.max(0, Math.min(pull, 130) - 10) * 0.18;
   return (
-    <div className="absolute inset-x-0 z-[72] flex justify-center pointer-events-none" style={{ bottom }} data-pull-next={none ? "none" : ready ? "ready" : "pulling"}>
-      <button
-        onClick={none ? undefined : onTap}
-        className="pointer-events-auto w-full flex flex-col items-center justify-end gap-1.5 pb-2.5"
-        style={{
-          height: hgt,
-          background: "linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--bg) 82%, transparent) 38%, var(--bg) 100%)",
-          opacity: Math.min(1, 0.35 + prog),
-        }}
-      >
+    <div className="absolute inset-x-0 z-[72] flex flex-col items-center pointer-events-none px-3" style={{ bottom }} data-pull-next={none ? "none" : ready ? "ready" : "pulling"}>
+      <div className="flex flex-col items-center" style={{ marginBottom: 10 + rise }}>
         {none ? (
-          <span className="w-9 h-9 rounded-full flex items-center justify-center" style={{ background: "var(--surface)", border: "1px solid var(--border)", transform: `scale(${0.8 + 0.2 * prog})` }}>
-            <Check size={19} color="var(--text)" strokeWidth={2.8} />
+          <span className="rounded-full flex items-center justify-center" style={{ ...PULL_GLASS, width: 46, height: 46, transform: `scale(${0.85 + 0.15 * prog})`, transition: "transform 0.12s ease-out" }}>
+            <Check size={21} color="#FFFFFF" strokeWidth={2.8} />
           </span>
         ) : ready ? (
-          <span className="relative" style={{ animation: "loopPopIn 0.16s ease-out" }}>
-            <span className="block rounded-full overflow-hidden" style={{ width: 42, height: 42, boxShadow: "0 0 0 2px var(--bg), 0 0 0 3.5px var(--accent-solid)" }}>
-              {avatar}
+          <>
+            <span className="relative" style={{ animation: "loopPopIn 0.18s ease-out" }}>
+              <span className="block rounded-full overflow-hidden" style={{ width: 64, height: 64, boxShadow: "0 0 0 3px rgba(255,255,255,0.92), 0 10px 26px rgba(0,0,0,0.3)" }}>
+                {avatar}
+              </span>
+              {unread > 0 && (
+                <span className="absolute -top-1 -end-2 rounded-full px-1.5 flex items-center justify-center text-[12px]" style={{ minWidth: 24, height: 24, background: "var(--accent-solid)", color: "var(--on-accent)", fontWeight: 800, border: "2px solid rgba(20,23,29,0.9)" }}>
+                  {unread > 99 ? "99+" : unread}
+                </span>
+              )}
             </span>
-            {unread > 0 && (
-              <span className="absolute -top-1 -end-2 rounded-full px-1.5 flex items-center justify-center text-[10.5px]" style={{ minWidth: 19, height: 19, background: "var(--accent-solid)", color: "var(--on-accent)", fontWeight: 800, border: "2px solid var(--bg)" }}>
-                {unread > 99 ? "99+" : unread}
+            {name && (
+              <span className="mt-2.5 rounded-full px-3.5 py-1 text-[14px] max-w-[78vw] truncate" style={{ ...PULL_GLASS, fontWeight: 700, animation: "loopPopIn 0.2s ease-out" }} translate="no">
+                {name}
               </span>
             )}
-          </span>
+          </>
         ) : (
-          <span className="w-9 h-9 rounded-full flex items-center justify-center" style={{ background: "var(--surface)", border: "1px solid var(--border)", transform: `translateY(${(1 - prog) * 6}px)` }}>
-            <ArrowUp size={18} color="var(--text)" strokeWidth={2.6} style={{ transform: `translateY(${-prog * 2}px)` }} />
+          <span className="rounded-full flex flex-col items-center gap-1.5 pt-2.5 pb-2" style={{ ...PULL_GLASS, width: 44, opacity: 0.55 + 0.45 * prog }}>
+            <ArrowUp size={20} color="#FFFFFF" strokeWidth={2.6} style={{ transform: `translateY(${-prog * 3}px)`, transition: "transform 0.1s linear" }} />
+            {avatar && <PullAvatarSmall avatar={avatar} size={24} />}
           </span>
         )}
-        {ready && !none && name && (
-          <span className="text-[13.5px] max-w-[86%] truncate" style={{ color: "var(--text)", fontWeight: 800 }} translate="no">
-            {name}
-          </span>
-        )}
-        <span className="text-[12.5px] max-w-[92%] truncate" style={{ color: ready && !none ? "var(--accent-solid)" : "var(--text-muted)", fontWeight: 600 }}>
-          {label}
-        </span>
+      </div>
+      <button
+        onClick={none ? undefined : onTap}
+        className="pointer-events-auto w-full max-w-[520px] rounded-full py-3 px-4 text-center text-[14px] truncate"
+        style={{ ...PULL_GLASS, fontWeight: 600, opacity: Math.min(1, 0.45 + prog) }}
+      >
+        {label}
       </button>
     </div>
   );
@@ -2060,9 +2084,26 @@ function UnreadDivider() {
 }
 
 // The round "go down" button, with how many unread are below.
-function ScrollDownButton({ count, bottom, onTap }) {
+function ScrollDownButton({ count, bottom, onTap, show = true }) {
   return (
-    <button onClick={onTap} aria-label="Go to the newest" className="absolute end-3 z-[30] w-11 h-11 rounded-full flex items-center justify-center loop-press" style={{ bottom, background: "var(--surface-raised)", border: "1px solid var(--border)", boxShadow: "0 6px 18px rgba(0,0,0,0.22)", animation: "loopPopIn 0.16s ease-out" }} data-scroll-down={count || 0}>
+    <button
+      onClick={onTap}
+      aria-label="Go to the newest"
+      aria-hidden={!show}
+      tabIndex={show ? 0 : -1}
+      className="absolute end-3 z-[30] w-11 h-11 rounded-full flex items-center justify-center"
+      style={{
+        bottom,
+        background: "var(--surface-raised)",
+        border: "1px solid var(--border)",
+        boxShadow: "0 6px 18px rgba(0,0,0,0.22)",
+        opacity: show ? 1 : 0,
+        transform: show ? "scale(1)" : "scale(0.6)",
+        pointerEvents: show ? "auto" : "none",
+        transition: "opacity 0.18s ease, transform 0.18s ease",
+      }}
+      data-scroll-down={show ? count || 0 : undefined}
+    >
       <ChevronDown size={24} color="var(--text)" />
       {count > 0 && (
         <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full px-1.5 flex items-center justify-center text-[11px]" style={{ minWidth: 22, height: 22, background: "var(--accent-solid)", color: "var(--on-accent)", fontWeight: 800 }}>
@@ -2251,6 +2292,553 @@ function ChannelPrivacyBlock({ channel, meId, onChanged }) {
         </div>
       )}
       {note && <p className="px-4 pb-3 text-[12px]" style={{ color: "var(--heart)" }}>{note}</p>}
+    </div>
+  );
+}
+
+// ---- v23: a message turns to dust when it disappears (Telegram style) ----
+// The bubble is wiped away from one side to the other while it breaks into
+// tiny specks of its own colours that drift up and fade; then the row folds
+// shut. Returns { done, restore }: `done` resolves when the row has folded,
+// `restore` puts the bubble back if deleting didn't go through.
+function loopDustAway(bubble, row) {
+  let resolveDone;
+  const done = new Promise((r) => (resolveDone = r));
+  const out = { done, restore: () => {} };
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    resolveDone();
+  };
+  try {
+    const reduce = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!bubble || typeof document === "undefined" || reduce) {
+      finish();
+      return out;
+    }
+    const r = bubble.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > window.innerHeight) {
+      finish();
+      return out;
+    }
+    const clear = (c) => !c || c === "transparent" || /rgba\([^)]*,\s*0\)$/.test(c);
+    // the bubble's own colours: its fill, or every colour of its gradient
+    let fills = [];
+    for (let e = bubble, i = 0; e && i < 5 && !fills.length; i++, e = e.firstElementChild) {
+      const cs = getComputedStyle(e);
+      const grad = (cs.backgroundImage || "").match(/rgba?\([^)]*\)/g) || [];
+      fills = grad.filter((c) => !clear(c));
+      if (!fills.length && !clear(cs.backgroundColor)) fills = [cs.backgroundColor];
+    }
+    const inkEl = bubble.querySelector("p, span") || bubble;
+    const ink = getComputedStyle(inkEl).color || "#888888";
+    if (!fills.length) fills = [ink];
+    const fill = () => fills[Math.floor(Math.random() * fills.length)];
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const pad = 90;
+    const W = r.width + pad * 2;
+    const H = r.height + pad * 2;
+    const cv = document.createElement("canvas");
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    cv.setAttribute("data-dust", "1");
+    Object.assign(cv.style, { position: "fixed", left: `${r.left - pad}px`, top: `${r.top - pad}px`, width: `${W}px`, height: `${H}px`, pointerEvents: "none", zIndex: "2147483000" });
+    document.body.appendChild(cv);
+    const ctx = cv.getContext("2d");
+    if (!ctx) {
+      cv.remove();
+      finish();
+      return out;
+    }
+    ctx.scale(dpr, dpr);
+    const n = Math.min(1200, Math.max(180, Math.round((r.width * r.height) / 20)));
+    const SWEEP = 320;
+    const parts = [];
+    for (let i = 0; i < n; i++) {
+      const x = Math.random() * r.width;
+      const y = Math.random() * r.height;
+      parts.push({
+        x: x + pad,
+        y: y + pad,
+        d: (x / r.width) * (SWEEP - 40) + Math.random() * 50,
+        vx: 0.5 + Math.random() * 1.9,
+        vy: -(0.3 + Math.random() * 1.7),
+        w: (Math.random() - 0.5) * 0.25,
+        s: 1 + Math.random() * 1.7,
+        c: Math.random() < 0.14 ? ink : fill(),
+        life: 420 + Math.random() * 420,
+      });
+    }
+    const t0 = performance.now();
+    let folding = null;
+    let stopped = false;
+    const setMask = (m) => {
+      bubble.style.webkitMaskImage = m;
+      bubble.style.maskImage = m;
+    };
+    out.restore = () => {
+      stopped = true;
+      setMask("");
+      try {
+        folding?.cancel();
+      } catch {}
+      cv.remove();
+      finish();
+    };
+    const frame = (now) => {
+      if (stopped) return;
+      const t = now - t0;
+      const p = Math.min(1, t / SWEEP) * 100;
+      if (p < 100) setMask(`linear-gradient(90deg, transparent ${p}%, #000 ${Math.min(100, p + 9)}%)`);
+      else setMask("linear-gradient(90deg, transparent 100%, transparent 100%)");
+      if (t > SWEEP + 40 && !folding && row) {
+        const h = row.getBoundingClientRect().height;
+        row.style.overflow = "hidden";
+        folding = row.animate(
+          [
+            { height: `${h}px`, marginBottom: getComputedStyle(row).marginBottom },
+            { height: "0px", marginBottom: "0px" },
+          ],
+          { duration: 200, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" }
+        );
+        folding.onfinish = finish;
+      } else if (t > SWEEP + 40 && !row) finish();
+      ctx.clearRect(0, 0, W, H);
+      let alive = 0;
+      for (const q of parts) {
+        const age = t - q.d;
+        if (age < 0) {
+          alive++;
+          continue;
+        }
+        if (age > q.life) continue;
+        alive++;
+        const k = age / 16;
+        const x = q.x + q.vx * k + Math.sin((q.y + k * 2.5) / 8) * 1.1 + q.w * k * k * 0.05;
+        const y = q.y + q.vy * k - 0.01 * k * k;
+        ctx.globalAlpha = Math.max(0, 1 - age / q.life);
+        ctx.fillStyle = q.c;
+        ctx.fillRect(x, y, q.s, q.s);
+      }
+      if (alive && t < 1600) requestAnimationFrame(frame);
+      else {
+        cv.remove();
+        finish();
+      }
+    };
+    requestAnimationFrame(frame);
+    setTimeout(finish, 1100);
+  } catch {
+    finish();
+  }
+  return out;
+}
+
+// ---- v23: Poll on its own page (like Instagram's) ----
+const POLL_DAYS = [3, 5, 7];
+function PollEditorPage({ initial, onCancel, onDone }) {
+  const [question, setQuestion] = useState(initial?.question || "");
+  const [options, setOptions] = useState(initial?.options?.length >= 2 ? initial.options : ["", ""]);
+  const [days, setDays] = useState(POLL_DAYS.includes(initial?.days) ? initial.days : 3);
+  const [err, setErr] = useState("");
+  const optRefs = React.useRef([]);
+  const filled = options.map((o) => o.trim()).filter(Boolean);
+  const valid = question.trim().length > 0 && filled.length >= 2;
+  const done = () => {
+    if (!valid) return setErr(trText("A poll needs a question and at least 2 options"));
+    onDone({ question: question.trim().slice(0, 140), options: options.map((o) => o.slice(0, 60)), days });
+  };
+  return (
+    <div className="fixed inset-0 z-[130] flex flex-col" style={{ background: "var(--bg)", animation: "loopSlideUp 0.22s ease-out" }} data-poll-page="">
+      <div className="flex items-center gap-3 px-3 h-14 shrink-0" style={{ borderBottom: "1px solid var(--border-subtle)", paddingTop: "env(safe-area-inset-top, 0px)" }}>
+        <button onClick={onCancel} aria-label="Cancel" className="p-1.5 -ms-1">
+          <X size={24} color="var(--text)" />
+        </button>
+        <span className="flex-1 text-[18px]" style={{ color: "var(--text)", fontWeight: 700 }}>Poll</span>
+        <button onClick={done} aria-label="Done" className="p-1.5 -me-1" style={{ opacity: valid ? 1 : 0.4 }} data-poll-done="">
+          <Check size={25} color="var(--accent-solid)" strokeWidth={2.6} />
+        </button>
+      </div>
+      <div className="flex-1 overflow-y-auto px-4 pt-4 pb-10">
+        <textarea
+          value={question}
+          rows={2}
+          autoFocus
+          dir="auto"
+          onChange={(e) => {
+            setQuestion(e.target.value.replace(/\s*\n\s*/g, " ").slice(0, 140));
+            setErr("");
+          }}
+          placeholder={trText("Ask a question...")}
+          className="w-full bg-transparent outline-none resize-none text-[17px] block"
+          style={{ color: "var(--text)", fontWeight: 600, lineHeight: 1.35 }}
+          data-poll-question=""
+        />
+        <div className="flex flex-col gap-2.5 mt-3">
+          {options.map((opt, i) => (
+            <div key={i} className="flex items-center rounded-2xl ps-4 pe-1.5" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
+              <input
+                ref={(el) => (optRefs.current[i] = el)}
+                value={opt}
+                dir="auto"
+                onChange={(e) => {
+                  const next = [...options];
+                  next[i] = e.target.value.slice(0, 60);
+                  setOptions(next);
+                  setErr("");
+                }}
+                placeholder={i === 0 ? trText("Yes") : i === 1 ? trText("No") : trJoin("Option {0}", i + 1)}
+                className="flex-1 min-w-0 bg-transparent outline-none text-[16px] h-12"
+                style={{ color: "var(--text)" }}
+                data-poll-option={i}
+              />
+              {options.length > 2 && (
+                <button onClick={() => setOptions(options.filter((_, k) => k !== i))} aria-label="Remove" className="w-9 h-9 flex items-center justify-center shrink-0">
+                  <X size={17} color="var(--text-muted)" />
+                </button>
+              )}
+            </div>
+          ))}
+          {options.length < 4 && (
+            <button
+              onClick={() => {
+                setOptions([...options, ""]);
+                setTimeout(() => optRefs.current[options.length]?.focus(), 30);
+              }}
+              className="rounded-2xl h-12 px-4 text-start text-[16px]"
+              style={{ border: "1.5px dashed var(--border)", color: "var(--text-muted)" }}
+              data-poll-add=""
+            >
+              Add another option...
+            </button>
+          )}
+        </div>
+        {err && (
+          <p className="text-[13px] mt-3" style={{ color: "var(--heart)", fontWeight: 600 }}>
+            {err}
+          </p>
+        )}
+        <p className="text-[13px] mt-5" style={{ color: "var(--text-muted)" }}>
+          Polls can't be edited after posting.
+        </p>
+        <p className="text-[15px] mt-5 mb-2.5" style={{ color: "var(--text)", fontWeight: 700 }}>
+          End poll after
+        </p>
+        <div className="flex rounded-2xl p-1" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-poll-days="">
+          {POLL_DAYS.map((d) => (
+            <button
+              key={d}
+              onClick={() => setDays(d)}
+              className="flex-1 h-10 rounded-xl text-[14.5px] transition-colors"
+              style={days === d ? { background: "var(--text)", color: "var(--bg)", fontWeight: 700 } : { color: "var(--text)", fontWeight: 600 }}
+              data-poll-day={d}
+              data-on={days === d ? "1" : "0"}
+            >
+              {trJoin("{0} days", d)}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+// The poll you're adding, shown small under the Poll / Prompt buttons.
+function PollPreviewCard({ question, options, days, onEdit, onRemove }) {
+  const n = options.map((o) => o.trim()).filter(Boolean).length;
+  return (
+    <div className="flex items-center gap-3 rounded-2xl ps-3.5 pe-1.5 py-2.5 mb-3" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-poll-card="">
+      <BarChart2 size={19} color="var(--accent-solid)" className="shrink-0" />
+      <button onClick={onEdit} className="flex-1 min-w-0 text-start">
+        <span className="block text-[14px] truncate" dir="auto" translate="no" style={{ color: "var(--text)", fontWeight: 700 }}>{question}</span>
+        <span className="block text-[12px] mt-0.5" style={{ color: "var(--text-muted)" }}>{trJoin("{0} options · ends after {1} days", n, days)}</span>
+      </button>
+      <button onClick={onEdit} aria-label="Edit" className="w-9 h-9 flex items-center justify-center shrink-0">
+        <Pencil size={17} color="var(--text)" />
+      </button>
+      <button onClick={onRemove} aria-label="Remove" className="w-9 h-9 flex items-center justify-center shrink-0" data-poll-remove="">
+        <X size={18} color="var(--text-muted)" />
+      </button>
+    </div>
+  );
+}
+
+// ---- v23: Help (its own page now; About is separate) ----
+const HELP_FAQ = [
+  ["How do I make my account private?", "Go to Settings → Account privacy and turn on “Private account”. Then only the followers you approve can see your posts, loops and stories."],
+  ["I forgot my password", "On the log in page, tap “Forgot password?” and enter your email. We'll send you a link to choose a new password."],
+  ["How do I get a verified badge?", "Go to Settings → Verified badge, pick Prime, Elite or Supreme and follow the steps. Every badge lets you delete messages completely and see who viewed your profile."],
+  ["How do I delete a message for everyone?", "Press and hold the message, tap “Delete” and keep “Also delete for …” on. With a badge it disappears completely; without one, the chat shows “This message was deleted”."],
+  ["Notifications aren't coming", "Go to Settings → Notifications and tap “Send a test notification”. If it doesn't arrive, Loop tells you what to change on your phone or browser."],
+  ["How do I block or report someone?", "Open their profile, tap ⋯ at the top and choose “Block” or “Report”. They aren't told that you did it."],
+  ["How do I change the language?", "Go to Settings → Language and pick yours. Loop changes right away."],
+  ["How do I deactivate or delete my account?", "Go to Settings → Deactivate or delete account. Deactivating hides your account until you log in again; deleting removes it for good after 30 days."],
+];
+function HelpScreen({ Header, onBack, onOpenAbout }) {
+  const [view, setView] = useState("menu");
+  const [open, setOpen] = useState(null);
+  if (view === "faq")
+    return (
+      <div className="flex-1 overflow-y-auto" style={{ background: "var(--bg)" }} data-help-faq="">
+        <Header title="Help Center" back={() => setView("menu")} />
+        <div className="px-4 pt-3 pb-8 flex flex-col gap-2.5">
+          {HELP_FAQ.map(([q, a], i) => (
+            <div key={q} className="rounded-2xl overflow-hidden" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
+              <button onClick={() => setOpen(open === i ? null : i)} className="w-full flex items-center gap-3 px-4 py-3.5 text-start" data-faq-q={i}>
+                <span className="flex-1 text-[14.5px]" style={{ color: "var(--text)", fontWeight: 600 }}>{q}</span>
+                <ChevronDown size={18} color="var(--text-muted)" style={{ transform: open === i ? "rotate(180deg)" : "none", transition: "transform 0.18s" }} />
+              </button>
+              {open === i && (
+                <p className="px-4 pb-4 text-[13.5px]" style={{ color: "var(--text-secondary)", lineHeight: 1.55, animation: "loopFade 0.18s ease-out" }} data-faq-a={i}>
+                  {a}
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  if (view === "report") return <ReportProblemView Header={Header} onBack={() => setView("menu")} onSent={() => setView("requests")} />;
+  if (view === "requests") return <SupportRequestsView Header={Header} onBack={() => setView("menu")} />;
+  const rows = [
+    [Flag, "Report a problem", "Tell us what isn't working", () => setView("report"), "report"],
+    [HelpCircle, "Help Center", "Answers to common questions", () => setView("faq"), "faq"],
+    [Inbox, "Support requests", "Problems you've reported", () => setView("requests"), "requests"],
+    [Info, "About", null, onOpenAbout, "about"],
+  ];
+  return (
+    <div className="flex-1 overflow-y-auto" style={{ background: "var(--bg)" }} data-help-page="">
+      <Header title="Help" back={onBack} />
+      <div className="mx-4 mt-3 rounded-2xl overflow-hidden" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
+        {rows.map(([Icon, label, sub, fn, k], i) => (
+          <button key={k} onClick={fn} className="w-full flex items-center gap-3.5 px-4 py-3.5 text-start transition-colors active:bg-[var(--active-highlight)]" style={{ borderTop: i ? "1px solid var(--border)" : "none" }} data-help-row={k}>
+            <Icon size={21} color="var(--text)" />
+            <span className="flex-1 min-w-0">
+              <span className="block text-[15px]" style={{ color: "var(--text)" }}>{label}</span>
+              {sub && <span className="block text-[12px] mt-0.5" style={{ color: "var(--text-muted)" }}>{sub}</span>}
+            </span>
+            <ChevronRight size={17} color="var(--text-muted)" />
+          </button>
+        ))}
+      </div>
+      {supportEmail() && (
+        <a href={supportMail("Loop help")} className="mx-4 mt-3 rounded-2xl flex items-center gap-3 px-4 py-3.5" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-help-email="">
+          <Mail size={19} color="var(--text)" />
+          <span className="flex-1 text-sm" style={{ color: "var(--text)" }}>Contact us</span>
+          <span className="text-[13px] notranslate truncate" translate="no" style={{ color: "var(--text-muted)", maxWidth: "55%" }}>{supportEmail()}</span>
+        </a>
+      )}
+    </div>
+  );
+}
+function loopDeviceLine() {
+  try {
+    const ua = navigator.userAgent || "";
+    const os = /Android [\d.]+/.exec(ua)?.[0] || /iPhone OS [\d_]+/.exec(ua)?.[0]?.replace(/_/g, ".") || /Windows NT [\d.]+|Mac OS X [\d_]+|Linux/.exec(ua)?.[0] || "";
+    const br = /Brave|EdgA?\/[\d.]+|SamsungBrowser\/[\d.]+|Firefox\/[\d.]+|Chrome\/[\d]+|Safari\/[\d.]+/.exec(ua)?.[0] || "";
+    const app = window.matchMedia?.("(display-mode: standalone)").matches ? "installed" : "browser";
+    return `Loop v23 · ${os} · ${br} · ${app} · ${window.innerWidth}×${window.innerHeight}`.slice(0, 200);
+  } catch {
+    return "Loop v23";
+  }
+}
+function ReportProblemView({ Header, onBack, onSent }) {
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const ok = text.trim().length >= 10;
+  const send = async () => {
+    if (!ok || busy) return;
+    setBusy(true);
+    setErr("");
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    const { error } = await supabase.from("problem_reports").insert({ user_id: user?.id, message: text.trim().slice(0, 2000), device: loopDeviceLine(), status: "open" });
+    setBusy(false);
+    if (error) {
+      const m = error.message || "";
+      setErr(/problem_reports|schema cache|does not exist/i.test(m) ? trText("This starts working once loop-step-29 has been run.") : /report_limit/.test(m) ? trText("You've sent a lot of reports today. Try again tomorrow.") : m);
+      return;
+    }
+    loopToast(trText("Thanks — we got your report."));
+    onSent();
+  };
+  return (
+    <div className="flex-1 overflow-y-auto" style={{ background: "var(--bg)" }} data-report-problem="">
+      <Header title="Report a problem" back={onBack} />
+      <div className="px-4 pt-4 pb-8">
+        <textarea
+          value={text}
+          onChange={(e) => setText(e.target.value.slice(0, 2000))}
+          rows={7}
+          autoFocus
+          dir="auto"
+          placeholder={trText("Briefly explain what happened or what isn't working…")}
+          className="w-full rounded-2xl px-4 py-3 text-[15px] outline-none resize-none"
+          style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)", lineHeight: 1.45 }}
+          data-report-text=""
+        />
+        <p className="text-[12px] mt-2" style={{ color: "var(--text-muted)", lineHeight: 1.45 }}>
+          Your report includes your username and basic information about your phone and browser, so we can fix it faster.
+        </p>
+        {err && (
+          <p className="text-[13px] mt-3" style={{ color: "var(--heart)", fontWeight: 600 }}>
+            {err}
+          </p>
+        )}
+        <button onClick={send} disabled={!ok || busy} className="w-full h-12 rounded-xl mt-5 text-[15px] transition-transform active:scale-[0.99]" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700, opacity: ok && !busy ? 1 : 0.45 }} data-report-send="">
+          {busy ? <LoopSpinner size={20} /> : "Send report"}
+        </button>
+      </div>
+    </div>
+  );
+}
+function SupportRequestsView({ Header, onBack }) {
+  const [rows, setRows] = useState(null);
+  const [err, setErr] = useState("");
+  useEffect(() => {
+    (async () => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      const { data, error } = await supabase.from("problem_reports").select("id, message, status, reply, created_at").eq("user_id", user?.id || "").order("created_at", { ascending: false }).limit(50);
+      if (error) {
+        setErr(/problem_reports|schema cache|does not exist|reply/i.test(error.message || "") ? trText("This starts working once loop-step-29 has been run.") : error.message);
+        setRows([]);
+      } else setRows(data || []);
+    })();
+  }, []);
+  return (
+    <div className="flex-1 overflow-y-auto" style={{ background: "var(--bg)" }} data-support-requests="">
+      <Header title="Support requests" back={onBack} />
+      <div className="px-4 pt-3 pb-8 flex flex-col gap-2.5">
+        {rows === null ? (
+          <div className="py-10 flex justify-center">
+            <LoopSpinner size={26} />
+          </div>
+        ) : err ? (
+          <p className="text-[13px] text-center py-8" style={{ color: "var(--text-muted)" }}>{err}</p>
+        ) : !rows.length ? (
+          <div className="py-12 text-center">
+            <Inbox size={34} color="var(--text-muted)" className="mx-auto" />
+            <p className="text-[15px] mt-3" style={{ color: "var(--text)", fontWeight: 700 }}>No support requests</p>
+            <p className="text-[13px] mt-1" style={{ color: "var(--text-muted)" }}>Problems you report show up here.</p>
+          </div>
+        ) : (
+          rows.map((r) => (
+            <div key={r.id} className="rounded-2xl px-4 py-3" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-request={r.status}>
+              <div className="flex items-center gap-2 mb-1.5">
+                <span className="text-[11.5px] rounded-full px-2 py-0.5" style={r.status === "solved" ? { background: "color-mix(in srgb, #22c55e 18%, transparent)", color: "#16a34a", fontWeight: 700 } : { background: "var(--bg-sunken)", color: "var(--text-secondary)", fontWeight: 700 }}>
+                  {r.status === "solved" ? trText("Solved") : trText("Open")}
+                </span>
+                <span className="text-[11.5px]" style={{ color: "var(--text-muted)" }}>{timeAgo(r.created_at)}</span>
+              </div>
+              <p className="text-[13.5px]" dir="auto" translate="no" style={{ color: "var(--text)", whiteSpace: "pre-wrap", wordBreak: "break-word", lineHeight: 1.45 }} data-problem-text="">{r.message}</p>
+              {r.reply && (
+                <p className="text-[13px] mt-2 rounded-xl px-3 py-2" style={{ background: "var(--bg-sunken)", color: "var(--text-secondary)", lineHeight: 1.45 }} data-request-reply="">
+                  <span style={{ color: "var(--text)", fontWeight: 700 }}>{trText("Loop team")}: </span>
+                  <bdi translate="no" style={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{r.reply}</bdi>
+                </p>
+              )}
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}
+// Moderation → Problems: what people reported from Help.
+function ProblemReportsAdmin({ flash }) {
+  const [status, setStatus] = useState("open");
+  const [rows, setRows] = useState(null);
+  const [people, setPeople] = useState({});
+  const [replyFor, setReplyFor] = useState(null);
+  const [reply, setReply] = useState("");
+  const load = async () => {
+    setRows(null);
+    const { data, error } = await supabase.from("problem_reports").select("id, user_id, message, device, status, reply, created_at").eq("status", status).order("created_at", { ascending: false }).limit(100);
+    if (error) {
+      flash(/problem_reports|schema cache|does not exist/i.test(error.message || "") ? trText("This starts working once loop-step-29 has been run.") : error.message);
+      setRows([]);
+      return;
+    }
+    setRows(data || []);
+    const ids = [...new Set((data || []).map((r) => r.user_id).filter(Boolean))];
+    if (ids.length) {
+      const { data: ps } = await supabase.from("profiles").select("id, username, avatar_url").in("id", ids);
+      setPeople(Object.fromEntries((ps || []).map((p) => [p.id, p])));
+    }
+  };
+  useEffect(() => {
+    load();
+  }, [status]);
+  const save = async (r, patch) => {
+    const { error } = await supabase.from("problem_reports").update(patch).eq("id", r.id);
+    if (error) return flash(error.message);
+    flash(patch.status === "solved" ? trText("Marked as solved") : trText("Saved"));
+    setReplyFor(null);
+    load();
+  };
+  return (
+    <div data-problems-admin="">
+      <div className="flex gap-2 mb-3">
+        {[
+          ["open", "Open"],
+          ["solved", "Solved"],
+        ].map(([k, label]) => (
+          <button key={k} onClick={() => setStatus(k)} data-problems-filter={k} className="rounded-full px-3.5 h-8 text-xs" style={{ fontWeight: 700, background: status === k ? "var(--text)" : "var(--surface)", color: status === k ? "var(--bg)" : "var(--text)", border: "1px solid var(--border)" }}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {rows === null ? (
+        <div className="py-8 flex justify-center">
+          <LoopSpinner size={24} />
+        </div>
+      ) : !rows.length ? (
+        <p className="text-[13px] text-center py-8" style={{ color: "var(--text-muted)" }}>Nothing here</p>
+      ) : (
+        <div className="flex flex-col gap-2.5">
+          {rows.map((r) => {
+            const who = people[r.user_id];
+            return (
+              <div key={r.id} className="rounded-2xl px-3.5 py-3" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-problem={r.id}>
+                <div className="flex items-center gap-2 mb-1.5">
+                  <Avatar username={who?.username || "?"} avatarUrl={who?.avatar_url} size={26} />
+                  <span className="text-[13px] flex-1 truncate" style={{ color: "var(--text)", fontWeight: 700 }} translate="no">{who?.username || "…"}</span>
+                  <span className="text-[11.5px]" style={{ color: "var(--text-muted)" }}>{timeAgo(r.created_at)}</span>
+                </div>
+                <p className="text-[13.5px]" dir="auto" translate="no" style={{ color: "var(--text)", whiteSpace: "pre-wrap", wordBreak: "break-word", lineHeight: 1.45 }} data-problem-text="">{r.message}</p>
+                {r.device && <p className="text-[11px] mt-1.5" dir="auto" style={{ color: "var(--text-muted)" }} translate="no">{r.device}</p>}
+                {r.reply && replyFor !== r.id && (
+                  <p className="text-[12.5px] mt-2 rounded-xl px-3 py-2" dir="auto" translate="no" style={{ background: "var(--bg-sunken)", color: "var(--text-secondary)", whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{r.reply}</p>
+                )}
+                {replyFor === r.id ? (
+                  <div className="mt-2">
+                    <textarea value={reply} onChange={(e) => setReply(e.target.value.slice(0, 1000))} rows={3} dir="auto" placeholder={trText("Write a short answer (they'll see it in Support requests)")} data-problem-reply="" className="w-full rounded-xl px-3 py-2 text-[13.5px] outline-none resize-none" style={{ background: "var(--bg)", border: "1px solid var(--border)", color: "var(--text)" }} />
+                    <div className="flex gap-2 mt-2">
+                      <button onClick={() => save(r, { reply: reply.trim() || null, status: "solved" })} data-problem-answer-send="" className="rounded-lg px-3 h-8 text-xs" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700 }}>Answer and mark solved</button>
+                      <button onClick={() => setReplyFor(null)} className="rounded-lg px-3 h-8 text-xs" style={{ background: "var(--surface)", color: "var(--text)", border: "1px solid var(--border)", fontWeight: 700 }}>Cancel</button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex gap-2 mt-2.5">
+                    {r.status !== "solved" ? (
+                      <>
+                        <button onClick={() => save(r, { status: "solved" })} className="rounded-lg px-3 h-8 text-xs" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700 }} data-problem-solve="">Mark solved</button>
+                        <button onClick={() => { setReplyFor(r.id); setReply(r.reply || ""); }} data-problem-answer="" className="rounded-lg px-3 h-8 text-xs" style={{ background: "var(--surface)", color: "var(--text)", border: "1px solid var(--border)", fontWeight: 700 }}>Answer</button>
+                      </>
+                    ) : (
+                      <button onClick={() => save(r, { status: "open" })} data-problem-reopen="" className="rounded-lg px-3 h-8 text-xs" style={{ background: "var(--surface)", color: "var(--text)", border: "1px solid var(--border)", fontWeight: 700 }}>Reopen</button>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
@@ -3077,6 +3665,8 @@ const badgePerks = (p) => {
     "Watch stories privately — you won't appear on the viewer list",
     "See when each person watched your story, and search your viewers",
     "Peek at a chat's newest messages without them seeing you read it",
+    "Delete your messages completely — nothing is left in the chat",
+    "See who viewed your profile",
     ...(r >= 2
       ? ["Your stories stay up for 48 hours instead of 24", "Write your bio in a special font", "Send Super hearts on stories", "Share a post to your profile only, not to feeds", r >= 3 ? "Every premium chat theme and font" : "Premium chat themes and fonts"]
       : []),
@@ -6348,14 +6938,6 @@ function RailCount({ show, n }) {
     </span>
   );
 }
-
-// ============================================================
-// Step 13 — shared helpers
-// ============================================================
-
-const openSoundGlobal = (id) => {
-  if (id && typeof window !== "undefined") window.dispatchEvent(new CustomEvent("loop:open-sound", { detail: id }));
-};
 function markOwnStorySeen(id) {
   if (!id) return;
   try {
@@ -7572,6 +8154,19 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
   const [btnEditor, setBtnEditor] = useState(false);
   const [firstUnreadId, setFirstUnreadId] = useState(null);
   const [downBtn, setDownBtn] = useState({ show: false, below: 0 });
+  const anchorRef = React.useRef(null);
+  const anchorPendingRef = React.useRef(false);
+  const anchorUntilRef = React.useRef(0);
+  const [listShown, setListShown] = useState(false);
+  const listShownRef = React.useRef(false);
+  useEffect(() => {
+    const t = setTimeout(() => {
+      listShownRef.current = true;
+      setListShown(true);
+    }, 900);
+    return () => clearTimeout(t);
+  }, []);
+  const applyAnchorRef = React.useRef(null);
   const [dateChip, setDateChip] = useState(null);
   const [joinAsked, setJoinAsked] = useState(false);
   const lastSeenRef = React.useRef(undefined);
@@ -7654,9 +8249,14 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
         }
       }
     }
+    if (scroll) {
+      anchorRef.current = jumpTo ? "divider" : "bottom";
+      anchorPendingRef.current = true;
+    }
     // Link buttons under posts (loop-step-28).
+    const waits = [];
     if (ids.length) {
-      supabase
+      waits[0] = supabase
         .from("channel_posts")
         .select("id, buttons")
         .in("id", ids)
@@ -7664,7 +8264,7 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
     }
     // Who wrote each post (loop-step-14.sql) — for Sign Messages.
     if (ids.length) {
-      supabase
+      waits[1] = supabase
         .from("channel_posts")
         .select("id, author_id, anonymous")
         .in("id", ids)
@@ -7706,15 +8306,12 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
       } catch {}
     }
     markSeen(user?.id);
-    if (scroll)
-      setTimeout(() => {
-        const el = listRef.current;
-        if (!el) return;
-        const mark = jumpTo && el.querySelector("[data-unread-divider]");
-        if (mark) el.scrollTop = Math.max(0, mark.offsetTop - 120);
-        else el.scrollTop = el.scrollHeight;
-        listScrollRef.current?.();
-      }, 60);
+    if (!listShownRef.current) {
+      await Promise.race([Promise.allSettled(waits.filter(Boolean).map((w) => Promise.resolve(w))), new Promise((r) => setTimeout(r, 600))]);
+      listShownRef.current = true;
+      setListShown(true);
+    }
+    if (scroll) requestAnimationFrame(() => applyAnchorRef.current?.());
   };
 
   const load = async () => {
@@ -7930,6 +8527,52 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
   };
   const topPad = 76 + (pins.length ? 62 : 0);
   const userScrolledRef = React.useRef(false);
+  // Where the view rests until you scroll yourself: on the unread line, or at the bottom.
+  const applyAnchor = () => {
+    const el = listRef.current;
+    const how = anchorRef.current;
+    if (!el || !how) return;
+    const mark = how === "divider" ? el.querySelector("[data-unread-divider]") : null;
+    if (mark) el.scrollTop = Math.max(0, el.scrollTop + mark.getBoundingClientRect().top - el.getBoundingClientRect().top - topPad - 28);
+    else el.scrollTop = el.scrollHeight;
+    onListScroll();
+  };
+  applyAnchorRef.current = applyAnchor;
+  React.useLayoutEffect(() => {
+    if (anchorPendingRef.current) {
+      anchorPendingRef.current = false;
+      anchorUntilRef.current = Date.now() + 8000;
+      applyAnchor();
+    } else if (anchorRef.current && !userScrolledRef.current && Date.now() < anchorUntilRef.current) applyAnchor();
+  });
+  useEffect(() => {
+    const el = listRef.current;
+    if (!el) return;
+    // pictures and videos finish loading after the jump: stay put on the line / at the bottom
+    const settle = () => {
+      if (!userScrolledRef.current && Date.now() < anchorUntilRef.current) applyAnchorRef.current?.();
+      else listScrollRef.current?.();
+    };
+    el.addEventListener("load", settle, true);
+    el.addEventListener("loadedmetadata", settle, true);
+    let ro = null;
+    let mo = null;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(() => settle());
+      const watch = () => [...el.children].forEach((c) => ro.observe(c));
+      watch();
+      if (typeof MutationObserver !== "undefined") {
+        mo = new MutationObserver(watch);
+        mo.observe(el, { childList: true });
+      }
+    }
+    return () => {
+      el.removeEventListener("load", settle, true);
+      el.removeEventListener("loadedmetadata", settle, true);
+      ro?.disconnect();
+      mo?.disconnect();
+    };
+  }, [listRef.current]);
   // The round go-down button, its count, and the date chip while scrolling.
   listScrollRef.current = () => onListScroll();
   const onListScroll = () => {
@@ -7942,7 +8585,10 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
       const at = posts.findIndex((x) => x.id === firstUnreadId);
       if (at >= 0) for (let i = at; i < posts.length; i++) if ((postRefs.current[posts[i].id]?.offsetTop || 0) > viewBottom - 40) below++;
     }
-    setDownBtn((d) => (d.show === fromBottom > 260 && d.below === below ? d : { show: fromBottom > 260, below }));
+    setDownBtn((d) => {
+      const show = d.show ? fromBottom > 120 : fromBottom > 300;
+      return d.show === show && d.below === below ? d : { show, below };
+    });
     const topY = el.scrollTop + topPad + 10;
     let vis = null;
     for (const p of posts) {
@@ -8037,7 +8683,7 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
       )}
 
       {/* posts */}
-      <div ref={listRef} onScroll={onListScroll} onTouchStart={() => (userScrolledRef.current = true)} onWheel={() => (userScrolledRef.current = true)} className="flex-1 overflow-y-auto px-3 pb-3" style={{ ...(themed ? { ...chatAreaStyle(theme), isolation: "isolate" } : { background: "var(--bg-sunken)" }), paddingTop: topPad }}>
+      <div ref={listRef} onScroll={onListScroll} onTouchStart={() => (userScrolledRef.current = true)} onWheel={() => (userScrolledRef.current = true)} onPointerDown={() => (userScrolledRef.current = true)} onKeyDown={() => (userScrolledRef.current = true)} className="flex-1 overflow-y-auto px-3 pb-3" style={{ ...(themed ? { ...chatAreaStyle(theme), isolation: "isolate" } : { background: "var(--bg-sunken)" }), paddingTop: topPad }} data-list-shown={listShown ? "1" : "0"}>
         {themed && !theme.photo && <ThemeFxPinned fx={theme.fx} />}
         {channel && (
           <div className="flex flex-col items-center text-center px-6 pt-2 pb-5">
@@ -8097,7 +8743,7 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
                 </>
               )}
               {post.id === firstUnreadId && <UnreadDivider />}
-              <div ref={(el) => (postRefs.current[post.id] = el)} className="mb-3 rounded-2xl">
+              <div ref={(el) => (postRefs.current[post.id] = el)} className="mb-3 rounded-2xl" data-ch-post={post.id}>
                 <div className="flex items-end gap-2">
                   {showAuthors && author ? (
                     <button
@@ -8257,8 +8903,9 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
         {welcomeIdx === -1 && welcomeEl}
       </div>
 
-      {downBtn.show && (
+      {(
         <ScrollDownButton
+          show={downBtn.show}
           count={downBtn.below}
           bottom={`calc(${isStaff ? (signed ? 140 : 96) : 92}px + env(safe-area-inset-bottom, 0px))`}
           onTap={() => {
@@ -8277,7 +8924,7 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
           none={!nextCh}
           name={nextCh?.name}
           unread={nextCh?.unread}
-          avatar={nextCh ? <ChannelAvatar channel={nextCh} size={42} /> : null}
+          avatar={nextCh ? <ChannelAvatar channel={nextCh} size={64} /> : null}
           bottom={`calc(${isStaff ? (signed ? 128 : 84) : 80}px + env(safe-area-inset-bottom, 0px))`}
           onTap={() => nextCh && openChannelGlobal(nextCh.id)}
         />
@@ -13035,11 +13682,9 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
             </button>
           )}
         </div>
-        {reel.location && (
-          <div className="mb-1.5">
-            <LocationLink location={reel.location} light size={12} />
-          </div>
-        )}
+        <div className="mb-1.5" data-reel-subline="">
+          <RotatingSubline items={postSublines(reel, { suggested: reel.user_id !== userId && !isFollowing, light: true, size: 12 })} light size={12} />
+        </div>
         <CaptionText
           caption={reel.caption}
           light
@@ -18089,6 +18734,8 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken 
   }, []);
   const [pollQuestion, setPollQuestion] = useState("");
   const [pollOptions, setPollOptions] = useState(["", ""]);
+  const [pollDays, setPollDays] = useState(3);
+  const [pollPageOpen, setPollPageOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [upCount, setUpCount] = useState([0, 0]); // [files done, files in all]
   const [error, setError] = useState("");
@@ -18144,6 +18791,7 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken 
         pollEnabled,
         pollQuestion,
         pollOptions,
+        pollDays,
         scheduleOn,
         scheduleAt,
       });
@@ -18189,6 +18837,7 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken 
     setPollEnabled(!!d.pollEnabled);
     setPollQuestion(d.pollQuestion || "");
     setPollOptions(d.pollOptions && d.pollOptions.length >= 2 ? d.pollOptions : ["", ""]);
+    setPollDays(POLL_DAYS.includes(d.pollDays) ? d.pollDays : 3);
     setScheduleOn(!!d.scheduleOn);
     setScheduleAt(d.scheduleAt || "");
     setDraftId(d.id);
@@ -18563,11 +19212,13 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken 
     // Best-effort: create the poll
     if (pollEnabled) {
       try {
-        const { data: pollRow } = await supabase
+        // ends_at exists once loop-step-29 has run
+        let { data: pollRow, error: pollErr } = await supabase
           .from("polls")
-          .insert({ post_id: insertedPost.id, question: pollQuestion.trim() })
+          .insert({ post_id: insertedPost.id, question: pollQuestion.trim(), ends_at: new Date(Date.now() + pollDays * 86400000).toISOString() })
           .select("id")
           .single();
+        if (pollErr) ({ data: pollRow } = await supabase.from("polls").insert({ post_id: insertedPost.id, question: pollQuestion.trim() }).select("id").single());
         if (pollRow) {
           const filledOptions = pollOptions.map((o) => o.trim()).filter(Boolean);
           await supabase.from("poll_options").insert(
@@ -18845,8 +19496,7 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken 
                 key={k}
                 onClick={() => {
                   if (k === "poll") {
-                    setPollEnabled(!on);
-                    if (!on) setPromptOn(false);
+                    setPollPageOpen(true);
                   } else {
                     setPromptOn(!on);
                     if (!on) setPollEnabled(false);
@@ -18862,6 +19512,23 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken 
               </button>
             ))}
           </div>
+        )}
+        {pollEnabled && !answering && (
+          <PollPreviewCard question={pollQuestion} options={pollOptions} days={pollDays} onEdit={() => setPollPageOpen(true)} onRemove={() => setPollEnabled(false)} />
+        )}
+        {pollPageOpen && (
+          <PollEditorPage
+            initial={{ question: pollQuestion, options: pollOptions, days: pollDays }}
+            onCancel={() => setPollPageOpen(false)}
+            onDone={(v) => {
+              setPollQuestion(v.question);
+              setPollOptions(v.options);
+              setPollDays(v.days);
+              setPollEnabled(true);
+              setPromptOn(false);
+              setPollPageOpen(false);
+            }}
+          />
         )}
         {promptOn && !answering && (
           <div className="rounded-2xl mb-3 px-3.5 py-3" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-prompt-editor="">
@@ -18942,46 +19609,6 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken 
             <NewPostToggle on={aiLabel} />
           </button>
         </div>
-
-        {/* Poll (opened from the Poll chip under the caption) */}
-        {pollEnabled && !answering && (
-        <div className="rounded-xl mb-4 overflow-hidden" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-poll-editor="">
-            <div className="px-3 pt-3 pb-3">
-              <input
-                type="text"
-                placeholder="Ask a question..."
-                value={pollQuestion}
-                onChange={(e) => setPollQuestion(e.target.value)}
-                className="w-full rounded-lg px-3 py-2 text-sm mb-2 outline-none"
-                style={{ background: "var(--bg)", border: "1px solid var(--border)", color: "var(--text)" }}
-              />
-              {pollOptions.map((opt, i) => (
-                <input
-                  key={i}
-                  type="text"
-                  placeholder={`Option ${i + 1}`}
-                  value={opt}
-                  onChange={(e) => {
-                    const next = [...pollOptions];
-                    next[i] = e.target.value;
-                    setPollOptions(next);
-                  }}
-                  className="w-full rounded-lg px-3 py-2 text-sm mb-2 outline-none"
-                  style={{ background: "var(--bg)", border: "1px solid var(--border)", color: "var(--text)" }}
-                />
-              ))}
-              {pollOptions.length < 4 && (
-                <button
-                  onClick={() => setPollOptions((prev) => [...prev, ""])}
-                  className="text-xs"
-                  style={{ color: "var(--accent-start)", fontWeight: 600 }}
-                >
-                  + Add option
-                </button>
-              )}
-            </div>
-        </div>
-        )}
 
         {/* Advanced settings — collapsed by default so the page stays short */}
         <button
@@ -20668,6 +21295,7 @@ function SettingsScreen({
   if (view === "media") return <MediaQualityScreen onBack={() => setView("menu")} />;
   if (view === "language") return <LanguageScreen onBack={() => setView("menu")} />;
 
+  if (view === "help") return <HelpScreen Header={Header} onBack={() => setView("menu")} onOpenAbout={() => setView("about")} />;
   if (view === "about") {
     return (
       <div className="flex-1 overflow-y-auto" style={{ background: "var(--bg)" }}>
@@ -20843,15 +21471,7 @@ function SettingsScreen({
         { icon: HandHeart, label: "Support Loop", onClick: () => setView("support") },
         { icon: UserPlus, label: "Invite friends", onClick: () => setView("invite") },
         { icon: Sparkles, label: trJoin("Loop Rewind {0}", rewindYear()), onClick: () => setView("rewind") },
-        {
-          icon: LifeBuoy,
-          label: "Help",
-          onClick: () => {
-            const href = supportMail("Loop help");
-            if (href) window.location.href = href;
-            else setView("about");
-          },
-        },
+        { icon: LifeBuoy, label: "Help", onClick: () => setView("help") },
         { icon: Info, label: "About", onClick: () => setView("about") },
       ],
     },
@@ -31864,7 +32484,7 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
   const [hiddenIds, setHiddenIds] = useState(() => new Set()); // deleted just for you
   const [wipeOk, setWipeOk] = useState(false); // v22: a badge erases for everyone
   useEffect(() => {
-    loadMyBadge().then((b) => setWipeOk(!!b?.active), () => {});
+    loadMyBadge(true).then((b) => setWipeOk(!!b?.active), () => {});
   }, []);
   const [pendingImage, setPendingImage] = useState(null); // picked, not sent yet
   const [editText, setEditText] = useState("");
@@ -32034,7 +32654,12 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
         "postgres_changes",
         { event: "UPDATE", schema: "public", table: "messages", filter: `conversation_id=eq.${conversationId}` },
         (payload) => {
-          setMessages((prev) => prev.map((m) => (m.id === payload.new.id ? payload.new : m)));
+          const id = payload.new.id;
+          if (payload.new.erased && bubbleRefs.current[id]) {
+            loopDustAway(bubbleRefs.current[id], msgRefs.current[id]).done.then(() => setMessages((prev) => prev.map((m) => (m.id === id ? payload.new : m))));
+            return;
+          }
+          setMessages((prev) => prev.map((m) => (m.id === id ? payload.new : m)));
         }
       )
       .on(
@@ -32107,7 +32732,8 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
     // "vanish" exists once loop-step-14.sql has run.
     // "effect" exists once loop-step-22.sql has run.
     // "sensitive" exists once loop-step-27.sql has run.
-    let { data, error } = await q(`${MSG_COLS}, vanish, effect, sensitive`);
+    let { data, error } = await q(`${MSG_COLS}, vanish, effect, sensitive, erased`);
+    if (error) ({ data, error } = await q(`${MSG_COLS}, vanish, effect, sensitive`));
     if (error) ({ data, error } = await q(`${MSG_COLS}, vanish, effect`));
     if (error) ({ data, error } = await q(`${MSG_COLS}, vanish`));
     if (error) ({ data } = await q(MSG_COLS));
@@ -32714,8 +33340,10 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
     setDeleteFor(m);
   };
   const hideForMe = async (m) => {
-    const { error } = await supabase.from("message_hides").insert({ user_id: currentUserId, message_id: m.id, conversation_id: conversationId });
+    const dust = loopDustAway(bubbleRefs.current[m.id], msgRefs.current[m.id]);
+    const [{ error }] = await Promise.all([supabase.from("message_hides").insert({ user_id: currentUserId, message_id: m.id, conversation_id: conversationId }), dust.done]);
     if (error && !/duplicate|already exists/i.test(error.message || "")) {
+      dust.restore();
       setChatToast(/message_hides|relation|schema cache|does not exist/i.test(error.message || "") ? trText("This starts working once loop-step-27 has been run.") : error.message);
       setTimeout(() => setChatToast(""), 3200);
       return;
@@ -32725,14 +33353,27 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
   const doDelete = async (m, forEveryone) => {
     setDeleteFor(null);
     if (!forEveryone || m.sender_id !== currentUserId) return hideForMe(m);
-    setMessages((prev) =>
-      prev.map((x) => (x.id === m.id ? { ...x, deleted: true, erased: wipeOk, content: null, image_url: null, audio_url: null } : x))
-    );
-    const { data, error } = await supabase.rpc("unsend_message", { p_id: m.id });
+    const dust = wipeOk ? loopDustAway(bubbleRefs.current[m.id], msgRefs.current[m.id]) : null;
+    if (!dust)
+      setMessages((prev) =>
+        prev.map((x) => (x.id === m.id ? { ...x, deleted: true, erased: false, content: null, image_url: null, audio_url: null } : x))
+      );
+    const [{ data, error }] = await Promise.all([supabase.rpc("unsend_message", { p_id: m.id }), dust ? dust.done : null]);
     if (!error) {
-      if (data !== "erased") setMessages((prev) => prev.map((x) => (x.id === m.id ? { ...x, erased: false } : x)));
+      if (data === "erased") {
+        if (!dust) {
+          setWipeOk(true);
+          await loopDustAway(bubbleRefs.current[m.id], msgRefs.current[m.id]).done;
+        }
+        setMessages((prev) => prev.map((x) => (x.id === m.id ? { ...x, deleted: true, erased: true, content: null, image_url: null, audio_url: null } : x)));
+      }
+      else {
+        dust?.restore();
+        setMessages((prev) => prev.map((x) => (x.id === m.id ? { ...x, deleted: true, erased: false, content: null, image_url: null, audio_url: null } : x)));
+      }
       return;
     }
+    dust?.restore();
     // before loop-step-28: the old way (the "deleted" line stays)
     setMessages((prev) => prev.map((x) => (x.id === m.id ? { ...x, erased: false } : x)));
     await supabase
@@ -33443,7 +34084,7 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
           none={!nextUnread}
           name={nextUnread?.displayName}
           unread={nextUnread?.unread}
-          avatar={nextUnread ? <Avatar username={nextUnread.displayName} avatarUrl={nextUnread.avatarUrl} size={42} /> : null}
+          avatar={nextUnread ? <Avatar username={nextUnread.displayName} avatarUrl={nextUnread.avatarUrl} size={64} /> : null}
           bottom={replyTo ? 132 : 78}
           onTap={() => onOpenNext?.()}
         />
@@ -34481,7 +35122,7 @@ function ModerationScreen({ onBack }) {
   const load = async () => {
     setRows(null);
     setError("");
-    if (tab === "verify" || tab === "gifs" || tab === "tags" || tab === "challenges" || tab === "ads") {
+    if (tab === "verify" || tab === "gifs" || tab === "tags" || tab === "challenges" || tab === "ads" || tab === "problems") {
       setRows([]);
       return;
     }
@@ -34521,6 +35162,7 @@ function ModerationScreen({ onBack }) {
 
   const tabs = [
     ["reports", "Reports"],
+    ["problems", "Problems"],
     ["bans", "Suspended"],
     ...(role === "admin" ? [["verify", "Badges"]] : []),
     ["team", "Team"],
@@ -34643,6 +35285,8 @@ function ModerationScreen({ onBack }) {
           <ChallengeAdmin flash={flash} />
         ) : tab === "ads" ? (
           <AdsAdmin flash={flash} />
+        ) : tab === "problems" ? (
+          <ProblemReportsAdmin flash={flash} />
         ) : error ? (
           <div className="rounded-2xl p-4 text-center" style={{ background: "var(--surface)" }}>
             <p className="text-sm" style={{ color: "var(--text)", fontWeight: 600 }}>Couldn't load this</p>
