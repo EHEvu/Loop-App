@@ -5,10 +5,10 @@
 // (and quietly in the background once the app is up), so Loop opens faster.
 // This file is made together with App.jsx — always upload both.
 import React, { useState, useEffect } from "react";
-import { CircleUserRound, Link2, SlidersHorizontal, MapPin, Layers, Clock, BarChart2, MessageSquareQuote, X, Plus, ChevronRight, Pencil, Music2, Settings, Video, Wifi, Search, MessageCircle, Bookmark, Mail, Lock, Bell, VolumeX, Download, Sparkles, Gauge, UserPlus, TrendingUp, Archive, Star, Smartphone, LogOut, KeyRound, Globe, Info, HandHeart, UserX, Palette, LifeBuoy, Shield, HeartOff, BadgeCheck, ArchiveRestore, Footprints, Power, Check, ChevronLeft, Trash2, AtSign, Ellipsis, WandSparkles, Undo2, PenLine, Highlighter, Brush, Eraser, Type, Sticker, RotateCw, FlipHorizontal2, Move, ZoomIn, Phone, ImagePlus, CirclePlus, Flag, Film, Wallet, Cloud, Play, Copy, UserMinus, Pin, Languages, SmilePlus, Share2, Reply, VenetianMask, SwitchCamera, ArrowUpRight, Pause, QrCode, Users, Heart, Image as ImageIcon, SendHorizontal, BellRing, Radio, ShieldAlert, Inbox, Volume2, MailOpen, Send, BarChart3, RefreshCw, ChevronDown, RotateCcw, Minimize, Maximize, Cast, PlusSquare, UserSquare2, Cake, Ban, CaseSensitive, Monitor, ArrowUpDown, EllipsisVertical, BellOff, List, PinOff, HelpCircle, EyeOff, ExternalLink, Hash, Timer, Smile, Camera, Sun, Contrast, Droplet, Thermometer, Blend, SunDim, Moon, Aperture, Focus, CircleDot, Grid3x3, CircleDashed, AlignLeft, AlignRight, AlignCenter, Pipette, ArrowLeftRight, UserCheck, Mic, Ghost, Forward, PartyPopper, CornerUpLeft, Minimize2, ArrowUp, Contact, Captions, Rocket, ChefHat, Trophy, HeartHandshake, BookOpen, Headphones, Tv, Gamepad2, GraduationCap, Hammer, UtensilsCrossed, Lightbulb, Plane, Dumbbell, Gift } from "lucide-react";
+import { CircleUserRound, Link2, SlidersHorizontal, MapPin, Layers, Clock, BarChart2, MessageSquareQuote, X, Plus, ChevronRight, Pencil, Music2, Settings, Video, Wifi, Search, MessageCircle, Bookmark, Mail, Lock, Bell, VolumeX, Download, Sparkles, Gauge, UserPlus, TrendingUp, Archive, Star, Smartphone, LogOut, KeyRound, Globe, Info, HandHeart, UserX, Palette, LifeBuoy, Shield, HeartOff, BadgeCheck, ArchiveRestore, Footprints, Power, Check, ChevronLeft, Trash2, AtSign, Ellipsis, WandSparkles, Undo2, PenLine, Highlighter, Brush, Eraser, Type, Sticker, RotateCw, FlipHorizontal2, Move, ZoomIn, Phone, ImagePlus, CirclePlus, Flag, Film, Wallet, Cloud, Play, Copy, UserMinus, Pin, Languages, SmilePlus, Share2, Reply, VenetianMask, SwitchCamera, Hash, Pause, QrCode, Users, Heart, Image as ImageIcon, SendHorizontal, BellRing, Radio, ShieldAlert, Inbox, Volume2, MailOpen, Send, BarChart3, RefreshCw, ChevronDown, RotateCcw, Minimize, Maximize, Cast, PlusSquare, UserSquare2, Cake, Ban, CaseSensitive, Monitor, ArrowUpDown, EllipsisVertical, BellOff, List, PinOff, ArrowUpRight, HelpCircle, Shuffle, EyeOff, ExternalLink, Timer, Smile, Camera, Sun, Contrast, Droplet, Thermometer, Blend, SunDim, Moon, Aperture, Focus, CircleDot, Grid3x3, CircleDashed, AlignLeft, AlignRight, AlignCenter, Pipette, ArrowLeftRight, UserCheck, Mic, Ghost, Forward, PartyPopper, CornerUpLeft, Minimize2, ArrowUp, Contact, Captions, Rocket, ChefHat, Trophy, HeartHandshake, BookOpen, Headphones, Tv, Gamepad2, GraduationCap, Hammer, UtensilsCrossed, Lightbulb, Plane, Dumbbell, Gift } from "lucide-react";
 import QRCode from "qrcode";
 import { supabase as liveSupabase } from "./lib/supabaseClient";
-import { ACCENT, APP_CONFIG_DEFAULTS, AboutAccountSheet, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CaptionText, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifPickerSheet, GridVideoMark, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, InterestChips, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, OWN_SEEN_KEY, POST_ASPECTS, PopOnTrue, PostAuthorLine, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QUALITY_KEY, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TaggedPeopleLine, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VerifiedBadge, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, badgeIsActive, boostByBadge, cleanWorker, compressImage, connectionKind, dataSaverOn, describeDevice, emitLowCopy, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isWorkerAddress, jsxT, justWatched, langInfo, loadAppConfig, loadMeLite, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopToast, lowCopyJobs, markAccountExpired, markJustWatched, momentSoundChoice, momentTimeFor, needsTranslation, openAd, openProfileByUsername, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pushSupported, r2Path, r2Put, readAccounts, readInterests, readQuickUnlock, readTimePrefs, readTimeSpent, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, savePack, savePushSubscription, setChatHead, showRepostToast, stashSession, suggestedPeople, supabase, svgTile, tapFollow, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useLowCopyJobs, usePeopleSearch, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutProfileOnly, writeAccounts, writeQuickUnlock } from "./App.jsx";
+import { ACCENT, APP_CONFIG_DEFAULTS, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, AudioRow, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CaptionText, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifPickerSheet, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, InterestChips, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VerifiedBadge, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, badgeIsActive, boostByBadge, cleanWorker, compressImage, connectionKind, dataSaverOn, describeDevice, emitLowCopy, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, loadAppConfig, loadMeLite, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopToast, lowCopyJobs, markAccountExpired, markJustWatched, mmss, momentSoundChoice, momentTimeFor, needsTranslation, openAd, openChannelGlobal, openProfileByUsername, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pushSupported, r2Path, r2Put, readAccounts, readInterests, readQuickUnlock, readTimePrefs, readTimeSpent, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, savePack, savePushSubscription, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useJustWatched, useLowCopyJobs, usePeopleSearch, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutProfileOnly, writeAccounts, writeQuickUnlock } from "./App.jsx";
 
 async function fetchLanguageList() {
   const res = await fetch(`/locales/index.json?v=${Date.now()}`, { cache: "no-store" });
@@ -2837,6 +2837,579 @@ function ProblemReportsAdmin({ flash }) {
               </div>
             );
           })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---- v24: pulling up moves the last post up with your finger (like Telegram) ----
+// An empty strip grows at the end of the list while you pull, and the list
+// stays at its bottom, so the last post rises and the next-chat picture
+// shows in the space it leaves. Letting go slides everything back.
+function usePullShift(listRef, spacerRef, pull, none) {
+  const st = React.useRef({ cur: 0, raf: 0 });
+  const ready = !!pull && !none && pull >= PULL_NEXT_AT;
+  useEffect(() => {
+    const el = listRef.current;
+    const sp = spacerRef.current;
+    if (!el || !sp) return;
+    const target = !pull ? 0 : ready ? Math.max(180, Math.min(pull * 1.45, 196)) : Math.min(pull * 1.45, 150);
+    const s = st.current;
+    cancelAnimationFrame(s.raf);
+    const reduce = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const step = () => {
+      const diff = target - s.cur;
+      s.cur = reduce || Math.abs(diff) < 0.6 ? target : s.cur + diff * (pull ? 0.42 : 0.2);
+      sp.style.height = s.cur.toFixed(1) + "px";
+      if (s.cur > 0.5 || target > 0) el.scrollTop = el.scrollHeight;
+      if (s.cur !== target) s.raf = requestAnimationFrame(step);
+    };
+    s.raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(s.raf);
+  }, [pull, ready, none]);
+}
+function PullShift({ listRef, spacerRef, pull, none }) {
+  usePullShift(listRef, spacerRef, pull, none);
+  return null;
+} // part of the screen the comments take
+// The sound button beside the small video while comments are open.
+function ReelSoundButton({ shrink, muted, onToggle }) {
+  const w = shrink.w * shrink.s;
+  const h = shrink.h * shrink.s;
+  const side = (shrink.w - w) / 2;
+  const outside = side >= 54;
+  const left = shrink.left + (outside ? side + w + (side - 40) / 2 : side + w - 48);
+  const top = shrink.top + shrink.ty + h - 48;
+  return (
+    <button
+      onClick={(e) => {
+        e.stopPropagation();
+        onToggle();
+      }}
+      aria-label={muted ? "Unmute" : "Mute"}
+      className="fixed z-[41] w-10 h-10 rounded-full flex items-center justify-center loop-press"
+      style={{ left, top, background: "rgba(38,38,38,0.86)", animation: "loopFade 0.2s ease-out" }}
+      data-reel-sound=""
+    >
+      {muted ? <VolumeX size={18} color="#FFFFFF" /> : <Volume2 size={18} color="#FFFFFF" />}
+    </button>
+  );
+}
+
+// ---- v24: audio codes, the new audio picker, and music on photo posts ----
+// Every audio has a code like RAFI2048 (RAFI-2048 is the same code). Its
+// maker can change it or ask for a new random one; anyone can search it.
+const SOUND_CODE_RE = /^[A-Z0-9]+(-[A-Z0-9]+)*$/;
+function cleanSoundCode(v) {
+  return String(v || "")
+    .toUpperCase()
+    .replace(/[\s_]+/g, "-")
+    .replace(/[^A-Z0-9-]/g, "")
+    .replace(/-{2,}/g, "-")
+    .replace(/^-+/, "")
+    .slice(0, 20);
+}
+function randomSoundCode(username) {
+  const base = String(username || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12) || "LOOP";
+  const n = String(Math.floor(Math.random() * 10000)).padStart(4, "0");
+  const pick = Math.random();
+  return pick < 0.5 ? base + n : pick < 0.8 ? `${base}-${n}` : `${base}-${n.slice(0, 2)}`;
+}
+const soundCodeKey = (c) => String(c || "").toUpperCase().replace(/-/g, "");
+
+// Audio code editor on an audio's page (its maker only).
+function SoundCodeSheet({ sound, username, onClose, onSaved }) {
+  const [code, setCode] = useState(sound.code || "");
+  const [state, setState] = useState("same"); // same | checking | free | taken | bad | nosql
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  useEffect(() => {
+    const c = cleanSoundCode(code);
+    if (soundCodeKey(c) === soundCodeKey(sound.code)) return setState("same");
+    if (c.length < 3 || !SOUND_CODE_RE.test(c)) return setState("bad");
+    setState("checking");
+    let off = false;
+    const t = setTimeout(async () => {
+      const { data, error } = await supabase.rpc("sound_code_free", { p_code: c, p_sound: sound.id });
+      if (off) return;
+      setState(error ? "nosql" : data ? "free" : "taken");
+    }, 320);
+    return () => {
+      off = true;
+      clearTimeout(t);
+    };
+  }, [code]);
+  const save = async () => {
+    const c = cleanSoundCode(code);
+    if (busy || state !== "free") return;
+    setBusy(true);
+    setErr("");
+    const { error } = await supabase.from("sounds").update({ code: c }).eq("id", sound.id);
+    setBusy(false);
+    if (error) {
+      const m = error.message || "";
+      if (/duplicate|sounds_code_key|23505/.test(m) || error.code === "23505") setState("taken");
+      else if (/code_bad/.test(m)) setState("bad");
+      else setErr(/code/.test(m) ? trText("This starts working once loop-step-30 has been run.") : m);
+      return;
+    }
+    onSaved(c);
+  };
+  const note =
+    state === "same"
+      ? { t: trText("This is the code now"), c: "var(--text-muted)" }
+      : state === "checking"
+      ? { t: trText("Checking…"), c: "var(--text-muted)" }
+      : state === "free"
+      ? { t: trText("Available"), c: "#22A55A" }
+      : state === "taken"
+      ? { t: trText("Someone already uses this code"), c: "var(--heart)" }
+      : state === "nosql"
+      ? { t: trText("This starts working once loop-step-30 has been run."), c: "var(--text-muted)" }
+      : { t: trText("Use 3–20 letters or numbers. A hyphen may go between them."), c: "var(--heart)" };
+  return (
+    <StorySheetShell title={trText("Audio code")} onClose={onClose}>
+      <div className="px-4 pb-6" data-code-sheet="">
+        <p className="text-[13px] mb-3" style={{ color: "var(--text-muted)", lineHeight: 1.45 }}>
+          People can find this audio by its code in Search. RAFI2048 and RAFI-2048 are the same code.
+        </p>
+        <div className="flex items-center gap-2">
+          <div className="flex-1 flex items-center rounded-xl px-3.5 h-12" style={{ background: "var(--bg-sunken)", border: "1px solid var(--border)" }}>
+            <input
+              value={code}
+              onChange={(e) => setCode(cleanSoundCode(e.target.value))}
+              autoCapitalize="characters"
+              autoCorrect="off"
+              spellCheck={false}
+              className="flex-1 bg-transparent outline-none text-[17px] min-w-0"
+              style={{ color: "var(--text)", fontWeight: 800, letterSpacing: "0.06em", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}
+              translate="no"
+              data-code-input=""
+            />
+          </div>
+          <button onClick={() => setCode(randomSoundCode(username))} aria-label="Random code" className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 loop-press" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-code-random="">
+            <Shuffle size={20} color="var(--text)" />
+          </button>
+        </div>
+        <p className="text-[12.5px] mt-2 flex items-center gap-1.5" style={{ color: note.c, fontWeight: 600 }} data-code-state={state}>
+          {state === "free" && <Check size={14} color={note.c} strokeWidth={3} />}
+          {note.t}
+        </p>
+        {err && <p className="text-[12.5px] mt-2" style={{ color: "var(--heart)" }}>{err}</p>}
+        <button onClick={save} disabled={busy || state !== "free"} className="w-full h-12 rounded-xl mt-4 text-[15px] loop-press" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 800, opacity: busy || state !== "free" ? 0.45 : 1 }} data-code-save="">
+          Save
+        </button>
+      </div>
+    </StorySheetShell>
+  );
+}
+
+// ---- v24: Search — #tags open here, Loops / Audio / Channels results,
+// filters, and Trending for today, this week and this month ----
+const SEARCH_SORTS = [
+  ["relevance", "Relevance"],
+  ["likes", "Most liked"],
+  ["newest", "Newest"],
+];
+const SEARCH_SINCES = [
+  ["all", "All"],
+  ["day", "Past 24 hours"],
+  ["week", "This week"],
+  ["month", "This month"],
+  ["3m", "Last 3 months"],
+  ["6m", "Last 6 months"],
+];
+const SINCE_DAYS = { day: 1, week: 7, month: 30, "3m": 91, "6m": 182 };
+const sinceIso = (k) => (SINCE_DAYS[k] ? new Date(Date.now() - SINCE_DAYS[k] * 86400000).toISOString() : null);
+const filtersOn = (f) => !!f && (f.sort !== "relevance" || f.since !== "all");
+
+// One place that searches posts: on the server when loop-step-30 is in,
+// otherwise the older way here, sorted and filtered the same.
+async function searchPostsV2(q, kind = "all", f = { sort: "relevance", since: "all" }) {
+  const rel = await getRelations();
+  const keep = (list) => (list || []).filter((p) => !isHiddenFromFeed(rel, p.user_id));
+  const { data, error } = await supabase.rpc("search_posts_v2", { p_q: String(q || "").trim(), p_kind: kind, p_sort: f.sort, p_since: sinceIso(f.since), p_limit: 60 });
+  if (!error && Array.isArray(data)) return keep(data);
+  let rows = await searchPosts(q);
+  const since = sinceIso(f.since);
+  if (since) rows = rows.filter((p) => p.created_at >= since);
+  if (kind === "loops") rows = rows.filter((p) => !isPhotoPost(p));
+  if (kind === "photos") rows = rows.filter((p) => isPhotoPost(p));
+  if (String(q).trim().startsWith("#")) rows = rows.filter((p) => hasWholeTag(p.caption, tagFromQuery(q)));
+  if (f.sort === "newest") rows.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  if (f.sort === "likes" && rows.length) {
+    const { data: lk } = await supabase.from("likes").select("post_id").in("post_id", rows.map((p) => p.id)).limit(5000);
+    const n = {};
+    (lk || []).forEach((l) => (n[l.post_id] = (n[l.post_id] || 0) + 1));
+    rows = rows.map((p) => ({ ...p, likes: n[p.id] || 0 })).sort((a, b) => b.likes - a.likes);
+  }
+  return keep(rows);
+}
+async function searchChannelRows(q) {
+  const s = String(q || "").trim();
+  if (!s) return [];
+  const rel = await getRelations();
+  const { data, error } = await supabase.rpc("search_channels", { p_q: s, p_limit: 30 });
+  if (!error && Array.isArray(data)) return data.filter((c) => !isBlockedEither(rel, c.owner_id));
+  const w = s.replace(/^#+/, "").replace(/[%_,()*\\]/g, "");
+  if (!w) return [];
+  const { data: rows } = await supabase.from("channels").select("*").or(`name.ilike.%${w}%,description.ilike.%${w}%`).limit(20);
+  return (rows || []).filter((c) => !c.is_private && !isBlockedEither(rel, c.owner_id)).map((c) => ({ ...c, hits: 0 }));
+}
+
+function SearchFiltersSheet({ value, onApply, onClose }) {
+  const [sort, setSort] = useState(value.sort);
+  const [since, setSince] = useState(value.since);
+  const Chip = ({ on, label, onClick, data }) => (
+    <button
+      onClick={onClick}
+      className="rounded-xl px-4 h-11 text-[14.5px] loop-press"
+      style={on ? { background: "var(--surface)", color: "var(--text)", border: "2px solid var(--text)", fontWeight: 700 } : { background: "var(--surface)", color: "var(--text)", border: "2px solid transparent", fontWeight: 500 }}
+      data-filter={data}
+      data-on={on ? "1" : "0"}
+    >
+      {label}
+    </button>
+  );
+  return (
+    <>
+      <div className="fixed inset-0 z-[90]" style={{ background: "rgba(0,0,0,0.55)" }} onClick={onClose} />
+      <div className="fixed start-0 end-0 bottom-0 z-[91] rounded-t-3xl" style={{ background: "var(--bg)", border: "1px solid var(--border)", animation: "loopSheetUp 0.24s ease-out", paddingBottom: "calc(16px + env(safe-area-inset-bottom, 0px))" }} data-search-filters="">
+        <div className="flex items-center justify-between px-4 h-14">
+          <button onClick={onClose} className="text-[15px]" style={{ color: "var(--text)" }}>
+            Cancel
+          </button>
+          <span className="text-[17px]" style={{ color: "var(--text)", fontWeight: 800 }}>Filters</span>
+          <button onClick={() => onApply({ sort, since })} className="text-[15px]" style={{ color: "var(--accent-solid)", fontWeight: 800 }} data-filter-apply="">
+            Apply
+          </button>
+        </div>
+        <div className="px-4">
+          <p className="text-[15px] mt-2 mb-3" style={{ color: "var(--text)", fontWeight: 700 }}>Sort by</p>
+          <div className="flex flex-wrap gap-2.5">
+            {SEARCH_SORTS.map(([k, label]) => (
+              <Chip key={k} on={sort === k} label={label} onClick={() => setSort(k)} data={"sort-" + k} />
+            ))}
+          </div>
+          <p className="text-[15px] mt-6 mb-3" style={{ color: "var(--text)", fontWeight: 700 }}>Date posted</p>
+          <div className="flex flex-wrap gap-2.5">
+            {SEARCH_SINCES.map(([k, label]) => (
+              <Chip key={k} on={since === k} label={label} onClick={() => setSince(k)} data={"since-" + k} />
+            ))}
+          </div>
+          <button onClick={() => onApply({ sort: "relevance", since: "all" })} className="w-full h-11 mt-6 rounded-xl text-[14px]" style={{ color: "var(--text-secondary)", fontWeight: 600 }} data-filter-reset="">
+            Reset
+          </button>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function ChannelResultRow({ c, tag, onOpen }) {
+  return (
+    <button onClick={onOpen} className="flex items-center gap-3 py-2 px-4 w-full text-start" data-channel-row={c.id}>
+      <ChannelAvatar channel={c} size={50} />
+      <div className="flex-1 min-w-0">
+        <p className="text-[14px] truncate" translate="no" style={{ color: "var(--text)", fontWeight: 600 }}>{c.name}</p>
+        <p className="text-[13px] truncate mt-0.5" style={{ color: "var(--text-muted)" }}>
+          {[
+            trJoin(Number(c.members) === 1 ? "{0} member" : "{0} members", formatCount(Number(c.members) || 0)),
+            tag && Number(c.hits) ? trJoin(Number(c.hits) === 1 ? "1 post with {0}" : "{1} posts with {0}", "#" + tag, formatCount(Number(c.hits))) : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+      </div>
+    </button>
+  );
+}
+function SoundResultRow({ s, onOpen }) {
+  return (
+    <button onClick={onOpen} className="flex items-center gap-3 py-2 px-4 w-full text-start" data-sound-row={s.id}>
+      <SoundCover s={s} size={50} radius={10} />
+      <div className="flex-1 min-w-0">
+        <p className="text-[14px] truncate" translate="no" style={{ color: "var(--text)", fontWeight: 600 }}>{soundName(s)}</p>
+        <p className="text-[13px] truncate mt-0.5" translate="no" style={{ color: "var(--text-muted)" }}>
+          {[s.ownerName, s.code && !isPlainSoundTitle(s.title) ? s.code : null, s.uses != null ? trJoin(Number(s.uses) === 1 ? "{0} post" : "{0} posts", formatCount(Number(s.uses))) : null]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+      </div>
+    </button>
+  );
+}
+
+// Tabs that scroll sideways when there are many.
+function SearchTabs24({ tabs, tab, onTab }) {
+  return (
+    <div className="flex overflow-x-auto" role="tablist" style={{ borderBottom: "1px solid var(--border-subtle)", scrollbarWidth: "none" }}>
+      {tabs.map(([k, label]) => (
+        <button
+          key={k}
+          role="tab"
+          aria-selected={tab === k}
+          data-searchtab={k}
+          onClick={() => onTab(k)}
+          className="shrink-0 h-11 px-4 text-[14px] relative"
+          style={{ color: tab === k ? "var(--text)" : "var(--text-muted)", fontWeight: tab === k ? 700 : 600, minWidth: "16.6%" }}
+        >
+          {label}
+          {tab === k && <span className="absolute start-0 end-0 bottom-0" style={{ height: 1.5, background: "var(--text)" }} />}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function SearchResults24({ query, filters, onOpenProfile, onOpenList, onOpenTag, remember, fromChannel, onBackToChannel }) {
+  const q = query.trim();
+  const isTag = q.startsWith("#");
+  const tag = isTag ? tagFromQuery(q) : "";
+  const [tab, setTab] = useState("foryou");
+  const [accounts, setAccounts] = useState(null);
+  const [tags, setTags] = useState(null);
+  const [posts, setPosts] = useState(null);
+  const [loops, setLoops] = useState(null);
+  const [sounds, setSounds] = useState(null);
+  const [channels, setChannels] = useState(null);
+  const [hidden, setHidden] = useState(false);
+  const [tagCount, setTagCount] = useState(null);
+  const [tagMenu, setTagMenu] = useState(false);
+  useEffect(() => {
+    let live = true;
+    setAccounts(null);
+    setTags(null);
+    setPosts(null);
+    setLoops(null);
+    setSounds(null);
+    setChannels(null);
+    setTagCount(null);
+    const timer = setTimeout(async () => {
+      const rel = await getRelations();
+      const hide = isTag && tag ? await isHashtagHidden(tag) : false;
+      const [a, t, p, l, s, c] = await Promise.all([
+        isTag ? Promise.resolve([]) : searchAccounts(q),
+        searchHashtags(q),
+        hide ? Promise.resolve([]) : searchPostsV2(q, "all", filters),
+        hide ? Promise.resolve([]) : searchPostsV2(q, "loops", filters),
+        isTag ? Promise.resolve([]) : searchSoundRows(q),
+        searchChannelRows(q),
+      ]);
+      if (!live) return;
+      setHidden(hide);
+      setAccounts((a || []).filter((x) => !rel.blockedBy.has(x.id)));
+      setTags(t || []);
+      setPosts(p || []);
+      setLoops(l || []);
+      setSounds(s || []);
+      setChannels(c || []);
+      if (isTag) setTagCount(Number((t || []).find((x) => x.tag === tag)?.posts) || (p || []).length);
+    }, 300);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [query, filters.sort, filters.since]);
+  const openAccount = (a) => {
+    remember({ kind: "user", id: a.id, username: a.username, full_name: a.full_name || null, avatar_url: a.avatar_url || null });
+    onOpenProfile(a.id);
+  };
+  const openTag = (t) => {
+    remember({ kind: "tag", id: t });
+    onOpenTag(t);
+  };
+  const openChannel = (c) => openChannelGlobal(c.id);
+  const waiting = (
+    <p className="text-xs text-center py-8" style={{ color: "var(--text-muted)" }}>
+      Searching...
+    </p>
+  );
+  const none = (t) => (
+    <p className="text-xs text-center py-8" style={{ color: "var(--text-muted)" }}>
+      {t}
+    </p>
+  );
+  const tabs = isTag
+    ? [
+        ["foryou", "For you"],
+        ["loops", "Loops"],
+        ["channels", "Channels"],
+        ["tags", "Tags"],
+      ]
+    : [
+        ["foryou", "For you"],
+        ["accounts", "Accounts"],
+        ["loops", "Loops"],
+        ["audio", "Audio"],
+        ["channels", "Channels"],
+        ["tags", "Tags"],
+      ];
+  const grid = (list, empty) =>
+    list === null ? waiting : hidden ? hiddenNote : list.length === 0 ? none(empty) : <TallGrid posts={list} onOpen={(p, i) => onOpenList(list, i)} />;
+  const hiddenNote = (
+    <div className="mx-4 mt-3 rounded-2xl p-4 text-center" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-tag-hidden="">
+      <p className="text-[14px]" style={{ color: "var(--text)", fontWeight: 700 }}>Posts with this hashtag are hidden</p>
+      <p className="text-[12px] mt-1" style={{ color: "var(--text-muted)", lineHeight: 1.5 }}>
+        Some posts with this hashtag were reported and go against our Community Guidelines.
+      </p>
+    </div>
+  );
+  return (
+    <div data-search-results="">
+      {isTag && tag && (
+        <div className="flex items-center gap-3 px-4 pb-3" data-tag-head={tag}>
+          <span className="w-14 h-14 rounded-full flex items-center justify-center shrink-0" style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)", fontWeight: 700, fontSize: 26 }}>
+            #
+          </span>
+          <div className="flex-1 min-w-0">
+            <p className="text-[16px] truncate" translate="no" style={{ color: "var(--text)", fontWeight: 800 }}>#{tag}</p>
+            <p className="text-[13px]" style={{ color: "var(--text-muted)" }}>
+              {tagCount === null ? "…" : trJoin(tagCount === 1 ? "{0} post" : "{0} posts", formatCount(tagCount))}
+            </p>
+          </div>
+          <button onClick={() => setTagMenu(true)} aria-label="More" data-tag-more="" className="w-10 h-10 rounded-full flex items-center justify-center shrink-0">
+            <Ellipsis size={22} color="var(--text)" />
+          </button>
+        </div>
+      )}
+      {fromChannel && isTag && (
+        <button onClick={onBackToChannel} className="mx-4 mb-3 w-[calc(100%-2rem)] flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-start loop-press" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-in-channel="">
+          <Hash size={18} color="var(--text)" />
+          <span className="flex-1 min-w-0">
+            <span className="block text-[14px] truncate" style={{ color: "var(--text)", fontWeight: 700 }} translate="no">
+              {fromChannel.name}
+            </span>
+            <span className="block text-[12.5px]" style={{ color: "var(--text-muted)" }}>
+              {fromChannel.hits === 1 ? trText("1 post in this channel") : trJoin("{0} posts in this channel", fromChannel.hits || 0)}
+            </span>
+          </span>
+          <ChevronRight size={18} color="var(--text-muted)" className="rtl:-scale-x-100" />
+        </button>
+      )}
+      <SearchTabs24 tabs={tabs} tab={tab} onTab={setTab} />
+      {tab === "accounts" ? (
+        accounts === null ? waiting : accounts.length === 0 ? none(trText("No accounts found")) : <div className="py-1">{accounts.map((a) => <AccountResultRow key={a.id} a={a} onOpen={() => openAccount(a)} />)}</div>
+      ) : tab === "tags" ? (
+        tags === null ? waiting : tags.length === 0 ? none(trText("No tags found")) : <div className="py-1">{tags.map((t) => <TagResultRow key={t.tag} t={t} onOpen={() => openTag(t.tag)} />)}</div>
+      ) : tab === "channels" ? (
+        channels === null ? waiting : channels.length === 0 ? none(trText("No public channels found")) : <div className="py-1">{channels.map((c) => <ChannelResultRow key={c.id} c={c} tag={tag} onOpen={() => openChannel(c)} />)}</div>
+      ) : tab === "audio" ? (
+        sounds === null ? waiting : sounds.length === 0 ? none(trText("No audio found")) : <div className="py-1">{sounds.map((s) => <SoundResultRow key={s.id} s={s} onOpen={() => openSoundGlobal(s.id)} />)}</div>
+      ) : tab === "loops" ? (
+        grid(loops, trText("No loops found"))
+      ) : accounts === null || tags === null || posts === null || channels === null || sounds === null ? (
+        waiting
+      ) : (
+        <div>
+          {accounts.slice(0, 3).map((a) => (
+            <AccountResultRow key={a.id} a={a} onOpen={() => openAccount(a)} />
+          ))}
+          {sounds.slice(0, sounds.some((s) => soundCodeKey(s.code) === soundCodeKey(q)) ? 2 : 1).map((s) => (
+            <SoundResultRow key={s.id} s={s} onOpen={() => openSoundGlobal(s.id)} />
+          ))}
+          {channels.slice(0, isTag ? 3 : 1).map((c) => (
+            <ChannelResultRow key={c.id} c={c} tag={tag} onOpen={() => openChannel(c)} />
+          ))}
+          {!isTag &&
+            tags.slice(0, accounts.length ? 2 : 4).map((t) => (
+              <TagResultRow key={t.tag} t={t} onOpen={() => openTag(t.tag)} />
+            ))}
+          {(accounts.length > 3 || channels.length > (isTag ? 3 : 1)) && (
+            <div className="flex gap-4 px-4 py-1.5">
+              {accounts.length > 3 && (
+                <button onClick={() => setTab("accounts")} className="text-[13px]" style={{ color: "var(--accent-solid)", fontWeight: 600 }}>
+                  See all accounts
+                </button>
+              )}
+              {channels.length > (isTag ? 3 : 1) && (
+                <button onClick={() => setTab("channels")} className="text-[13px]" style={{ color: "var(--accent-solid)", fontWeight: 600 }} data-see-channels="">
+                  See all channels
+                </button>
+              )}
+            </div>
+          )}
+          {hidden ? (
+            hiddenNote
+          ) : posts.length > 0 ? (
+            <div className="mt-2">
+              <TallGrid posts={posts} onOpen={(p, i) => onOpenList(posts, i)} />
+            </div>
+          ) : accounts.length === 0 && tags.length === 0 && channels.length === 0 && sounds.length === 0 ? (
+            none(trText("No results found"))
+          ) : null}
+        </div>
+      )}
+      {tagMenu && <HashtagMenuSheet tag={tag} onClose={() => setTagMenu(false)} />}
+    </div>
+  );
+}
+
+// Trending: what got the most likes, views, shares and comments today,
+// this week or this month.
+const TREND_RANGES = [
+  ["day", "Today"],
+  ["week", "This week"],
+  ["month", "This month"],
+];
+function TrendingGrid({ onOpenList }) {
+  const [range, setRange] = useState("day");
+  const [posts, setPosts] = useState(undefined); // undefined loading, null needs SQL
+  useEffect(() => {
+    let live = true;
+    setPosts(undefined);
+    (async () => {
+      const { data, error } = await supabase.rpc("trending_posts", { p_range: range, p_limit: 60 });
+      if (!live) return;
+      if (error) return setPosts(null);
+      const ids = (data || []).map((r) => r.post_id);
+      if (!ids.length) return setPosts([]);
+      const { data: rows } = await supabase.from("posts").select("id, user_id, media_url, media_type, media_count, caption, created_at, cover_url").in("id", ids);
+      const rel = await getRelations();
+      const by = Object.fromEntries((rows || []).map((p) => [p.id, p]));
+      if (live) setPosts(ids.map((id) => by[id]).filter((p) => p && !isHiddenFromFeed(rel, p.user_id)));
+    })();
+    return () => {
+      live = false;
+    };
+  }, [range]);
+  return (
+    <div data-trending="">
+      <div className="flex gap-2 px-4 pb-3">
+        {TREND_RANGES.map(([k, label]) => (
+          <button
+            key={k}
+            onClick={() => setRange(k)}
+            className="rounded-full px-4 h-9 text-[13.5px] loop-press"
+            style={range === k ? { background: "var(--text)", color: "var(--bg)", fontWeight: 700 } : { background: "var(--surface)", color: "var(--text)", fontWeight: 600, border: "1px solid var(--border)" }}
+            data-trend-range={k}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {posts === undefined ? (
+        <TallGridSkeleton count={9} />
+      ) : posts === null ? (
+        <p className="text-[13px] text-center px-8 py-10" style={{ color: "var(--text-muted)" }}>
+          This starts working once loop-step-30 has been run.
+        </p>
+      ) : posts.length === 0 ? (
+        <div className="flex flex-col items-center text-center gap-2 px-8 py-14">
+          <TrendingUp size={30} color="var(--toggle-off)" />
+          <p className="text-[14px]" style={{ color: "var(--text-muted)" }}>Nothing is trending yet</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-3 gap-0.5">
+          {posts.map((p, i) => (
+            <div key={p.id} className="relative" data-trend-item={i + 1}>
+              <TallTile p={p} onOpen={() => onOpenList(posts, i)} />
+              <span className="absolute top-1.5 start-1.5 rounded-md px-1.5 h-5 flex items-center text-[11.5px] pointer-events-none tabular-nums" style={{ background: i < 3 ? "var(--accent-solid)" : "rgba(0,0,0,0.6)", color: i < 3 ? "var(--on-accent)" : "#FFFFFF", fontWeight: 800 }}>
+                {i + 1}
+              </span>
+            </div>
+          ))}
         </div>
       )}
     </div>
@@ -7196,7 +7769,8 @@ function SavedAudioList() {
       }
       const ids = (data || []).map((r) => r.sound_id);
       if (!ids.length) return setRows([]);
-      const { data: snds } = await supabase.from("sounds").select("id, title, owner_id, source_post_id").in("id", ids);
+      let { data: snds, error: sErr } = await supabase.from("sounds").select("id, title, code, owner_id, source_post_id").in("id", ids);
+      if (sErr) ({ data: snds } = await supabase.from("sounds").select("id, title, owner_id, source_post_id").in("id", ids));
       const ownerIds = [...new Set((snds || []).map((x) => x.owner_id))];
       const srcIds = [...new Set((snds || []).map((x) => x.source_post_id).filter(Boolean))];
       const [{ data: owners }, { data: srcs }] = await Promise.all([
@@ -7238,7 +7812,7 @@ function SavedAudioList() {
             <Music2 size={16} color="#FFFFFF" className="relative" style={{ filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.6))" }} />
           </span>
           <span className="flex-1 min-w-0">
-            <span className="block text-[14px] truncate" style={{ color: "var(--text)", fontWeight: 700 }}>{x.title || "Original sound"}</span>
+            <span className="block text-[14px] truncate" translate="no" style={{ color: "var(--text)", fontWeight: 700 }}>{soundName(x)}</span>
             <span className="block text-[12px] truncate" style={{ color: "var(--text-muted)" }}>{x.ownerName}</span>
           </span>
           <ChevronRight size={17} color="var(--text-muted)" />
@@ -7282,11 +7856,6 @@ function channelReactions(channel) {
   const list = Array.isArray(channel?.reactions) ? channel.reactions : CHANNEL_ALL_REACTIONS;
   return isAllChannelReactions(list) ? CHANNEL_ALL_REACTIONS : list;
 }
-
-// Open a channel from anywhere: a profile, Messages, a notification, a link.
-const openChannelGlobal = (id) => {
-  if (id && typeof window !== "undefined") window.dispatchEvent(new CustomEvent("loop:open-channel", { detail: id }));
-};
 
 // Turn bare web addresses in a post into links.
 function LinkifiedText({ text, light = false }) {
@@ -8149,6 +8718,16 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
   const [pinIdx, setPinIdx] = useState(0);
   const [pinsOpen, setPinsOpen] = useState(false);
   const [tagFor, setTagFor] = useState(null);
+  // v24: a #tag opens the main Search; "In this channel" there brings you back here
+  useEffect(() => {
+    const t = takePendingChannelTag(channelId);
+    if (t) setTagFor(t);
+  }, [channelId]);
+  const openTagSearch = (t) => {
+    const re = new RegExp(`#${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}_])`, "iu");
+    const hits = posts.filter((p) => re.test(p.content || "")).length;
+    window.dispatchEvent(new CustomEvent("loop:hashtag", { detail: { tag: t, from: { id: channelId, name: channel?.name || "", hits, tag: t } } }));
+  };
   const [buttonsById, setButtonsById] = useState({});
   const [btnDraft, setBtnDraft] = useState([]);
   const [btnEditor, setBtnEditor] = useState(false);
@@ -8184,6 +8763,7 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
   const pressRef = React.useRef(null);
   const memberRef = React.useRef(false);
   const pullNext = usePullNext(listRef, !!me, () => nextCh && openChannelGlobal(nextCh.id));
+  const pullSpacerRef = React.useRef(null);
   useEffect(() => {
     if (me) findNextUnreadChannel(me, channelId).then(setNextCh);
   }, [me, channelId]);
@@ -8809,12 +9389,12 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
                               (channel?.auto_translate || translated[post.id] ? (
                                 <TranslatedText text={post.content} force={!!translated[post.id]}>
                                   <p className="text-[15px]" style={{ color: "var(--text)", whiteSpace: "pre-wrap", wordBreak: "break-word", lineHeight: 1.45 }}>
-                                    <ChannelText text={post.content} onTag={setTagFor} />
+                                    <ChannelText text={post.content} onTag={openTagSearch} />
                                   </p>
                                 </TranslatedText>
                               ) : (
                                 <p className="text-[15px]" style={{ color: "var(--text)", whiteSpace: "pre-wrap", wordBreak: "break-word", lineHeight: 1.45 }}>
-                                  <ChannelText text={post.content} onTag={setTagFor} />
+                                  <ChannelText text={post.content} onTag={openTagSearch} />
                                 </p>
                               ))}
                             <p className="text-[10px] mt-1 text-end" style={{ color: "var(--text-muted)" }}>
@@ -8901,6 +9481,7 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
           );
         })}
         {welcomeIdx === -1 && welcomeEl}
+        <div ref={pullSpacerRef} aria-hidden="true" data-pull-spacer="" style={{ height: 0 }} />
       </div>
 
       {(
@@ -8917,6 +9498,7 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
           }}
         />
       )}
+      <PullShift listRef={listRef} spacerRef={pullSpacerRef} pull={me ? pullNext : 0} none={!nextCh} />
       {me && (
         <PullNextPill
           pull={pullNext}
@@ -9595,13 +10177,9 @@ function ChannelsTab({ currentUserId }) {
   );
 }
 
-// Default sound names follow the app language; names people typed stay as typed.
-function soundTitle(t) {
-  return t === "Original sound" || t === "Original audio" ? trText(t) : t;
-}
-
-// A sound's own page, like Instagram's: who made it, a preview, save and
-// share, every reel that uses it, and the button that starts a new reel.
+// A sound's own page, like Instagram's: who made it, its code, a preview,
+// save and share, every post that uses it, and the button that starts a new
+// loop with it. v24: a fuller design and the audio code.
 function SoundScreen({ soundId, onClose, onUseSound, onOpenPost }) {
   const [snd, setSnd] = useState(null);
   const [posts, setPosts] = useState([]);
@@ -9613,6 +10191,8 @@ function SoundScreen({ soundId, onClose, onUseSound, onOpenPost }) {
   const [saved, setSaved] = useState(null); // null = unknown
   const [trending, setTrending] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [codeOpen, setCodeOpen] = useState(false);
+  const [sort, setSort] = useState("top");
   const [qr, setQr] = useState(null);
   const [flash, setFlash] = useState("");
   const [error, setError] = useState("");
@@ -9622,27 +10202,21 @@ function SoundScreen({ soundId, onClose, onUseSound, onOpenPost }) {
     setFlash(m);
     setTimeout(() => setFlash(""), 2000);
   };
-
   useEffect(() => {
     let cancelled = false;
     (async () => {
       const {
         data: { user },
       } = await supabase.auth.getUser();
-      const { data: row, error: err } = await supabase
-        .from("sounds")
-        .select("id, title, owner_id, source_post_id, created_at")
-        .eq("id", soundId)
-        .maybeSingle();
+      let { data: row, error: err } = await supabase.from("sounds").select("id, title, code, owner_id, source_post_id, created_at").eq("id", soundId).maybeSingle();
+      if (err && /code/.test(err.message || "")) ({ data: row, error: err } = await supabase.from("sounds").select("id, title, owner_id, source_post_id, created_at").eq("id", soundId).maybeSingle());
       if (cancelled) return;
       if (err || !row) {
         setError(err?.message || "This sound isn't available any more.");
         return;
       }
       const [srcRes, ownerRes, listRes, countRes, savedRes] = await Promise.all([
-        row.source_post_id
-          ? supabase.from("posts").select("id, media_url, cover_url").eq("id", row.source_post_id).maybeSingle()
-          : Promise.resolve({ data: null }),
+        row.source_post_id ? supabase.from("posts").select("id, media_url, cover_url").eq("id", row.source_post_id).maybeSingle() : Promise.resolve({ data: null }),
         supabase.from("profiles").select("id, username, avatar_url, is_verified, badge_tier").eq("id", row.owner_id).maybeSingle(),
         supabase
           .from("posts")
@@ -9659,6 +10233,7 @@ function SoundScreen({ soundId, onClose, onUseSound, onOpenPost }) {
       setSnd({
         id: row.id,
         title: row.title || "Original audio",
+        code: row.code || null,
         ownerId: row.owner_id,
         ownerName: ownerRes.data?.username || "",
         ownerVerified: !!ownerRes.data?.is_verified,
@@ -9669,8 +10244,6 @@ function SoundScreen({ soundId, onClose, onUseSound, onOpenPost }) {
         cover: srcRes.data?.cover_url || null,
       });
       const list = listRes.data || [];
-      // The original reel goes first, the way Instagram marks it.
-      list.sort((a, b) => (a.id === row.source_post_id ? -1 : b.id === row.source_post_id ? 1 : 0));
       setPosts(list);
       setCount(countRes.count || list.length);
       const weekAgo = Date.now() - 7 * 86400000;
@@ -9682,17 +10255,19 @@ function SoundScreen({ soundId, onClose, onUseSound, onOpenPost }) {
       audioRef.current?.pause();
     };
   }, [soundId]);
-
   const togglePreview = () => {
     const a = audioRef.current;
     if (!a) return;
-    if (a.paused) a.play().then(() => setPlaying(true), () => setPlaying(false));
+    if (a.paused)
+      a.play().then(
+        () => setPlaying(true),
+        () => setPlaying(false)
+      );
     else {
       a.pause();
       setPlaying(false);
     }
   };
-
   const toggleSave = async () => {
     if (!me || saved === null) return;
     const next = !saved;
@@ -9707,27 +10282,23 @@ function SoundScreen({ soundId, onClose, onUseSound, onOpenPost }) {
     }
     say(next ? "Saved — find it in Saved → Audio" : "Removed from saved");
   };
-
   const share = async () => {
     try {
-      if (navigator.share) await navigator.share({ title: snd?.title || "Audio on Loop", url: link });
+      if (navigator.share) await navigator.share({ title: snd ? soundName(snd) : "Audio on Loop", url: link });
       else {
         await navigator.clipboard.writeText(link);
         say("Link copied");
       }
     } catch {}
   };
-
-  const copyLink = async () => {
-    setMenuOpen(false);
+  const copyText = async (t, done) => {
     try {
-      await navigator.clipboard.writeText(link);
-      say("Link copied");
+      await navigator.clipboard.writeText(t);
+      say(done);
     } catch {
       say("Couldn't copy on this device");
     }
   };
-
   const showQr = async () => {
     setMenuOpen(false);
     try {
@@ -9736,34 +10307,38 @@ function SoundScreen({ soundId, onClose, onUseSound, onOpenPost }) {
       say("Couldn't make the QR code");
     }
   };
-
   const rename = async () => {
-    const name = window.prompt(trText("Name this sound"), snd.title === "Original audio" ? "" : snd.title);
+    const name = window.prompt(trText("Name this sound"), isPlainSoundTitle(snd.title) ? "" : snd.title);
     if (name === null) return;
     const title = name.trim().slice(0, 60) || null;
     const { error: err } = await supabase.from("sounds").update({ title }).eq("id", snd.id);
     if (err) return say(err.message);
     setSnd((prev) => ({ ...prev, title: title || "Original audio" }));
   };
-
-  const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-  const R = 22;
+  const R = 26;
   const C = 2 * Math.PI * R;
-
+  const mine = !!snd && me === snd.ownerId;
+  const shown = React.useMemo(() => {
+    const list = [...posts];
+    if (sort === "top") list.sort((a, b) => (b.views_count || 0) - (a.views_count || 0) || new Date(b.created_at) - new Date(a.created_at));
+    // The original goes first either way, the way Instagram marks it.
+    list.sort((a, b) => (a.id === snd?.sourcePostId ? -1 : b.id === snd?.sourcePostId ? 1 : 0));
+    return list;
+  }, [posts, sort, snd?.sourcePostId]);
+  const pic = snd?.cover || snd?.ownerAvatar || null;
   return (
-    <div className="absolute inset-0 z-[78] flex flex-col" style={{ background: "var(--bg)" }}>
-      <div className="flex items-center gap-2 px-3 h-14 shrink-0">
+    <div className="absolute inset-0 z-[78] flex flex-col" style={{ background: "var(--bg)" }} data-sound-page="">
+      <div className="flex items-center gap-2 px-3 h-14 shrink-0 relative z-[2]">
         <button onClick={onClose} aria-label="Back" className="p-1">
           <ChevronLeft size={24} color="var(--text)" />
         </button>
-        <div className="flex-1" />
-        {trending && (
-          <span className="flex items-center gap-1 rounded-full px-3 h-8 text-[13px]" style={{ background: "var(--surface)", color: "var(--text)", fontWeight: 700 }}>{trJoin("{0} Trending", <ArrowUpRight size={15} />)}</span>
-        )}
-        {snd && (
+        <span className="flex-1 text-center text-[16px]" style={{ color: "var(--text)", fontWeight: 800 }}>Audio</span>
+        {snd ? (
           <button onClick={() => setMenuOpen(true)} aria-label="More" className="p-1.5">
             <Ellipsis size={20} color="var(--text)" />
           </button>
+        ) : (
+          <span className="w-8" />
         )}
       </div>
       {error ? (
@@ -9771,7 +10346,13 @@ function SoundScreen({ soundId, onClose, onUseSound, onOpenPost }) {
       ) : !snd ? (
         <SkeletonBlock />
       ) : (
-        <div className="flex-1 overflow-y-auto pb-8">
+        <div className="flex-1 overflow-y-auto pb-8 relative">
+          {pic && (
+            <div className="absolute start-0 end-0 top-0 pointer-events-none overflow-hidden" style={{ height: 300 }} aria-hidden="true">
+              <img src={pic} alt="" className="w-full h-full object-cover" style={{ filter: "blur(38px) saturate(1.3)", transform: "scale(1.3)", opacity: 0.5 }} />
+              <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, transparent 0%, var(--bg) 92%)" }} />
+            </div>
+          )}
           {snd.sourceUrl && (
             <audio
               ref={audioRef}
@@ -9783,104 +10364,128 @@ function SoundScreen({ soundId, onClose, onUseSound, onOpenPost }) {
               onEnded={() => setPlaying(false)}
             />
           )}
-          <div className="flex items-center gap-4 px-4 pt-1">
+          <div className="relative flex flex-col items-center px-6 pt-3 text-center">
             <button
               onClick={togglePreview}
               disabled={!snd.sourceUrl}
-              className="relative rounded-2xl overflow-hidden shrink-0 flex items-center justify-center transition-transform active:scale-95"
-              style={{ width: 104, height: 104, background: "var(--surface)" }}
+              className="relative overflow-hidden flex items-center justify-center loop-press"
+              style={{ width: 148, height: 148, borderRadius: 26, background: "var(--surface)", boxShadow: "0 14px 34px rgba(0,0,0,0.28)" }}
               aria-label={playing ? "Pause" : "Play"}
+              data-sound-play=""
             >
-              {snd.cover ? (
-                <img src={snd.cover} alt="" className="absolute inset-0 w-full h-full object-cover" />
-              ) : snd.ownerAvatar ? (
-                <img src={snd.ownerAvatar} alt="" className="absolute inset-0 w-full h-full object-cover" />
+              {pic ? (
+                <img src={pic} alt="" className="absolute inset-0 w-full h-full object-cover" />
               ) : snd.sourceUrl ? (
                 <video src={videoThumb(snd.sourceUrl)} className="absolute inset-0 w-full h-full object-cover" muted playsInline preload="metadata" />
-              ) : null}
-              <span className="relative flex items-center justify-center" style={{ width: 54, height: 54 }}>
-                <svg width="54" height="54" className="absolute inset-0" style={{ transform: "rotate(-90deg)" }}>
-                  <circle cx="27" cy="27" r={R} fill="rgba(0,0,0,0.45)" stroke="rgba(255,255,255,0.35)" strokeWidth="3" />
-                  {playing && (
-                    <circle cx="27" cy="27" r={R} fill="none" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - prog)} />
-                  )}
+              ) : (
+                <Music2 size={42} color="var(--text-muted)" />
+              )}
+              <span className="relative flex items-center justify-center" style={{ width: 62, height: 62 }}>
+                <svg width="62" height="62" className="absolute inset-0" style={{ transform: "rotate(-90deg)" }}>
+                  <circle cx="31" cy="31" r={R} fill="rgba(0,0,0,0.45)" stroke="rgba(255,255,255,0.35)" strokeWidth="3" />
+                  {playing && <circle cx="31" cy="31" r={R} fill="none" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - prog)} />}
                 </svg>
-                {playing ? <Pause size={20} color="#fff" fill="#fff" className="relative" /> : <Play size={20} color="#fff" fill="#fff" className="relative" style={{ marginLeft: 3 }} />}
+                {playing ? <Pause size={22} color="#fff" fill="#fff" className="relative" /> : <Play size={22} color="#fff" fill="#fff" className="relative" style={{ marginLeft: 3 }} />}
               </span>
             </button>
-            <div className="flex-1 min-w-0">
-              <p className="text-[19px] flex items-center gap-2" style={{ color: "var(--text)", fontWeight: 800 }}>
-                <span translate="no" className="truncate">{soundTitle(snd.title)}</span>
-                {me === snd.ownerId && (
-                  <button onClick={rename} aria-label="Rename" className="shrink-0">
-                    <Pencil size={14} color="var(--text-muted)" />
-                  </button>
-                )}
-              </p>
-              {snd.ownerName && (
-                <button onClick={() => openProfileGlobal(snd.ownerId)} className="flex items-center gap-1 text-[15px] mt-0.5 max-w-full" style={{ color: "var(--text)", fontWeight: 600 }}>
-                  <span className="truncate">{snd.ownerName}</span> {snd.ownerVerified && <VerifiedBadge size={13} tier={snd.ownerTier} />}
+            <p className="text-[21px] mt-4 flex items-center justify-center gap-2 max-w-full" style={{ color: "var(--text)", fontWeight: 800 }}>
+              <span translate="no" className="truncate">{isPlainSoundTitle(snd.title) ? trText("Original audio") : snd.title}</span>
+              {mine && (
+                <button onClick={rename} aria-label="Rename" className="shrink-0">
+                  <Pencil size={15} color="var(--text-muted)" />
                 </button>
               )}
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 px-4 mt-3">
-            <p className="flex-1 text-[14px]" style={{ color: "var(--text-secondary)" }}>
-              {dur > 0 ? `${mmss(dur)} · ` : ""}
-              {formatCount(count)} {count === 1 ? "loop" : "loops"}
             </p>
-            <button
-              onClick={toggleSave}
-              aria-label={saved ? "Unsave audio" : "Save audio"}
-              className="w-11 h-11 rounded-full flex items-center justify-center transition-transform active:scale-90"
-              style={{ background: "var(--surface)" }}
-            >
-              <PopOnTrue on={saved} kind="save"><Bookmark size={19} color="var(--text)" fill={saved ? "var(--text)" : "none"} /></PopOnTrue>
-            </button>
-            <button onClick={share} aria-label="Share audio" className="w-11 h-11 rounded-full flex items-center justify-center transition-transform active:scale-90" style={{ background: "var(--surface)" }}>
-              <ShareIcon size={18} color="var(--text)" style={{ marginLeft: 1 }} />
-            </button>
+            {snd.ownerName && (
+              <button onClick={() => openProfileGlobal(snd.ownerId)} className="flex items-center gap-1.5 mt-1.5 max-w-full" style={{ color: "var(--text)", fontWeight: 600 }}>
+                <Avatar username={snd.ownerName} avatarUrl={snd.ownerAvatar} size={22} />
+                <span className="truncate text-[15px]">{snd.ownerName}</span> {snd.ownerVerified && <VerifiedBadge size={13} tier={snd.ownerTier} />}
+              </button>
+            )}
+            {snd.code && (
+              <div className="flex items-center gap-1 mt-3 rounded-full ps-3.5 pe-1 h-9" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-sound-code={snd.code}>
+                <Hash size={14} color="var(--text-muted)" />
+                <span translate="no" className="text-[14px] px-1" style={{ color: "var(--text)", fontWeight: 800, letterSpacing: "0.06em", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}>
+                  {snd.code}
+                </span>
+                <button onClick={() => copyText(snd.code, "Code copied")} aria-label="Copy code" className="w-7 h-7 rounded-full flex items-center justify-center" data-code-copy="">
+                  <Copy size={14} color="var(--text-secondary)" />
+                </button>
+                {mine && (
+                  <button onClick={() => setCodeOpen(true)} aria-label="Change code" className="w-7 h-7 rounded-full flex items-center justify-center" style={{ background: "var(--bg-sunken)" }} data-code-edit="">
+                    <Pencil size={13} color="var(--text)" />
+                  </button>
+                )}
+              </div>
+            )}
+            <p className="text-[13.5px] mt-3 flex items-center gap-2 flex-wrap justify-center" style={{ color: "var(--text-secondary)" }}>
+              <span>
+                {dur > 0 ? `${mmss(dur)} · ` : ""}
+                {trJoin(count === 1 ? "{0} post" : "{0} posts", formatCount(count))}
+              </span>
+              {trending && (
+                <span className="flex items-center gap-1 rounded-full px-2.5 h-6 text-[12px]" style={{ background: "var(--surface)", color: "var(--text)", fontWeight: 700 }}>
+                  <TrendingUp size={13} /> Trending
+                </span>
+              )}
+            </p>
           </div>
-
-          {snd.sourceUrl && onUseSound && (
-            <div className="px-4 mt-3">
+          <div className="relative flex items-center gap-2 px-4 mt-4">
+            {snd.sourceUrl && onUseSound ? (
               <button
                 onClick={() => {
                   audioRef.current?.pause();
                   onUseSound(snd);
                 }}
-                className="w-full rounded-xl h-11 text-[15px] flex items-center justify-center gap-2 transition-transform active:scale-[0.99]"
+                className="flex-1 rounded-xl h-11 text-[15px] flex items-center justify-center gap-2 loop-press"
                 style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700 }}
-              >{trJoin("{0} Use audio", <LoopsIcon size={18} />)}</button>
-            </div>
-          )}
-
-          {flash && <p className="text-xs text-center pt-3" style={{ color: "var(--accent-solid)" }}>{flash}</p>}
-
-          <div className="grid grid-cols-3 gap-0.5 mt-4">
-            {posts.map((pp) => (
-              <button
-                key={pp.id}
-                onClick={() => onOpenPost?.(pp.id)}
-                className="relative overflow-hidden"
-                style={{ aspectRatio: "9 / 16", background: "var(--surface)" }}
+                data-sound-use=""
               >
+                {trJoin("{0} Use audio", <LoopsIcon size={18} />)}
+              </button>
+            ) : (
+              <span className="flex-1" />
+            )}
+            <button onClick={toggleSave} aria-label={saved ? "Unsave audio" : "Save audio"} className="w-11 h-11 rounded-xl flex items-center justify-center loop-press" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
+              <PopOnTrue on={saved} kind="save">
+                <Bookmark size={19} color="var(--text)" fill={saved ? "var(--text)" : "none"} />
+              </PopOnTrue>
+            </button>
+            <button onClick={share} aria-label="Share audio" className="w-11 h-11 rounded-xl flex items-center justify-center loop-press" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
+              <ShareIcon size={18} color="var(--text)" style={{ marginLeft: 1 }} />
+            </button>
+          </div>
+          {flash && <p className="relative text-xs text-center pt-3" style={{ color: "var(--accent-solid)" }}>{flash}</p>}
+          <div className="relative flex mt-4" style={{ borderBottom: "1px solid var(--border-subtle)" }}>
+            {[
+              ["top", "Top"],
+              ["recent", "Recent"],
+            ].map(([k, label]) => (
+              <button key={k} onClick={() => setSort(k)} className="flex-1 h-11 text-[14px] relative" style={{ color: sort === k ? "var(--text)" : "var(--text-muted)", fontWeight: sort === k ? 700 : 600 }} data-sound-sort={k}>
+                {label}
+                {sort === k && <span className="absolute start-0 end-0 bottom-0" style={{ height: 1.5, background: "var(--text)" }} />}
+              </button>
+            ))}
+          </div>
+          <div className="relative grid grid-cols-3 gap-0.5 mt-0.5">
+            {shown.map((pp) => (
+              <button key={pp.id} onClick={() => onOpenPost?.(pp.id)} className="relative overflow-hidden" style={{ aspectRatio: "9 / 16", background: "var(--surface)" }}>
                 <MediaThumb src={pp.media_url} cover={pp.cover_url} isVideo={!isPhotoPost(pp)} />
                 {pp.id === snd.sourcePostId && (
                   <span className="absolute top-1.5 start-1.5 rounded-full px-2 py-0.5 text-[11px]" style={{ background: "rgba(0,0,0,0.6)", color: "#FFFFFF", fontWeight: 700 }}>
                     Original
                   </span>
                 )}
-                <span className="absolute start-1.5 bottom-1.5 flex items-center gap-1 text-[12px]" style={{ color: "#FFFFFF", fontWeight: 700, filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.7))" }}>
-                  <Play size={11} color="#FFFFFF" fill="#FFFFFF" /> {formatCount(pp.views_count || 0)}
-                </span>
+                {!isPhotoPost(pp) && (
+                  <span className="absolute start-1.5 bottom-1.5 flex items-center gap-1 text-[12px]" style={{ color: "#FFFFFF", fontWeight: 700, filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.7))" }}>
+                    <Play size={11} color="#FFFFFF" fill="#FFFFFF" /> {formatCount(pp.views_count || 0)}
+                  </span>
+                )}
               </button>
             ))}
           </div>
         </div>
       )}
-
       {menuOpen && (
         <StorySheetShell title="Audio" onClose={() => setMenuOpen(false)}>
           <div className="pb-6">
@@ -9896,175 +10501,52 @@ function SoundScreen({ soundId, onClose, onUseSound, onOpenPost }) {
                 }}
               />
             )}
-            <StoryMenuRow icon={<Copy size={17} color="var(--text)" />} label="Copy link" onClick={copyLink} />
+            {mine && snd?.code && (
+              <StoryMenuRow
+                icon={<Hash size={17} color="var(--text)" />}
+                label="Change audio code"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setCodeOpen(true);
+                }}
+              />
+            )}
+            <StoryMenuRow
+              icon={<Copy size={17} color="var(--text)" />}
+              label="Copy link"
+              onClick={() => {
+                setMenuOpen(false);
+                copyText(link, "Link copied");
+              }}
+            />
             <StoryMenuRow icon={<QrCode size={17} color="var(--text)" />} label="Show QR code" onClick={showQr} />
           </div>
         </StorySheetShell>
       )}
-
+      {codeOpen && snd && (
+        <SoundCodeSheet
+          sound={snd}
+          username={snd.ownerName}
+          onClose={() => setCodeOpen(false)}
+          onSaved={(c) => {
+            setSnd((prev) => ({ ...prev, code: c }));
+            setCodeOpen(false);
+            say("Code saved");
+          }}
+        />
+      )}
       {qr && (
         <StorySheetShell title="QR code" onClose={() => setQr(null)}>
           <div className="flex flex-col items-center px-6 pb-7">
             <div className="rounded-3xl p-4" style={{ background: "#FFFFFF" }}>
               <img src={qr} alt="QR code for this audio" style={{ width: 220, height: 220 }} />
             </div>
-            <p translate="no" className="text-[15px] mt-3" style={{ color: "var(--text)", fontWeight: 700 }}>{snd?.title}</p>
+            <p translate="no" className="text-[15px] mt-3" style={{ color: "var(--text)", fontWeight: 700 }}>{snd ? soundName(snd) : ""}</p>
             <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>Scan with a phone camera to open this audio on Loop</p>
           </div>
         </StorySheetShell>
       )}
     </div>
-  );
-}
-
-// Pick a sound for a new reel: recent sounds, or search by name or person.
-function SoundPickerSheet({ onPick, onClose }) {
-  const [query, setQuery] = useState("");
-  const [items, setItems] = useState(null);
-  const [previewing, setPreviewing] = useState(null);
-  const audioRef = React.useRef(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    const t = setTimeout(async () => {
-      const q = query.trim().replace(/[%_,()]/g, "");
-      let rows = [];
-      if (!q) {
-        const { data } = await supabase
-          .from("sounds")
-          .select("id, title, owner_id, source_post_id, created_at")
-          .order("created_at", { ascending: false })
-          .limit(30);
-        rows = data || [];
-      } else {
-        const [{ data: byTitle }, { data: people }] = await Promise.all([
-          supabase.from("sounds").select("id, title, owner_id, source_post_id, created_at").ilike("title", `%${q}%`).limit(20),
-          supabase.from("profiles").select("id").ilike("username", `${q}%`).limit(10),
-        ]);
-        let byOwner = [];
-        const ownerIds = (people || []).map((x) => x.id);
-        if (ownerIds.length) {
-          const { data } = await supabase
-            .from("sounds")
-            .select("id, title, owner_id, source_post_id, created_at")
-            .in("owner_id", ownerIds)
-            .order("created_at", { ascending: false })
-            .limit(20);
-          byOwner = data || [];
-        }
-        const seen = new Set();
-        rows = [...(byTitle || []), ...byOwner].filter((x) => (seen.has(x.id) ? false : seen.add(x.id)));
-      }
-      const srcIds = [...new Set(rows.map((x) => x.source_post_id).filter(Boolean))];
-      const ownerIds = [...new Set(rows.map((x) => x.owner_id))];
-      const [srcRes, ownerRes] = await Promise.all([
-        srcIds.length ? supabase.from("posts").select("id, media_url, cover_url").in("id", srcIds) : Promise.resolve({ data: [] }),
-        ownerIds.length ? supabase.from("profiles").select("id, username").in("id", ownerIds) : Promise.resolve({ data: [] }),
-      ]);
-      if (cancelled) return;
-      const src = {};
-      (srcRes.data || []).forEach((x) => (src[x.id] = x));
-      const owner = {};
-      (ownerRes.data || []).forEach((x) => (owner[x.id] = x.username));
-      setItems(
-        rows
-          .filter((x) => src[x.source_post_id]?.media_url)
-          .map((x) => ({
-            id: x.id,
-            title: x.title || "Original sound",
-            ownerName: owner[x.owner_id] || "",
-            sourceUrl: src[x.source_post_id].media_url,
-            cover: src[x.source_post_id].cover_url || null,
-          }))
-      );
-    }, 250);
-    return () => {
-      cancelled = true;
-      clearTimeout(t);
-    };
-  }, [query]);
-
-  useEffect(() => () => audioRef.current?.pause(), []);
-
-  const preview = (it) => {
-    const a = audioRef.current;
-    if (!a) return;
-    if (previewing === it.id) {
-      a.pause();
-      setPreviewing(null);
-      return;
-    }
-    a.src = it.sourceUrl;
-    a.currentTime = 0;
-    a.play().then(() => setPreviewing(it.id), () => setPreviewing(null));
-  };
-
-  return (
-    <StorySheetShell
-      title="Music"
-      onClose={() => {
-        audioRef.current?.pause();
-        onClose();
-      }}
-    >
-      <audio ref={audioRef} loop />
-      <div className="px-4 pb-2">
-        <div className="flex items-center gap-2.5 rounded-full px-4 h-11" style={{ background: "var(--bg-sunken)", border: "1px solid var(--border)" }}>
-          <Search size={16} color="var(--text-muted)" />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search sounds or people"
-            className="flex-1 bg-transparent outline-none text-sm"
-            style={{ color: "var(--text)" }}
-          />
-        </div>
-      </div>
-      <p className="px-4 pb-2 text-[11px]" style={{ color: "var(--text-muted)" }}>{trJoin("{0} · tap ▶ to listen", query.trim() ? "Results" : "New on Loop")}</p>
-      <div className="pb-6" style={{ maxHeight: "55vh", overflowY: "auto" }}>
-        {items === null ? (
-          <SkeletonRows />
-        ) : items.length === 0 ? (
-          <p className="text-xs text-center py-8 px-8" style={{ color: "var(--text-muted)" }}>
-            No sounds yet. Every video posted on Loop becomes a sound others can use.
-          </p>
-        ) : (
-          items.map((it) => (
-            <div key={it.id} className="flex items-center gap-3 px-4 py-2">
-              <button
-                onClick={() => preview(it)}
-                className="relative rounded-lg overflow-hidden shrink-0 flex items-center justify-center"
-                style={{ width: 48, height: 48, background: "var(--surface)" }}
-                aria-label="Listen"
-              >
-                {it.cover ? (
-                  <img src={it.cover} alt="" className="absolute inset-0 w-full h-full object-cover" />
-                ) : (
-                  <video src={videoThumb(it.sourceUrl)} className="absolute inset-0 w-full h-full object-cover" muted playsInline preload="metadata" />
-                )}
-                <span className="relative w-7 h-7 rounded-full flex items-center justify-center" style={{ background: "rgba(0,0,0,0.55)" }}>
-                  {previewing === it.id ? <Pause size={13} color="#fff" fill="#fff" /> : <Play size={13} color="#fff" fill="#fff" style={{ marginLeft: 1 }} />}
-                </span>
-              </button>
-              <div className="flex-1 min-w-0">
-                <p translate="no" className="text-[14px] truncate" style={{ color: "var(--text)", fontWeight: 600 }}>{soundTitle(it.title)}</p>
-                {it.ownerName && <p className="text-[12px] truncate" style={{ color: "var(--text-muted)" }}>@{it.ownerName}</p>}
-              </div>
-              <button
-                onClick={() => {
-                  audioRef.current?.pause();
-                  onPick(it);
-                }}
-                className="rounded-lg px-3.5 h-8 text-[12px] shrink-0"
-                style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700 }}
-              >
-                Use
-              </button>
-            </div>
-          ))
-        )}
-      </div>
-    </StorySheetShell>
   );
 }
 
@@ -12512,76 +12994,6 @@ function LoopsPeopleCard({ meId, followingIds = [], onClose, onOpenProfile }) {
   );
 }
 
-// ---- v18: "See just watched" (like Facebook) ----
-// Back on a grid after watching loops, a pill offers to take you straight to
-// the one you watched last, wherever it is in the grid.
-function scrollParentOf(el) {
-  let n = el?.parentElement;
-  while (n && n !== document.body) {
-    const oy = getComputedStyle(n).overflowY;
-    if (oy === "auto" || oy === "scroll") return n;
-    n = n.parentElement;
-  }
-  return null;
-}
-function SeeJustWatched({ rootRef, watchedId }) {
-  const [show, setShow] = useState(false);
-  const shownFor = React.useRef(null);
-  useEffect(() => {
-    setShow(false);
-    if (!watchedId || shownFor.current === watchedId) return;
-    let tries = 0;
-    let hide = null;
-    // Checked every half second: the grid has to be on screen (not covered
-    // by the loop you're still watching) before the pill can appear.
-    const t = setInterval(() => {
-      tries += 1;
-      if (tries > 240) return clearInterval(t);
-      const root = rootRef?.current;
-      if (!root || root.offsetParent === null) return;
-      const tile = root.querySelector(`[data-watch-id="${watchedId}"]`);
-      if (!tile) return;
-      const vw = window.innerWidth || 390;
-      const vh = window.innerHeight || 800;
-      const atCentre = document.elementFromPoint(vw / 2, vh / 2);
-      const scroller = scrollParentOf(root);
-      if (!atCentre || (scroller ? !scroller.contains(atCentre) : !root.contains(atCentre))) return;
-      clearInterval(t);
-      shownFor.current = watchedId;
-      const r = tile.getBoundingClientRect();
-      if (r.bottom > 80 && r.top < vh - 90) return; // it's already in view
-      setShow(true);
-      hide = setTimeout(() => setShow(false), 8000);
-    }, 500);
-    return () => {
-      clearInterval(t);
-      clearTimeout(hide);
-    };
-  }, [watchedId]);
-  if (!show) return null;
-  const go = () => {
-    setShow(false);
-    const tile = rootRef?.current?.querySelector(`[data-watch-id="${watchedId}"]`);
-    if (!tile) return;
-    tile.scrollIntoView({ block: "center", behavior: "smooth" });
-    tile.classList.remove("loop-watch-flash");
-    void tile.offsetWidth;
-    tile.classList.add("loop-watch-flash");
-    setTimeout(() => tile.classList.remove("loop-watch-flash"), 1800);
-  };
-  return (
-    <button
-      onClick={go}
-      className="fixed left-1/2 -translate-x-1/2 z-[60] flex items-center gap-1.5 rounded-full ps-3 pe-4 h-10 text-[13px]"
-      style={{ bottom: "calc(86px + env(safe-area-inset-bottom, 0px))", background: "var(--surface-raised)", color: "var(--text)", border: "1px solid var(--border)", boxShadow: "0 8px 24px rgba(0,0,0,0.35)", fontWeight: 700, animation: "loopPop 0.18s ease-out", whiteSpace: "nowrap" }}
-      data-see-just-watched=""
-    >
-      <LoopsIcon size={17} />
-      <span>See just watched</span>
-    </button>
-  );
-}
-
 // ---- v18: Blend (like Instagram) ----
 // A shared Loops feed inside a chat, made from the loops each person in the
 // chat likes and the people they follow. Everyone sees the same order, and
@@ -12776,6 +13188,28 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
   const touchStartY = React.useRef(0);
   const videoRef = React.useRef(null);
   const containerRef = React.useRef(null);
+  // v24: where the video sits while the comments are open
+  const [shrink, setShrink] = useState(null); // { s, ty, left, top, w, h }
+  useEffect(() => {
+    if (!commentSheetOpen) {
+      setShrink(null);
+      return;
+    }
+    const measure = () => {
+      const el = containerRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight || r.bottom;
+      const sheetTop = vh * (1 - REEL_SHEET_SHARE);
+      const gap = 10;
+      const room = Math.max(80, sheetTop - Math.max(r.top, 0) - gap * 2);
+      const s = Math.max(0.2, Math.min(1, room / Math.max(1, r.height)));
+      setShrink({ s, ty: Math.max(0, -r.top) + gap, left: r.left, top: r.top, w: r.width, h: r.height });
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [commentSheetOpen]);
   // The bar along the bottom: where the video is, and where a finger is
   // dragging it to.
   const [cur, setCur] = useState(0);
@@ -13249,14 +13683,20 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
     <div
       ref={containerRef}
       className="flex-1 relative overflow-hidden"
-      style={{ background: "var(--bg-sunken)" }}
+      style={{ background: commentSheetOpen ? "#000000" : "var(--bg-sunken)" }}
+      data-reel-comments={commentSheetOpen ? "1" : "0"}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
     >
       {/* Reel video — a tall video fills the screen; a wide or square one is
           shown whole in the middle, the way Instagram does it. */}
-      <div className="absolute inset-0" style={{ background: "#000000" }}>
+      <div
+        className="absolute inset-0 overflow-hidden"
+        style={{ background: "#000000", transform: shrink ? `translateY(${shrink.ty}px) scale(${shrink.s})` : "none", borderRadius: shrink ? 16 / shrink.s : 0 }}
+        data-reel-video-layer=""
+        data-reel-shrunk={shrink ? "1" : "0"}
+      >
         <video
           key={reel.id}
           ref={videoRef}
@@ -13329,10 +13769,12 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
         )}
         {/* readability scrims — keeps white text legible over any video */}
         <div
+          data-reel-scrim=""
           className="absolute top-0 start-0 end-0 pointer-events-none"
           style={{ height: 120, background: "linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 100%)" }}
         />
         <div
+          data-reel-scrim=""
           className="absolute bottom-0 start-0 end-0 pointer-events-none"
           style={{ height: 260, background: "linear-gradient(to top, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.35) 45%, rgba(0,0,0,0) 100%)" }}
         />
@@ -13740,6 +14182,7 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
               {!reel.comments_disabled ? (
                 <button
                   onClick={() => setCommentSheetOpen(true)}
+                  data-reel-comment-btn=""
                   className="flex flex-col items-center transition-transform active:scale-90"
                   style={{ filter: "drop-shadow(0 1px 4px rgba(0,0,0,0.7))" }}
                 >
@@ -13881,8 +14324,15 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
         </div>
       </div>
 
+      {commentSheetOpen && shrink && (
+        <div data-reel-keep="" style={{ display: "contents" }}>
+          <ReelSoundButton shrink={shrink} muted={muted} onToggle={() => setMuted((m) => !m)} />
+        </div>
+      )}
       {commentSheetOpen && (
+        <div data-reel-keep="" style={{ display: "contents" }}>
         <ReelCommentsSheet
+          overVideo
           postId={reel.id}
           postOwnerId={reel.user_id}
           currentUserId={userId}
@@ -13899,6 +14349,7 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
             setReels((prev) => prev.map((r, i) => (i === index ? { ...r, commentCount: r.commentCount + 1 } : r)))
           }
         />
+        </div>
       )}
       {shareReel && (
         <ShareSheet
@@ -14021,8 +14472,17 @@ const writeRecentSearches = (list) => {
   } catch {}
 };
 
-function SearchScreen({ onOpenInterests, onOpenProfile, onOpenPost }) {
-  const [query, setQuery] = useState("");
+function SearchScreen({ onOpenInterests, onOpenProfile, onOpenPost, initialQuery = "", onBack = null, fromChannel = null, onBackToChannel = null }) {
+  const [query, setQuery] = useState(initialQuery);
+  const [filters, setFilters] = useState({ sort: "relevance", since: "all" });
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [mode, setMode] = useState("foryou"); // foryou | trending (when nothing is typed)
+  const [feedAt, setFeedAt] = useState(null); // { ids, index } — results opened as a list
+  const [me, setMe] = useState(null);
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => setMe(data?.user?.id || null));
+  }, []);
+  const openList = (list, i) => setFeedAt({ ids: list.map((p) => p.id), index: i });
   const [recent, setRecent] = useState(readRecentSearches);
   const [searchFocused, setSearchFocused] = useState(false);
   const remember = (entry) => {
@@ -14058,11 +14518,29 @@ function SearchScreen({ onOpenInterests, onOpenProfile, onOpenPost }) {
     setExploreLoading(false);
   };
 
+  if (feedAt) {
+    return (
+      <ProfileFeedScreen
+        postIds={feedAt.ids}
+        startIndex={feedAt.index}
+        title="posts"
+        currentUserId={me}
+        onBack={() => setFeedAt(null)}
+        onOpenProfile={onOpenProfile}
+        onOpenReport={(id) => reportPostGlobal(id)}
+      />
+    );
+  }
   return (
-    <div className="flex-1 overflow-y-auto pb-4">
-      <TopBar title="Search" />
+    <div className="flex-1 overflow-y-auto pb-4" data-search-screen="">
+      {onBack ? <div className="h-3" /> : <TopBar title="Search" />}
       <div className="px-4">
         <div className="flex items-center gap-2 mb-3">
+          {onBack && (
+            <button onClick={onBack} aria-label="Back" className="-ms-1.5 p-1 shrink-0" data-search-back="">
+              <ChevronLeft size={26} color="var(--text)" />
+            </button>
+          )}
           <div
             className="flex-1 flex items-center gap-2.5 rounded-full px-4 h-11"
             style={{ background: "var(--bg-sunken)", border: "1px solid var(--border)" }}
@@ -14073,7 +14551,7 @@ function SearchScreen({ onOpenInterests, onOpenProfile, onOpenPost }) {
               onFocus={() => setSearchFocused(true)}
               onBlur={() => setSearchFocused(false)}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search accounts and #tags"
+              placeholder="Search accounts, #tags, audio codes"
               className="flex-1 bg-transparent outline-none text-sm"
               style={{ color: "var(--text)" }}
             />
@@ -14083,14 +14561,15 @@ function SearchScreen({ onOpenInterests, onOpenProfile, onOpenPost }) {
               </button>
             )}
           </div>
-          {query.trim().startsWith("#") && tagFromQuery(query) ? (
+          {query.trim() ? (
             <button
-              onClick={() => setTagMenu(tagFromQuery(query))}
-              aria-label="More"
-              data-tag-more=""
-              className="w-11 h-11 rounded-full flex items-center justify-center shrink-0 transition-transform active:scale-90"
+              onClick={() => setFiltersOpen(true)}
+              aria-label="Filters"
+              data-search-filter-btn={filtersOn(filters) ? "on" : "off"}
+              className="relative w-11 h-11 rounded-full flex items-center justify-center shrink-0 transition-transform active:scale-90"
+              style={filtersOn(filters) ? { background: "var(--text)" } : { background: "var(--bg-sunken)", border: "1px solid var(--border)" }}
             >
-              <Ellipsis size={22} color="var(--text)" />
+              <SlidersHorizontal size={17} color={filtersOn(filters) ? "var(--bg)" : "var(--text)"} />
             </button>
           ) : (
             <button
@@ -14148,13 +14627,36 @@ function SearchScreen({ onOpenInterests, onOpenProfile, onOpenPost }) {
           ))}
         </div>
       ) : query.trim() ? (
-        <SearchResults
+        <SearchResults24
           query={query}
+          filters={filters}
           remember={remember}
           onOpenProfile={onOpenProfile}
-          onOpenPost={onOpenPost}
-          onOpenTag={(tag) => window.dispatchEvent(new CustomEvent("loop:hashtag", { detail: tag }))}
+          onOpenList={openList}
+          onOpenTag={(tag) => setQuery("#" + tag)}
+          fromChannel={fromChannel}
+          onBackToChannel={onBackToChannel}
         />
+      ) : (
+        <div className="flex gap-1 px-4 pb-3" data-search-mode="">
+          {[
+            ["foryou", "For you"],
+            ["trending", "Trending"],
+          ].map(([k, label]) => (
+            <button
+              key={k}
+              onClick={() => setMode(k)}
+              className="flex-1 h-9 rounded-xl text-[14px] loop-press"
+              style={mode === k ? { background: "var(--surface)", color: "var(--text)", fontWeight: 700, border: "1px solid var(--border)" } : { color: "var(--text-muted)", fontWeight: 600 }}
+              data-search-mode-btn={k}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+      {query.trim() || (!query && searchFocused && recent.length > 0) ? null : mode === "trending" ? (
+        <TrendingGrid onOpenList={openList} />
       ) : exploreLoading ? (
         <TallGridSkeleton count={12} />
       ) : explore.length === 0 ? (
@@ -14167,34 +14669,16 @@ function SearchScreen({ onOpenInterests, onOpenProfile, onOpenPost }) {
         <TallGrid posts={explore} ads={exploreAds} every={adsConfig().explore_every} onOpen={(p) => onOpenPost?.(p.id)} />
       )}
       {tagMenu && <HashtagMenuSheet tag={tagMenu} onClose={() => setTagMenu(null)} />}
-    </div>
-  );
-}
-function useJustWatched() {
-  const [id, setId] = useState(() => {
-    if (justWatched.id) return justWatched.id;
-    try {
-      return sessionStorage.getItem("loop_just_watched");
-    } catch {
-      return null;
-    }
-  });
-  useEffect(() => {
-    justWatched.subs.add(setId);
-    return () => justWatched.subs.delete(setId);
-  }, []);
-  return id;
-}
-function JustWatchedTag() {
-  return (
-    <div
-      className="absolute inset-0 flex items-center justify-center pointer-events-none"
-      style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.12), rgba(0,0,0,0.42) 50%, rgba(0,0,0,0.12))" }}
-      data-just-watched=""
-    >
-      <span className="text-[12.5px] text-center px-1 leading-tight" style={{ color: "#FFFFFF", fontWeight: 700, textShadow: "0 1px 3px rgba(0,0,0,0.65)" }}>
-        Just watched
-      </span>
+      {filtersOpen && (
+        <SearchFiltersSheet
+          value={filters}
+          onClose={() => setFiltersOpen(false)}
+          onApply={(f) => {
+            setFilters(f);
+            setFiltersOpen(false);
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -14212,62 +14696,12 @@ const HASHTAG_REPORT_REASONS = [
   "Intellectual property violation",
   "Suicide or self-injury",
 ];
-
-// Letters, marks (Bangla vowel signs etc.), digits and _ make up a tag.
-const HASHTAG_IN_TEXT = /#([\p{L}\p{M}\p{N}_]+)/gu;
 const hasWholeTag = (caption, tag) => {
   const t = String(tag || "").toLowerCase();
   if (!t) return false;
   for (const m of String(caption || "").matchAll(HASHTAG_IN_TEXT)) if (m[1].toLowerCase() === t) return true;
   return false;
 };
-const tagFromQuery = (q) =>
-  String(q || "")
-    .trim()
-    .replace(/^#+/, "")
-    .replace(/[^\p{L}\p{M}\p{N}_]/gu, "")
-    .toLowerCase();
-// Characters that would break a search filter are turned into spaces.
-const cleanSearchText = (q) =>
-  String(q || "")
-    .replace(/[,()%*\\"]/g, " ")
-    .replace(/^@+/, "")
-    .trim();
-
-function TallTile({ p, onOpen, watched }) {
-  const video = !isPhotoPost(p);
-  return (
-    <button onClick={onOpen} data-watch-id={p.id} className="relative overflow-hidden block w-full" style={{ aspectRatio: "3 / 4", background: "var(--bg-sunken)" }}>
-      <MediaThumb src={p.media_url} cover={p.cover_url} isVideo={video} className="absolute inset-0 w-full h-full object-cover" />
-      {p.media_count > 1 ? (
-        <span className="absolute top-1.5 end-1.5" style={{ lineHeight: 0, filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.6))" }}>
-          <Layers size={16} color="#FFFFFF" strokeWidth={2.2} />
-        </span>
-      ) : video ? (
-        <span className="absolute top-1.5 end-1.5" style={{ lineHeight: 0 }}>
-          <GridVideoMark size={17} />
-        </span>
-      ) : null}
-      {watched && <JustWatchedTag />}
-    </button>
-  );
-}
-
-function TallGrid({ posts, onOpen, ads = [], every = 15 }) {
-  const watchedId = useJustWatched();
-  const gridRef = React.useRef(null);
-  return (
-    <div ref={gridRef} className="grid grid-cols-3 gap-0.5" data-tallgrid="">
-      <SeeJustWatched rootRef={gridRef} watchedId={watchedId} />
-      {posts.map((p, i) => (
-        <React.Fragment key={p.id}>
-          {ads.length > 0 && i > 0 && i % every === every - 1 && <SponsoredTile ad={ads[Math.floor(i / every) % ads.length]} />}
-          <TallTile p={p} watched={watchedId === p.id} onOpen={() => onOpen(p, i)} />
-        </React.Fragment>
-      ))}
-    </div>
-  );
-}
 
 function TallGridSkeleton({ count = 12 }) {
   return (
@@ -14277,80 +14711,6 @@ function TallGridSkeleton({ count = 12 }) {
       ))}
     </div>
   );
-}
-
-// ---- searching ----
-async function searchAccounts(q, limit = 30) {
-  const s = cleanSearchText(q);
-  if (!s) return [];
-  const { data, error } = await supabase.rpc("search_accounts", { p_q: s, p_limit: limit });
-  if (!error && Array.isArray(data)) return data;
-  // Before loop-step-23.sql: plain name search, followers counted here.
-  const { data: rows } = await supabase
-    .from("profiles")
-    .select("id, username, full_name, avatar_url, is_verified, badge_tier, badge_until")
-    .or(`username.ilike.%${s}%,full_name.ilike.%${s}%`)
-    .limit(limit);
-  const list = await withoutDeactivated(rows || []);
-  if (list.length === 0) return [];
-  const { data: fl } = await supabase.from("follows").select("following_id").in("following_id", list.map((r) => r.id)).limit(5000);
-  const n = {};
-  (fl || []).forEach((f) => (n[f.following_id] = (n[f.following_id] || 0) + 1));
-  const low = s.toLowerCase();
-  return list
-    .map((r) => ({ ...r, followers: n[r.id] || 0 }))
-    .sort(
-      (a, b) =>
-        (b.username?.toLowerCase() === low) - (a.username?.toLowerCase() === low) ||
-        (b.username?.toLowerCase().startsWith(low) ? 1 : 0) - (a.username?.toLowerCase().startsWith(low) ? 1 : 0) ||
-        b.followers - a.followers
-    );
-}
-
-async function searchHashtags(q, limit = 30) {
-  const t = tagFromQuery(q);
-  if (!t) return [];
-  const { data, error } = await supabase.rpc("search_hashtags", { p_q: t, p_limit: limit });
-  if (!error && Array.isArray(data)) return data;
-  // Before loop-step-23.sql: count the tags in recent captions here.
-  const { data: rows } = await supabase
-    .from("posts")
-    .select("caption")
-    .ilike("caption", `%#${t}%`)
-    .eq("archived", false)
-    .is("removed_at", null)
-    .limit(400);
-  const counts = new Map();
-  (rows || []).forEach((r) => {
-    const seen = new Set();
-    for (const m of String(r.caption || "").matchAll(HASHTAG_IN_TEXT)) {
-      const tag = m[1].toLowerCase();
-      if (!tag.startsWith(t) || seen.has(tag)) continue;
-      seen.add(tag);
-      counts.set(tag, (counts.get(tag) || 0) + 1);
-    }
-  });
-  return [...counts.entries()]
-    .map(([tag, posts]) => ({ tag, posts }))
-    .sort((a, b) => (b.tag === t) - (a.tag === t) || b.posts - a.posts || a.tag.localeCompare(b.tag))
-    .slice(0, limit);
-}
-
-async function searchPosts(q) {
-  const isTag = String(q || "").trim().startsWith("#");
-  const s = isTag ? tagFromQuery(q) : cleanSearchText(q);
-  if (!s) return [];
-  const { data } = await supabase
-    .from("posts")
-    .select("id, user_id, media_url, media_type, media_count, caption, created_at, cover_url")
-    .ilike("caption", isTag ? `%#${s}%` : `%${s}%`)
-    .eq("archived", false)
-    .is("removed_at", null)
-    .lte("created_at", new Date().toISOString())
-    .order("created_at", { ascending: false })
-    .limit(30);
-  const rel = await getRelations();
-  return (data || []).filter((p) => !isHiddenFromFeed(rel, p.user_id));
 }
 
 // Tags the team has hidden after reports: their posts don't show.
@@ -14363,169 +14723,6 @@ async function isHashtagHidden(tag) {
   const hidden = !error && !!data;
   hiddenTagMemo.set(t, hidden);
   return hidden;
-}
-
-function SearchTabs({ tab, onTab }) {
-  const tabs = [
-    ["foryou", "For you"],
-    ["accounts", "Accounts"],
-    ["tags", "Tags"],
-  ];
-  return (
-    <div className="flex" role="tablist" style={{ borderBottom: "1px solid var(--border-subtle)" }}>
-      {tabs.map(([k, label]) => (
-        <button
-          key={k}
-          role="tab"
-          aria-selected={tab === k}
-          data-searchtab={k}
-          onClick={() => onTab(k)}
-          className="flex-1 h-11 text-[14px] relative"
-          style={{ color: tab === k ? "var(--text)" : "var(--text-muted)", fontWeight: tab === k ? 700 : 600 }}
-        >
-          {label}
-          {tab === k && <span className="absolute start-0 end-0 bottom-0" style={{ height: 1.5, background: "var(--text)" }} />}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function AccountResultRow({ a, onOpen }) {
-  const badge = badgeIsActive(a);
-  return (
-    <button onClick={onOpen} className="flex items-center gap-3 py-2 px-4 w-full text-start" data-account-row={a.username}>
-      <Avatar username={a.username} avatarUrl={a.avatar_url} size={50} />
-      <div className="flex-1 min-w-0">
-        <p className="text-[14px] flex items-center gap-1 min-w-0" style={{ color: "var(--text)", fontWeight: 600 }}>
-          <span className="truncate">{a.username}</span>
-          {badge && <VerifiedBadge size={14} tier={a.badge_tier} />}
-        </p>
-        <p className="text-[13px] truncate mt-0.5" style={{ color: "var(--text-muted)" }}>
-          {a.full_name ? <span translate="no">{a.full_name}</span> : null}
-          {a.full_name ? " · " : ""}
-          {trJoin(Number(a.followers) === 1 ? "{0} follower" : "{0} followers", formatCount(Number(a.followers) || 0))}
-        </p>
-      </div>
-    </button>
-  );
-}
-
-function TagResultRow({ t, onOpen }) {
-  const n = Number(t.posts) || 0;
-  return (
-    <button onClick={onOpen} className="flex items-center gap-3 py-2 px-4 w-full text-start" data-tag-row={t.tag}>
-      <span
-        className="w-[50px] h-[50px] rounded-full flex items-center justify-center shrink-0"
-        style={{ border: "1px solid var(--border)", color: "var(--text)", fontWeight: 600, fontSize: 22 }}
-      >
-        #
-      </span>
-      <div className="flex-1 min-w-0">
-        <p className="text-[14px] truncate" style={{ color: "var(--text)", fontWeight: 600 }}>#{t.tag}</p>
-        <p className="text-[13px] truncate mt-0.5" style={{ color: "var(--text-muted)" }}>
-          {trJoin(n === 1 ? "{0} post" : "{0} posts", formatCount(n))}
-        </p>
-      </div>
-    </button>
-  );
-}
-
-function SearchResults({ query, onOpenProfile, onOpenPost, onOpenTag, remember }) {
-  const [tab, setTab] = useState(() => (String(query).trim().startsWith("#") ? "tags" : "foryou"));
-  const [accounts, setAccounts] = useState(null);
-  const [tags, setTags] = useState(null);
-  const [posts, setPosts] = useState(null);
-  useEffect(() => {
-    let live = true;
-    setAccounts(null);
-    setTags(null);
-    setPosts(null);
-    const q = query.trim();
-    const timer = setTimeout(async () => {
-      const rel = await getRelations();
-      const isTag = q.startsWith("#");
-      const [a, t, p] = await Promise.all([isTag ? Promise.resolve([]) : searchAccounts(q), searchHashtags(q), searchPosts(q)]);
-      if (!live) return;
-      // Someone who blocked you can't be found; someone you blocked still can,
-      // so you can open their profile and unblock them.
-      setAccounts((a || []).filter((x) => !rel.blockedBy.has(x.id)));
-      setTags(t || []);
-      setPosts(p || []);
-    }, 300);
-    return () => {
-      live = false;
-      clearTimeout(timer);
-    };
-  }, [query]);
-
-  const openAccount = (a) => {
-    remember({ kind: "user", id: a.id, username: a.username, full_name: a.full_name || null, avatar_url: a.avatar_url || null });
-    onOpenProfile(a.id);
-  };
-  const openTag = (tag) => {
-    remember({ kind: "tag", id: tag });
-    onOpenTag(tag);
-  };
-  const waiting = (
-    <p className="text-xs text-center py-8" style={{ color: "var(--text-muted)" }}>
-      Searching...
-    </p>
-  );
-
-  return (
-    <div data-search-results="">
-      <SearchTabs tab={tab} onTab={setTab} />
-      {tab === "accounts" ? (
-        accounts === null ? (
-          waiting
-        ) : accounts.length === 0 ? (
-          <p className="text-xs text-center py-8" style={{ color: "var(--text-muted)" }}>No accounts found</p>
-        ) : (
-          <div className="py-1">
-            {accounts.map((a) => (
-              <AccountResultRow key={a.id} a={a} onOpen={() => openAccount(a)} />
-            ))}
-          </div>
-        )
-      ) : tab === "tags" ? (
-        tags === null ? (
-          waiting
-        ) : tags.length === 0 ? (
-          <p className="text-xs text-center py-8" style={{ color: "var(--text-muted)" }}>No tags found</p>
-        ) : (
-          <div className="py-1">
-            {tags.map((t) => (
-              <TagResultRow key={t.tag} t={t} onOpen={() => openTag(t.tag)} />
-            ))}
-          </div>
-        )
-      ) : accounts === null || tags === null || posts === null ? (
-        waiting
-      ) : (
-        <div>
-          {accounts.slice(0, 3).map((a) => (
-            <AccountResultRow key={a.id} a={a} onOpen={() => openAccount(a)} />
-          ))}
-          {tags.slice(0, accounts.length ? 2 : 4).map((t) => (
-            <TagResultRow key={t.tag} t={t} onOpen={() => openTag(t.tag)} />
-          ))}
-          {accounts.length > 3 && (
-            <button onClick={() => setTab("accounts")} className="w-full text-start px-4 py-2 text-[13px]" style={{ color: "var(--accent-solid)", fontWeight: 600 }}>
-              See all accounts
-            </button>
-          )}
-          {posts.length > 0 ? (
-            <div className="mt-2">
-              <TallGrid posts={posts} onOpen={(p) => onOpenPost?.(p.id)} />
-            </div>
-          ) : accounts.length === 0 && tags.length === 0 ? (
-            <p className="text-xs text-center py-8" style={{ color: "var(--text-muted)" }}>No results found</p>
-          ) : null}
-        </div>
-      )}
-    </div>
-  );
 }
 
 // ⋯ on a hashtag → Report → one of seven reasons → thanks.
@@ -15544,19 +15741,6 @@ const AD_PLACES = [
   ["stars", "Stars reward"],
 ];
 const AD_CTAS = ["Learn more", "Shop now", "Sign up", "Install now", "Contact us", "Book now", "Watch more"];
-
-// Explore: one square in the grid, marked Sponsored.
-function SponsoredTile({ ad }) {
-  useEffect(() => adEvent(ad, "view"), [ad?.id]);
-  return (
-    <button onClick={() => openAd(ad)} className="relative overflow-hidden block w-full" style={{ aspectRatio: "3 / 4", background: "var(--bg-sunken)" }} data-ad="explore">
-      <AdMedia ad={ad} className="absolute inset-0 w-full h-full object-cover" />
-      <span className="absolute bottom-1.5 start-1.5 rounded px-1.5 py-0.5 text-[10px]" style={{ background: "rgba(0,0,0,0.6)", color: "#fff", fontWeight: 700 }}>
-        Sponsored
-      </span>
-    </button>
-  );
-}
 
 // Stories and Loops: a full-screen ad you can skip.
 function SponsoredFullScreen({ ad, place, onDone }) {
@@ -18681,6 +18865,8 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken 
   const [mode, setMode] = useState(initialMode);
   const [sound, setSound] = useState(presetSound); // a sound from someone else's video
   const [soundPicker, setSoundPicker] = useState(false);
+  const [photoSound, setPhotoSound] = useState(null); // v24: audio on a photo post, with its start
+  const [photoSoundPicker, setPhotoSoundPicker] = useState(false);
   useEffect(() => {
     if (presetSound) onSoundTaken?.();
   }, []);
@@ -19117,6 +19303,12 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken 
       ({ data: insertedPost, error: insertError } = await supabase.from("posts").insert(postRow).select("id").single());
     }
     if (!insertError && insertedPost?.id) markAiLabel(insertedPost.id, !!postRow.ai_label);
+    // v24: audio on a photo post — never blocks the post
+    if (!insertError && insertedPost?.id && photoSound?.id && postRow.media_type === "photo" && items.every((it) => it.type !== "video")) {
+      const st = Math.max(0, Number(photoSound.start) || 0);
+      let { error: sndErr } = await supabase.from("posts").update({ sound_id: photoSound.id, sound_start: st }).eq("id", insertedPost.id);
+      if (sndErr && /sound_start/.test(sndErr.message || "")) await supabase.from("posts").update({ sound_id: photoSound.id }).eq("id", insertedPost.id);
+    }
     // A prompt, or an answer to someone's (loop-step-28) — never blocks the post.
     if (!insertError && insertedPost?.id && ((promptOn && promptText.trim()) || answering?.id)) {
       supabase
@@ -19179,8 +19371,13 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken 
       }
       ids.delete(user.id);
       if (ids.size > 0) {
-        const rows = [...ids].map((id) => ({ post_id: insertedPost.id, tagged_user_id: id }));
-        const { error: tagErr } = await supabase.from("post_tags").insert(rows);
+        const spotFor = (id) => {
+          const p = taggedPeople.find((x) => x.id === id);
+          return p && p.x != null && p.y != null && mode !== "reel" ? { x: p.x, y: p.y, media_index: Math.min(p.i || 0, Math.max(0, items.length - 1)) } : {};
+        };
+        const rows = [...ids].map((id) => ({ post_id: insertedPost.id, tagged_user_id: id, ...spotFor(id) }));
+        let { error: tagErr } = await supabase.from("post_tags").insert(rows);
+        if (tagErr && /media_index|"x"|"y"|column/.test(tagErr.message || "")) ({ error: tagErr } = await supabase.from("post_tags").insert([...ids].map((id) => ({ post_id: insertedPost.id, tagged_user_id: id }))));
         // Tell people they were tagged — but not before a scheduled post is out.
         if (!tagErr && !scheduledFor) {
           await supabase
@@ -19447,12 +19644,22 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken 
           </div>
         )}
         {soundPicker && (
-          <SoundPickerSheet
+          <AudioPickerSheet
             onPick={(it) => {
               setSound(it);
               setSoundPicker(false);
             }}
             onClose={() => setSoundPicker(false)}
+          />
+        )}
+        {photoSoundPicker && (
+          <AudioPickerSheet
+            withClip
+            onPick={(it) => {
+              setPhotoSound(it);
+              setPhotoSoundPicker(false);
+            }}
+            onClose={() => setPhotoSoundPicker(false)}
           />
         )}
 
@@ -19545,6 +19752,11 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken 
           </div>
         )}
 
+        {mode !== "reel" && items.length > 0 && items.every((it) => it.type !== "video") && (
+          <div className="rounded-2xl mb-3 overflow-hidden" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-upload-audio="">
+            <AudioRow sound={photoSound} onOpen={() => setPhotoSoundPicker(true)} onRemove={() => setPhotoSound(null)} />
+          </div>
+        )}
         <div className="rounded-2xl mb-3 overflow-hidden" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
           <button onClick={() => setTagScreen(true)} className="w-full flex items-center gap-3 px-3.5 py-3 text-start transition-colors active:bg-[var(--active-highlight)]">
             <CircleUserRound size={20} color="var(--text)" strokeWidth={1.9} />
@@ -19757,7 +19969,7 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken 
       {placePicker && <LocationPicker value={location} userId={meForPlaces} onPick={(n) => setLocation(n)} onClose={() => setPlacePicker(false)} />}
       {tagScreen && (
         <TagPeopleScreen
-          media={mode === "reel" ? (previewUrl ? { url: previewUrl, type: "reel" } : null) : items[0] ? { url: items[0].url, type: items[0].type } : null}
+          media={mode === "reel" ? (previewUrl ? [{ url: previewUrl, type: "reel" }] : []) : items.map((it) => ({ url: it.url, type: it.type }))}
           aspect={aspect}
           tagged={taggedPeople}
           collabs={collabPeople}
@@ -21626,6 +21838,7 @@ function PostDetailScreen({ postId, onBack, onOpenProfile, onOpenReport, onDelet
       alt_text: altRow?.alt_text || null,
     }, counts[p.id]));
     setLoading(false);
+    attachSounds([p]).then(([x]) => x?.sound && setPost((prev) => (prev && prev.id === x.id ? { ...prev, sound: x.sound } : prev)), () => {});
   };
 
   const toggleLike = async () => {
@@ -21730,7 +21943,8 @@ function PostDetailScreen({ postId, onBack, onOpenProfile, onOpenReport, onDelet
         ) : (
           <FeedVideo post={{ ...post, media_type: "video" }} onLike={() => !post.liked && toggleLike()} />
         )}
-        <MediaTagOverlay tags={post.tags} isVideo={!isPhotoPost(post)} onOpenProfile={onOpenProfile} />
+        <MediaTagOverlay tags={post.tags} isVideo={!isPhotoPost(post)} onOpenProfile={onOpenProfile} postId={post.id} />
+              {isPhotoPost(post) && post.sound && <PhotoMusic sound={post.sound} />}
         <SensitiveCover on={!!post.is_mature && post.user_id !== userId} />
       </div>
 
@@ -24157,6 +24371,14 @@ function ProfileFeedScreen({ postIds, startIndex, title, currentUserId, onBack, 
         })
       );
       setLoading(false);
+      attachSounds(ordered).then(
+        (withSnd) => {
+          if (cancelled) return;
+          const by = Object.fromEntries((withSnd || []).filter((x) => x.sound).map((x) => [x.id, x.sound]));
+          if (Object.keys(by).length) setPosts((prev) => prev.map((pp) => (by[pp.id] ? { ...pp, sound: by[pp.id] } : pp)));
+        },
+        () => {}
+      );
     })();
     return () => {
       cancelled = true;
@@ -24297,17 +24519,18 @@ function ProfileFeedScreen({ postIds, startIndex, title, currentUserId, onBack, 
                 style={{ background: "var(--bg-sunken)", aspectRatio: postAspectCss(post) }}
               >
                 {post.media && post.media.length > 1 ? (
-                  <FeedPhotoTap onLike={() => !post.liked && toggleLike(post)}>
+                  <FeedPhotoTap onLike={() => !post.liked && toggleLike(post)} onSingle={() => window.dispatchEvent(new CustomEvent("loop:tags-toggle", { detail: post.id }))}>
                     <PostMediaCarousel media={post.media} />
                   </FeedPhotoTap>
                 ) : isPhotoPost(post) ? (
-                  <FeedPhotoTap onLike={() => !post.liked && toggleLike(post)}>
+                  <FeedPhotoTap onLike={() => !post.liked && toggleLike(post)} onSingle={() => window.dispatchEvent(new CustomEvent("loop:tags-toggle", { detail: post.id }))}>
                     <img src={post.media_url} alt={post.alt_text || ""} className="w-full h-full object-cover" />
                   </FeedPhotoTap>
                 ) : (
                   <FeedVideo post={{ ...post, media_type: "video" }} onLike={() => !post.liked && toggleLike(post)} />
                 )}
-                <MediaTagOverlay tags={post.tags} isVideo={!isPhotoPost(post)} onOpenProfile={onOpenProfile} />
+                <MediaTagOverlay tags={post.tags} isVideo={!isPhotoPost(post)} onOpenProfile={onOpenProfile} postId={post.id} />
+              {isPhotoPost(post) && post.sound && <PhotoMusic sound={post.sound} />}
                 <SensitiveCover on={!!post.is_mature && post.user_id !== currentUserId} />
               </div>
 
@@ -25814,6 +26037,52 @@ function ProfileScreen({ userId, initialHighlightId, onHighlightOpened, onMessag
   const avatarInputRef = React.useRef(null);
   const avatarPressRef = React.useRef(null);
   const avatarLongRef = React.useRef(false);
+  // v24: the page itself, its top row, the tabs and the Follow button
+  const profScrollRef = React.useRef(null);
+  const profHeadRef = React.useRef(null);
+  const profTabsRef = React.useRef(null);
+  const [profHeadH, setProfHeadH] = useState(56);
+  const [followOut, setFollowOut] = useState(false);
+  React.useLayoutEffect(() => {
+    const h = profHeadRef.current?.offsetHeight;
+    if (h && Math.abs(h - profHeadH) > 1) setProfHeadH(h);
+  });
+  useEffect(() => {
+    const root = profScrollRef.current;
+    const btn = root?.querySelector("[data-profile-follow]");
+    if (!root || !btn || typeof IntersectionObserver === "undefined") {
+      setFollowOut(false);
+      return;
+    }
+    const io = new IntersectionObserver(([en]) => setFollowOut(!en.isIntersecting), { root, rootMargin: `-${profHeadH}px 0px 0px 0px`, threshold: 0 });
+    io.observe(btn);
+    return () => io.disconnect();
+  });
+  const [gridPad, setGridPad] = useState(0);
+  const showGrid = () => {
+    const root = profScrollRef.current;
+    const tabs = profTabsRef.current;
+    if (!root || !tabs) return;
+    setTab("posts");
+    const top = Math.max(0, tabs.offsetTop - profHeadH);
+    // a short profile gets room below, so the grid can still come to the top
+    const rootTop = root.getBoundingClientRect().top;
+    let contentBottom = 0;
+    for (const el of root.children) {
+      const pos = getComputedStyle(el).position;
+      if (pos === "fixed" || pos === "absolute") continue;
+      contentBottom = Math.max(contentBottom, el.getBoundingClientRect().bottom - rootTop + root.scrollTop);
+    }
+    const need = Math.ceil(top + root.clientHeight - contentBottom - 16);
+    if (need > gridPad) setGridPad(need);
+    setGridGo({ top, n: Date.now() });
+  };
+  const [gridGo, setGridGo] = useState(null);
+  useEffect(() => {
+    const root = profScrollRef.current;
+    if (!gridGo || !root) return;
+    if (Math.abs(root.scrollTop - gridGo.top) > 2) root.scrollTo({ top: gridGo.top, behavior: "smooth" });
+  }, [gridGo]);
 
   const tabOrder = ["posts", "reels", "reposts", "tagged"];
   // Reels are just video posts — no separate table, so split by media_type.
@@ -26358,8 +26627,8 @@ function ProfileScreen({ userId, initialHighlightId, onHighlightOpened, onMessag
   }
 
   return (
-    <div className="flex-1 overflow-y-auto pb-4">
-      <div className="flex items-center justify-between px-4 pt-4 pb-3">
+    <div ref={profScrollRef} className="flex-1 overflow-y-auto pb-4" data-profile-scroll="" style={gridPad ? { paddingBottom: 16 + gridPad } : undefined}>
+      <div ref={profHeadRef} className="sticky top-0 z-[26] flex items-center justify-between px-4 pt-4 pb-3" style={{ background: "var(--bg)" }} data-profile-head="">
         <div className="flex items-center gap-2 min-w-0">
           {onBack && (
             <button onClick={onBack} aria-label="Back" className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90"><ChevronLeft size={24} color="var(--text)" /></button>
@@ -26391,6 +26660,17 @@ function ProfileScreen({ userId, initialHighlightId, onHighlightOpened, onMessag
           </div>
         ) : (
           <div className="flex items-center gap-2 shrink-0">
+            {followOut && !isFollowing && !followRequested && !myRel.blocked && !myRel.blockedBy && (
+              <button
+                onClick={toggleFollow}
+                disabled={followBusy}
+                className="rounded-lg px-4 h-8 text-[13px] loop-press"
+                style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700, animation: "loopFade 0.18s ease-out", opacity: followBusy ? 0.6 : 1 }}
+                data-head-follow=""
+              >
+                Follow
+              </button>
+            )}
             <button onClick={() => setSheet("safety")} className="p-1 transition-transform active:scale-90">
               <Ellipsis size={20} color="var(--text)" />
             </button>
@@ -26465,15 +26745,15 @@ function ProfileScreen({ userId, initialHighlightId, onHighlightOpened, onMessag
         </div>
 
         <div className="flex-1 flex justify-around">
-          <div className="flex flex-col items-center">
+          <button onClick={() => !privateLocked && showGrid()} className="flex flex-col items-center transition-opacity active:opacity-60" data-profile-posts="">
             <span className="text-[17px]" style={{ color: "var(--text)", fontWeight: 700 }}>{posts.length}</span>
             <span className="text-[12px]" style={{ color: "var(--text-secondary)" }}>Posts</span>
-          </div>
-          <button onClick={() => !privateLocked && setFollowList("followers")} className="flex flex-col items-center transition-transform active:scale-95" data-profile-followers="">
+          </button>
+          <button onClick={() => !privateLocked && setFollowList("followers")} className="flex flex-col items-center transition-opacity active:opacity-60" data-profile-followers="">
             <span className="text-[17px]" style={{ color: "var(--text)", fontWeight: 700 }}>{formatCount(followerCount)}</span>
             <span className="text-[12px]" style={{ color: "var(--text-secondary)" }}>Followers</span>
           </button>
-          <button onClick={() => !privateLocked && setFollowList("following")} className="flex flex-col items-center transition-transform active:scale-95">
+          <button onClick={() => !privateLocked && setFollowList("following")} className="flex flex-col items-center transition-opacity active:opacity-60" data-profile-following="">
             <span className="text-[17px]" style={{ color: "var(--text)", fontWeight: 700 }}>{formatCount(followingCount)}</span>
             <span className="text-[12px]" style={{ color: "var(--text-secondary)" }}>Following</span>
           </button>
@@ -26681,8 +26961,10 @@ function ProfileScreen({ userId, initialHighlightId, onHighlightOpened, onMessag
       />
 
       <div
-        className="flex items-center justify-around mb-0.5"
-        style={{ borderTop: "1px solid var(--border)" }}
+        ref={profTabsRef}
+        className="sticky z-[25] flex items-center justify-around mb-0.5"
+        style={{ borderTop: "1px solid var(--border)", top: profHeadH, background: "var(--bg)" }}
+        data-profile-tabs=""
       >
         {tabOrder.map((t) => (
           <div key={t} className="relative flex-1">
@@ -27689,6 +27971,8 @@ function StreakRestoreSheet({ conversationId, lost, name, onClose, onRestored })
   );
 }
 
+// The last Chats/Channels choice, kept while the app is open (an object, so it can move with the screen).
+const INBOX_MEMORY = { tab: "chats" };
 function MessagesScreen({ onBack, startWith, asTab = false, onChatOpenChange }) {
   const [userId, setUserId] = useState(null);
   const [conversations, setConversations] = useState([]);
@@ -27701,7 +27985,11 @@ function MessagesScreen({ onBack, startWith, asTab = false, onChatOpenChange }) 
   const streaks = useStreaks();
   const [groupWith, setGroupWith] = useState(null); // someone already in the new group
   const [rowMenu, setRowMenu] = useState(null); // conversation object
-  const [inboxTab, setInboxTab] = useState("chats"); // chats | channels
+  const [inboxTab, setInboxTabNow] = useState(() => (startWith ? "chats" : INBOX_MEMORY.tab)); // chats | channels
+  const setInboxTab = (k) => {
+    INBOX_MEMORY.tab = k;
+    setInboxTabNow(k);
+  };
   const [requests, setRequests] = useState([]); // chats from people you don't follow
   const [showRequests, setShowRequests] = useState(false);
   const [archived, setArchived] = useState([]); // archived chats wait in their own list
@@ -28519,7 +28807,7 @@ const RECENT_EMOJI_KEY = "loop_recent_emoji";
 function readRecentEmoji() {
   try {
     const list = JSON.parse(localStorage.getItem(RECENT_EMOJI_KEY) || "[]");
-    return Array.isArray(list) ? list.slice(0, 32) : [];
+    return Array.isArray(list) ? list.filter((e) => !loopHasBanned(e)).slice(0, 32) : [];
   } catch {
     return [];
   }
@@ -28535,7 +28823,7 @@ function pushRecentEmoji(e) {
 // where a skin tone goes; "¤" is a spot that takes a tone or, without one,
 // the usual emoji style mark. Some are left out on purpose (see PROGRESS.md).
 const EMOJI_CATS = [
-  { key: "people", label: "Smileys & people", list: "😀 😃 😄 😁 😆 😅 🤣 😂 🙂 🙃 🫠 😉 😊 😇 🥰 😍 🤩 😘 😗 ☺️ 😚 😙 🥲 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🫢 🫣 🤫 🤔 🫡 🤐 🤨 😐 😑 😶 🫥 😶‍🌫️ 😏 😒 🙄 😬 😮‍💨 🤥 🫨 🙂‍↔️ 🙂‍↕️ 😌 😔 😪 🤤 😴 🫩 😷 🤒 🤕 🤢 🤮 🤧 🥵 🥶 🥴 😵 😵‍💫 🤯 🤠 🥳 🥸 😎 🤓 🧐 😕 🫤 😟 🙁 ☹️ 😮 😯 😲 😳 🥺 🥹 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 👿 💀 ☠️ 💩 🤡 👹 👺 👻 👽 👾 🤖 😺 😸 😹 😻 😼 😽 🙀 😿 😾 🙈 🙉 🙊 💌 💘 💝 💖 💗 💓 💞 💕 💟 ❣️ 💔 ❤️‍🔥 ❤️‍🩹 ❤️ 🩷 🧡 💛 💚 💙 🩵 💜 🤎 🖤 🩶 🤍 💋 💯 💢 💥 💫 💦 💨 🕳️ 💬 👁️‍🗨️ 🗨️ 🗯️ 💭 💤 👋§ 🤚§ 🖐¤ ✋§ 🖖§ 🫱§ 🫲§ 🫳§ 🫴§ 🫷§ 🫸§ 👌§ 🤌§ 🤏§ ✌¤ 🤞§ 🫰§ 🤟§ 🤘§ 🤙§ 👈§ 👉§ 👆§ 🖕§ 👇§ ☝¤ 🫵§ 👍§ 👎§ ✊§ 👊§ 🤛§ 🤜§ 👏§ 🙌§ 🫶§ 👐§ 🤲§ 🤝§ 🙏§ ✍¤ 💅§ 🤳§ 💪§ 🦾 🦿 🦵§ 🦶§ 👂§ 🦻§ 👃§ 🧠 🫀 🫁 🦷 🦴 👀 👁️ 👅 👄 🫦 👶§ 🧒§ 👦§ 👧§ 🧑§ 👱§ 👨§ 🧔§ 🧔§‍♂️ 🧔§‍♀️ 👨§‍🦰 👨§‍🦱 👨§‍🦳 👨§‍🦲 👩§ 👩§‍🦰 🧑§‍🦰 👩§‍🦱 🧑§‍🦱 👩§‍🦳 🧑§‍🦳 👩§‍🦲 🧑§‍🦲 👱§‍♀️ 👱§‍♂️ 🧓§ 👴§ 👵§ 🙍§ 🙍§‍♂️ 🙍§‍♀️ 🙎§ 🙎§‍♂️ 🙎§‍♀️ 🙅§ 🙅§‍♂️ 🙅§‍♀️ 🙆§ 🙆§‍♂️ 🙆§‍♀️ 💁§ 💁§‍♂️ 💁§‍♀️ 🙋§ 🙋§‍♂️ 🙋§‍♀️ 🧏§ 🧏§‍♂️ 🧏§‍♀️ 🙇§ 🙇§‍♂️ 🙇§‍♀️ 🤦§ 🤦§‍♂️ 🤦§‍♀️ 🤷§ 🤷§‍♂️ 🤷§‍♀️ 🧑§‍⚕️ 👨§‍⚕️ 👩§‍⚕️ 🧑§‍🎓 👨§‍🎓 👩§‍🎓 🧑§‍🏫 👨§‍🏫 👩§‍🏫 🧑§‍⚖️ 👨§‍⚖️ 👩§‍⚖️ 🧑§‍🌾 👨§‍🌾 👩§‍🌾 🧑§‍🍳 👨§‍🍳 👩§‍🍳 🧑§‍🔧 👨§‍🔧 👩§‍🔧 🧑§‍🏭 👨§‍🏭 👩§‍🏭 🧑§‍💼 👨§‍💼 👩§‍💼 🧑§‍🔬 👨§‍🔬 👩§‍🔬 🧑§‍💻 👨§‍💻 👩§‍💻 🧑§‍🎤 👨§‍🎤 👩§‍🎤 🧑§‍🎨 👨§‍🎨 👩§‍🎨 🧑§‍✈️ 👨§‍✈️ 👩§‍✈️ 🧑§‍🚀 👨§‍🚀 👩§‍🚀 🧑§‍🚒 👨§‍🚒 👩§‍🚒 👮§ 👮§‍♂️ 👮§‍♀️ 🕵¤ 🕵§‍♂️ 🕵§‍♀️ 💂§ 💂§‍♂️ 💂§‍♀️ 🥷§ 👷§ 👷§‍♂️ 👷§‍♀️ 🫅§ 🤴§ 👸§ 👳§ 👳§‍♂️ 👳§‍♀️ 👲§ 🧕§ 🤵§ 🤵§‍♂️ 🤵§‍♀️ 👰§ 👰§‍♂️ 👰§‍♀️ 🤰§ 🫄§ 🤱§ 👩§‍🍼 👨§‍🍼 🧑§‍🍼 👼§ 🎅§ 🤶§ 🧑§‍🎄 🦸§ 🦸§‍♂️ 🦸§‍♀️ 🦹§ 🦹§‍♂️ 🦹§‍♀️ 🧙§ 🧙§‍♂️ 🧙§‍♀️ 🧚§ 🧚§‍♂️ 🧚§‍♀️ 🧛§ 🧛§‍♂️ 🧛§‍♀️ 🧜§ 🧜§‍♂️ 🧜§‍♀️ 🧝§ 🧝§‍♂️ 🧝§‍♀️ 🧞 🧞‍♂️ 🧞‍♀️ 🧟 🧟‍♂️ 🧟‍♀️ 🧌 💆§ 💆§‍♂️ 💆§‍♀️ 💇§ 💇§‍♂️ 💇§‍♀️ 🚶§ 🚶§‍♂️ 🚶§‍♀️ 🚶§‍➡️ 🚶§‍♀️‍➡️ 🚶§‍♂️‍➡️ 🧍§ 🧍§‍♂️ 🧍§‍♀️ 🧎§ 🧎§‍♂️ 🧎§‍♀️ 🧎§‍➡️ 🧎§‍♀️‍➡️ 🧎§‍♂️‍➡️ 🧑§‍🦯 🧑§‍🦯‍➡️ 👨§‍🦯 👨§‍🦯‍➡️ 👩§‍🦯 👩§‍🦯‍➡️ 🧑§‍🦼 🧑§‍🦼‍➡️ 👨§‍🦼 👨§‍🦼‍➡️ 👩§‍🦼 👩§‍🦼‍➡️ 🧑§‍🦽 🧑§‍🦽‍➡️ 👨§‍🦽 👨§‍🦽‍➡️ 👩§‍🦽 👩§‍🦽‍➡️ 🏃§ 🏃§‍♂️ 🏃§‍♀️ 🏃§‍➡️ 🏃§‍♀️‍➡️ 🏃§‍♂️‍➡️ 💃§ 🕺§ 🕴¤ 👯 👯‍♂️ 👯‍♀️ 🧖§ 🧖§‍♂️ 🧖§‍♀️ 🧗§ 🧗§‍♂️ 🧗§‍♀️ 🤺 🏇§ ⛷️ 🏂§ 🏌¤ 🏌§‍♂️ 🏌§‍♀️ 🏄§ 🏄§‍♂️ 🏄§‍♀️ 🚣§ 🚣§‍♂️ 🚣§‍♀️ 🏊§ 🏊§‍♂️ 🏊§‍♀️ ⛹¤ ⛹§‍♂️ ⛹§‍♀️ 🏋¤ 🏋§‍♂️ 🏋§‍♀️ 🚴§ 🚴§‍♂️ 🚴§‍♀️ 🚵§ 🚵§‍♂️ 🚵§‍♀️ 🤸§ 🤸§‍♂️ 🤸§‍♀️ 🤼 🤼‍♂️ 🤼‍♀️ 🤽§ 🤽§‍♂️ 🤽§‍♀️ 🤾§ 🤾§‍♂️ 🤾§‍♀️ 🤹§ 🤹§‍♂️ 🤹§‍♀️ 🧘§ 🧘§‍♂️ 🧘§‍♀️ 🛀§ 🛌§ 🧑§‍🤝‍🧑§ 👭§ 👫§ 👬§ 💏§ 👩§‍❤️‍💋‍👨§ 💑§ 👩§‍❤️‍👨§ 👨‍👩‍👦 👨‍👩‍👧 👨‍👩‍👧‍👦 👨‍👩‍👦‍👦 👨‍👩‍👧‍👧 👨‍👦 👨‍👦‍👦 👨‍👧 👨‍👧‍👦 👨‍👧‍👧 👩‍👦 👩‍👦‍👦 👩‍👧 👩‍👧‍👦 👩‍👧‍👧 🗣️ 👤 👥 🫂 👪 🧑‍🧑‍🧒 🧑‍🧑‍🧒‍🧒 🧑‍🧒 🧑‍🧒‍🧒 👣 🫆" },
+  { key: "people", label: "Smileys & people", list: "😀 😃 😄 😁 😆 😅 🤣 😂 🙂 🙃 🫠 😉 😊 😇 🥰 😍 🤩 😘 😗 ☺️ 😚 😙 🥲 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🫢 🫣 🤫 🤔 🫡 🤐 🤨 😐 😑 😶 🫥 😶‍🌫️ 😏 😒 🙄 😬 😮‍💨 🤥 🫨 🙂‍↔️ 🙂‍↕️ 😌 😔 😪 🤤 😴 🫩 😷 🤒 🤕 🤢 🤮 🤧 🥵 🥶 🥴 😵 😵‍💫 🤯 🤠 🥳 🥸 😎 🤓 🧐 😕 🫤 😟 🙁 ☹️ 😮 😯 😲 😳 🥺 🥹 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 👿 💀 ☠️ 💩 🤡 👹 👺 👻 👽 👾 🤖 😺 😸 😹 😻 😼 😽 🙀 😿 😾 🙈 🙉 🙊 💌 💘 💝 💖 💗 💓 💞 💕 💟 ❣️ 💔 ❤️‍🔥 ❤️‍🩹 ❤️ 🩷 🧡 💛 💚 💙 🩵 💜 🤎 🖤 🩶 🤍 💋 💯 💢 💥 💫 💦 💨 🕳️ 💬 👁️‍🗨️ 🗨️ 🗯️ 💭 💤 👋§ 🤚§ 🖐¤ ✋§ 🖖§ 🫱§ 🫲§ 🫳§ 🫴§ 🫷§ 🫸§ 👌§ 🤌§ 🤏§ ✌¤ 🤞§ 🫰§ 🤟§ 🤘§ 🤙§ 👈§ 👉§ 👆§ 🖕§ 👇§ ☝¤ 🫵§ 👍§ 👎§ ✊§ 👊§ 🤛§ 🤜§ 👏§ 🙌§ 🫶§ 👐§ 🤲§ 🤝§ 🙏§ ✍¤ 💅§ 🤳§ 💪§ 🦾 🦿 🦵§ 🦶§ 👂§ 🦻§ 👃§ 🧠 🫀 🫁 🦷 🦴 👀 👁️ 👅 👄 🫦 👶§ 🧒§ 👦§ 👧§ 🧑§ 👱§ 👨§ 🧔§ 🧔§‍♂️ 🧔§‍♀️ 👨§‍🦰 👨§‍🦱 👨§‍🦳 👨§‍🦲 👩§ 👩§‍🦰 🧑§‍🦰 👩§‍🦱 🧑§‍🦱 👩§‍🦳 🧑§‍🦳 👩§‍🦲 🧑§‍🦲 👱§‍♀️ 👱§‍♂️ 🧓§ 👴§ 👵§ 🙍§ 🙍§‍♂️ 🙍§‍♀️ 🙎§ 🙎§‍♂️ 🙎§‍♀️ 🙅§ 🙅§‍♂️ 🙅§‍♀️ 🙆§ 🙆§‍♂️ 🙆§‍♀️ 💁§ 💁§‍♂️ 💁§‍♀️ 🙋§ 🙋§‍♂️ 🙋§‍♀️ 🧏§ 🧏§‍♂️ 🧏§‍♀️ 🙇§ 🙇§‍♂️ 🙇§‍♀️ 🤦§ 🤦§‍♂️ 🤦§‍♀️ 🤷§ 🤷§‍♂️ 🤷§‍♀️ 🧑§‍⚕️ 👨§‍⚕️ 👩§‍⚕️ 🧑§‍🎓 👨§‍🎓 👩§‍🎓 🧑§‍🏫 👨§‍🏫 👩§‍🏫 🧑§‍⚖️ 👨§‍⚖️ 👩§‍⚖️ 🧑§‍🌾 👨§‍🌾 👩§‍🌾 🧑§‍🍳 👨§‍🍳 👩§‍🍳 🧑§‍🔧 👨§‍🔧 👩§‍🔧 🧑§‍🏭 👨§‍🏭 👩§‍🏭 🧑§‍💼 👨§‍💼 👩§‍💼 🧑§‍🔬 👨§‍🔬 👩§‍🔬 🧑§‍💻 👨§‍💻 👩§‍💻 🧑§‍🎤 👨§‍🎤 👩§‍🎤 🧑§‍🎨 👨§‍🎨 👩§‍🎨 🧑§‍✈️ 👨§‍✈️ 👩§‍✈️ 🧑§‍🚀 👨§‍🚀 👩§‍🚀 🧑§‍🚒 👨§‍🚒 👩§‍🚒 👮§ 👮§‍♂️ 👮§‍♀️ 🕵¤ 🕵§‍♂️ 🕵§‍♀️ 💂§ 💂§‍♂️ 💂§‍♀️ 🥷§ 👷§ 👷§‍♂️ 👷§‍♀️ 🫅§ 🤴§ 👸§ 👳§ 👳§‍♂️ 👳§‍♀️ 👲§ 🧕§ 🤵§ 🤵§‍♂️ 🤵§‍♀️ 👰§ 👰§‍♂️ 👰§‍♀️ 🤰§ 🤱§ 👩§‍🍼 👨§‍🍼 🧑§‍🍼 👼§ 🎅§ 🤶§ 🧑§‍🎄 🦸§ 🦸§‍♂️ 🦸§‍♀️ 🦹§ 🦹§‍♂️ 🦹§‍♀️ 🧙§ 🧙§‍♂️ 🧙§‍♀️ 🧚§ 🧚§‍♂️ 🧚§‍♀️ 🧛§ 🧛§‍♂️ 🧛§‍♀️ 🧜§ 🧜§‍♂️ 🧜§‍♀️ 🧝§ 🧝§‍♂️ 🧝§‍♀️ 🧞 🧞‍♂️ 🧞‍♀️ 🧟 🧟‍♂️ 🧟‍♀️ 🧌 💆§ 💆§‍♂️ 💆§‍♀️ 💇§ 💇§‍♂️ 💇§‍♀️ 🚶§ 🚶§‍♂️ 🚶§‍♀️ 🚶§‍➡️ 🚶§‍♀️‍➡️ 🚶§‍♂️‍➡️ 🧍§ 🧍§‍♂️ 🧍§‍♀️ 🧎§ 🧎§‍♂️ 🧎§‍♀️ 🧎§‍➡️ 🧎§‍♀️‍➡️ 🧎§‍♂️‍➡️ 🧑§‍🦯 🧑§‍🦯‍➡️ 👨§‍🦯 👨§‍🦯‍➡️ 👩§‍🦯 👩§‍🦯‍➡️ 🧑§‍🦼 🧑§‍🦼‍➡️ 👨§‍🦼 👨§‍🦼‍➡️ 👩§‍🦼 👩§‍🦼‍➡️ 🧑§‍🦽 🧑§‍🦽‍➡️ 👨§‍🦽 👨§‍🦽‍➡️ 👩§‍🦽 👩§‍🦽‍➡️ 🏃§ 🏃§‍♂️ 🏃§‍♀️ 🏃§‍➡️ 🏃§‍♀️‍➡️ 🏃§‍♂️‍➡️ 💃§ 🕺§ 🕴¤ 👯 👯‍♂️ 👯‍♀️ 🧖§ 🧖§‍♂️ 🧖§‍♀️ 🧗§ 🧗§‍♂️ 🧗§‍♀️ 🤺 🏇§ ⛷️ 🏂§ 🏌¤ 🏌§‍♂️ 🏌§‍♀️ 🏄§ 🏄§‍♂️ 🏄§‍♀️ 🚣§ 🚣§‍♂️ 🚣§‍♀️ 🏊§ 🏊§‍♂️ 🏊§‍♀️ ⛹¤ ⛹§‍♂️ ⛹§‍♀️ 🏋¤ 🏋§‍♂️ 🏋§‍♀️ 🚴§ 🚴§‍♂️ 🚴§‍♀️ 🚵§ 🚵§‍♂️ 🚵§‍♀️ 🤸§ 🤸§‍♂️ 🤸§‍♀️ 🤼 🤼‍♂️ 🤼‍♀️ 🤽§ 🤽§‍♂️ 🤽§‍♀️ 🤾§ 🤾§‍♂️ 🤾§‍♀️ 🤹§ 🤹§‍♂️ 🤹§‍♀️ 🧘§ 🧘§‍♂️ 🧘§‍♀️ 🛀§ 🛌§ 🧑§‍🤝‍🧑§ 👫§ 💏§ 👩§‍❤️‍💋‍👨§ 💑§ 👩§‍❤️‍👨§ 👨‍👩‍👦 👨‍👩‍👧 👨‍👩‍👧‍👦 👨‍👩‍👦‍👦 👨‍👩‍👧‍👧 👨‍👦 👨‍👦‍👦 👨‍👧 👨‍👧‍👦 👨‍👧‍👧 👩‍👦 👩‍👦‍👦 👩‍👧 👩‍👧‍👦 👩‍👧‍👧 🗣️ 👤 👥 🫂 👪 🧑‍🧑‍🧒 🧑‍🧑‍🧒‍🧒 🧑‍🧒 🧑‍🧒‍🧒 👣 🫆" },
   { key: "nature", label: "Animals & nature", list: "🐵 🐒 🦍 🦧 🐶 🐕 🦮 🐕‍🦺 🐩 🐺 🦊 🦝 🐱 🐈 🐈‍⬛ 🦁 🐯 🐅 🐆 🐴 🫎 🫏 🐎 🦄 🦓 🦌 🦬 🐮 🐂 🐃 🐄 🐷 🐖 🐗 🐽 🐏 🐑 🐐 🐪 🐫 🦙 🦒 🐘 🦣 🦏 🦛 🐭 🐁 🐀 🐹 🐰 🐇 🐿️ 🦫 🦔 🦇 🐻 🐻‍❄️ 🐨 🐼 🦥 🦦 🦨 🦘 🦡 🐾 🦃 🐔 🐓 🐣 🐤 🐥 🐦 🐧 🕊️ 🦅 🦆 🦢 🦉 🦤 🪶 🦩 🦚 🦜 🪽 🐦‍⬛ 🪿 🐦‍🔥 🐸 🐊 🐢 🦎 🐍 🐲 🐉 🦕 🦖 🐳 🐋 🐬 🦭 🐟 🐠 🐡 🦈 🐙 🐚 🪸 🪼 🦀 🦞 🦐 🦑 🦪 🐌 🦋 🐛 🐜 🐝 🪲 🐞 🦗 🪳 🕷️ 🕸️ 🦂 🦟 🪰 🪱 🦠 💐 🌸 💮 🪷 🏵️ 🌹 🥀 🌺 🌻 🌼 🌷 🪻 🌱 🪴 🌲 🌳 🌴 🌵 🌾 🌿 ☘️ 🍀 🍁 🍂 🍃 🪹 🪺 🍄 🪾" },
   { key: "food", label: "Food & drink", list: "🍇 🍈 🍉 🍊 🍋 🍋‍🟩 🍌 🍍 🥭 🍎 🍏 🍐 🍑 🍒 🍓 🫐 🥝 🍅 🫒 🥥 🥑 🍆 🥔 🥕 🌽 🌶️ 🫑 🥒 🥬 🥦 🧄 🧅 🥜 🫘 🌰 🫚 🫛 🍄‍🟫 🫜 🍞 🥐 🥖 🫓 🥨 🥯 🥞 🧇 🧀 🍖 🍗 🥩 🥓 🍔 🍟 🍕 🌭 🥪 🌮 🌯 🫔 🥙 🧆 🥚 🍳 🥘 🍲 🫕 🥣 🥗 🍿 🧈 🧂 🥫 🍱 🍘 🍙 🍚 🍛 🍜 🍝 🍠 🍢 🍣 🍤 🍥 🥮 🍡 🥟 🥠 🥡 🍦 🍧 🍨 🍩 🍪 🎂 🍰 🧁 🥧 🍫 🍬 🍭 🍮 🍯 🍼 🥛 ☕ 🫖 🍵 🍶 🍾 🍷 🍸 🍹 🍺 🍻 🥂 🥃 🫗 🥤 🧋 🧃 🧉 🧊 🥢 🍽️ 🍴 🥄 🔪 🫙 🏺" },
   { key: "travel", label: "Travel & places", list: "🌍 🌎 🌏 🌐 🗺️ 🗾 🧭 🏔️ ⛰️ 🌋 🗻 🏕️ 🏖️ 🏜️ 🏝️ 🏞️ 🏟️ 🏛️ 🏗️ 🧱 🪨 🪵 🛖 🏘️ 🏚️ 🏠 🏡 🏢 🏣 🏤 🏥 🏦 🏨 🏩 🏪 🏫 🏬 🏭 🏯 🏰 💒 🗼 🗽 ⛪ 🕌 🛕 🕍 ⛩️ 🕋 ⛲ ⛺ 🌁 🌃 🏙️ 🌄 🌅 🌆 🌇 🌉 ♨️ 🎠 🛝 🎡 🎢 💈 🎪 🚂 🚃 🚄 🚅 🚆 🚇 🚈 🚉 🚊 🚝 🚞 🚋 🚌 🚍 🚎 🚐 🚑 🚒 🚓 🚔 🚕 🚖 🚗 🚘 🚙 🛻 🚚 🚛 🚜 🏎️ 🏍️ 🛵 🦽 🦼 🛺 🚲 🛴 🛹 🛼 🚏 🛣️ 🛤️ 🛢️ ⛽ 🛞 🚨 🚥 🚦 🛑 🚧 ⚓ 🛟 ⛵ 🛶 🚤 🛳️ ⛴️ 🛥️ 🚢 ✈️ 🛩️ 🛫 🛬 🪂 💺 🚁 🚟 🚠 🚡 🛰️ 🚀 🛸 🛎️ 🧳 ⌛ ⏳ ⌚ ⏰ ⏱️ ⏲️ 🕰️ 🕛 🕧 🕐 🕜 🕑 🕝 🕒 🕞 🕓 🕟 🕔 🕠 🕕 🕡 🕖 🕢 🕗 🕣 🕘 🕤 🕙 🕥 🕚 🕦 🌑 🌒 🌓 🌔 🌕 🌖 🌗 🌘 🌙 🌚 🌛 🌜 🌡️ ☀️ 🌝 🌞 🪐 ⭐ 🌟 🌠 🌌 ☁️ ⛅ ⛈️ 🌤️ 🌥️ 🌦️ 🌧️ 🌨️ 🌩️ 🌪️ 🌫️ 🌬️ 🌀 🌈 🌂 ☂️ ☔ ⛱️ ⚡ ❄️ ☃️ ⛄ ☄️ 🔥 💧 🌊" },
@@ -32625,6 +32913,7 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
   const inputRef = React.useRef(null);
   const messageIdsRef = React.useRef([]); // read by the realtime handler
   const pullNext = usePullNext(scrollRef, !!onOpenNext && !request, () => nextUnread && onOpenNext?.());
+  const pullSpacerRef = React.useRef(null);
 
   useEffect(() => {
     loadMessages();
@@ -33911,6 +34200,7 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
             </div>
           </div>
         )}
+        <div ref={pullSpacerRef} aria-hidden="true" data-pull-spacer="" style={{ height: 0 }} />
       </div>
 
       {/* reply preview */}
@@ -34077,6 +34367,7 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
       )}
 
       {fxPlay && <ChatFxOverlay key={fxPlay.n} kind={fxPlay.kind} onDone={() => setFxPlay(null)} />}
+      <PullShift listRef={scrollRef} spacerRef={pullSpacerRef} pull={onOpenNext ? pullNext : 0} none={!nextUnread} />
       {onOpenNext && (
         <PullNextPill
           pull={pullNext}
