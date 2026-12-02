@@ -151,6 +151,10 @@ import {
   ZoomIn,
   Move,
   SunMoon,
+  Minus,
+  ChevronsDown,
+  Clock3,
+  MessageCircleMore,
   Shuffle,
   ShieldAlert,
   Minimize2,
@@ -255,7 +259,7 @@ let I18N_DICT = null;
 let I18N_PACK_V = 0; // which version of Loop the saved language file belongs to
 // The language files that go with this version of the app (public/locales,
 // "v" inside each file). Raise both together when new words are added.
-const LANG_PACK_NEEDED = 24;
+const LANG_PACK_NEEDED = 25;
 let I18N_RTL = false;
 let I18N_PATTERNS = null;
 let I18N_VALUES = null; // every translated sentence, so it is never translated twice
@@ -356,6 +360,11 @@ const TRJOIN_ONLY = new Set([
   "{0} of {1} files · {2}",
   "{0} ago",
   "{0} Loop",
+  // v25
+  "More: {0} · Less: {1}",
+  "Playing on {0}",
+  "{0}: see more",
+  "{0}: see less",
 ]);
 function readPack(code) {
   try {
@@ -775,6 +784,7 @@ const TimeManagementScreen = lazyPart("TimeManagementScreen");
 const DownloadDataScreen = lazyPart("DownloadDataScreen");
 const LoginActivityScreen = lazyPart("LoginActivityScreen");
 const SponsoredFullScreen = lazyPart("SponsoredFullScreen");
+const YourStoryMenu = lazyPart("YourStoryMenu");
 
 
 // ============================================================
@@ -975,8 +985,8 @@ function createDemoClient(mode) {
       person(SPAM, "promo.deals.24", "", { created_at: ago(60 * 24 * 2) }),
       person(GONE, "old.friend", "Old Friend", { avatar_url: face("#bdc3c7", "#2c3e50", "O") }),
       person(ME, "you.demo", "Demo You", { bio: "Trying Loop ✨ Everything here is pretend.", avatar_url: face("#7F5AF0", "#2CB67D", "Y"), gender: "male", created_at: ago(60 * 24 * 40) }),
-      person(NADIA, "nadia.art", "Nadia Rahman", { avatar_url: face("#ff758c", "#ff7eb3", "N"), bio: "Painting Dhaka one colour at a time 🎨", category: "Artist", is_verified: true, badge_tier: "ocean", badge_until: later(60 * 24 * 20) }),
-      person(RAFI, "rafi.travels", "Rafi Ahmed", { avatar_url: face("#43cea2", "#185a9d", "R"), bio: "64 districts, one backpack 🎒", category: "Creator", is_verified: true, badge_tier: "ruby", badge_until: later(60 * 24 * 150) }),
+      person(NADIA, "nadia.art", "Nadia Rahman", { note: "Coffee first, then colours", note_created_at: ago(35), note_color: "#F79CF7", note_emoji: "🎨", avatar_url: face("#ff758c", "#ff7eb3", "N"), bio: "Painting Dhaka one colour at a time 🎨", category: "Artist", is_verified: true, badge_tier: "ocean", badge_until: later(60 * 24 * 20) }),
+      person(RAFI, "rafi.travels", "Rafi Ahmed", { note: "Tea gardens all day", note_created_at: ago(80), note_gif: pic("#43cea2", "#185a9d", "🍵", "", 300, 300), note_place: "Srimangal", avatar_url: face("#43cea2", "#185a9d", "R"), bio: "64 districts, one backpack 🎒", category: "Creator", is_verified: true, badge_tier: "ruby", badge_until: later(60 * 24 * 150) }),
       person(EATS, "dhaka.eats", "Dhaka Eats", { avatar_url: face("#f7971e", "#ffd200", "D"), bio: "Street food, honest reviews 🍢", category: "Food", is_verified: true, badge_tier: "gold", badge_until: later(60 * 24 * 300) }),
       person(TEAM, "loop.team", "Loop Team", { avatar_url: face("#141E30", "#243B55", "L"), bio: "News and tips from the people who make Loop." }),
       person(TANIA, "tania.reads", "Tania Islam", { avatar_url: face("#c471f5", "#fa71cd", "T"), bio: "One book a week 📚", banner_kind: "reading", banner_text: "Pather Panchali" }),
@@ -1622,6 +1632,21 @@ function createDemoClient(mode) {
     username_available: ({ p_username }) => !db.profiles.some((p) => p.username === p_username && p.id !== ME),
     increment_post_views: () => null,
     // v24
+    gif_list: ({ p_limit = 45 }) =>
+      [
+        ["#ff9a9e", "#fecfef", "🐶"],
+        ["#a18cd1", "#fbc2eb", "😂"],
+        ["#84fab0", "#8fd3f4", "🎉"],
+        ["#f6d365", "#fda085", "🔥"],
+        ["#5ee7df", "#b490ca", "👏"],
+        ["#c3cfe2", "#f5f7fa", "😍"],
+        ["#fccb90", "#d57eeb", "🥳"],
+        ["#e0c3fc", "#8ec5fc", "💃"],
+        ["#f093fb", "#f5576c", "😎"],
+      ]
+        .slice(0, p_limit)
+        .map(([a, b, e], i) => ({ id: "d6600000-0000-4000-8000-00000000000" + i, url: pic(a, b, e, "", 300, 300), width: 300, height: 300 })),
+    gif_use: () => null,
     sound_code_free: ({ p_code, p_sound }) => {
       const c = String(p_code || "").trim().toUpperCase();
       if (c.length < 3 || c.length > 20 || !/^[A-Z0-9]+(-[A-Z0-9]+)*$/.test(c)) return false;
@@ -3018,6 +3043,8 @@ const THEME_CSS = `
   .loop-press-ring { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 9999px; opacity: 0; pointer-events: none; animation: loopPressRing 0.6s ease-out; }
   @keyframes loopPressRing { 0% { opacity: 0.35; transform: scale(0.4); } 100% { opacity: 0; transform: scale(9); } }
   @media (prefers-reduced-motion: reduce) { .loop-press, .loop-press:not(:disabled):active { transition: none; transform: none; } .loop-press-done, .loop-press-ring { animation: none; } }
+  @keyframes loopChipPop { 0% { transform: scale(0.88); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+  .note-input::placeholder { color: currentColor; opacity: 0.55; }
   [data-reel-comments='1'] > :not([data-reel-video-layer]):not([data-reel-keep]) { opacity: 0 !important; pointer-events: none !important; transition: opacity 0.16s ease; }
   [data-reel-comments='1'] [data-reel-scrim] { opacity: 0; transition: opacity 0.16s ease; }
   [data-reel-video-layer] { transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), border-radius 0.3s ease; transform-origin: 50% 0; will-change: transform; }
@@ -5072,6 +5099,10 @@ const LOOP_BANNED_EMOJI_RE = new RegExp(
     `\\u{1F468}${LOOP_TONE}\\u200D\\u2764${LOOP_VS}\\u200D(?:\\u{1F48B}\\u200D)?\\u{1F468}${LOOP_TONE}`, // two men: couple / kiss
     `\\u{1F469}\\u200D\\u{1F469}(?:\\u200D[\\u{1F466}\\u{1F467}]){1,2}`, // two mothers
     `\\u{1F468}\\u200D\\u{1F468}(?:\\u200D[\\u{1F466}\\u{1F467}]){1,2}`, // two fathers
+    `\\u{1F9D1}${LOOP_TONE}\\u200D\\u{1F91D}\\u200D\\u{1F9D1}${LOOP_TONE}`, // people holding hands
+    `\\u{1F9D1}${LOOP_TONE}\\u200D\\u2764${LOOP_VS}\\u200D(?:\\u{1F48B}\\u200D)?\\u{1F9D1}${LOOP_TONE}`, // two people: couple / kiss
+    `[\\u{1F48F}\\u{1F491}\\u{1F46A}]${LOOP_TONE}`, // kiss, couple with heart, family
+    `\\u{1F9D1}\\u200D\\u{1F9D1}\\u200D\\u{1F9D2}(?:\\u200D\\u{1F9D2})?`, // two adults with children
   ].join("|"),
   "gu"
 );
@@ -6197,6 +6228,18 @@ function takePendingChannelTag(channelId) {
     return p.tag;
   }
   return null;
+}
+
+// The little "GIF" mark used on every GIF button, drawn like the other icons.
+function GifMark({ size = 22, color = "currentColor", strokeWidth = 1.9 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="2.4" y="5" width="19.2" height="14" rx="4" stroke={color} strokeWidth={strokeWidth} />
+      <text x="12" y="15.35" textAnchor="middle" fontSize="8.2" fontWeight="800" fontFamily="'Inter', 'Segoe UI', Arial, sans-serif" fill={color} letterSpacing="0.2">
+        GIF
+      </text>
+    </svg>
+  );
 }
 
 // ---- Little celebrations: reaction bursts and emoji showers ----
@@ -9142,10 +9185,22 @@ function StoriesBar({ onOpenProfile, suggested = [], onFollowSuggested }) {
 
   const myGroup = groups.find((g) => g.isSelf);
   const others = groups.filter((g) => !g.isSelf);
+  const [yourMenu, setYourMenu] = useState(false);
+  const yourHoldRef = React.useRef(null);
+  const yourHeldRef = React.useRef(false);
 
   return (
     <div style={{ borderBottom: "1px solid var(--border-subtle)" }}>
       <input ref={fileRef} type="file" accept="image/*,video/*" onChange={pickFile} className="hidden" />
+      {yourMenu && (
+        <YourStoryMenu
+          meId={me?.id}
+          hasStory={!!myGroup}
+          onAddStory={() => fileRef.current?.click()}
+          onViewStory={() => myGroup && setViewerAt(groups.indexOf(myGroup))}
+          onClose={() => setYourMenu(false)}
+        />
+      )}
 
       <div className="flex gap-4 px-4 pt-1 pb-3 overflow-x-auto" style={{ scrollbarWidth: "none" }}>
         {/* Your story — the ring opens yours, the + adds another */}
@@ -9153,10 +9208,34 @@ function StoriesBar({ onOpenProfile, suggested = [], onFollowSuggested }) {
           <div className="relative">
             <button
               onClick={() => {
+                if (yourHeldRef.current) {
+                  yourHeldRef.current = false;
+                  return;
+                }
                 if (myGroup) setViewerAt(groups.indexOf(myGroup));
                 else fileRef.current?.click();
               }}
+              onTouchStart={() => {
+                yourHeldRef.current = false;
+                clearTimeout(yourHoldRef.current);
+                yourHoldRef.current = setTimeout(() => {
+                  yourHeldRef.current = true;
+                  try {
+                    navigator.vibrate?.(12);
+                  } catch {}
+                  setYourMenu(true);
+                }, 450);
+              }}
+              onTouchEnd={() => clearTimeout(yourHoldRef.current)}
+              onTouchMove={() => clearTimeout(yourHoldRef.current)}
+              onContextMenu={(e) => {
+                e.preventDefault();
+                yourHeldRef.current = true;
+                setYourMenu(true);
+              }}
               className="block transition-transform active:scale-95"
+              style={{ WebkitTouchCallout: "none" }}
+              data-your-story=""
             >
               {myGroup ? (
                 <StoryRing seen={myGroup.allSeen} close={myGroup.close}>
@@ -10105,7 +10184,7 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
         }
       }
       gathered = await withoutProfileOnly(gathered);
-      const enriched = boostByBadge(await attachSounds(await enrichPosts(gathered, st.me)), (p) => p.suggested);
+      const enriched = boostByBadge(nudgeByInterests(await attachSounds(await enrichPosts(gathered, st.me)), 2), (p) => p.suggested);
       const replacing = st.replace;
       st.replace = false;
       setPosts((prevAll) => {
@@ -11516,12 +11595,7 @@ function ReelCommentsSheet({
                   className="shrink-0 flex items-center justify-center transition-transform active:scale-90"
                   style={{ width: 36, height: 34 }}
                 >
-                  <span
-                    className="inline-flex items-center justify-center rounded-[6px] text-[11px] px-1.5"
-                    style={{ height: 23, border: `2px solid ${attachment?.gif ? "var(--accent-solid)" : "var(--text-muted)"}`, color: attachment?.gif ? "var(--accent-solid)" : "var(--text-muted)", fontWeight: 800, letterSpacing: 0.3 }}
-                  >
-                    GIF
-                  </span>
+                  <GifMark size={25} color={attachment?.gif ? "var(--accent-solid)" : "var(--text-muted)"} />
                 </button>
                 {gifOpen && (
                   <GifPickerSheet
@@ -12838,9 +12912,9 @@ function useDataSaver() {
 }
 
 // ---- Interests ----
-// Picked on the first day (and any time from Search → ⚙). Explore puts posts
-// about them first and pushes the "see less" ones to the back. Kept on this
-// phone.
+// Picked on the first day (and any time from Search → ⚙). Search puts posts
+// about them first and pushes the "see less" ones to the back; Home and Loops
+// get a gentle push. Kept on this phone and on the account.
 const INTEREST_TOPICS = [
   { key: "travel", label: "Travel", emoji: "✈️", words: ["travel", "trip", "tour", "beach", "hills", "sea", "ভ্রমণ", "বেড়ানো", "সমুদ্র"] },
   { key: "food", label: "Food", emoji: "🍛", words: ["food", "recipe", "cooking", "biryani", "restaurant", "খাবার", "রান্না", "রেসিপি"] },
@@ -12866,18 +12940,123 @@ const INTEREST_TOPICS = [
   { key: "kids", label: "Family & Kids", emoji: "👨‍👩‍👧", words: ["family", "kids", "baby", "parenting", "পরিবার", "বাচ্চা"] },
 ];
 const INTEREST_KEY = "loop_interests";
+// { more, less, asked, at } — `at` is when it last changed on this phone.
 function readInterests() {
   try {
     const v = JSON.parse(localStorage.getItem(INTEREST_KEY) || "{}");
-    return { more: Array.isArray(v.more) ? v.more : [], less: Array.isArray(v.less) ? v.less : [], asked: !!v.asked };
+    return {
+      more: Array.isArray(v.more) ? v.more : [],
+      less: Array.isArray(v.less) ? v.less : [],
+      asked: !!v.asked,
+      at: typeof v.at === "string" ? v.at : null,
+    };
   } catch {
-    return { more: [], less: [], asked: false };
+    return { more: [], less: [], asked: false, at: null };
   }
 }
-function saveInterests(v) {
+function writeInterestsLocal(v) {
   try {
     localStorage.setItem(INTEREST_KEY, JSON.stringify(v));
   } catch {}
+}
+// Saved on this phone at once and on the account a moment later, so the same
+// topics follow the person to any phone they sign in on.
+let interestsPushTimer = null;
+function saveInterests(v) {
+  const next = { ...v, at: new Date().toISOString() };
+  writeInterestsLocal(next);
+  clearTimeout(interestsPushTimer);
+  interestsPushTimer = setTimeout(() => {
+    pushInterests(next).catch(() => {});
+  }, 600);
+  try {
+    window.dispatchEvent(new CustomEvent("loop:interests"));
+  } catch {}
+  return next;
+}
+async function pushInterests(v) {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return;
+  const known = new Set(INTEREST_TOPICS.map((t) => t.key));
+  await supabase.from("user_interests").upsert(
+    {
+      user_id: user.id,
+      more: (v.more || []).filter((k) => known.has(k)),
+      less: (v.less || []).filter((k) => known.has(k)),
+      updated_at: v.at || new Date().toISOString(),
+    },
+    { onConflict: "user_id" }
+  );
+}
+// On sign-in: whichever copy changed last wins. Nothing happens if the
+// account copy is not there yet (loop-step-31 not run, or never saved).
+async function pullInterests(userId) {
+  if (!userId) return readInterests();
+  const local = readInterests();
+  let row = null;
+  try {
+    const { data, error } = await supabase.from("user_interests").select("more, less, updated_at").eq("user_id", userId).maybeSingle();
+    if (error) return local;
+    row = data;
+  } catch {
+    return local;
+  }
+  const localAt = local.at ? new Date(local.at).getTime() : 0;
+  const serverAt = row?.updated_at ? new Date(row.updated_at).getTime() : 0;
+  if (row && serverAt >= localAt) {
+    const next = { more: row.more || [], less: row.less || [], asked: true, at: row.updated_at };
+    writeInterestsLocal(next);
+    try {
+      window.dispatchEvent(new CustomEvent("loop:interests"));
+    } catch {}
+    return next;
+  }
+  if (local.asked && localAt > serverAt) pushInterests(local).catch(() => {});
+  return local;
+}
+
+// A topic's words must start a word ("car" finds "cars" but not "scar"), and
+// short Latin words must be the whole word ("ai" never matches "rain").
+const interestReCache = new Map();
+function interestRe(key) {
+  if (interestReCache.has(key)) return interestReCache.get(key);
+  const t = INTEREST_TOPICS.find((x) => x.key === key);
+  let re = null;
+  if (t) {
+    const parts = t.words.map((w) => {
+      const esc = w.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const latin = /^[a-z0-9]+$/.test(w);
+      return latin && w.length <= 3 ? `${esc}(?![\\p{L}\\p{N}])` : esc;
+    });
+    re = new RegExp(`(?:^|[^\\p{L}\\p{N}\\p{M}])(?:${parts.join("|")})`, "u");
+  }
+  interestReCache.set(key, re);
+  return re;
+}
+function interestHit(text, key) {
+  const re = interestRe(key);
+  return !!re && re.test(text);
+}
+// + for each chosen topic a caption (words or #tags) mentions, − for each "see less" one.
+function interestScore(caption, ints = readInterests()) {
+  const text = String(caption || "").toLowerCase();
+  if (!text) return 0;
+  let s = 0;
+  ints.more.forEach((k) => interestHit(text, k) && (s += 1));
+  ints.less.forEach((k) => interestHit(text, k) && (s -= 2));
+  return s;
+}
+// A gentle push for Home and Loops: a liked topic moves up a few places, a
+// "see less" one moves further down, and everything else keeps its order.
+function nudgeByInterests(list, strength = 2) {
+  const ints = readInterests();
+  if ((!ints.more.length && !ints.less.length) || !Array.isArray(list) || list.length < 2) return list;
+  return list
+    .map((p, i) => ({ p, k: i - strength * interestScore(p.caption, ints) }))
+    .sort((a, b) => a.k - b.k)
+    .map((x) => x.p);
 }
 
 function InterestChips({ chosen, onToggle, tone = "more" }) {
@@ -12914,9 +13093,12 @@ function FirstDayInterests({ userId }) {
   const [show, setShow] = useState(false);
   const [picked, setPicked] = useState([]);
   useEffect(() => {
-    if (!userId || readInterests().asked) return;
+    if (!userId) return;
     let off = false;
     (async () => {
+      // A new phone: the account's topics come back, and nothing is asked again.
+      await pullInterests(userId);
+      if (off || readInterests().asked) return;
       const { data } = await supabase.from("profiles").select("created_at").eq("id", userId).maybeSingle();
       const born = data?.created_at ? new Date(data.created_at).getTime() : 0;
       if (!off && born && Date.now() - born < 2 * 86400000) setShow(true);
@@ -16100,6 +16282,8 @@ const MSG_EFFECTS = [
   { key: "fireworks", label: "Fireworks", emoji: "🎆" },
   { key: "secret", label: "Secret", emoji: "🤫" },
   { key: "shout", label: "Shout", emoji: "📣" },
+  { key: "heartrain", label: "Heart rain", emoji: "💕" },
+  { key: "snow", label: "Snow", emoji: "❄️" },
 ];
 const effectOf = (k) => MSG_EFFECTS.find((e) => e.key === k) || null;
 
@@ -17755,4 +17939,4 @@ function LoopApp() {
   );
 }
 
-export { ACCENT, APP_CONFIG_DEFAULTS, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, AudioRow, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CaptionText, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifPickerSheet, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, InterestChips, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VerifiedBadge, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, badgeIsActive, boostByBadge, cleanWorker, compressImage, connectionKind, dataSaverOn, describeDevice, emitLowCopy, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, loadAppConfig, loadMeLite, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopToast, lowCopyJobs, markAccountExpired, markJustWatched, mmss, momentSoundChoice, momentTimeFor, needsTranslation, openAd, openChannelGlobal, openProfileByUsername, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pushSupported, r2Path, r2Put, readAccounts, readInterests, readQuickUnlock, readTimePrefs, readTimeSpent, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, savePack, savePushSubscription, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useJustWatched, useLowCopyJobs, usePeopleSearch, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutProfileOnly, writeAccounts, writeQuickUnlock };
+export { ACCENT, APP_CONFIG_DEFAULTS, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, AudioRow, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CaptionText, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifMark, GifPickerSheet, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VerifiedBadge, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, badgeIsActive, boostByBadge, cleanWorker, compressImage, connectionKind, dataSaverOn, describeDevice, emitLowCopy, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, interestScore, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, loadAppConfig, loadMeLite, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopStripBanned, loopToast, lowCopyJobs, markAccountExpired, markJustWatched, mmss, momentSoundChoice, momentTimeFor, needsTranslation, nudgeByInterests, openAd, openChannelGlobal, openProfileByUsername, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pullInterests, pushSupported, r2Path, r2Put, readAccounts, readInterests, readQuickUnlock, readTimePrefs, readTimeSpent, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, savePack, savePushSubscription, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useJustWatched, useKeyboardInset, useLowCopyJobs, usePeopleSearch, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutProfileOnly, writeAccounts, writeQuickUnlock };

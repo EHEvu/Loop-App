@@ -5,10 +5,10 @@
 // (and quietly in the background once the app is up), so Loop opens faster.
 // This file is made together with App.jsx — always upload both.
 import React, { useState, useEffect } from "react";
-import { CircleUserRound, Link2, SlidersHorizontal, MapPin, Layers, Clock, BarChart2, MessageSquareQuote, X, Plus, ChevronRight, Pencil, Music2, Settings, Video, Wifi, Search, MessageCircle, Bookmark, Mail, Lock, Bell, VolumeX, Download, Sparkles, Gauge, UserPlus, TrendingUp, Archive, Star, Smartphone, LogOut, KeyRound, Globe, Info, HandHeart, UserX, Palette, LifeBuoy, Shield, HeartOff, BadgeCheck, ArchiveRestore, Footprints, Power, Check, ChevronLeft, Trash2, AtSign, Ellipsis, WandSparkles, Undo2, PenLine, Highlighter, Brush, Eraser, Type, Sticker, RotateCw, FlipHorizontal2, Move, ZoomIn, Phone, ImagePlus, CirclePlus, Flag, Film, Wallet, Cloud, Play, Copy, UserMinus, Pin, Languages, SmilePlus, Share2, Reply, VenetianMask, SwitchCamera, Hash, Pause, QrCode, Users, Heart, Image as ImageIcon, SendHorizontal, BellRing, Radio, ShieldAlert, Inbox, Volume2, MailOpen, Send, BarChart3, RefreshCw, ChevronDown, RotateCcw, Minimize, Maximize, Cast, PlusSquare, UserSquare2, Cake, Ban, CaseSensitive, Monitor, ArrowUpDown, EllipsisVertical, BellOff, List, PinOff, ArrowUpRight, HelpCircle, Shuffle, EyeOff, ExternalLink, Timer, Smile, Camera, Sun, Contrast, Droplet, Thermometer, Blend, SunDim, Moon, Aperture, Focus, CircleDot, Grid3x3, CircleDashed, AlignLeft, AlignRight, AlignCenter, Pipette, ArrowLeftRight, UserCheck, Mic, Ghost, Forward, PartyPopper, CornerUpLeft, Minimize2, ArrowUp, Contact, Captions, Rocket, ChefHat, Trophy, HeartHandshake, BookOpen, Headphones, Tv, Gamepad2, GraduationCap, Hammer, UtensilsCrossed, Lightbulb, Plane, Dumbbell, Gift } from "lucide-react";
+import { CircleUserRound, Link2, SlidersHorizontal, MapPin, Layers, Clock, BarChart2, MessageSquareQuote, X, Plus, ChevronRight, Pencil, Music2, Settings, Video, Wifi, Search, MessageCircle, Bookmark, Mail, Lock, Bell, VolumeX, Download, Sparkles, Gauge, UserPlus, TrendingUp, Archive, Star, Smartphone, LogOut, KeyRound, Globe, Info, HandHeart, UserX, Palette, LifeBuoy, Shield, HeartOff, BadgeCheck, ArchiveRestore, Footprints, Power, Check, ChevronLeft, Trash2, AtSign, Ellipsis, WandSparkles, Undo2, PenLine, Highlighter, Brush, Eraser, Type, Sticker, RotateCw, FlipHorizontal2, Move, ZoomIn, Phone, ImagePlus, CirclePlus, Flag, Film, Wallet, Cloud, Play, Copy, UserMinus, Pin, SmilePlus, Languages, Share2, Reply, VenetianMask, SwitchCamera, Hash, Pause, QrCode, Users, Heart, Image as ImageIcon, SendHorizontal, BellRing, Radio, ShieldAlert, Inbox, Volume2, MailOpen, Send, BarChart3, ChevronDown, RotateCcw, Cast, ChevronsDown, Minimize, Maximize, PlusSquare, UserSquare2, Cake, Ban, CaseSensitive, Monitor, MessageCircleMore, RefreshCw, ArrowUpDown, EllipsisVertical, BellOff, List, PinOff, ArrowUpRight, HelpCircle, Shuffle, EyeOff, ExternalLink, Timer, Smile, Camera, Minus, Sun, Contrast, Droplet, Thermometer, Blend, SunDim, Moon, Aperture, Focus, CircleDot, Grid3x3, CircleDashed, AlignLeft, AlignRight, AlignCenter, Pipette, ArrowLeftRight, UserCheck, Mic, Ghost, Forward, PartyPopper, CornerUpLeft, Minimize2, ArrowUp, Clock3, Contact, Captions, Rocket, ChefHat, Trophy, HeartHandshake, BookOpen, Headphones, Tv, Gamepad2, GraduationCap, Hammer, UtensilsCrossed, Lightbulb, Plane, Dumbbell, Gift } from "lucide-react";
 import QRCode from "qrcode";
 import { supabase as liveSupabase } from "./lib/supabaseClient";
-import { ACCENT, APP_CONFIG_DEFAULTS, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, AudioRow, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CaptionText, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifPickerSheet, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, InterestChips, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VerifiedBadge, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, badgeIsActive, boostByBadge, cleanWorker, compressImage, connectionKind, dataSaverOn, describeDevice, emitLowCopy, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, loadAppConfig, loadMeLite, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopToast, lowCopyJobs, markAccountExpired, markJustWatched, mmss, momentSoundChoice, momentTimeFor, needsTranslation, openAd, openChannelGlobal, openProfileByUsername, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pushSupported, r2Path, r2Put, readAccounts, readInterests, readQuickUnlock, readTimePrefs, readTimeSpent, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, savePack, savePushSubscription, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useJustWatched, useLowCopyJobs, usePeopleSearch, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutProfileOnly, writeAccounts, writeQuickUnlock } from "./App.jsx";
+import { ACCENT, APP_CONFIG_DEFAULTS, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, AudioRow, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CaptionText, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifMark, GifPickerSheet, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VerifiedBadge, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, badgeIsActive, boostByBadge, cleanWorker, compressImage, connectionKind, dataSaverOn, describeDevice, emitLowCopy, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, interestScore, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, loadAppConfig, loadMeLite, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopStripBanned, loopToast, lowCopyJobs, markAccountExpired, markJustWatched, mmss, momentSoundChoice, momentTimeFor, needsTranslation, nudgeByInterests, openAd, openChannelGlobal, openProfileByUsername, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pullInterests, pushSupported, r2Path, r2Put, readAccounts, readInterests, readQuickUnlock, readTimePrefs, readTimeSpent, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, savePack, savePushSubscription, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useJustWatched, useKeyboardInset, useLowCopyJobs, usePeopleSearch, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutProfileOnly, writeAccounts, writeQuickUnlock } from "./App.jsx";
 
 async function fetchLanguageList() {
   const res = await fetch(`/locales/index.json?v=${Date.now()}`, { cache: "no-store" });
@@ -3415,6 +3415,949 @@ function TrendingGrid({ onOpenList }) {
     </div>
   );
 }
+
+// ---- v25: Cast a loop to a TV ----
+// Google's own Cast library (works in Chrome on Android and computers, also
+// from the installed app). It is fetched only when Loops opens, so nothing is
+// loaded for people who never watch loops. If it can't load, the browser's
+// own picker is tried (AirPlay on iPhone).
+const CAST_SDK_URL = "https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1";
+let castSdkPromise = null;
+let castSdkState = "idle"; // idle | loading | ready | failed
+function castContext() {
+  try {
+    return window.cast?.framework?.CastContext?.getInstance?.() || null;
+  } catch {
+    return null;
+  }
+}
+function loadCastSdk() {
+  if (castSdkPromise) return castSdkPromise;
+  castSdkState = "loading";
+  castSdkPromise = new Promise((resolve) => {
+    let done = false;
+    const finish = (ok) => {
+      if (done) return;
+      done = true;
+      if (ok) {
+        try {
+          castContext().setOptions({
+            receiverApplicationId: window.chrome.cast.media.DEFAULT_MEDIA_RECEIVER_APP_ID,
+            autoJoinPolicy: window.chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED,
+          });
+        } catch {
+          ok = false;
+        }
+      }
+      castSdkState = ok ? "ready" : "failed";
+      try {
+        window.dispatchEvent(new CustomEvent("loop:cast-ready", { detail: ok }));
+      } catch {}
+      resolve(ok);
+    };
+    if (castContext()) return finish(true);
+    // Only Chrome-based browsers can cast with it; others skip the download.
+    const ua = navigator.userAgent || "";
+    if (!/Chrome|CriOS|Android/i.test(ua) || /Firefox|FxiOS/i.test(ua)) return finish(false);
+    const before = window.__onGCastApiAvailable;
+    window.__onGCastApiAvailable = (available) => {
+      try {
+        if (typeof before === "function") before(available);
+      } catch {}
+      finish(!!available && !!castContext());
+    };
+    try {
+      const s = document.createElement("script");
+      s.src = CAST_SDK_URL;
+      s.async = true;
+      s.onerror = () => finish(false);
+      document.head.appendChild(s);
+    } catch {
+      finish(false);
+    }
+    setTimeout(() => finish(!!castContext()), 9000);
+  });
+  return castSdkPromise;
+}
+
+// { connected, device } — follows the TV connection while Loops is open.
+function useCastState() {
+  const [st, setSt] = useState({ connected: false, device: "" });
+  useEffect(() => {
+    let ctx = null;
+    let off = false;
+    const read = () => {
+      if (off || !ctx) return;
+      const s = ctx.getCurrentSession?.();
+      let device = "";
+      try {
+        device = s?.getCastDevice?.()?.friendlyName || "";
+      } catch {}
+      const connected = !!s && ctx.getCastState?.() === "CONNECTED";
+      setSt((p) => (p.connected === connected && p.device === device ? p : { connected, device }));
+    };
+    const hook = () => {
+      ctx = castContext();
+      if (!ctx) return;
+      try {
+        ctx.addEventListener("caststatechanged", read);
+        ctx.addEventListener("sessionstatechanged", read);
+      } catch {}
+      read();
+    };
+    loadCastSdk().then((ok) => ok && !off && hook());
+    return () => {
+      off = true;
+      try {
+        ctx?.removeEventListener("caststatechanged", read);
+        ctx?.removeEventListener("sessionstatechanged", read);
+      } catch {}
+    };
+  }, []);
+  return st;
+}
+
+// Puts one video on the connected TV, from `startAt` seconds.
+async function castMediaNow({ url, title, subtitle, image, startAt = 0 }) {
+  const ctx = castContext();
+  const session = ctx?.getCurrentSession?.();
+  if (!session || !url) return false;
+  const c = window.chrome.cast;
+  const abs = new URL(url, location.href).href;
+  const info = new c.media.MediaInfo(abs, /\.webm(\?|$)/i.test(abs) ? "video/webm" : "video/mp4");
+  info.streamType = c.media.StreamType.BUFFERED;
+  const meta = new c.media.GenericMediaMetadata();
+  meta.title = title || "Loop";
+  if (subtitle) meta.subtitle = subtitle;
+  if (image) meta.images = [new c.Image(new URL(image, location.href).href)];
+  info.metadata = meta;
+  const req = new c.media.LoadRequest(info);
+  req.autoplay = true;
+  req.currentTime = Math.max(0, startAt || 0);
+  try {
+    await session.loadMedia(req);
+    return true;
+  } catch {
+    return false;
+  }
+}
+function stopCasting() {
+  try {
+    castContext()?.endCurrentSession(true);
+  } catch {}
+}
+// Opens the TV picker. Resolves "connected", "cancel", "none" (no TV found) or
+// "unavailable" (this browser can't cast).
+async function pickCastDevice() {
+  const ctx = castContext();
+  if (!ctx) return "unavailable";
+  if (ctx.getCurrentSession?.()) return "connected";
+  try {
+    const err = await ctx.requestSession();
+    return err ? (String(err) === "cancel" ? "cancel" : String(err) === "receiver_unavailable" ? "none" : "unavailable") : "connected";
+  } catch (e) {
+    const code = String((e && (e.code || e)) || "");
+    if (code === "cancel") return "cancel";
+    if (code === "receiver_unavailable") return "none";
+    return "unavailable";
+  }
+}
+
+// ---- v25: Notes like Instagram ----
+// A note is a short thought (60 letters), a GIF, or both, in a coloured
+// bubble that can wear an emoji, with an optional place. It lasts 24 hours,
+// shows above your photo on your profile and at the top of Messages for the
+// people who follow you.
+const NOTE_LIFE_MS = 24 * 60 * 60 * 1000;
+const NOTE_EXTRA_COLS = "note_gif, note_color, note_emoji, note_place";
+const NOTE_COLOR_PAGES = [
+  ["#B9A0FF", "#7C3AED", "#4C12C4", "#F79CF7", "#D400C7", "#8A0B83"],
+  ["#9CCBFF", "#3B82F6", "#1E3A8A", "#7DE3F4", "#06B6D4", "#0E7490"],
+  ["#A7F3D0", "#34D399", "#047857", "#D9F99D", "#84CC16", "#3F6212"],
+  ["#FDE68A", "#FBBF24", "#B45309", "#FDBA74", "#F97316", "#EF4444"],
+  ["#FFFFFF", "#E5E7EB", "#9CA3AF", "#4B5563", "#1F2937", "#0B0B0F"],
+];
+const NOTE_COLORS = NOTE_COLOR_PAGES.flat();
+function noteIsFresh(p) {
+  if (!p || !p.note_created_at || !(p.note || p.note_gif)) return false;
+  return Date.now() - new Date(p.note_created_at).getTime() < NOTE_LIFE_MS;
+}
+function noteInk(bg) {
+  const m = /^#([0-9a-f]{6})$/i.exec(bg || "");
+  if (!m) return "var(--text)";
+  const n = parseInt(m[1], 16);
+  const lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  return lum > 0.6 ? "#111111" : "#FFFFFF";
+}
+function cleanNoteColor(c) {
+  return NOTE_COLORS.includes(c) ? c : null;
+}
+// Profiles with the note extras when the database has them, plain otherwise.
+async function selectWithNotes(build) {
+  const r = await build(NOTE_EXTRA_COLS);
+  if (r.error && /note_(gif|color|emoji|place)|column/i.test(r.error.message || "")) return build("");
+  return r;
+}
+
+// How much room the profile needs above the photo so the note bubble isn't hidden under the top bar.
+function noteRoom(p, isOwn) {
+  const fresh = noteIsFresh(p);
+  if (!fresh && !isOwn) return 12;
+  const words = fresh ? String(p.note || "") : "Leave a note...";
+  const lines = Math.max(1, Math.min(3, Math.ceil(words.length / 22)));
+  const body = Math.max(fresh && p.note_gif ? 34 : 0, words ? lines * 14.5 : 0) + 12;
+  return Math.round(Math.max(12, body + 14 - 18 + 8));
+}
+
+// The bubble itself: text (or the placeholder), its colour, an emoji on its corner.
+function NoteCloud({ text, placeholder, color, emoji, size = "sm", maxWidth = 150, children, onEmojiTap, emojiSlot = false }) {
+  const bg = color || "var(--surface-raised)";
+  const ink = color ? noteInk(color) : text ? "var(--text)" : "var(--text-muted)";
+  const big = size === "lg";
+  return (
+    <span className="relative inline-flex flex-col items-center" style={{ maxWidth }} data-note-cloud="">
+      <span
+        className="relative rounded-[20px] text-center"
+        style={{
+          background: bg,
+          color: ink,
+          border: color ? "none" : "1px solid var(--border)",
+          boxShadow: "0 4px 14px rgba(0,0,0,0.22)",
+          padding: big ? "12px 18px" : "6px 11px",
+          fontSize: big ? 22 : 11,
+          lineHeight: big ? 1.25 : 1.3,
+          fontWeight: big ? 500 : 500,
+          minWidth: big ? 120 : 36,
+          wordBreak: "break-word",
+          display: "block",
+        }}
+      >
+        {children || (text ? <span translate="no">{text}</span> : <span style={{ opacity: color ? 0.75 : 1 }}>{placeholder}</span>)}
+        {(emoji || emojiSlot) && (
+          <span
+            role={onEmojiTap ? "button" : undefined}
+            onClick={onEmojiTap}
+            className="absolute flex items-center justify-center"
+            style={{
+              top: big ? -22 : -9,
+              left: big ? -20 : -8,
+              width: big ? 44 : 20,
+              height: big ? 44 : 20,
+              fontSize: big ? 30 : 14,
+              transform: "rotate(-12deg)",
+              background: emoji ? "transparent" : "var(--surface)",
+              borderRadius: 14,
+              boxShadow: emoji ? "none" : "0 3px 10px rgba(0,0,0,0.3)",
+              cursor: onEmojiTap ? "pointer" : undefined,
+            }}
+            data-note-emoji={emoji || ""}
+          >
+            {emoji || <SmilePlus size={big ? 22 : 12} color="#F43F8E" />}
+          </span>
+        )}
+      </span>
+      <span className="block rounded-full" style={{ width: big ? 12 : 7, height: big ? 12 : 7, background: bg, border: color ? "none" : "1px solid var(--border)", marginTop: big ? 3 : 2, marginInlineStart: big ? -22 : -10 }} />
+      <span className="block rounded-full" style={{ width: big ? 7 : 4, height: big ? 7 : 4, background: bg, border: color ? "none" : "1px solid var(--border)", marginTop: 1, marginInlineStart: big ? -34 : -16 }} />
+    </span>
+  );
+}
+
+// The face under a note: the GIF (a rounded square) or the profile photo.
+function NoteFace({ gif, avatarUrl, username, size = 64 }) {
+  if (gif)
+    return (
+      <span className="block rounded-2xl" style={{ width: size, height: size, overflow: "clip", background: "var(--surface)" }}>
+        <img src={gif} alt="" className="w-full h-full object-cover" draggable={false} />
+      </span>
+    );
+  return <Avatar username={username} avatarUrl={avatarUrl} size={size} />;
+}
+
+// Writing a note — a full screen like Instagram's.
+function NoteComposer({ me, initial, onClose, onSaved }) {
+  const [text, setText] = useState(initial?.note || "");
+  const [gif, setGif] = useState(initial?.note_gif || "");
+  const [color, setColor] = useState(cleanNoteColor(initial?.note_color));
+  const [emoji, setEmoji] = useState(initial?.note_emoji || "");
+  const [place, setPlace] = useState(initial?.note_place || "");
+  const [view, setView] = useState("main"); // main | bubble
+  const [draftColor, setDraftColor] = useState(null);
+  const [draftEmoji, setDraftEmoji] = useState("");
+  const [pageAt, setPageAt] = useState(0);
+  const [gifOpen, setGifOpen] = useState(false);
+  const [placeOpen, setPlaceOpen] = useState(false);
+  const [emojiOpen, setEmojiOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const kb = useKeyboardInset();
+  const inputRef = React.useRef(null);
+  const pagesRef = React.useRef(null);
+  const hadNote = noteIsFresh(initial);
+  const canShare = !busy && (text.trim().length > 0 || !!gif);
+
+  // the box grows with the words, centred like Instagram's
+  React.useLayoutEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = "0px";
+    el.style.height = Math.min(140, el.scrollHeight) + "px";
+  }, [text, view]);
+
+  const save = async (clear = false) => {
+    setBusy(true);
+    setErr("");
+    const words = loopStripBanned(text).trim().slice(0, 60);
+    const now = new Date().toISOString();
+    const base = clear ? { note: null, note_created_at: null } : { note: words || null, note_created_at: now };
+    const extra = clear ? { note_gif: null, note_color: null, note_emoji: null, note_place: null } : { note_gif: gif || null, note_color: color || null, note_emoji: emoji || null, note_place: place.trim().slice(0, 80) || null };
+    let { error } = await supabase.from("profiles").update({ ...base, ...extra }).eq("id", me.id);
+    let saved = { ...base, ...extra };
+    if (error && /note_(gif|color|emoji|place)|column/i.test(error.message || "")) {
+      // Database without the extras yet: the words still go up.
+      if (!clear && !words) {
+        setBusy(false);
+        setErr("GIF notes start working once loop-step-31 has been run.");
+        return;
+      }
+      ({ error } = await supabase.from("profiles").update(base).eq("id", me.id));
+      saved = { ...base, note_gif: null, note_color: null, note_emoji: null, note_place: null };
+    }
+    setBusy(false);
+    if (error) {
+      setErr(error.message || "Couldn't save your note");
+      return;
+    }
+    try {
+      window.dispatchEvent(new CustomEvent("loop:note-changed", { detail: { id: me.id, ...saved } }));
+    } catch {}
+    onSaved?.(saved);
+  };
+
+  const openBubble = () => {
+    setDraftColor(color);
+    setDraftEmoji(emoji);
+    const i = Math.max(0, NOTE_COLOR_PAGES.findIndex((pg) => pg.includes(color)));
+    setPageAt(i);
+    setView("bubble");
+    requestAnimationFrame(() => {
+      const el = pagesRef.current;
+      if (el) el.scrollLeft = i * el.clientWidth;
+    });
+  };
+
+  const face = (
+    <div className="relative" style={{ width: gif ? 132 : 120, height: gif ? 132 : 120 }}>
+      <NoteFace gif={gif} avatarUrl={me?.avatar_url} username={me?.username} size={gif ? 132 : 120} />
+      {gif && view === "main" && (
+        <button
+          onClick={() => setGif("")}
+          aria-label="Remove GIF"
+          className="absolute -top-2 -end-2 w-7 h-7 rounded-full flex items-center justify-center transition-transform active:scale-90"
+          style={{ background: "#FFFFFF", boxShadow: "0 2px 8px rgba(0,0,0,0.35)" }}
+          data-note-gif-remove=""
+        >
+          <X size={15} color="#111" strokeWidth={2.6} />
+        </button>
+      )}
+      {view === "main" && (
+        <button
+          onClick={openBubble}
+          aria-label="Bubble colour"
+          className="absolute -bottom-1 -end-1 w-10 h-10 rounded-full flex items-center justify-center transition-transform active:scale-90"
+          style={{ background: "var(--surface-raised)", border: "1px solid var(--border)", boxShadow: "0 3px 10px rgba(0,0,0,0.3)" }}
+          data-note-palette=""
+        >
+          <Palette size={19} color="#F43F8E" />
+        </button>
+      )}
+    </div>
+  );
+
+  return (
+    <div
+      className="fixed top-0 start-0 end-0 z-[66] flex flex-col"
+      style={{ bottom: kb, background: "var(--bg)", animation: "loopFade 0.16s ease-out" }}
+      data-note-composer=""
+      data-no-swipe=""
+    >
+      {view === "main" ? (
+        <>
+          <div className="flex items-center justify-between px-3 shrink-0" style={{ paddingTop: "calc(10px + env(safe-area-inset-top, 0px))", height: 58 }}>
+            <button onClick={onClose} aria-label="Close" className="w-11 h-11 flex items-center justify-center transition-transform active:scale-90">
+              <X size={26} color="var(--text)" />
+            </button>
+            {hadNote && (
+              <button onClick={() => save(true)} disabled={busy} className="px-3 h-9 rounded-full text-[14px] transition-opacity active:opacity-60" style={{ color: "var(--heart)", fontWeight: 700 }} data-note-delete="">
+                Delete note
+              </button>
+            )}
+          </div>
+          <div className="flex-1 min-h-0 overflow-y-auto flex flex-col items-center justify-center px-6 pb-2">
+            <NoteCloud size="lg" color={color} emoji={emoji} maxWidth={280}>
+              <textarea
+                ref={inputRef}
+                value={text}
+                onChange={(e) => setText(e.target.value.replace(/\n/g, " ").slice(0, 60))}
+                placeholder="Your thoughts go here..."
+                maxLength={60}
+                rows={1}
+                autoFocus
+                autoComplete="off"
+                autoCorrect="on"
+                spellCheck={false}
+                enterKeyHint="done"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    e.currentTarget.blur();
+                  }
+                }}
+                className="block w-full bg-transparent outline-none resize-none text-center note-input"
+                style={{ color: "inherit", font: "inherit", lineHeight: "inherit", minWidth: 150, maxWidth: 240, overflow: "hidden", padding: 0 }}
+                data-note-input=""
+              />
+            </NoteCloud>
+            <div className="mt-3">{face}</div>
+            {text.length >= 45 && (
+              <p className="text-[11.5px] mt-2 tabular-nums" style={{ color: text.length >= 60 ? "var(--heart)" : "var(--text-muted)" }}>
+                {text.length}/60
+              </p>
+            )}
+            {place ? (
+              <span className="mt-3 inline-flex items-center gap-1.5 rounded-full ps-3 pe-1.5 h-8 text-[12.5px]" style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)", fontWeight: 600 }} data-note-place={place}>
+                <MapPin size={14} color="#8B5CF6" />
+                <span className="truncate max-w-[180px]" translate="no">{place}</span>
+                <button onClick={() => setPlace("")} aria-label="Remove place" className="w-6 h-6 rounded-full flex items-center justify-center">
+                  <X size={13} color="var(--text-muted)" />
+                </button>
+              </span>
+            ) : null}
+            <div className="flex items-center gap-3 mt-4">
+              <button onClick={() => setPlaceOpen(true)} aria-label="Add a place" className="w-14 h-10 rounded-full flex items-center justify-center transition-transform active:scale-90" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-note-place-btn="">
+                <MapPin size={20} color="#8B5CF6" />
+              </button>
+              <button onClick={() => setGifOpen(true)} aria-label="Add a GIF" className="w-14 h-10 rounded-full flex items-center justify-center transition-transform active:scale-90" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-note-gif-btn="">
+                <GifMark size={20} color="#22C55E" />
+              </button>
+            </div>
+            {err && (
+              <p className="text-[12px] mt-3 text-center" style={{ color: "var(--heart)", fontWeight: 600 }}>
+                {err}
+              </p>
+            )}
+          </div>
+          <div className="flex items-center justify-between gap-3 px-4 shrink-0" style={{ paddingBottom: kb ? 10 : "calc(14px + env(safe-area-inset-bottom, 0px))", paddingTop: 8 }}>
+            <span className="flex items-center gap-1.5 text-[12.5px] min-w-0" style={{ color: "var(--text-muted)", fontWeight: 600 }}>
+              <Clock3 size={15} color="var(--text-muted)" />
+              <span className="truncate">Disappears after 24 hours</span>
+            </span>
+            <button
+              onClick={() => save(false)}
+              disabled={!canShare}
+              className="rounded-full px-6 h-11 text-[15px] shrink-0 loop-press"
+              style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 800, opacity: canShare ? 1 : 0.45 }}
+              data-note-share=""
+            >
+              {busy ? "Sharing…" : "Share"}
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="flex items-center gap-2 px-3 shrink-0" style={{ paddingTop: "calc(10px + env(safe-area-inset-top, 0px))", height: 58 }}>
+            <button onClick={() => setView("main")} aria-label="Back" className="w-11 h-11 flex items-center justify-center transition-transform active:scale-90">
+              <ChevronLeft size={26} color="var(--text)" />
+            </button>
+            <h2 className="flex-1 text-center text-[18px] pe-11" style={{ color: "var(--text)", fontWeight: 800 }}>
+              Bubble editor
+            </h2>
+          </div>
+          <div className="flex-1 min-h-0 flex flex-col items-center justify-center px-6" data-bubble-editor="">
+            <NoteCloud size="lg" color={draftColor} emoji={draftEmoji} emojiSlot onEmojiTap={() => setEmojiOpen(true)} maxWidth={280} text={text.trim()} placeholder="Your thoughts go here..." />
+            <div className="mt-3">{face}</div>
+            <p className="text-[12px] mt-4" style={{ color: "var(--text-muted)" }}>
+              Tap the smile to add an emoji to your bubble
+            </p>
+          </div>
+          <div className="shrink-0 px-4" style={{ paddingBottom: "calc(12px + env(safe-area-inset-bottom, 0px))" }}>
+            <div
+              ref={pagesRef}
+              className="flex overflow-x-auto"
+              style={{ scrollSnapType: "x mandatory", scrollbarWidth: "none", overscrollBehaviorX: "contain" }}
+              onScroll={(e) => {
+                const el = e.currentTarget;
+                setPageAt(Math.round(el.scrollLeft / Math.max(1, el.clientWidth)));
+              }}
+              data-bubble-colors=""
+            >
+              {NOTE_COLOR_PAGES.map((page, pi) => (
+                <div key={pi} className="shrink-0 w-full flex items-center justify-between px-1" style={{ scrollSnapAlign: "center" }}>
+                  {page.map((c) => {
+                    const on = draftColor === c;
+                    return (
+                      <button
+                        key={c}
+                        onClick={() => setDraftColor(c)}
+                        aria-label={c}
+                        aria-pressed={on}
+                        className="rounded-2xl flex items-center justify-center transition-transform active:scale-90"
+                        style={{ width: 50, height: 50, background: "var(--surface)", border: on ? "2px solid var(--text)" : "2px solid transparent" }}
+                        data-bubble-color={c}
+                      >
+                        <span className="block rounded-xl" style={{ width: 38, height: 38, background: c, border: c === "#FFFFFF" ? "1px solid var(--border)" : "none" }} />
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+            <div className="flex items-center justify-center gap-2 mt-3 mb-4" aria-hidden="true">
+              {NOTE_COLOR_PAGES.map((_, i) => (
+                <span key={i} className="rounded-full" style={{ width: 7, height: 7, background: i === pageAt ? "var(--text)" : "var(--toggle-off)", transition: "background 0.15s" }} />
+              ))}
+            </div>
+            <button
+              onClick={() => {
+                setColor(draftColor);
+                setEmoji(draftEmoji);
+                setView("main");
+              }}
+              className="w-full rounded-2xl h-12 text-[15px] loop-press"
+              style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 800 }}
+              data-bubble-apply=""
+            >
+              Apply
+            </button>
+            <button
+              onClick={() => {
+                setDraftColor(null);
+                setDraftEmoji("");
+              }}
+              className="w-full h-11 text-[14px] mt-1 transition-opacity active:opacity-60"
+              style={{ color: "var(--text-secondary)", fontWeight: 700 }}
+              data-bubble-clear=""
+            >
+              Clear
+            </button>
+          </div>
+        </>
+      )}
+
+      {gifOpen && (
+        <GifPickerSheet
+          onClose={() => setGifOpen(false)}
+          onPick={(g) => {
+            setGifOpen(false);
+            if (g?.url) setGif(g.url);
+            if (g?.id) supabase.rpc("gif_use", { p_id: g.id }).then(() => {}, () => {});
+          }}
+        />
+      )}
+      {placeOpen && (
+        <LocationPicker
+          value={place}
+          userId={me?.id}
+          onPick={(n) => {
+            setPlace(n || "");
+            setPlaceOpen(false);
+          }}
+          onClose={() => setPlaceOpen(false)}
+        />
+      )}
+      {emojiOpen && (
+        <EmojiPickerSheet
+          title="Choose an emoji"
+          onPick={(e) => {
+            setDraftEmoji(e);
+            setEmojiOpen(false);
+          }}
+          onClose={() => setEmojiOpen(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+// Someone else's note: bigger, with Message and their profile.
+function NoteViewSheet({ person, onClose }) {
+  const [ago, setAgo] = useState("");
+  useEffect(() => {
+    setAgo(person?.note_created_at ? timeAgo(person.note_created_at, true) : "");
+  }, [person?.note_created_at]);
+  if (!person) return null;
+  return (
+    <StorySheetShell title={person.username} onClose={onClose}>
+      <div className="flex flex-col items-center px-6 pt-6 pb-2" data-note-view={person.id}>
+        <NoteCloud size="lg" color={cleanNoteColor(person.note_color)} emoji={person.note_emoji} text={person.note || ""} placeholder="" maxWidth={280} />
+        <div className="mt-3">
+          <NoteFace gif={person.note_gif} avatarUrl={person.avatar_url} username={person.username} size={96} />
+        </div>
+        <p className="text-[12.5px] mt-3" style={{ color: "var(--text-muted)" }}>
+          {ago ? trJoin("{0} ago", ago) : ""}
+          {person.note_place ? <span translate="no">{` · ${person.note_place}`}</span> : ""}
+        </p>
+      </div>
+      <div className="flex gap-2.5 px-4 pt-3 pb-6">
+        <button
+          onClick={() => {
+            onClose();
+            openProfileGlobal(person.id);
+          }}
+          className="flex-1 rounded-2xl h-11 text-[14px] loop-press"
+          style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)", fontWeight: 700 }}
+        >
+          View profile
+        </button>
+        <button
+          onClick={() => {
+            onClose();
+            messageUserGlobal({ id: person.id, username: person.username, avatar_url: person.avatar_url });
+          }}
+          className="flex-1 rounded-2xl h-11 text-[14px] loop-press"
+          style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 800 }}
+          data-note-reply=""
+        >
+          Message
+        </button>
+      </div>
+    </StorySheetShell>
+  );
+}
+
+// The top of Messages: your note first, then the notes of people you follow.
+function NotesRow({ meId }) {
+  const [me, setMe] = useState(null);
+  const [others, setOthers] = useState([]);
+  const [composing, setComposing] = useState(false);
+  const [viewing, setViewing] = useState(null);
+  const load = React.useCallback(async () => {
+    if (!meId) return;
+    const base = "id, username, avatar_url, note, note_created_at";
+    const mine = await selectWithNotes((x) => supabase.from("profiles").select(x ? `${base}, ${x}` : base).eq("id", meId).maybeSingle());
+    setMe(mine.data || { id: meId });
+    const { data: fl } = await supabase.from("follows").select("following_id").eq("follower_id", meId).limit(300);
+    const ids = (fl || []).map((f) => f.following_id).filter((x) => x && x !== meId);
+    if (!ids.length) {
+      setOthers([]);
+      return;
+    }
+    const since = new Date(Date.now() - NOTE_LIFE_MS).toISOString();
+    const r = await selectWithNotes((x) =>
+      supabase
+        .from("profiles")
+        .select(x ? `${base}, ${x}` : base)
+        .in("id", ids)
+        .gt("note_created_at", since)
+        .order("note_created_at", { ascending: false })
+        .limit(30)
+    );
+    const rel = await getRelations();
+    setOthers((r.data || []).filter((p) => noteIsFresh(p) && !isHiddenFromFeed(rel, p.id)));
+  }, [meId]);
+  useEffect(() => {
+    load();
+    const on = () => load();
+    window.addEventListener("loop:note-changed", on);
+    return () => window.removeEventListener("loop:note-changed", on);
+  }, [load]);
+  if (!meId) return null;
+  const mineFresh = noteIsFresh(me);
+  const item = (p, own) => {
+    const fresh = own ? mineFresh : true;
+    return (
+      <button
+        key={p.id}
+        onClick={() => (own ? setComposing(true) : setViewing(p))}
+        className="flex flex-col items-center shrink-0 transition-transform active:scale-95"
+        style={{ width: 86 }}
+        data-note-item={own ? "me" : p.id}
+      >
+        <span className="flex items-end justify-center" style={{ height: 58, marginBottom: -6, position: "relative", zIndex: 1 }}>
+          <NoteCloud
+            text={fresh ? p.note || "" : ""}
+            placeholder={own ? (fresh ? "" : "Leave a note...") : ""}
+            color={fresh ? cleanNoteColor(p.note_color) : null}
+            emoji={fresh ? p.note_emoji : ""}
+            maxWidth={84}
+          >
+            {fresh && p.note ? <span translate="no" style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{p.note}</span> : null}
+          </NoteCloud>
+        </span>
+        <NoteFace gif={fresh ? p.note_gif : ""} avatarUrl={p.avatar_url} username={p.username} size={64} />
+        <span className="text-[11.5px] mt-1.5 truncate w-full text-center" style={{ color: own ? "var(--text-muted)" : "var(--text)", fontWeight: 600 }}>
+          {own ? "Your note" : <span translate="no">{p.username}</span>}
+        </span>
+        {fresh && p.note_place ? (
+          <span className="text-[10px] truncate w-full text-center flex items-center justify-center gap-0.5" style={{ color: "var(--text-muted)" }}>
+            <MapPin size={9} />
+            <span translate="no">{p.note_place}</span>
+          </span>
+        ) : null}
+      </button>
+    );
+  };
+  return (
+    <>
+      <div className="flex gap-1 px-3 pt-3 pb-2 overflow-x-auto" style={{ scrollbarWidth: "none", borderBottom: "1px solid var(--border-subtle)" }} data-notes-row="">
+        {item(me || { id: meId }, true)}
+        {others.map((p) => item(p, false))}
+      </div>
+      {composing && me && (
+        <NoteComposer
+          me={me}
+          initial={me}
+          onClose={() => setComposing(false)}
+          onSaved={() => {
+            setComposing(false);
+          }}
+        />
+      )}
+      {viewing && <NoteViewSheet person={viewing} onClose={() => setViewing(null)} />}
+    </>
+  );
+}
+
+// Holding "Your story": add to it, leave or change a note, or delete the note.
+function YourStoryMenu({ meId, hasStory, onAddStory, onViewStory, onClose }) {
+  const [me, setMe] = useState(null);
+  const [composing, setComposing] = useState(false);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (!meId) return;
+    const base = "id, username, avatar_url, note, note_created_at";
+    selectWithNotes((x) => supabase.from("profiles").select(x ? `${base}, ${x}` : base).eq("id", meId).maybeSingle()).then((r) => setMe(r.data || { id: meId }));
+  }, [meId]);
+  const fresh = noteIsFresh(me);
+  // The finger that held "Your story" lifts right on the backdrop — that lift must not close the menu.
+  const openedAt = React.useRef(Date.now());
+  const closeIfSettled = () => {
+    if (Date.now() - openedAt.current < 500) return;
+    onClose();
+  };
+  const del = async () => {
+    setBusy(true);
+    let { error } = await supabase.from("profiles").update({ note: null, note_created_at: null, note_gif: null, note_color: null, note_emoji: null, note_place: null }).eq("id", meId);
+    if (error) ({ error } = await supabase.from("profiles").update({ note: null, note_created_at: null }).eq("id", meId));
+    setBusy(false);
+    try {
+      window.dispatchEvent(new CustomEvent("loop:note-changed", { detail: { id: meId, note: null } }));
+    } catch {}
+    onClose();
+  };
+  if (composing && me) return <NoteComposer me={me} initial={me} onClose={onClose} onSaved={onClose} />;
+  return (
+    <StorySheetShell title="Your story" onClose={closeIfSettled}>
+      <div className="pb-5" data-your-story-menu="">
+        <StoryMenuRow icon={<Plus size={20} />} label="Add to story" onClick={() => { onClose(); onAddStory(); }} />
+        {hasStory && <StoryMenuRow icon={<CircleUserRound size={20} />} label="View your story" onClick={() => { onClose(); onViewStory(); }} />}
+        <StoryMenuRow icon={<MessageCircleMore size={20} />} label={fresh ? "Change your note" : "Leave a note"} onClick={() => setComposing(true)} />
+        {fresh && <StoryMenuRow icon={<Trash2 size={20} color="var(--heart)" />} label="Delete note" danger busy={busy} onClick={del} />}
+      </div>
+    </StorySheetShell>
+  );
+}
+
+// ---- v25: the chat looks like Instagram's ----
+// Messages one person sends close together sit right on top of each other
+// (the corners where they touch get small), a centred time shows up only
+// when a while has passed, and tapping a message shows its time.
+const CHAT_JOIN_GAP = 3 * 60 * 1000;
+const CHAT_STAMP_GAP = 15 * 60 * 1000;
+function chatBubbleRadius(mine, first, last) {
+  const big = 20;
+  const small = 5;
+  return mine ? `${big}px ${first ? big : small}px ${last ? big : small}px ${big}px` : `${first ? big : small}px ${big}px ${big}px ${last ? big : small}px`;
+}
+function chatClock(iso) {
+  try {
+    return new Date(iso).toLocaleTimeString(I18N_LOCALE, { hour: "numeric", minute: "2-digit" });
+  } catch {
+    return "";
+  }
+}
+// "10:42 PM" today, "Sat 9:22 AM" this week, "28 Nov, 9:22 AM" before that.
+function chatStampLabel(iso) {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  const now = new Date();
+  const clock = chatClock(iso);
+  const startOf = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const days = Math.round((startOf(now) - startOf(d)) / 86400000);
+  try {
+    if (days <= 0) return clock;
+    if (days < 7) return `${d.toLocaleDateString(I18N_LOCALE, { weekday: "short" })} ${clock}`;
+    const sameYear = d.getFullYear() === now.getFullYear();
+    return `${d.toLocaleDateString(I18N_LOCALE, sameYear ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "numeric" })}, ${clock}`;
+  } catch {
+    return clock;
+  }
+}
+function ChatStamp({ at }) {
+  return (
+    <div className="flex justify-center my-3" data-chat-stamp="">
+      <span translate="no" className="text-[11.5px] px-2.5 py-0.5 rounded-full" style={{ color: "var(--text-muted)", fontWeight: 600, background: "var(--chat-stamp-bg, transparent)" }}>
+        {chatStampLabel(at)}
+      </span>
+    </div>
+  );
+}
+
+// Stickers: big expressive emoji that arrive large, plus a shortcut to GIFs.
+const CHAT_STICKERS = [
+  ["Loved", ["😍", "🥰", "😘", "❤️", "💖", "💕", "🌹", "🤗"]],
+  ["Laughing", ["😂", "🤣", "😆", "😹", "🙈", "😜", "🤪", "😅"]],
+  ["Celebrate", ["🎉", "🥳", "🎂", "🎁", "🏆", "✨", "🔥", "💯"]],
+  ["Feelings", ["🥺", "😭", "😢", "😴", "🤯", "😱", "😡", "🤔"]],
+  ["Hello", ["👋", "🙏", "👍", "👏", "🙌", "💪", "🤝", "✌️"]],
+  ["Animals", ["🐶", "🐱", "🐼", "🦁", "🐰", "🦄", "🐥", "🐸"]],
+  ["Food", ["☕", "🍵", "🍕", "🍔", "🍰", "🍫", "🍉", "🥭"]],
+];
+function ChatStickerSheet({ onPick, onOpenGifs, onClose }) {
+  const [pop, setPop] = useState(null);
+  return (
+    <>
+      <div className="fixed inset-0 z-[72]" style={{ background: "rgba(0,0,0,0.55)", animation: "loopFade 0.15s ease-out" }} onClick={onClose} />
+      <div
+        className="fixed start-0 end-0 bottom-0 z-[73] rounded-t-3xl flex flex-col"
+        style={{ background: "var(--bg)", border: "1px solid var(--border)", height: "min(64dvh, 520px)", animation: "loopSheetUp 0.2s ease-out", paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
+        data-no-swipe=""
+        data-sticker-sheet=""
+      >
+        <div className="flex items-center justify-center pt-2.5 pb-1 shrink-0">
+          <div className="rounded-full" style={{ width: 40, height: 4, background: "var(--toggle-off)" }} />
+        </div>
+        <div className="flex items-center gap-2 px-4 pb-2.5 shrink-0">
+          <span className="text-[16px] flex-1" style={{ color: "var(--text)", fontWeight: 800 }}>Stickers</span>
+          <button
+            onClick={onOpenGifs}
+            className="flex items-center gap-1.5 rounded-full ps-2.5 pe-3 h-8 text-[12.5px] transition-transform active:scale-95"
+            style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)", fontWeight: 700 }}
+            data-sticker-gifs=""
+          >
+            <GifMark size={18} color="var(--text)" />
+            GIFs
+          </button>
+          <button onClick={onClose} aria-label="Close" className="w-8 h-8 rounded-full flex items-center justify-center" style={{ background: "var(--surface)" }}>
+            <X size={16} color="var(--text-muted)" />
+          </button>
+        </div>
+        <div className="flex-1 min-h-0 overflow-y-auto px-3 pb-4" style={{ overscrollBehavior: "contain" }}>
+          {CHAT_STICKERS.map(([label, list]) => (
+            <div key={label} className="mb-3">
+              <p className="px-1 pb-1.5 text-[12px]" style={{ color: "var(--text-muted)", fontWeight: 700 }}>
+                {label}
+              </p>
+              <div className="grid grid-cols-4 gap-1.5">
+                {list.map((e) => (
+                  <button
+                    key={e}
+                    onClick={() => {
+                      setPop(e);
+                      setTimeout(() => onPick(e), 140);
+                    }}
+                    className="rounded-2xl flex items-center justify-center transition-transform active:scale-90"
+                    style={{ height: 76, background: "var(--surface)", fontSize: 46, lineHeight: 1, animation: pop === e ? "loopPop 0.25s ease-out" : undefined }}
+                    data-sticker={e}
+                  >
+                    <span className="loop-sticker-wobble" style={{ display: "inline-block" }}>
+                      {e}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}
+
+// Invisible ink, v25: a soft frosted veil with twinkling stardust in the
+// bubble's own colours and a light that sweeps across — tap to see the words.
+const SECRET_STARS = [
+  [12, 22, 0, 9],
+  [58, 64, 0.7, 7],
+  [84, 18, 1.3, 8],
+  [34, 78, 1.9, 6],
+];
+function InkCover({ children, onReveal, small = false, preview = false }) {
+  useChatFxCss();
+  const tapProps = preview
+    ? {}
+    : {
+        role: "button",
+        tabIndex: 0,
+        "aria-label": "Tap to reveal",
+        onClick: (e) => {
+          e.stopPropagation();
+          onReveal?.();
+        },
+        onKeyDown: (e) => {
+          if (e.key !== "Enter" && e.key !== " ") return;
+          e.preventDefault();
+          e.stopPropagation();
+          onReveal?.();
+        },
+      };
+  // Only as wide as the words (a tiny minimum keeps "k" tappable).
+  return (
+    <span {...tapProps} data-ink="" className="relative block" style={{ cursor: preview ? undefined : "pointer", minWidth: small ? 24 : 30 }}>
+      <span className="block" style={{ color: "transparent", userSelect: "none", WebkitUserSelect: "none" }} aria-hidden="true">
+        {children}
+      </span>
+      <span className="loop-secret-veil absolute" style={{ inset: "-3px -5px" }} aria-hidden="true" />
+      <span className="loop-cfx-ink loop-secret-dust absolute" style={{ inset: "-2px -4px", WebkitMaskImage: INK_TILES, maskImage: INK_TILES }} aria-hidden="true" />
+      {SECRET_STARS.map(([x, y, d, s], i) => (
+        <span key={i} className="loop-secret-star absolute" style={{ left: `${x}%`, top: `${y}%`, width: small ? s - 2 : s, height: small ? s - 2 : s, animationDelay: `${d}s` }} aria-hidden="true">
+          <svg viewBox="0 0 10 10" width="100%" height="100%">
+            <path d="M5 0 L6 4 L10 5 L6 6 L5 10 L4 6 L0 5 L4 4 Z" fill="currentColor" />
+          </svg>
+        </span>
+      ))}
+    </span>
+  );
+}
+
+// A heart for the heart-rain effect (same shape as the others).
+function FxRainHeart({ c, size }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size}>
+      <path d={FX_HEART} fill={c} />
+    </svg>
+  );
+}
+function FxFlake({ size = 12, c = "#FFFFFF" }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke={c} strokeWidth="2.2" strokeLinecap="round">
+      <path d="M12 2v20M4.2 6.5l15.6 11M4.2 17.5l15.6-11M9.5 3.8 12 6.2l2.5-2.4M9.5 20.2 12 17.8l2.5 2.4" />
+    </svg>
+  );
+}
+
+const CHAT_FX_CSS25 = `
+.loop-secret-veil { border-radius: 10px; background: linear-gradient(110deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.06) 45%, rgba(255,255,255,0.20) 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.10); overflow: hidden; }
+.loop-secret-veil::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 32%, rgba(255,255,255,0.42) 48%, transparent 64%); background-size: 260% 100%; animation: loopSecretSweep 2.8s ease-in-out infinite; }
+@keyframes loopSecretSweep { 0% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
+.loop-secret-dust { opacity: 1; background: linear-gradient(90deg, currentColor 0%, #FF7EB8 18%, #FFD45E 34%, #FFFFFF 50%, #7CC8FF 66%, #B794FF 82%, currentColor 100%); background-size: 400% 100%; animation: loopCfxInk 2.2s linear infinite, loopSecretTint 4s linear infinite; }
+@keyframes loopSecretTint { 0% { background-position: 0 0; } 100% { background-position: 400% 0; } }
+.loop-secret-star { color: #FFFFFF; filter: drop-shadow(0 0 3px rgba(255,255,255,0.9)); animation: loopSecretTwinkle 2.4s ease-in-out infinite both; transform: translate(-50%, -50%) scale(0); pointer-events: none; }
+@keyframes loopSecretTwinkle { 0%, 100% { transform: translate(-50%, -50%) scale(0) rotate(0deg); opacity: 0; } 40% { transform: translate(-50%, -50%) scale(1) rotate(45deg); opacity: 1; } 70% { transform: translate(-50%, -50%) scale(0.4) rotate(90deg); opacity: 0.6; } }
+.loop-cfx-rain { position: absolute; top: -40px; animation-name: loopCfxRain; animation-timing-function: cubic-bezier(.35,.1,.6,1); animation-fill-mode: both; }
+@keyframes loopCfxRain { 0% { transform: translate(0, 0) rotate(var(--rot0)) scale(.8); opacity: 0; } 10% { opacity: 1; } 100% { transform: translate(var(--sway), 115vh) rotate(var(--rot1)) scale(1.05); opacity: .9; } }
+.loop-cfx-snow { position: absolute; top: -20px; border-radius: 99px; background: #FFFFFF; box-shadow: 0 0 6px rgba(255,255,255,0.8); animation-name: loopCfxSnow; animation-timing-function: linear; animation-fill-mode: both; }
+@keyframes loopCfxSnow { 0% { transform: translate(0, 0); opacity: 0; } 8% { opacity: .95; } 50% { transform: translate(var(--sway), 55vh); } 100% { transform: translate(calc(var(--sway) * -0.5), 112vh); opacity: .85; } }
+.loop-cfx-snowveil { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% -10%, rgba(200,230,255,0.28), transparent 60%); animation: loopFade .4s ease-out both; }
+.loop-cfx-drip { animation: loopCfxDrip 2.4s ease-in infinite both; }
+@keyframes loopCfxDrip { 0% { transform: translateY(-4px) scale(.6); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(18px) scale(1); opacity: 0; } }
+.loop-cfx-flakefall { animation: loopCfxFlakeFall 3s linear infinite both; }
+@keyframes loopCfxFlakeFall { 0% { transform: translateY(-6px) rotate(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(26px) rotate(160deg); opacity: 0; } }
+.loop-cfx-flakespin { animation: loopCfxFlakeSpin 6s linear infinite; }
+@keyframes loopCfxFlakeSpin { to { transform: rotate(360deg); } }
+.loop-sticker-wobble { transition: transform .2s; }
+button:active .loop-sticker-wobble { transform: scale(1.12) rotate(-6deg); }
+@media (prefers-reduced-motion: reduce) { .loop-secret-veil::after, .loop-secret-dust, .loop-secret-star, .loop-cfx-drip, .loop-cfx-flakefall, .loop-cfx-flakespin { animation: none; } .loop-secret-star { transform: translate(-50%, -50%) scale(.8); opacity: .8; } .loop-cfx-rain, .loop-cfx-snow { animation-duration: .01s !important; } }
+`;
 function fxEmit(detail) {
   if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(FX_EVENT, { detail }));
 }
@@ -13251,11 +14194,60 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
     }
   }, [index, reels[index]?.id]);
 
-  // Plays the reel on a TV or speaker nearby (Chromecast on Android,
-  // AirPlay on iPhone) through the browser's own picker.
+  // Plays the loop on a TV nearby. Google's Cast library first (Chrome on
+  // Android and computers, also the installed app); then the browser's own
+  // picker (AirPlay on iPhone, Remote Playback elsewhere).
+  const castOn = useCastState();
+  const castOnRef = React.useRef(false);
+  castOnRef.current = castOn.connected;
+  useEffect(() => {
+    loadCastSdk();
+  }, []);
+  const castInfoFor = (r, startAt = 0) =>
+    r && {
+      url: r.media_url,
+      title: r.caption ? String(r.caption).split("\n")[0].slice(0, 80) : "Loop",
+      subtitle: r.profiles?.username ? "@" + r.profiles.username : "",
+      image: r.cover_url || "",
+      startAt,
+    };
+  // While a TV is connected, the loop on screen plays there and the phone stays quiet.
+  const castShownRef = React.useRef(null);
+  useEffect(() => {
+    const r = reels[index];
+    if (!castOn.connected || !r) {
+      castShownRef.current = null;
+      return;
+    }
+    const v = videoRef.current;
+    try {
+      v?.pause();
+    } catch {}
+    if (castShownRef.current === r.id) return;
+    castShownRef.current = r.id;
+    castMediaNow(castInfoFor(r, castShownRef.first ? 0 : v?.currentTime || 0));
+    castShownRef.first = true;
+  }, [castOn.connected, index, reels[index]?.id]);
   const castReel = async () => {
     const v = videoRef.current;
     setMenuOpen(false);
+    if (castOnRef.current) {
+      stopCasting();
+      showToast("Stopped casting");
+      try {
+        v?.play();
+      } catch {}
+      return;
+    }
+    if (castContext()) {
+      castShownRef.first = false;
+      const res = await pickCastDevice();
+      if (res === "connected" || res === "cancel") return;
+      if (res === "none") {
+        showToast("No TV found. Turn on the TV and use the same Wi-Fi.");
+        return;
+      }
+    }
     try {
       if (v && v.remote && typeof v.remote.prompt === "function") {
         await v.remote.prompt();
@@ -13267,7 +14259,7 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
       }
     } catch (e) {
       if (e && e.name === "AbortError") return;
-      showToast(e && e.name === "NotFoundError" ? "No TV or speaker found nearby" : "Casting isn't available in this browser");
+      showToast(e && e.name === "NotFoundError" ? "No TV found. Turn on the TV and use the same Wi-Fi." : castSdkState === "loading" ? "Getting the TV list ready — try again in a moment" : "Casting isn't available in this browser");
       return;
     }
     showToast("Casting isn't available in this browser");
@@ -13346,7 +14338,7 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
       if (batch.length > 0) st.cursor = batch[batch.length - 1].created_at;
       if (batch.length < REELS_PAGE) st.done = true;
       const visible = await withoutProfileOnly(batch.filter((r) => r.id !== st.skipId && !isHiddenFromFeed(rel, r.user_id)));
-      const enriched = boostByBadge(await attachLowCopies(await attachSounds(await enrichReels(visible, st.me))));
+      const enriched = boostByBadge(nudgeByInterests(await attachLowCopies(await attachSounds(await enrichReels(visible, st.me))), 4));
       setReels((prev) => {
         const seen = new Set(prev.map((r) => r.id));
         return prev.concat(enriched.filter((r) => !seen.has(r.id)));
@@ -13747,6 +14739,10 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
           onTimeUpdate={(e) => {
             if (!scrubbing) setCur(e.currentTarget.currentTime);
           }}
+          onPlay={(e) => {
+            // Playing on the TV: the phone stays still.
+            if (castOnRef.current) e.currentTarget.pause();
+          }}
         />
         <HeartBurst burstKey={heartBurst} />
         {/* The next loop warms up quietly (only its start when saving data). */}
@@ -13890,6 +14886,28 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
         </div>
       )}
 
+      {castOn.connected && (
+        <div className="absolute top-[64px] inset-x-0 z-30 flex justify-center pointer-events-none" data-cast-bar="">
+          <div
+            className="pointer-events-auto flex items-center gap-2 rounded-full ps-3 pe-1 h-9"
+            style={{ background: "rgba(0,0,0,0.62)", backdropFilter: "blur(10px)", border: "1px solid rgba(255,255,255,0.16)", boxShadow: "0 6px 20px rgba(0,0,0,0.35)" }}
+          >
+            <Cast size={15} color="#FFFFFF" />
+            <span className="text-[12px] max-w-[170px] truncate" style={{ color: "#fff", fontWeight: 600 }}>
+              {castOn.device ? trJoin("Playing on {0}", castOn.device) : "Playing on your TV"}
+            </span>
+            <button
+              onClick={castReel}
+              className="h-7 px-3 rounded-full text-[12px] transition-transform active:scale-95"
+              style={{ background: "rgba(255,255,255,0.16)", color: "#fff", fontWeight: 700 }}
+              data-cast-stop=""
+            >
+              Stop
+            </button>
+          </div>
+        </div>
+      )}
+
       {toast && (
         <div
           className="absolute top-24 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full text-xs z-30"
@@ -13947,7 +14965,7 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
                   className="w-full flex items-center justify-between px-4 py-3 text-[15px]"
                   style={{ color: "var(--text)" }}
                 >
-                  <span className="flex items-center gap-3">{trJoin("{0} Auto Scroll", <RefreshCw size={18} />)}</span>
+                  <span className="flex items-center gap-3">{trJoin("{0} Auto Scroll", <ChevronsDown size={18} />)}</span>
                   <span
                     className="rounded-full"
                     style={{ width: 30, height: 17, background: autoScroll ? ACCENT : "var(--toggle-off)", position: "relative" }}
@@ -13972,9 +14990,9 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
                   style={{ color: "var(--text)" }}
                 >{trJoin("{0} Download", <Download size={18} />)}</button>
 
-                <button onClick={castReel} className="w-full flex items-center gap-3 px-4 py-3 text-[15px]" style={{ color: "var(--text)" }}>
-                  <Cast size={18} />
-                  <span>Cast</span>
+                <button onClick={castReel} className="w-full flex items-center gap-3 px-4 py-3 text-[15px]" style={{ color: "var(--text)" }} data-reel-cast={castOn.connected ? "on" : "off"}>
+                  <Cast size={18} color={castOn.connected ? ACCENT : undefined} />
+                  <span>{castOn.connected ? "Stop casting" : "Cast"}</span>
                 </button>
 
                 <button
@@ -14574,6 +15592,8 @@ function SearchScreen({ onOpenInterests, onOpenProfile, onOpenPost, initialQuery
           ) : (
             <button
               onClick={onOpenInterests}
+              aria-label="Interests"
+              data-search-interests=""
               className="w-11 h-11 rounded-full flex items-center justify-center shrink-0 transition-transform active:scale-90"
               style={{ background: "var(--bg-sunken)", border: "1px solid var(--border)" }}
             >
@@ -14894,19 +15914,6 @@ function setDataSaver(v) {
     window.dispatchEvent(new Event("loop:datasaver"));
   } catch {}
 }
-// + for each chosen topic a caption mentions, − for each "see less" one.
-function interestScore(caption, ints = readInterests()) {
-  const text = String(caption || "").toLowerCase();
-  if (!text) return 0;
-  const hit = (key) => {
-    const t = INTEREST_TOPICS.find((x) => x.key === key);
-    return !!t && t.words.some((w) => text.includes(w));
-  };
-  let s = 0;
-  ints.more.forEach((k) => hit(k) && (s += 1));
-  ints.less.forEach((k) => hit(k) && (s -= 2));
-  return s;
-}
 function sortByInterests(posts) {
   const ints = readInterests();
   if (!ints.more.length && !ints.less.length) return posts;
@@ -14916,17 +15923,58 @@ function sortByInterests(posts) {
     .map((x) => x.p);
 }
 
+const INTEREST_LESS_BG = "rgba(237, 73, 86, 0.13)";
+const INTEREST_LESS_BORDER = "rgba(237, 73, 86, 0.5)";
+function interestChipStyle(state) {
+  if (state === "more") return { background: ACCENT, border: "1px solid transparent", color: "var(--on-accent)", fontWeight: 700 };
+  if (state === "less") return { background: INTEREST_LESS_BG, border: `1px solid ${INTEREST_LESS_BORDER}`, color: "var(--heart)", fontWeight: 700 };
+  return { background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)", fontWeight: 500 };
+}
+function InterestStateMark({ state }) {
+  if (state === "more")
+    return (
+      <span className="flex items-center justify-center rounded-full" style={{ width: 16, height: 16, background: "rgba(255,255,255,0.25)" }} aria-hidden="true">
+        <Check size={11} strokeWidth={3} />
+      </span>
+    );
+  if (state === "less")
+    return (
+      <span className="flex items-center justify-center rounded-full" style={{ width: 16, height: 16, background: "rgba(237, 73, 86, 0.18)" }} aria-hidden="true">
+        <Minus size={11} strokeWidth={3} />
+      </span>
+    );
+  return null;
+}
+
+// One list: tap once = see more, twice = see less, a third time = back to normal.
 function InterestsScreen({ onBack }) {
   const [ints, setInts] = useState(readInterests);
-  const toggle = (list, key) => {
-    setInts((prev) => {
-      const other = list === "more" ? "less" : "more";
-      const has = prev[list].includes(key);
-      const next = { ...prev, asked: true, [list]: has ? prev[list].filter((k) => k !== key) : [...prev[list], key], [other]: prev[other].filter((k) => k !== key) };
-      saveInterests(next);
-      return next;
+  const [popKey, setPopKey] = useState(null);
+  useEffect(() => {
+    let off = false;
+    supabase.auth.getUser().then(({ data }) => {
+      const id = data?.user?.id;
+      if (id) pullInterests(id).then((v) => !off && setInts(v));
     });
+    return () => {
+      off = true;
+    };
+  }, []);
+  const stateOf = (k) => (ints.more.includes(k) ? "more" : ints.less.includes(k) ? "less" : "none");
+  const cycle = (k) => {
+    const cur = stateOf(k);
+    const nextState = cur === "none" ? "more" : cur === "more" ? "less" : "none";
+    const next = {
+      ...ints,
+      asked: true,
+      more: nextState === "more" ? [...ints.more.filter((x) => x !== k), k] : ints.more.filter((x) => x !== k),
+      less: nextState === "less" ? [...ints.less.filter((x) => x !== k), k] : ints.less.filter((x) => x !== k),
+    };
+    setInts(saveInterests(next));
+    setPopKey(k + ":" + nextState);
   };
+  const clearAll = () => setInts(saveInterests({ ...ints, more: [], less: [], asked: true }));
+  const any = ints.more.length + ints.less.length > 0;
   return (
     <div className="flex flex-col h-full" style={{ background: "var(--bg)" }} data-interests-screen="">
       <div className="sticky top-0 z-10 px-4 pt-4 pb-3" style={{ background: "var(--bg)", borderBottom: "1px solid var(--border-subtle)" }}>
@@ -14934,20 +15982,60 @@ function InterestsScreen({ onBack }) {
           <button onClick={onBack} aria-label="Back" className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90">
             <ChevronLeft size={24} color="var(--text)" />
           </button>
-          <h1 className="text-lg" style={{ fontFamily: "'Sora', sans-serif", fontWeight: 700, color: "var(--text)" }}>
+          <h1 className="text-lg flex-1" style={{ fontFamily: "'Sora', sans-serif", fontWeight: 700, color: "var(--text)" }}>
             Interests
           </h1>
+          {any && (
+            <button onClick={clearAll} className="text-[13px] px-2 py-1 rounded-lg transition-opacity active:opacity-60" style={{ color: ACCENT, fontWeight: 700 }} data-interests-clear="">
+              Clear all
+            </button>
+          )}
         </div>
         <p className="text-xs mt-1" style={{ color: "var(--text-muted)" }}>
           You'll see more posts and loops related to the topics you pick
         </p>
       </div>
       <div className="flex-1 overflow-y-auto px-4 pt-4 pb-10">
-        <p className="text-[13px] mb-2.5" style={{ color: "var(--text)", fontWeight: 700 }}>Show me more</p>
-        <InterestChips chosen={ints.more} onToggle={(k) => toggle("more", k)} />
-        <p className="text-[13px] mt-7 mb-1" style={{ color: "var(--text)", fontWeight: 700 }}>What you want to see less</p>
-        <p className="text-[11px] mb-2.5" style={{ color: "var(--text-muted)" }}>Posts and loops about these go to the back</p>
-        <InterestChips chosen={ints.less} onToggle={(k) => toggle("less", k)} tone="less" />
+        <div className="rounded-2xl px-3.5 py-3 mb-4" style={{ background: "var(--surface)", border: "1px solid var(--border-subtle)" }} data-interests-help="">
+          <p className="text-[12.5px]" style={{ color: "var(--text-muted)", lineHeight: 1.45 }}>
+            Tap a topic once to see more of it, twice to see less, and once more to go back.
+          </p>
+          <div className="flex flex-wrap items-center gap-2 mt-2.5">
+            <span className="flex items-center gap-1.5 rounded-full px-3 min-h-7 py-1 text-[12px] whitespace-nowrap" style={interestChipStyle("more")}>
+              <InterestStateMark state="more" />
+              See more
+            </span>
+            <span className="flex items-center gap-1.5 rounded-full px-3 min-h-7 py-1 text-[12px] whitespace-nowrap" style={interestChipStyle("less")}>
+              <InterestStateMark state="less" />
+              See less
+            </span>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2" data-interest-list="">
+          {INTEREST_TOPICS.map((t) => {
+            const st = stateOf(t.key);
+            const popping = popKey === t.key + ":" + st;
+            return (
+              <button
+                key={t.key + st}
+                data-interest={t.key}
+                data-state={st}
+                aria-label={st === "more" ? trJoin("{0}: see more", t.label) : st === "less" ? trJoin("{0}: see less", t.label) : t.label}
+                onClick={() => cycle(t.key)}
+                className="flex items-center gap-1.5 rounded-full px-3.5 h-9 text-[13px] loop-press"
+                style={{ ...interestChipStyle(st), animation: popping ? "loopChipPop 0.32s cubic-bezier(0.3, 1.5, 0.5, 1)" : undefined }}
+              >
+                {st === "none" ? <span aria-hidden="true">{t.emoji}</span> : <InterestStateMark state={st} />}
+                <span style={st === "less" ? { opacity: 0.92 } : undefined}>{t.label}</span>
+              </button>
+            );
+          })}
+        </div>
+        {(ints.more.length > 0 || ints.less.length > 0) && (
+          <p className="text-[12px] mt-5" style={{ color: "var(--text-muted)" }} data-interests-count="">
+            {trJoin("More: {0} · Less: {1}", ints.more.length, ints.less.length)}
+          </p>
+        )}
       </div>
     </div>
   );
@@ -17125,8 +18213,8 @@ function PhotoEditor({ items, startIndex = 0, aspect, onAspect, onClose, onDone 
             <button
               key={i}
               onClick={() => setIdx(i)}
-              className="relative shrink-0 rounded-md overflow-hidden"
-              style={{ width: 46, height: 46, outline: i === idx ? "2px solid #FFFFFF" : "none", outlineOffset: 1, opacity: i === idx ? 1 : 0.7 }}
+              className="relative shrink-0 rounded-md"
+              style={{ overflow: "clip", width: 46, height: 46, outline: i === idx ? "2px solid #FFFFFF" : "none", outlineOffset: 1, opacity: i === idx ? 1 : 0.7 }}
             >
               {it.type === "photo" ? (
                 <img src={it.url} alt="" className="w-full h-full object-cover" draggable={false} />
@@ -17203,9 +18291,9 @@ function PhotoEditor({ items, startIndex = 0, aspect, onAspect, onClose, onDone 
                     className="flex flex-col items-center gap-1.5 shrink-0"
                   >
                     <span className="text-[11px]" style={pill(on)}>{f.name}</span>
-                    <span className="rounded-md overflow-hidden" style={{ width: 72, height: 72, background: "#222", outline: on ? "2px solid #FFFFFF" : "none", outlineOffset: 1 }}>
+                    <span className="rounded-md block" style={{ width: 72, height: 72, background: "#222", overflow: "clip", outline: on ? "2px solid #FFFFFF" : "none", outlineOffset: 1 }}>
                       {thumbs?.[i] ? (
-                        <img src={thumbs[i]} alt="" className="w-full h-full object-cover" draggable={false} style={{ pointerEvents: "none", WebkitUserDrag: "none", userSelect: "none", WebkitTouchCallout: "none" }} />
+                        <img src={thumbs[i]} alt="" className="w-full h-full object-cover rounded-md" draggable={false} style={{ pointerEvents: "none", WebkitUserDrag: "none", userSelect: "none", WebkitTouchCallout: "none" }} />
                       ) : null}
                     </span>
                   </button>
@@ -25428,99 +26516,27 @@ function NewHighlightSheet({ currentUserId, onClose, onCreated }) {
 
 // ---- Profile note ----
 // 60 characters, 24 hours, sits in a bubble above the avatar.
-function NoteBubble({ note, noteAt, isOwn, onEdit }) {
-  const fresh = note && noteAt && Date.now() - new Date(noteAt).getTime() < 24 * 60 * 60 * 1000;
+function NoteBubble({ profile, isOwn, onEdit }) {
+  const fresh = noteIsFresh(profile);
   if (!fresh && !isOwn) return null;
-
+  const color = fresh ? cleanNoteColor(profile.note_color) : null;
   return (
     <button
       onClick={isOwn ? onEdit : undefined}
       disabled={!isOwn}
-      className="absolute text-start z-10"
-      style={{ top: -14, left: 46, width: "max-content", maxWidth: 170 }}
+      className="absolute text-start z-10 transition-transform active:scale-95"
+      style={{ bottom: "calc(100% - 18px)", left: 40, width: "max-content", maxWidth: 176 }}
+      data-profile-note={fresh ? "on" : "empty"}
     >
-      <div
-        className="rounded-2xl px-3 py-1.5"
-        style={{
-          background: "var(--surface-raised)",
-          border: "1px solid var(--border)",
-          boxShadow: "0 3px 10px rgba(0,0,0,0.25)",
-        }}
-      >
-        <span
-          className="text-[11px] block"
-          style={{ color: fresh ? "var(--text)" : "var(--text-muted)", lineHeight: 1.3, wordBreak: "break-word" }}
-        >
-          {fresh ? note : "Leave a note..."}
-        </span>
-      </div>
-      {/* the two little tails that make it read as a thought bubble */}
-      <span className="block rounded-full" style={{ width: 7, height: 7, background: "var(--surface-raised)", border: "1px solid var(--border)", marginLeft: 10, marginTop: 2 }} />
-      <span className="block rounded-full" style={{ width: 4, height: 4, background: "var(--surface-raised)", border: "1px solid var(--border)", marginLeft: 6, marginTop: 1 }} />
+      <NoteCloud text={fresh ? profile.note || "" : ""} placeholder="Leave a note..." color={color} emoji={fresh ? profile.note_emoji : ""} maxWidth={176}>
+        {fresh && profile.note_gif ? (
+          <span className="flex items-center gap-2">
+            <img src={profile.note_gif} alt="" className="rounded-lg object-cover shrink-0" style={{ width: 34, height: 34 }} draggable={false} />
+            {profile.note ? <span className="text-start" translate="no">{profile.note}</span> : null}
+          </span>
+        ) : null}
+      </NoteCloud>
     </button>
-  );
-}
-
-function NoteEditSheet({ initial, onClose, onSaved, currentUserId }) {
-  const [text, setText] = useState(initial || "");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-
-  const save = async (clear) => {
-    setBusy(true);
-    setError("");
-    const value = clear ? null : text.trim();
-    const { error: err } = await supabase
-      .from("profiles")
-      .update({ note: value || null, note_created_at: value ? new Date().toISOString() : null })
-      .eq("id", currentUserId);
-    setBusy(false);
-    if (err) {
-      setError(err.message);
-      return;
-    }
-    onSaved(value || null);
-  };
-
-  return (
-    <StorySheetShell title="Leave a note" onClose={onClose}>
-      {error && <p className="text-xs px-4 pb-2" style={{ color: "var(--heart)" }}>{error}</p>}
-      <div className="px-4 pb-3">
-        <input
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="What's on your mind?"
-          maxLength={60}
-          autoFocus
-          className="w-full rounded-2xl px-4 h-12 text-sm outline-none"
-          style={{ background: "var(--bg-sunken)", border: "1px solid var(--border)", color: "var(--text)" }}
-        />
-        <div className="flex items-center justify-between mt-1.5">
-          <span className="text-[11px]" style={{ color: "var(--text-muted)" }}>Disappears after 24 hours</span>
-          <span className="text-[11px]" style={{ color: "var(--text-muted)" }}>{text.length}/60</span>
-        </div>
-      </div>
-      <div className="flex gap-2.5 px-4 pb-6">
-        {initial && (
-          <button
-            onClick={() => save(true)}
-            disabled={busy}
-            className="flex-1 rounded-full h-11 text-sm transition-transform active:scale-95"
-            style={{ background: "var(--bg-sunken)", border: "1px solid var(--border)", color: "var(--heart)", fontWeight: 600 }}
-          >
-            Delete note
-          </button>
-        )}
-        <button
-          onClick={() => save(false)}
-          disabled={busy || !text.trim()}
-          className="flex-1 rounded-full h-11 text-sm transition-transform active:scale-95"
-          style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700, opacity: busy || !text.trim() ? 0.5 : 1 }}
-        >
-          {busy ? "Saving..." : "Share note"}
-        </button>
-      </div>
-    </StorySheetShell>
   );
 }
 
@@ -26125,11 +27141,13 @@ function ProfileScreen({ userId, initialHighlightId, onHighlightOpened, onMessag
     const targetId = userId || user?.id;
     if (!targetId) { setLoading(false); return; }
 
-    const { data: profileData } = await supabase
-      .from("profiles")
-      .select("id, username, full_name, bio, avatar_url, avatar_video_url, avatar_video_plays, note, note_created_at, links, gender, is_private, contact_email, contact_phone, contact_email_public, contact_phone_public, is_verified, badge_tier, category")
-      .eq("id", targetId)
-      .single();
+    const { data: profileData } = await selectWithNotes((x) =>
+      supabase
+        .from("profiles")
+        .select("id, username, full_name, bio, avatar_url, avatar_video_url, avatar_video_plays, note, note_created_at, links, gender, is_private, contact_email, contact_phone, contact_email_public, contact_phone_public, is_verified, badge_tier, category" + (x ? ", " + x : ""))
+        .eq("id", targetId)
+        .single()
+    );
     setProfile(profileData);
     // Profile views (only counted when both people have them on) and
     // accounts that are taking a break.
@@ -26678,14 +27696,9 @@ function ProfileScreen({ userId, initialHighlightId, onHighlightOpened, onMessag
         )}
       </div>
 
-      <div className="flex items-center gap-6 px-4 mb-3 mt-3">
+      <div className="flex items-center gap-6 px-4 mb-3" style={{ marginTop: noteRoom(profile, isOwnProfile) }}>
         <div className="shrink-0 relative">
-          <NoteBubble
-            note={profile.note}
-            noteAt={profile.note_created_at}
-            isOwn={isOwnProfile}
-            onEdit={() => setSheet("note")}
-          />
+          <NoteBubble profile={profile} isOwn={isOwnProfile} onEdit={() => setSheet("note")} />
           <button
             onClick={() => {
               // Long press already opened the photo menu; ignore the click
@@ -27156,16 +28169,12 @@ function ProfileScreen({ userId, initialHighlightId, onHighlightOpened, onMessag
       />
 
       {sheet === "note" && (
-        <NoteEditSheet
-          initial={profile.note}
-          currentUserId={myId}
+        <NoteComposer
+          me={{ id: myId, username: profile.username, avatar_url: profile.avatar_url }}
+          initial={profile}
           onClose={() => setSheet(null)}
-          onSaved={(value) => {
-            setProfile((prev) => ({
-              ...prev,
-              note: value,
-              note_created_at: value ? new Date().toISOString() : null,
-            }));
+          onSaved={(saved) => {
+            setProfile((prev) => ({ ...prev, ...saved }));
             setSheet(null);
           }}
         />
@@ -28393,6 +29402,7 @@ function MessagesScreen({ onBack, startWith, asTab = false, onChatOpenChange }) 
                   setRowMenu(c);
                 }}
                 className="flex-1 min-w-0 flex items-center gap-3 ps-4 py-3 text-start transition-colors active:bg-[var(--active-highlight)]"
+                data-convo-row={c.displayName}
               >
                 {c.isGroup ? (
                   c.avatarUrl ? (
@@ -28597,6 +29607,7 @@ function MessagesScreen({ onBack, startWith, asTab = false, onChatOpenChange }) 
       </div>
 
       <div className="flex-1 overflow-y-auto">
+        {inboxTab === "chats" && !query.trim() && <NotesRow meId={userId} />}
         {inboxTab === "chats" && !query.trim() && requests.length > 0 && (
           <button
             onClick={() => setShowRequests(true)}
@@ -28823,7 +29834,7 @@ function pushRecentEmoji(e) {
 // where a skin tone goes; "¤" is a spot that takes a tone or, without one,
 // the usual emoji style mark. Some are left out on purpose (see PROGRESS.md).
 const EMOJI_CATS = [
-  { key: "people", label: "Smileys & people", list: "😀 😃 😄 😁 😆 😅 🤣 😂 🙂 🙃 🫠 😉 😊 😇 🥰 😍 🤩 😘 😗 ☺️ 😚 😙 🥲 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🫢 🫣 🤫 🤔 🫡 🤐 🤨 😐 😑 😶 🫥 😶‍🌫️ 😏 😒 🙄 😬 😮‍💨 🤥 🫨 🙂‍↔️ 🙂‍↕️ 😌 😔 😪 🤤 😴 🫩 😷 🤒 🤕 🤢 🤮 🤧 🥵 🥶 🥴 😵 😵‍💫 🤯 🤠 🥳 🥸 😎 🤓 🧐 😕 🫤 😟 🙁 ☹️ 😮 😯 😲 😳 🥺 🥹 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 👿 💀 ☠️ 💩 🤡 👹 👺 👻 👽 👾 🤖 😺 😸 😹 😻 😼 😽 🙀 😿 😾 🙈 🙉 🙊 💌 💘 💝 💖 💗 💓 💞 💕 💟 ❣️ 💔 ❤️‍🔥 ❤️‍🩹 ❤️ 🩷 🧡 💛 💚 💙 🩵 💜 🤎 🖤 🩶 🤍 💋 💯 💢 💥 💫 💦 💨 🕳️ 💬 👁️‍🗨️ 🗨️ 🗯️ 💭 💤 👋§ 🤚§ 🖐¤ ✋§ 🖖§ 🫱§ 🫲§ 🫳§ 🫴§ 🫷§ 🫸§ 👌§ 🤌§ 🤏§ ✌¤ 🤞§ 🫰§ 🤟§ 🤘§ 🤙§ 👈§ 👉§ 👆§ 🖕§ 👇§ ☝¤ 🫵§ 👍§ 👎§ ✊§ 👊§ 🤛§ 🤜§ 👏§ 🙌§ 🫶§ 👐§ 🤲§ 🤝§ 🙏§ ✍¤ 💅§ 🤳§ 💪§ 🦾 🦿 🦵§ 🦶§ 👂§ 🦻§ 👃§ 🧠 🫀 🫁 🦷 🦴 👀 👁️ 👅 👄 🫦 👶§ 🧒§ 👦§ 👧§ 🧑§ 👱§ 👨§ 🧔§ 🧔§‍♂️ 🧔§‍♀️ 👨§‍🦰 👨§‍🦱 👨§‍🦳 👨§‍🦲 👩§ 👩§‍🦰 🧑§‍🦰 👩§‍🦱 🧑§‍🦱 👩§‍🦳 🧑§‍🦳 👩§‍🦲 🧑§‍🦲 👱§‍♀️ 👱§‍♂️ 🧓§ 👴§ 👵§ 🙍§ 🙍§‍♂️ 🙍§‍♀️ 🙎§ 🙎§‍♂️ 🙎§‍♀️ 🙅§ 🙅§‍♂️ 🙅§‍♀️ 🙆§ 🙆§‍♂️ 🙆§‍♀️ 💁§ 💁§‍♂️ 💁§‍♀️ 🙋§ 🙋§‍♂️ 🙋§‍♀️ 🧏§ 🧏§‍♂️ 🧏§‍♀️ 🙇§ 🙇§‍♂️ 🙇§‍♀️ 🤦§ 🤦§‍♂️ 🤦§‍♀️ 🤷§ 🤷§‍♂️ 🤷§‍♀️ 🧑§‍⚕️ 👨§‍⚕️ 👩§‍⚕️ 🧑§‍🎓 👨§‍🎓 👩§‍🎓 🧑§‍🏫 👨§‍🏫 👩§‍🏫 🧑§‍⚖️ 👨§‍⚖️ 👩§‍⚖️ 🧑§‍🌾 👨§‍🌾 👩§‍🌾 🧑§‍🍳 👨§‍🍳 👩§‍🍳 🧑§‍🔧 👨§‍🔧 👩§‍🔧 🧑§‍🏭 👨§‍🏭 👩§‍🏭 🧑§‍💼 👨§‍💼 👩§‍💼 🧑§‍🔬 👨§‍🔬 👩§‍🔬 🧑§‍💻 👨§‍💻 👩§‍💻 🧑§‍🎤 👨§‍🎤 👩§‍🎤 🧑§‍🎨 👨§‍🎨 👩§‍🎨 🧑§‍✈️ 👨§‍✈️ 👩§‍✈️ 🧑§‍🚀 👨§‍🚀 👩§‍🚀 🧑§‍🚒 👨§‍🚒 👩§‍🚒 👮§ 👮§‍♂️ 👮§‍♀️ 🕵¤ 🕵§‍♂️ 🕵§‍♀️ 💂§ 💂§‍♂️ 💂§‍♀️ 🥷§ 👷§ 👷§‍♂️ 👷§‍♀️ 🫅§ 🤴§ 👸§ 👳§ 👳§‍♂️ 👳§‍♀️ 👲§ 🧕§ 🤵§ 🤵§‍♂️ 🤵§‍♀️ 👰§ 👰§‍♂️ 👰§‍♀️ 🤰§ 🤱§ 👩§‍🍼 👨§‍🍼 🧑§‍🍼 👼§ 🎅§ 🤶§ 🧑§‍🎄 🦸§ 🦸§‍♂️ 🦸§‍♀️ 🦹§ 🦹§‍♂️ 🦹§‍♀️ 🧙§ 🧙§‍♂️ 🧙§‍♀️ 🧚§ 🧚§‍♂️ 🧚§‍♀️ 🧛§ 🧛§‍♂️ 🧛§‍♀️ 🧜§ 🧜§‍♂️ 🧜§‍♀️ 🧝§ 🧝§‍♂️ 🧝§‍♀️ 🧞 🧞‍♂️ 🧞‍♀️ 🧟 🧟‍♂️ 🧟‍♀️ 🧌 💆§ 💆§‍♂️ 💆§‍♀️ 💇§ 💇§‍♂️ 💇§‍♀️ 🚶§ 🚶§‍♂️ 🚶§‍♀️ 🚶§‍➡️ 🚶§‍♀️‍➡️ 🚶§‍♂️‍➡️ 🧍§ 🧍§‍♂️ 🧍§‍♀️ 🧎§ 🧎§‍♂️ 🧎§‍♀️ 🧎§‍➡️ 🧎§‍♀️‍➡️ 🧎§‍♂️‍➡️ 🧑§‍🦯 🧑§‍🦯‍➡️ 👨§‍🦯 👨§‍🦯‍➡️ 👩§‍🦯 👩§‍🦯‍➡️ 🧑§‍🦼 🧑§‍🦼‍➡️ 👨§‍🦼 👨§‍🦼‍➡️ 👩§‍🦼 👩§‍🦼‍➡️ 🧑§‍🦽 🧑§‍🦽‍➡️ 👨§‍🦽 👨§‍🦽‍➡️ 👩§‍🦽 👩§‍🦽‍➡️ 🏃§ 🏃§‍♂️ 🏃§‍♀️ 🏃§‍➡️ 🏃§‍♀️‍➡️ 🏃§‍♂️‍➡️ 💃§ 🕺§ 🕴¤ 👯 👯‍♂️ 👯‍♀️ 🧖§ 🧖§‍♂️ 🧖§‍♀️ 🧗§ 🧗§‍♂️ 🧗§‍♀️ 🤺 🏇§ ⛷️ 🏂§ 🏌¤ 🏌§‍♂️ 🏌§‍♀️ 🏄§ 🏄§‍♂️ 🏄§‍♀️ 🚣§ 🚣§‍♂️ 🚣§‍♀️ 🏊§ 🏊§‍♂️ 🏊§‍♀️ ⛹¤ ⛹§‍♂️ ⛹§‍♀️ 🏋¤ 🏋§‍♂️ 🏋§‍♀️ 🚴§ 🚴§‍♂️ 🚴§‍♀️ 🚵§ 🚵§‍♂️ 🚵§‍♀️ 🤸§ 🤸§‍♂️ 🤸§‍♀️ 🤼 🤼‍♂️ 🤼‍♀️ 🤽§ 🤽§‍♂️ 🤽§‍♀️ 🤾§ 🤾§‍♂️ 🤾§‍♀️ 🤹§ 🤹§‍♂️ 🤹§‍♀️ 🧘§ 🧘§‍♂️ 🧘§‍♀️ 🛀§ 🛌§ 🧑§‍🤝‍🧑§ 👫§ 💏§ 👩§‍❤️‍💋‍👨§ 💑§ 👩§‍❤️‍👨§ 👨‍👩‍👦 👨‍👩‍👧 👨‍👩‍👧‍👦 👨‍👩‍👦‍👦 👨‍👩‍👧‍👧 👨‍👦 👨‍👦‍👦 👨‍👧 👨‍👧‍👦 👨‍👧‍👧 👩‍👦 👩‍👦‍👦 👩‍👧 👩‍👧‍👦 👩‍👧‍👧 🗣️ 👤 👥 🫂 👪 🧑‍🧑‍🧒 🧑‍🧑‍🧒‍🧒 🧑‍🧒 🧑‍🧒‍🧒 👣 🫆" },
+  { key: "people", label: "Smileys & people", list: "😀 😃 😄 😁 😆 😅 🤣 😂 🙂 🙃 🫠 😉 😊 😇 🥰 😍 🤩 😘 😗 ☺️ 😚 😙 🥲 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🫢 🫣 🤫 🤔 🫡 🤐 🤨 😐 😑 😶 🫥 😶‍🌫️ 😏 😒 🙄 😬 😮‍💨 🤥 🫨 🙂‍↔️ 🙂‍↕️ 😌 😔 😪 🤤 😴 🫩 😷 🤒 🤕 🤢 🤮 🤧 🥵 🥶 🥴 😵 😵‍💫 🤯 🤠 🥳 🥸 😎 🤓 🧐 😕 🫤 😟 🙁 ☹️ 😮 😯 😲 😳 🥺 🥹 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 👿 💀 ☠️ 💩 🤡 👹 👺 👻 👽 👾 🤖 😺 😸 😹 😻 😼 😽 🙀 😿 😾 🙈 🙉 🙊 💌 💘 💝 💖 💗 💓 💞 💕 💟 ❣️ 💔 ❤️‍🔥 ❤️‍🩹 ❤️ 🩷 🧡 💛 💚 💙 🩵 💜 🤎 🖤 🩶 🤍 💋 💯 💢 💥 💫 💦 💨 🕳️ 💬 👁️‍🗨️ 🗨️ 🗯️ 💭 💤 👋§ 🤚§ 🖐¤ ✋§ 🖖§ 🫱§ 🫲§ 🫳§ 🫴§ 🫷§ 🫸§ 👌§ 🤌§ 🤏§ ✌¤ 🤞§ 🫰§ 🤟§ 🤘§ 🤙§ 👈§ 👉§ 👆§ 🖕§ 👇§ ☝¤ 🫵§ 👍§ 👎§ ✊§ 👊§ 🤛§ 🤜§ 👏§ 🙌§ 🫶§ 👐§ 🤲§ 🤝§ 🙏§ ✍¤ 💅§ 🤳§ 💪§ 🦾 🦿 🦵§ 🦶§ 👂§ 🦻§ 👃§ 🧠 🫀 🫁 🦷 🦴 👀 👁️ 👅 👄 🫦 👶§ 🧒§ 👦§ 👧§ 🧑§ 👱§ 👨§ 🧔§ 🧔§‍♂️ 🧔§‍♀️ 👨§‍🦰 👨§‍🦱 👨§‍🦳 👨§‍🦲 👩§ 👩§‍🦰 🧑§‍🦰 👩§‍🦱 🧑§‍🦱 👩§‍🦳 🧑§‍🦳 👩§‍🦲 🧑§‍🦲 👱§‍♀️ 👱§‍♂️ 🧓§ 👴§ 👵§ 🙍§ 🙍§‍♂️ 🙍§‍♀️ 🙎§ 🙎§‍♂️ 🙎§‍♀️ 🙅§ 🙅§‍♂️ 🙅§‍♀️ 🙆§ 🙆§‍♂️ 🙆§‍♀️ 💁§ 💁§‍♂️ 💁§‍♀️ 🙋§ 🙋§‍♂️ 🙋§‍♀️ 🧏§ 🧏§‍♂️ 🧏§‍♀️ 🙇§ 🙇§‍♂️ 🙇§‍♀️ 🤦§ 🤦§‍♂️ 🤦§‍♀️ 🤷§ 🤷§‍♂️ 🤷§‍♀️ 🧑§‍⚕️ 👨§‍⚕️ 👩§‍⚕️ 🧑§‍🎓 👨§‍🎓 👩§‍🎓 🧑§‍🏫 👨§‍🏫 👩§‍🏫 🧑§‍⚖️ 👨§‍⚖️ 👩§‍⚖️ 🧑§‍🌾 👨§‍🌾 👩§‍🌾 🧑§‍🍳 👨§‍🍳 👩§‍🍳 🧑§‍🔧 👨§‍🔧 👩§‍🔧 🧑§‍🏭 👨§‍🏭 👩§‍🏭 🧑§‍💼 👨§‍💼 👩§‍💼 🧑§‍🔬 👨§‍🔬 👩§‍🔬 🧑§‍💻 👨§‍💻 👩§‍💻 🧑§‍🎤 👨§‍🎤 👩§‍🎤 🧑§‍🎨 👨§‍🎨 👩§‍🎨 🧑§‍✈️ 👨§‍✈️ 👩§‍✈️ 🧑§‍🚀 👨§‍🚀 👩§‍🚀 🧑§‍🚒 👨§‍🚒 👩§‍🚒 👮§ 👮§‍♂️ 👮§‍♀️ 🕵¤ 🕵§‍♂️ 🕵§‍♀️ 💂§ 💂§‍♂️ 💂§‍♀️ 🥷§ 👷§ 👷§‍♂️ 👷§‍♀️ 🫅§ 🤴§ 👸§ 👳§ 👳§‍♂️ 👳§‍♀️ 👲§ 🧕§ 🤵§ 🤵§‍♂️ 🤵§‍♀️ 👰§ 👰§‍♂️ 👰§‍♀️ 🤰§ 🤱§ 👩§‍🍼 👨§‍🍼 🧑§‍🍼 👼§ 🎅§ 🤶§ 🧑§‍🎄 🦸§ 🦸§‍♂️ 🦸§‍♀️ 🦹§ 🦹§‍♂️ 🦹§‍♀️ 🧙§ 🧙§‍♂️ 🧙§‍♀️ 🧚§ 🧚§‍♂️ 🧚§‍♀️ 🧛§ 🧛§‍♂️ 🧛§‍♀️ 🧜§ 🧜§‍♂️ 🧜§‍♀️ 🧝§ 🧝§‍♂️ 🧝§‍♀️ 🧞 🧞‍♂️ 🧞‍♀️ 🧟 🧟‍♂️ 🧟‍♀️ 🧌 💆§ 💆§‍♂️ 💆§‍♀️ 💇§ 💇§‍♂️ 💇§‍♀️ 🚶§ 🚶§‍♂️ 🚶§‍♀️ 🚶§‍➡️ 🚶§‍♀️‍➡️ 🚶§‍♂️‍➡️ 🧍§ 🧍§‍♂️ 🧍§‍♀️ 🧎§ 🧎§‍♂️ 🧎§‍♀️ 🧎§‍➡️ 🧎§‍♀️‍➡️ 🧎§‍♂️‍➡️ 🧑§‍🦯 🧑§‍🦯‍➡️ 👨§‍🦯 👨§‍🦯‍➡️ 👩§‍🦯 👩§‍🦯‍➡️ 🧑§‍🦼 🧑§‍🦼‍➡️ 👨§‍🦼 👨§‍🦼‍➡️ 👩§‍🦼 👩§‍🦼‍➡️ 🧑§‍🦽 🧑§‍🦽‍➡️ 👨§‍🦽 👨§‍🦽‍➡️ 👩§‍🦽 👩§‍🦽‍➡️ 🏃§ 🏃§‍♂️ 🏃§‍♀️ 🏃§‍➡️ 🏃§‍♀️‍➡️ 🏃§‍♂️‍➡️ 💃§ 🕺§ 🕴¤ 👯 👯‍♂️ 👯‍♀️ 🧖§ 🧖§‍♂️ 🧖§‍♀️ 🧗§ 🧗§‍♂️ 🧗§‍♀️ 🤺 🏇§ ⛷️ 🏂§ 🏌¤ 🏌§‍♂️ 🏌§‍♀️ 🏄§ 🏄§‍♂️ 🏄§‍♀️ 🚣§ 🚣§‍♂️ 🚣§‍♀️ 🏊§ 🏊§‍♂️ 🏊§‍♀️ ⛹¤ ⛹§‍♂️ ⛹§‍♀️ 🏋¤ 🏋§‍♂️ 🏋§‍♀️ 🚴§ 🚴§‍♂️ 🚴§‍♀️ 🚵§ 🚵§‍♂️ 🚵§‍♀️ 🤸§ 🤸§‍♂️ 🤸§‍♀️ 🤼 🤼‍♂️ 🤼‍♀️ 🤽§ 🤽§‍♂️ 🤽§‍♀️ 🤾§ 🤾§‍♂️ 🤾§‍♀️ 🤹§ 🤹§‍♂️ 🤹§‍♀️ 🧘§ 🧘§‍♂️ 🧘§‍♀️ 🛀§ 🛌§ 👫§ 👩§‍❤️‍💋‍👨§ 👩§‍❤️‍👨§ 👨‍👩‍👦 👨‍👩‍👧 👨‍👩‍👧‍👦 👨‍👩‍👦‍👦 👨‍👩‍👧‍👧 👨‍👦 👨‍👦‍👦 👨‍👧 👨‍👧‍👦 👨‍👧‍👧 👩‍👦 👩‍👦‍👦 👩‍👧 👩‍👧‍👦 👩‍👧‍👧 🗣️ 👤 👥 🫂 🧑‍🧒 🧑‍🧒‍🧒 👣 🫆" },
   { key: "nature", label: "Animals & nature", list: "🐵 🐒 🦍 🦧 🐶 🐕 🦮 🐕‍🦺 🐩 🐺 🦊 🦝 🐱 🐈 🐈‍⬛ 🦁 🐯 🐅 🐆 🐴 🫎 🫏 🐎 🦄 🦓 🦌 🦬 🐮 🐂 🐃 🐄 🐷 🐖 🐗 🐽 🐏 🐑 🐐 🐪 🐫 🦙 🦒 🐘 🦣 🦏 🦛 🐭 🐁 🐀 🐹 🐰 🐇 🐿️ 🦫 🦔 🦇 🐻 🐻‍❄️ 🐨 🐼 🦥 🦦 🦨 🦘 🦡 🐾 🦃 🐔 🐓 🐣 🐤 🐥 🐦 🐧 🕊️ 🦅 🦆 🦢 🦉 🦤 🪶 🦩 🦚 🦜 🪽 🐦‍⬛ 🪿 🐦‍🔥 🐸 🐊 🐢 🦎 🐍 🐲 🐉 🦕 🦖 🐳 🐋 🐬 🦭 🐟 🐠 🐡 🦈 🐙 🐚 🪸 🪼 🦀 🦞 🦐 🦑 🦪 🐌 🦋 🐛 🐜 🐝 🪲 🐞 🦗 🪳 🕷️ 🕸️ 🦂 🦟 🪰 🪱 🦠 💐 🌸 💮 🪷 🏵️ 🌹 🥀 🌺 🌻 🌼 🌷 🪻 🌱 🪴 🌲 🌳 🌴 🌵 🌾 🌿 ☘️ 🍀 🍁 🍂 🍃 🪹 🪺 🍄 🪾" },
   { key: "food", label: "Food & drink", list: "🍇 🍈 🍉 🍊 🍋 🍋‍🟩 🍌 🍍 🥭 🍎 🍏 🍐 🍑 🍒 🍓 🫐 🥝 🍅 🫒 🥥 🥑 🍆 🥔 🥕 🌽 🌶️ 🫑 🥒 🥬 🥦 🧄 🧅 🥜 🫘 🌰 🫚 🫛 🍄‍🟫 🫜 🍞 🥐 🥖 🫓 🥨 🥯 🥞 🧇 🧀 🍖 🍗 🥩 🥓 🍔 🍟 🍕 🌭 🥪 🌮 🌯 🫔 🥙 🧆 🥚 🍳 🥘 🍲 🫕 🥣 🥗 🍿 🧈 🧂 🥫 🍱 🍘 🍙 🍚 🍛 🍜 🍝 🍠 🍢 🍣 🍤 🍥 🥮 🍡 🥟 🥠 🥡 🍦 🍧 🍨 🍩 🍪 🎂 🍰 🧁 🥧 🍫 🍬 🍭 🍮 🍯 🍼 🥛 ☕ 🫖 🍵 🍶 🍾 🍷 🍸 🍹 🍺 🍻 🥂 🥃 🫗 🥤 🧋 🧃 🧉 🧊 🥢 🍽️ 🍴 🥄 🔪 🫙 🏺" },
   { key: "travel", label: "Travel & places", list: "🌍 🌎 🌏 🌐 🗺️ 🗾 🧭 🏔️ ⛰️ 🌋 🗻 🏕️ 🏖️ 🏜️ 🏝️ 🏞️ 🏟️ 🏛️ 🏗️ 🧱 🪨 🪵 🛖 🏘️ 🏚️ 🏠 🏡 🏢 🏣 🏤 🏥 🏦 🏨 🏩 🏪 🏫 🏬 🏭 🏯 🏰 💒 🗼 🗽 ⛪ 🕌 🛕 🕍 ⛩️ 🕋 ⛲ ⛺ 🌁 🌃 🏙️ 🌄 🌅 🌆 🌇 🌉 ♨️ 🎠 🛝 🎡 🎢 💈 🎪 🚂 🚃 🚄 🚅 🚆 🚇 🚈 🚉 🚊 🚝 🚞 🚋 🚌 🚍 🚎 🚐 🚑 🚒 🚓 🚔 🚕 🚖 🚗 🚘 🚙 🛻 🚚 🚛 🚜 🏎️ 🏍️ 🛵 🦽 🦼 🛺 🚲 🛴 🛹 🛼 🚏 🛣️ 🛤️ 🛢️ ⛽ 🛞 🚨 🚥 🚦 🛑 🚧 ⚓ 🛟 ⛵ 🛶 🚤 🛳️ ⛴️ 🛥️ 🚢 ✈️ 🛩️ 🛫 🛬 🪂 💺 🚁 🚟 🚠 🚡 🛰️ 🚀 🛸 🛎️ 🧳 ⌛ ⏳ ⌚ ⏰ ⏱️ ⏲️ 🕰️ 🕛 🕧 🕐 🕜 🕑 🕝 🕒 🕞 🕓 🕟 🕔 🕠 🕕 🕡 🕖 🕢 🕗 🕣 🕘 🕤 🕙 🕥 🕚 🕦 🌑 🌒 🌓 🌔 🌕 🌖 🌗 🌘 🌙 🌚 🌛 🌜 🌡️ ☀️ 🌝 🌞 🪐 ⭐ 🌟 🌠 🌌 ☁️ ⛅ ⛈️ 🌤️ 🌥️ 🌦️ 🌧️ 🌨️ 🌩️ 🌪️ 🌫️ 🌬️ 🌀 🌈 🌂 ☂️ ☔ ⛱️ ⚡ ❄️ ☃️ ⛄ ☄️ 🔥 💧 🌊" },
@@ -28849,7 +29860,7 @@ function readEmojiTones() {
 // show an empty box). One emoji from each newer batch is test-drawn once.
 const EMOJI_NEWER = [
   { probe: "\u{1FAE8}", list: "🫨 🩷 🩵 🩶 🫷§ 🫸§ 🫎 🫏 🪽 🐦‍⬛ 🪿 🪼 🪻 🫚 🫛 🪭 🪮 🪇 🪈 🪯 🛜" },
-  { probe: "🐦‍🔥", zwj: true, list: "🙂‍↔️ 🙂‍↕️ 🐦‍🔥 🍋‍🟩 🍄‍🟫 ⛓️‍💥 🧑‍🧑‍🧒 🧑‍🧑‍🧒‍🧒 🧑‍🧒 🧑‍🧒‍🧒" },
+  { probe: "🐦‍🔥", zwj: true, list: "🙂‍↔️ 🙂‍↕️ 🐦‍🔥 🍋‍🟩 🍄‍🟫 ⛓️‍💥 🧑‍🧒 🧑‍🧒‍🧒" },
   { probe: "\u{1FAE9}", list: "🫩 🫆 🪾 🫜 🪉 🪏 🫟 🇨🇶" },
 ];
 let emojiHiddenCache = null;
@@ -31894,7 +32905,7 @@ function ScheduleMessageSheet({ conversationId, currentUserId, presetText, onClo
   );
 }
 // Effects that fill the screen (the others change the message itself).
-const FX_OVERLAY = { love: 1, confetti: 1, fire: 1, fireworks: 1, gift: 1, balloons: 1 };
+const FX_OVERLAY = { love: 1, confetti: 1, fire: 1, fireworks: 1, gift: 1, balloons: 1, heartrain: 1, snow: 1 };
 
 const fxStore = {
   read(key) {
@@ -31921,7 +32932,7 @@ function useChatFxCss() {
     chatFxCssDone = true;
     const el = document.createElement("style");
     el.setAttribute("data-loop-chatfx", "");
-    el.textContent = CHAT_FX_CSS;
+    el.textContent = CHAT_FX_CSS + CHAT_FX_CSS25;
     document.head.appendChild(el);
   }, []);
 }
@@ -31964,11 +32975,17 @@ function ChatFxOverlay({ kind, onDone, contained }) {
     if (kind === "balloons") {
       return Array.from({ length: 16 }, (_, i) => ({ i, x: r(2, 90), s: r(34, 58), d: r(2.6, 3.6), dl: r(0, 0.8), sway: r(-30, 30), c: ["#FF3D7F", "#3DA5FF", "#FFC93C", "#3DDC97", "#B26BFF"][i % 5] }));
     }
+    if (kind === "heartrain") {
+      return Array.from({ length: 34 }, (_, i) => ({ i, x: r(0, 96), s: r(14, 30), d: r(2.2, 3.2), dl: r(0, 1.1), sway: r(-50, 50), r0: r(-30, 30), r1: r(-60, 60), c: ["#FF3D7F", "#FF6FA5", "#FF1F4B", "#FFB3CB", "#FF8FB8"][i % 5] }));
+    }
+    if (kind === "snow") {
+      return Array.from({ length: 70 }, (_, i) => ({ i, x: r(0, 100), s: r(3, 8), d: r(2.6, 3.6), dl: r(0, 1.2), sway: r(-40, 40), flake: i % 7 === 0 }));
+    }
     return [];
   }, [kind]);
 
   useEffect(() => {
-    const t = setTimeout(() => onDone && onDone(), kind === "fireworks" ? 3000 : 3100);
+    const t = setTimeout(() => onDone && onDone(), kind === "fireworks" ? 3000 : kind === "snow" ? 4300 : kind === "heartrain" ? 3900 : 3100);
     return () => clearTimeout(t);
   }, [kind]);
 
@@ -32025,6 +33042,23 @@ function ChatFxOverlay({ kind, onDone, contained }) {
             </svg>
           </span>
         ))}
+      {kind === "heartrain" &&
+        parts.map((p) => (
+          <span key={p.i} className="loop-cfx-rain" style={{ left: `${p.x}%`, animationDuration: `${p.d}s`, animationDelay: `${p.dl}s`, "--sway": `${p.sway}px`, "--rot0": `${p.r0}deg`, "--rot1": `${p.r1}deg` }}>
+            <FxRainHeart c={p.c} size={p.s} />
+          </span>
+        ))}
+      {kind === "snow" && <span className="loop-cfx-snowveil" />}
+      {kind === "snow" &&
+        parts.map((p) =>
+          p.flake ? (
+            <span key={p.i} className="loop-cfx-rain" style={{ left: `${p.x}%`, animationDuration: `${p.d + 0.6}s`, animationDelay: `${p.dl}s`, "--sway": `${p.sway}px`, "--rot0": "0deg", "--rot1": "200deg", filter: "drop-shadow(0 0 4px rgba(255,255,255,0.9))" }}>
+              <FxFlake size={p.s * 2.4} />
+            </span>
+          ) : (
+            <span key={p.i} className="loop-cfx-snow" style={{ left: `${p.x}%`, width: p.s, height: p.s, animationDuration: `${p.d}s`, animationDelay: `${p.dl}s`, "--sway": `${p.sway}px` }} />
+          )
+        )}
       {kind === "fireworks" &&
         parts.map((b) => (
           <span key={b.bi} className="loop-cfx-burst" style={{ left: `${b.x}%`, top: `${b.y}%` }}>
@@ -32130,6 +33164,39 @@ function FxBubbleDeco({ kind }) {
         </svg>
       </span>
     );
+  } else if (kind === "heartrain") {
+    parts = (
+      <>
+        <FxDecoHeart style={{ top: -10, insetInlineEnd: -6, transform: "rotate(12deg)" }} size={15} c="#FF6FA5" />
+        {[
+          [18, 0, "#FF3D7F", 9],
+          [46, 0.8, "#FF8FB8", 7],
+          [74, 1.5, "#FF1F4B", 8],
+        ].map(([x, d, c, s], i) => (
+          <span key={i} className="loop-cfx-deco loop-cfx-drip" style={{ left: `${x}%`, bottom: -14, width: s, height: s, animationDelay: `${d}s` }}>
+            <FxRainHeart c={c} size={s} />
+          </span>
+        ))}
+      </>
+    );
+  } else if (kind === "snow") {
+    parts = (
+      <>
+        <span className="loop-cfx-deco loop-cfx-flakespin" style={{ top: -10, insetInlineStart: -8, width: 18, height: 18, filter: "drop-shadow(0 0 3px rgba(120,180,255,0.9))" }}>
+          <FxFlake size={18} c="#BFE3FF" />
+        </span>
+        <span className="loop-cfx-deco loop-cfx-flakespin" style={{ top: -8, insetInlineEnd: 10, width: 11, height: 11, animationDuration: "8s" }}>
+          <FxFlake size={11} c="#FFFFFF" />
+        </span>
+        {[
+          [30, 0.3, 4],
+          [62, 1.4, 3],
+          [86, 0.9, 4],
+        ].map(([x, d, s], i) => (
+          <span key={i} className="loop-cfx-deco loop-cfx-flakefall" style={{ left: `${x}%`, top: -4, width: s, height: s, borderRadius: 99, background: "#FFFFFF", boxShadow: "0 0 4px rgba(160,210,255,0.9)", animationDelay: `${d}s` }} />
+        ))}
+      </>
+    );
   } else if (kind === "shout") {
     parts = (
       <span className="loop-cfx-deco loop-cfx-shoutmarks" style={{ top: -13, insetInlineStart: -12, width: 20, height: 20 }}>
@@ -32188,6 +33255,7 @@ function GiftWrapBubble({ text, radius, onOpen, opening, small = false, preview 
       }}
     >
       <span
+        translate="no"
         className="block overflow-hidden"
         style={
           small
@@ -32227,36 +33295,6 @@ function GiftWrapBubble({ text, radius, onOpen, opening, small = false, preview 
     </span>
   );
 }
-function InkCover({ children, onReveal, small = false, preview = false }) {
-  useChatFxCss();
-  const tapProps = preview
-    ? {}
-    : {
-        role: "button",
-        tabIndex: 0,
-        "aria-label": "Tap to reveal",
-        onClick: (e) => {
-          e.stopPropagation();
-          onReveal?.();
-        },
-        onKeyDown: (e) => {
-          if (e.key !== "Enter" && e.key !== " ") return;
-          e.preventDefault();
-          e.stopPropagation();
-          onReveal?.();
-        },
-      };
-  // Only as wide as the words (a tiny minimum keeps "k" tappable).
-  return (
-    <span {...tapProps} data-ink="" className="relative block" style={{ cursor: preview ? undefined : "pointer", minWidth: small ? 20 : 26 }}>
-      <span className="block" style={{ color: "transparent", userSelect: "none", WebkitUserSelect: "none" }} aria-hidden="true">
-        {children}
-      </span>
-      <span className="loop-cfx-ink absolute" style={{ inset: "-2px -4px", WebkitMaskImage: INK_TILES, maskImage: INK_TILES }} aria-hidden="true" />
-    </span>
-  );
-}
-
 // Send with effect: a row of preview bubbles with your words in them.
 // The whole tile is one button: the previews inside take no taps of their
 // own, so Gift and Secret send from anywhere on the tile like the others.
@@ -32282,18 +33320,18 @@ function EffectChipsTray({ text, bubble, on, onSend, onClose }) {
             <X size={18} color="var(--text-muted)" />
           </button>
         </div>
-        <p className="px-4 pb-2 text-[11.5px]" style={{ color: "var(--text-muted)" }}>Tap one to send it</p>
-        <div className="flex gap-3 overflow-x-auto px-4 pt-4 pb-2" style={{ scrollbarWidth: "none" }}>
+        <p className="px-4 text-[11.5px]" style={{ color: "var(--text-muted)" }}>Tap one to send it</p>
+        <div className="flex gap-2 overflow-x-auto px-4 pt-6 pb-2" style={{ scrollbarWidth: "none" }} data-fx-row="">
           {MSG_EFFECTS.map((e) => (
             <button
               key={e.key}
               type="button"
               data-fxchip={e.key}
               onClick={() => onSend(e.key)}
-              className="shrink-0 flex flex-col items-center gap-2 rounded-2xl transition-transform active:scale-95"
-              style={{ width: 112 }}
+              className="shrink-0 flex flex-col items-center gap-2.5 rounded-2xl transition-transform active:scale-95"
+              style={{ width: 104 }}
             >
-              <span className="flex items-end justify-center" style={{ height: 70, width: 112, pointerEvents: "none" }} aria-hidden="true">
+              <span className="flex items-center justify-center" style={{ height: 46, width: 104, pointerEvents: "none" }} aria-hidden="true">
                 {e.key === "gift" ? (
                   <GiftWrapBubble text={shown} radius={radius} small preview />
                 ) : (
@@ -32313,10 +33351,10 @@ function EffectChipsTray({ text, bubble, on, onSend, onClose }) {
                     <span className="block" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 84 }}>
                       {e.key === "secret" ? (
                         <InkCover small preview>
-                          {shown}
+                          <span translate="no">{shown}</span>
                         </InkCover>
                       ) : (
-                        shown
+                        <span translate="no">{shown}</span>
                       )}
                     </span>
                     <FxBubbleDeco kind={e.key} />
@@ -32810,7 +33848,8 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
   const [shakeId, setShakeId] = useState(null);
   const [giftOpen, setGiftOpen] = useState(() => fxStore.read("loop_gift_open"));
   const [openingGift, setOpeningGift] = useState(null);
-  const [revealed, setRevealed] = useState(() => new Set());
+  const [revealed, setRevealed] = useState(() => fxStore.read("loop_secret_open"));
+  const [stickerOpen, setStickerOpen] = useState(false);
   const sendHoldRef = React.useRef(null);
   const sendHeldRef = React.useRef(false);
   const incomingRef = React.useRef(null); // read by the realtime handlers
@@ -33169,7 +34208,7 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
       ({ data: inserted, error } = await supabase.from("messages").insert({ ...base, ...plain }).select(MSG_COLS).single());
       if (!error) {
         payload = plain;
-        setChatToast("Effects start working once loop-step-22.sql has been run.");
+        setChatToast(payload.effect === "heartrain" || payload.effect === "snow" ? "This effect starts working once loop-step-31 has been run." : "Effects start working once loop-step-22.sql has been run.");
         setTimeout(() => setChatToast(""), 3000);
       }
     }
@@ -33238,14 +34277,7 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
     if (FX_OVERLAY[m.effect]) setFxPlay((p) => ({ kind: m.effect, n: (p?.n || 0) + 1 }));
   };
   const replayFx = (m) => {
-    if (m.effect === "secret") {
-      setRevealed((prev) => {
-        const next = new Set(prev);
-        next.delete(m.id);
-        return next;
-      });
-      return;
-    }
+    if (m.effect === "secret") return;
     playFx(m);
   };
   // Opening the chat: play the newest effect you haven't seen yet.
@@ -33268,17 +34300,10 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
       setFxPlay((p) => ({ kind: "gift", n: (p?.n || 0) + 1 }));
     }, 520);
   };
-  // Invisible ink comes back by itself after a little while.
+  // Invisible ink: once someone taps it, it stays open.
   const revealSecret = (m) => {
+    fxStore.add("loop_secret_open", [m.id]);
     setRevealed((prev) => new Set(prev).add(m.id));
-    setTimeout(() => {
-      setRevealed((prev) => {
-        if (!prev.has(m.id)) return prev;
-        const next = new Set(prev);
-        next.delete(m.id);
-        return next;
-      });
-    }, 15000);
   };
 
   // ---- jumping around ----
@@ -33490,6 +34515,29 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
     } catch {}
     react(m, dmQuick);
   });
+  const [timeFor, setTimeFor] = useState(null);
+  const singleTapRef = React.useRef(null);
+  const onBubbleUp = (m, e) => {
+    const tgt = e.target;
+    const onControl = tgt && tgt.closest && tgt.closest("button, a, input, textarea, audio, video, label, [role=button], [data-no-dtap], [data-fxbubble]");
+    if (!onControl) {
+      const p = singleTapRef.current;
+      if (p && p.id === m.id) {
+        clearTimeout(p.t);
+        singleTapRef.current = null;
+      } else {
+        if (p) clearTimeout(p.t);
+        singleTapRef.current = {
+          id: m.id,
+          t: setTimeout(() => {
+            singleTapRef.current = null;
+            setTimeFor((v) => (v === m.id ? null : m.id));
+          }, 340),
+        };
+      }
+    }
+    onBubbleTap(m.id, e);
+  };
   const openCtx = (m) => {
     const el = bubbleRefs.current[m.id];
     if (!el || m.deleted) return;
@@ -33999,6 +35047,13 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
             // No room above for the first couple of bubbles — the row would
             // be clipped by the scroll container, so it opens downward.
             const flipDown = idx < 2;
+            const prevM = visibleMessages[idx - 1];
+            const nextM = visibleMessages[idx + 1];
+            const tOf = (x) => new Date(x.created_at).getTime();
+            const stampHere = !prevM || tOf(m) - tOf(prevM) >= CHAT_STAMP_GAP;
+            const joinPrev = !stampHere && !!prevM && prevM.sender_id === m.sender_id && tOf(m) - tOf(prevM) < CHAT_JOIN_GAP && !prevM.deleted && !m.deleted && !m.reply_to_id;
+            const joinNext = !!nextM && tOf(nextM) - tOf(m) < CHAT_STAMP_GAP && nextM.sender_id === m.sender_id && tOf(nextM) - tOf(m) < CHAT_JOIN_GAP && !nextM.deleted && !m.deleted && !nextM.reply_to_id;
+            const bubbleRadius = chatBubbleRadius(mine, !joinPrev, !joinNext);
 
             if (editingId === m.id) {
               return (
@@ -34009,19 +35064,22 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
             const isCurrentMatch = currentMatch && currentMatch.id === m.id;
             const isMatch = q && matches.some((x) => x.id === m.id);
             return (
+              <React.Fragment key={m.id}>
+              {stampHere && <ChatStamp at={m.created_at} />}
               <div
-                key={m.id}
                 ref={(el) => {
                   if (el) msgRefs.current[m.id] = el;
                   else delete msgRefs.current[m.id];
                 }}
-                className={`flex flex-col mb-2 ${mine ? "items-end" : "items-start"}${flashId === m.id ? " loop-msg-flash" : ""}`}
+                className={`flex flex-col ${mine ? "items-end" : "items-start"}${flashId === m.id ? " loop-msg-flash" : ""}`}
+                data-msg-row={m.id}
+                data-join={`${joinPrev ? 1 : 0}${joinNext ? 1 : 0}`}
                 style={
                   isCurrentMatch
                     ? { background: "rgba(255, 213, 79, 0.22)", borderRadius: 14, padding: 4, margin: "-4px -4px 4px" }
                     : isMatch
                     ? { background: "rgba(255, 213, 79, 0.10)", borderRadius: 14, padding: 4, margin: "-4px -4px 4px" }
-                    : undefined
+                    : { marginBottom: joinNext && !(rx.length > 0 && !m.deleted) ? 2 : 9 }
                 }
               >
                 {isGroup && !mine && (
@@ -34049,7 +35107,7 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
                     e.preventDefault();
                     openCtx(m);
                   }}
-                  onPointerUp={(e) => !m.deleted && onBubbleTap(m.id, e)}
+                  onPointerUp={(e) => !m.deleted && onBubbleUp(m, e)}
                   data-msg={m.id}
                   className={`relative max-w-[78%]${shakeId === m.id ? " loop-cfx-shake" : ""}`}
                   style={{ WebkitUserSelect: "none", userSelect: "none", WebkitTouchCallout: "none", ...(menuFor === m.id ? { zIndex: 86 } : {}) }}
@@ -34096,7 +35154,7 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
                   ) : sharedPostIdOf(m.content) ? (
                     <SharedPostCard info={sharedInfo[sharedPostIdOf(m.content)]} onOpen={(p) => setSharedOpen(p)} />
                   ) : m.effect === "gift" && !giftOpen.has(m.id) && m.content && !m.image_url ? (
-                    <GiftWrapBubble text={m.content} radius={mine ? "16px 16px 4px 16px" : "16px 16px 16px 4px"} onOpen={() => openGift(m)} opening={openingGift === m.id} mine={mine} />
+                    <GiftWrapBubble text={m.content} radius={bubbleRadius} onOpen={() => openGift(m)} opening={openingGift === m.id} mine={mine} />
                   ) : !m.image_url && m.effect !== "secret" && emojiOnly(m.content) ? (
                     <BigEmojiMessage parts={emojiOnly(m.content)} onTap={(el) => tapBigEmoji(m, el)} />
                   ) : (
@@ -34119,7 +35177,7 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
                             cursor: m.effect ? "pointer" : undefined,
                             background: mine ? chatTheme.bubble : "var(--surface)",
                             color: mine ? chatTheme.on : "var(--text)",
-                            borderRadius: mine ? "16px 16px 4px 16px" : "16px 16px 16px 4px",
+                            borderRadius: bubbleRadius,
                             whiteSpace: "pre-wrap",
                             wordBreak: "break-word",
                             marginTop: m.image_url ? 4 : 0,
@@ -34179,14 +35237,13 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
                 )}
 
 
-                {!m.deleted && (
-                  <span className="text-[9px] mt-0.5 mx-1" style={{ color: "var(--text-muted)" }}>
-                    {timeShort(m.created_at)}
-                    {m.edited_at ? " · edited" : ""}
-                    {mine && isLast && seen ? " · Seen" : ""}
+                {!m.deleted && (timeFor === m.id || m.edited_at || (mine && isLast && seen)) && (
+                  <span className="text-[10.5px] mt-1 mx-1.5" style={{ color: "var(--text-muted)", fontWeight: 500, animation: timeFor === m.id ? "loopFade 0.15s ease-out" : undefined }} data-msg-meta={m.id}>
+                    {[timeFor === m.id ? chatClock(m.created_at) : "", m.edited_at ? trText("Edited") : "", mine && isLast && seen ? trText("Seen") : ""].filter(Boolean).join(" · ")}
                   </span>
                 )}
               </div>
+              </React.Fragment>
             );
           })
         )}
@@ -34288,17 +35345,25 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
                     onClick={() => setGifOpen(true)}
                     aria-label="GIF"
                     className="shrink-0 flex items-center justify-center transition-transform active:scale-90"
-                    style={{ width: 38, height: 36 }}
+                    style={{ width: 36, height: 36 }}
+                    data-chat-gif=""
                   >
-                    <span className="inline-flex items-center justify-center rounded-[6px] text-[11px] px-1.5" style={{ height: 23, border: "2px solid var(--text-muted)", color: "var(--text-muted)", fontWeight: 800, letterSpacing: 0.3 }}>
-                      GIF
-                    </span>
+                    <GifMark size={25} color="var(--text-muted)" />
+                  </button>
+                  <button
+                    onClick={() => setStickerOpen(true)}
+                    aria-label="Stickers"
+                    className="shrink-0 flex items-center justify-center transition-transform active:scale-90"
+                    style={{ width: 36, height: 36 }}
+                    data-chat-sticker=""
+                  >
+                    <Sticker size={22} color="var(--text-muted)" />
                   </button>
                   <label className="shrink-0 flex items-center justify-center cursor-pointer transition-transform active:scale-90" style={{ width: 36, height: 36 }} aria-label="Send a photo">
                     {imageUploading ? (
                       <LoopSpinner size={20} />
                     ) : (
-                      <ImagePlus size={23} color="var(--text-muted)" />
+                      <ImagePlus size={22} color="var(--text-muted)" />
                     )}
                     <input
                       type="file"
@@ -34321,7 +35386,7 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
             onClick={stopRecording}
             aria-label="Send voice message"
             className="rounded-full w-10 h-10 flex items-center justify-center shrink-0 transition-transform active:scale-90"
-            style={{ background: ACCENT, boxShadow: "0 3px 10px rgba(0,0,0,0.18)" }}
+            style={{ background: ACCENT, boxShadow: "0 3px 10px rgba(0,0,0,0.18)", marginBottom: 3 }}
           >
             <ShareIcon size={19} color="var(--on-accent)" style={{ marginLeft: 2 }} />
           </button>
@@ -34349,7 +35414,7 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
             disabled={sending}
             aria-label="Send"
             className="rounded-full w-10 h-10 flex items-center justify-center shrink-0 transition-transform active:scale-90"
-            style={{ background: ACCENT, boxShadow: "0 3px 10px rgba(0,0,0,0.18)", animation: "loopPop 0.18s ease-out" }}
+            style={{ background: ACCENT, boxShadow: "0 3px 10px rgba(0,0,0,0.18)", animation: "loopPop 0.18s ease-out", marginBottom: 3 }}
           >
             <ShareIcon size={19} color="var(--on-accent)" style={{ marginLeft: 2 }} />
           </button>
@@ -34357,10 +35422,12 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
           <button
             onClick={startRecording}
             disabled={audioUploading}
+            aria-label="Record a voice message"
             className="rounded-full w-10 h-10 flex items-center justify-center shrink-0 transition-transform active:scale-90"
-            style={{ background: "var(--surface)", border: "1px solid var(--border)", opacity: audioUploading ? 0.5 : 1, display: vanishOn ? "none" : undefined }}
+            style={{ background: "var(--surface)", border: "1px solid var(--border)", opacity: audioUploading ? 0.5 : 1, display: vanishOn ? "none" : undefined, marginBottom: 3 }}
+            data-chat-mic=""
           >
-            <Mic size={18} color="var(--text-muted)" />
+            <Mic size={19} color="var(--text-muted)" />
           </button>
         )}
       </div>
@@ -34413,6 +35480,23 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
         </button>
       )}
       {gifOpen && <GifPickerSheet onClose={() => setGifOpen(false)} onPick={sendGif} />}
+      {stickerOpen && (
+        <ChatStickerSheet
+          onClose={() => setStickerOpen(false)}
+          onOpenGifs={() => {
+            setStickerOpen(false);
+            setGifOpen(true);
+          }}
+          onPick={async (e) => {
+            setStickerOpen(false);
+            try {
+              await insertMessage({ content: e }, e);
+            } catch (err) {
+              alert(err.message);
+            }
+          }}
+        />
+      )}
       {blendSheet && (
         <BlendSheet
           blend={blend}
@@ -35744,4 +36828,4 @@ function ModerationScreen({ onBack }) {
   );
 }
 
-export { UploadScreen, SettingsScreen, StoryEditor, PhotoEditor, AdjustPreviewEditor, EditProfileScreen, VerificationRequestScreen, ModerationScreen, AdminAppSettings, StarsScreen, SupportLoopScreen, ChannelScreen, ChannelSettingsScreen, MomentCamera, SoundScreen, SavedScreen, YourActivityScreen, EditHighlightScreen, CustomiseSheet, StickerEditorSheet, ProfileViewsScreen, NotificationsScreen, FollowRequestsScreen, MessagesScreen, ReelsScreen, ProfileScreen, StoryViewer, PostDetailScreen, ProfileFeedScreen, HashtagScreen, SearchScreen, InsightsScreen, ArchiveScreen, LoopRewindScreen, InviteFriendsScreen, InterestsScreen, CommentsScreen, ReportScreen, PeopleListScreen, ProfileQRScreen, LegalScreen, LanguageScreen, SecurityScreen, TimeManagementScreen, DownloadDataScreen, LoginActivityScreen, SponsoredFullScreen };
+export { UploadScreen, SettingsScreen, StoryEditor, PhotoEditor, AdjustPreviewEditor, EditProfileScreen, VerificationRequestScreen, ModerationScreen, AdminAppSettings, StarsScreen, SupportLoopScreen, ChannelScreen, ChannelSettingsScreen, MomentCamera, SoundScreen, SavedScreen, YourActivityScreen, EditHighlightScreen, CustomiseSheet, StickerEditorSheet, ProfileViewsScreen, NotificationsScreen, FollowRequestsScreen, MessagesScreen, ReelsScreen, ProfileScreen, StoryViewer, PostDetailScreen, ProfileFeedScreen, HashtagScreen, SearchScreen, InsightsScreen, ArchiveScreen, LoopRewindScreen, InviteFriendsScreen, InterestsScreen, CommentsScreen, ReportScreen, PeopleListScreen, ProfileQRScreen, LegalScreen, LanguageScreen, SecurityScreen, TimeManagementScreen, DownloadDataScreen, LoginActivityScreen, SponsoredFullScreen, YourStoryMenu };
