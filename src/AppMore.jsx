@@ -5,10 +5,10 @@
 // (and quietly in the background once the app is up), so Loop opens faster.
 // This file is made together with App.jsx — always upload both.
 import React, { useState, useEffect } from "react";
-import { CircleUserRound, Link2, SlidersHorizontal, MapPin, Layers, Clock, BarChart2, MessageSquareQuote, X, Plus, ChevronRight, Pencil, Music2, Settings, Video, Wifi, Search, MessageCircle, Bookmark, Mail, Lock, Bell, VolumeX, Download, Sparkles, Gauge, UserPlus, TrendingUp, Archive, Star, Smartphone, LogOut, KeyRound, Globe, Info, HandHeart, UserX, Palette, LifeBuoy, Shield, HeartOff, BadgeCheck, ArchiveRestore, Footprints, Power, Check, ChevronLeft, Trash2, AtSign, Ellipsis, WandSparkles, Undo2, PenLine, Highlighter, Brush, Eraser, Type, Sticker, RotateCw, FlipHorizontal2, Move, ZoomIn, Phone, ImagePlus, CirclePlus, Flag, Film, Wallet, Cloud, Play, Copy, UserMinus, Pin, SmilePlus, Languages, Share2, Reply, VenetianMask, SwitchCamera, Hash, Pause, QrCode, Users, Heart, Image as ImageIcon, SendHorizontal, BellRing, Radio, ShieldAlert, Inbox, Volume2, MailOpen, Send, BarChart3, ChevronDown, RotateCcw, Cast, ChevronsDown, Minimize, Maximize, PlusSquare, UserSquare2, Cake, Ban, CaseSensitive, Monitor, MessageCircleMore, RefreshCw, ArrowUpDown, EllipsisVertical, BellOff, List, PinOff, ArrowUpRight, HelpCircle, Shuffle, EyeOff, ExternalLink, Timer, Smile, Camera, Minus, Sun, Contrast, Droplet, Thermometer, Blend, SunDim, Moon, Aperture, Focus, CircleDot, Grid3x3, CircleDashed, AlignLeft, AlignRight, AlignCenter, Pipette, ArrowLeftRight, UserCheck, Mic, Ghost, Forward, PartyPopper, CornerUpLeft, Minimize2, ArrowUp, Clock3, Contact, Captions, Rocket, ChefHat, Trophy, HeartHandshake, BookOpen, Headphones, Tv, Gamepad2, GraduationCap, Hammer, UtensilsCrossed, Lightbulb, Plane, Dumbbell, Gift } from "lucide-react";
+import { CircleUserRound, Link2, SlidersHorizontal, MapPin, Layers, Clock, BarChart2, MessageSquareQuote, X, Plus, ChevronRight, Pencil, Music2, Settings, Video, Wifi, Search, MessageCircle, Bookmark, Mail, Lock, Bell, VolumeX, Download, Sparkles, Gauge, UserPlus, TrendingUp, Archive, Star, Smartphone, LogOut, KeyRound, Globe, Info, HandHeart, UserX, Palette, LifeBuoy, Shield, HeartOff, BadgeCheck, ArchiveRestore, Footprints, Power, Check, ChevronLeft, Trash2, AtSign, Ellipsis, Type, WandSparkles, Undo2, PenLine, Highlighter, Brush, Eraser, Sticker, ImagePlus, RotateCw, FlipHorizontal2, Move, ZoomIn, Phone, CirclePlus, Flag, Film, Wallet, Cloud, Play, Copy, UserMinus, Pin, SmilePlus, Languages, Share2, Reply, VenetianMask, SwitchCamera, Hash, Pause, QrCode, Users, Heart, Image as ImageIcon, SendHorizontal, BellRing, Radio, ShieldAlert, Inbox, Volume2, ChevronDown, MailOpen, Send, BarChart3, RotateCcw, Cast, ChevronsDown, Minimize, Maximize, PlusSquare, UserSquare2, Ban, CaseSensitive, Cake, Monitor, MessageCircleMore, RefreshCw, ArrowUpDown, EllipsisVertical, BellOff, List, PinOff, ArrowUpRight, HelpCircle, Shuffle, Repeat2, EyeOff, ExternalLink, Timer, Smile, Camera, Minus, Sun, Contrast, Droplet, Thermometer, Blend, SunDim, Moon, Aperture, Focus, CircleDot, Grid3x3, CircleDashed, AlignLeft, AlignRight, AlignCenter, Pipette, ArrowLeftRight, UserCheck, Mic, Ghost, Forward, PartyPopper, CornerUpLeft, Minimize2, ArrowUp, Contact, Captions, Rocket, ChefHat, Trophy, HeartHandshake, BookOpen, Headphones, Tv, Gamepad2, GraduationCap, Hammer, UtensilsCrossed, Lightbulb, Plane, Dumbbell, Gift } from "lucide-react";
 import QRCode from "qrcode";
 import { supabase as liveSupabase } from "./lib/supabaseClient";
-import { ACCENT, APP_CONFIG_DEFAULTS, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, AudioRow, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CaptionText, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifMark, GifPickerSheet, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VerifiedBadge, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, badgeIsActive, boostByBadge, cleanWorker, compressImage, connectionKind, dataSaverOn, describeDevice, emitLowCopy, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, interestScore, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, loadAppConfig, loadMeLite, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopStripBanned, loopToast, lowCopyJobs, markAccountExpired, markJustWatched, mmss, momentSoundChoice, momentTimeFor, needsTranslation, nudgeByInterests, openAd, openChannelGlobal, openProfileByUsername, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pullInterests, pushSupported, r2Path, r2Put, readAccounts, readInterests, readQuickUnlock, readTimePrefs, readTimeSpent, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, savePack, savePushSubscription, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useJustWatched, useKeyboardInset, useLowCopyJobs, usePeopleSearch, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutProfileOnly, writeAccounts, writeQuickUnlock } from "./App.jsx";
+import { ACCENT, APP_CONFIG_DEFAULTS, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, AudioRow, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CLIP_LEN, CaptionText, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifMark, GifPickerSheet, GridThumb, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, NOTE_EXTRA_COLS, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, SponsoredTile, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VerifiedBadge, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, attachThumbs, badgeIsActive, boostByBadge, cleanWorker, compressImage, connectionKind, dataSaverOn, describeDevice, emitLowCopy, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshOrder, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, loadAppConfig, loadMeLite, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopStripBanned, loopToast, lowCopyJobs, markAccountExpired, markJustWatched, markSeenId, mmss, momentSoundChoice, momentTimeFor, needsTranslation, nudgeByInterests, openAd, openChannelGlobal, openProfileByUsername, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pullInterests, pushSupported, r2Path, r2Put, readAccounts, readInterests, readQuickUnlock, readSeen, readTimePrefs, readTimeSpent, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, savePack, savePushSubscription, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, thumbCache, thumbColumnReady, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useJustWatched, useKeyboardInset, useLowCopyJobs, usePeopleSearch, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutProfileOnly, writeAccounts, writeQuickUnlock } from "./App.jsx";
 
 async function fetchLanguageList() {
   const res = await fetch(`/locales/index.json?v=${Date.now()}`, { cache: "no-store" });
@@ -3424,6 +3424,7 @@ function TrendingGrid({ onOpenList }) {
 const CAST_SDK_URL = "https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1";
 let castSdkPromise = null;
 let castSdkState = "idle"; // idle | loading | ready | failed
+let castSdkReason = "";
 function castContext() {
   try {
     return window.cast?.framework?.CastContext?.getInstance?.() || null;
@@ -3460,17 +3461,21 @@ function loadCastSdk() {
     const ua = navigator.userAgent || "";
     if (!/Chrome|CriOS|Android/i.test(ua) || /Firefox|FxiOS/i.test(ua)) return finish(false);
     const before = window.__onGCastApiAvailable;
-    window.__onGCastApiAvailable = (available) => {
+    window.__onGCastApiAvailable = (available, reason) => {
       try {
-        if (typeof before === "function") before(available);
+        if (typeof before === "function") before(available, reason);
       } catch {}
+      if (!available) castSdkReason = String(reason || "not_available");
       finish(!!available && !!castContext());
     };
     try {
       const s = document.createElement("script");
       s.src = CAST_SDK_URL;
       s.async = true;
-      s.onerror = () => finish(false);
+      s.onerror = () => {
+        castSdkReason = "script_blocked";
+        finish(false);
+      };
       document.head.appendChild(s);
     } catch {
       finish(false);
@@ -3535,10 +3540,11 @@ async function castMediaNow({ url, title, subtitle, image, startAt = 0 }) {
   req.autoplay = true;
   req.currentTime = Math.max(0, startAt || 0);
   try {
-    await session.loadMedia(req);
+    const err = await session.loadMedia(req);
+    if (err) throw err;
     return true;
-  } catch {
-    return false;
+  } catch (e) {
+    return castErrCode(e);
   }
 }
 function stopCasting() {
@@ -3546,20 +3552,31 @@ function stopCasting() {
     castContext()?.endCurrentSession(true);
   } catch {}
 }
-// Opens the TV picker. Resolves "connected", "cancel", "none" (no TV found) or
-// "unavailable" (this browser can't cast).
+// v26: a short reason code for a failed TV connection (shown small, so a
+// screenshot tells what went wrong).
+function castErrCode(e) {
+  let c = e;
+  if (e && typeof e === "object") c = e.code || e.name || e.description || e.message;
+  return String(c || "unknown").replace(/[^\w.-]+/g, "_").slice(0, 40) || "unknown";
+}
+// Opens the TV picker. Resolves { res, code }: res is "connected", "cancel",
+// "none" (no TV found), "failed" (the TV didn't start) or "unavailable".
 async function pickCastDevice() {
   const ctx = castContext();
-  if (!ctx) return "unavailable";
-  if (ctx.getCurrentSession?.()) return "connected";
+  if (!ctx || castSdkState !== "ready") return { res: "unavailable", code: castSdkState === "loading" ? "loading" : "no_sdk" };
+  if (ctx.getCurrentSession?.()) return { res: "connected", code: "" };
   try {
     const err = await ctx.requestSession();
-    return err ? (String(err) === "cancel" ? "cancel" : String(err) === "receiver_unavailable" ? "none" : "unavailable") : "connected";
+    if (!err) return { res: "connected", code: "" };
+    throw err;
   } catch (e) {
-    const code = String((e && (e.code || e)) || "");
-    if (code === "cancel") return "cancel";
-    if (code === "receiver_unavailable") return "none";
-    return "unavailable";
+    const code = castErrCode(e);
+    try {
+      localStorage.setItem("loop_cast_last_error", code + " @ " + new Date().toISOString());
+    } catch {}
+    if (code === "cancel") return { res: "cancel", code };
+    if (code === "receiver_unavailable") return { res: "none", code };
+    return { res: "failed", code };
   }
 }
 
@@ -3569,7 +3586,6 @@ async function pickCastDevice() {
 // shows above your photo on your profile and at the top of Messages for the
 // people who follow you.
 const NOTE_LIFE_MS = 24 * 60 * 60 * 1000;
-const NOTE_EXTRA_COLS = "note_gif, note_color, note_emoji, note_place";
 const NOTE_COLOR_PAGES = [
   ["#B9A0FF", "#7C3AED", "#4C12C4", "#F79CF7", "#D400C7", "#8A0B83"],
   ["#9CCBFF", "#3B82F6", "#1E3A8A", "#7DE3F4", "#06B6D4", "#0E7490"],
@@ -3579,7 +3595,7 @@ const NOTE_COLOR_PAGES = [
 ];
 const NOTE_COLORS = NOTE_COLOR_PAGES.flat();
 function noteIsFresh(p) {
-  if (!p || !p.note_created_at || !(p.note || p.note_gif)) return false;
+  if (!p || !p.note_created_at || !(p.note || p.note_gif || p.note_sound_id)) return false;
   return Date.now() - new Date(p.note_created_at).getTime() < NOTE_LIFE_MS;
 }
 function noteInk(bg) {
@@ -3594,7 +3610,8 @@ function cleanNoteColor(c) {
 }
 // Profiles with the note extras when the database has them, plain otherwise.
 async function selectWithNotes(build) {
-  const r = await build(NOTE_EXTRA_COLS);
+  let r = await build(NOTE_EXTRA_COLS + ", note_sound_id, note_sound_start");
+  if (r.error && /note_sound|column/i.test(r.error.message || "")) r = await build(NOTE_EXTRA_COLS);
   if (r.error && /note_(gif|color|emoji|place)|column/i.test(r.error.message || "")) return build("");
   return r;
 }
@@ -3605,7 +3622,7 @@ function noteRoom(p, isOwn) {
   if (!fresh && !isOwn) return 12;
   const words = fresh ? String(p.note || "") : "Leave a note...";
   const lines = Math.max(1, Math.min(3, Math.ceil(words.length / 22)));
-  const body = Math.max(fresh && p.note_gif ? 34 : 0, words ? lines * 14.5 : 0) + 12;
+  const body = Math.max(fresh && p.note_gif ? 34 : 0, words ? lines * 14.5 : 0) + 12 + (fresh && p.note_sound_id ? 14 : 0);
   return Math.round(Math.max(12, body + 14 - 18 + 8));
 }
 
@@ -3656,8 +3673,8 @@ function NoteCloud({ text, placeholder, color, emoji, size = "sm", maxWidth = 15
           </span>
         )}
       </span>
-      <span className="block rounded-full" style={{ width: big ? 12 : 7, height: big ? 12 : 7, background: bg, border: color ? "none" : "1px solid var(--border)", marginTop: big ? 3 : 2, marginInlineStart: big ? -22 : -10 }} />
-      <span className="block rounded-full" style={{ width: big ? 7 : 4, height: big ? 7 : 4, background: bg, border: color ? "none" : "1px solid var(--border)", marginTop: 1, marginInlineStart: big ? -34 : -16 }} />
+      <span className="block rounded-full" style={{ width: big ? 12 : 7, height: big ? 12 : 7, background: bg, border: color ? "none" : "1px solid var(--border)", marginTop: big ? 3 : 2, alignSelf: "flex-start", marginInlineStart: big ? 26 : 12 }} data-note-dot="1" />
+      <span className="block rounded-full" style={{ width: big ? 7 : 4, height: big ? 7 : 4, background: bg, border: color ? "none" : "1px solid var(--border)", marginTop: 1, alignSelf: "flex-start", marginInlineStart: big ? 18 : 8 }} data-note-dot="2" />
     </span>
   );
 }
@@ -3689,11 +3706,15 @@ function NoteComposer({ me, initial, onClose, onSaved }) {
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [audience, setAudience] = useState(initial?.note_close && noteIsFresh(initial) ? "close" : "friends");
+  const [audOpen, setAudOpen] = useState(false);
+  const [sound, setSound] = useState(initial?.note_sound || null);
+  const [soundOpen, setSoundOpen] = useState(false);
   const kb = useKeyboardInset();
   const inputRef = React.useRef(null);
   const pagesRef = React.useRef(null);
   const hadNote = noteIsFresh(initial);
-  const canShare = !busy && (text.trim().length > 0 || !!gif);
+  const canShare = !busy && (text.trim().length > 0 || !!gif || !!sound);
 
   // the box grows with the words, centred like Instagram's
   React.useLayoutEffect(() => {
@@ -3708,25 +3729,57 @@ function NoteComposer({ me, initial, onClose, onSaved }) {
     setErr("");
     const words = loopStripBanned(text).trim().slice(0, 60);
     const now = new Date().toISOString();
-    const base = clear ? { note: null, note_created_at: null } : { note: words || null, note_created_at: now };
-    const extra = clear ? { note_gif: null, note_color: null, note_emoji: null, note_place: null } : { note_gif: gif || null, note_color: color || null, note_emoji: emoji || null, note_place: place.trim().slice(0, 80) || null };
-    let { error } = await supabase.from("profiles").update({ ...base, ...extra }).eq("id", me.id);
-    let saved = { ...base, ...extra };
-    if (error && /note_(gif|color|emoji|place)|column/i.test(error.message || "")) {
-      // Database without the extras yet: the words still go up.
-      if (!clear && !words) {
-        setBusy(false);
-        setErr("GIF notes start working once loop-step-31 has been run.");
-        return;
+    const close = !clear && audience === "close";
+    const full = clear
+      ? { ...NOTE_CLEARED }
+      : {
+          note: words || null,
+          note_created_at: now,
+          note_gif: gif || null,
+          note_color: color || null,
+          note_emoji: emoji || null,
+          note_place: place.trim().slice(0, 80) || null,
+          note_sound_id: sound?.id || null,
+          note_sound_start: sound ? Math.max(0, Math.round(Number(sound.start) || 0)) : null,
+        };
+    const fail = (m) => {
+      setBusy(false);
+      setErr(m || "Couldn't save your note");
+    };
+    // The public note on the profile (older databases: what they can hold).
+    const writeProfile = async (vals) => {
+      let { error } = await supabase.from("profiles").update(vals).eq("id", me.id);
+      if (error && /note_sound/i.test(error.message || "")) {
+        if (vals.note_sound_id) return { error: { message: "Music on notes starts working once loop-step-32 has been run." } };
+        const { note_sound_id, note_sound_start, ...rest } = vals;
+        vals = rest;
+        ({ error } = await supabase.from("profiles").update(vals).eq("id", me.id));
       }
-      ({ error } = await supabase.from("profiles").update(base).eq("id", me.id));
-      saved = { ...base, note_gif: null, note_color: null, note_emoji: null, note_place: null };
+      if (error && /note_(gif|color|emoji|place)|column/i.test(error.message || "")) {
+        if (vals.note_created_at && !vals.note) return { error: { message: "GIF notes start working once loop-step-31 has been run." } };
+        ({ error } = await supabase.from("profiles").update({ note: vals.note, note_created_at: vals.note_created_at }).eq("id", me.id));
+      }
+      return { error };
+    };
+    if (clear) {
+      const { error } = await writeProfile({ ...NOTE_CLEARED });
+      try {
+        await supabase.from("close_notes").delete().eq("user_id", me.id);
+      } catch {}
+      if (error) return fail(error.message);
+    } else if (close) {
+      const { error: cErr } = await supabase.from("close_notes").upsert({ user_id: me.id, ...full }, { onConflict: "user_id" });
+      if (cErr) return fail(/close_notes|relation|schema cache|does not exist/i.test(cErr.message || "") ? "Close Friends notes start working once loop-step-32 has been run." : cErr.message);
+      await writeProfile({ ...NOTE_CLEARED });
+    } else {
+      const { error } = await writeProfile(full);
+      if (error) return fail(error.message);
+      try {
+        await supabase.from("close_notes").delete().eq("user_id", me.id);
+      } catch {}
     }
     setBusy(false);
-    if (error) {
-      setErr(error.message || "Couldn't save your note");
-      return;
-    }
+    const saved = clear ? { ...NOTE_CLEARED, note_close: false, note_sound: null } : { ...full, note_close: close, note_sound: sound ? { ...sound, start: full.note_sound_start || 0 } : null };
     try {
       window.dispatchEvent(new CustomEvent("loop:note-changed", { detail: { id: me.id, ...saved } }));
     } catch {}
@@ -3780,6 +3833,27 @@ function NoteComposer({ me, initial, onClose, onSaved }) {
       data-note-composer=""
       data-no-swipe=""
     >
+      {audOpen && (
+        <NoteAudienceSheet
+          value={audience}
+          meId={me?.id}
+          onPick={(k) => {
+            setAudience(k);
+            setAudOpen(false);
+          }}
+          onClose={() => setAudOpen(false)}
+        />
+      )}
+      {soundOpen && (
+        <AudioPickerSheet
+          withClip
+          onPick={(it) => {
+            setSound(it);
+            setSoundOpen(false);
+          }}
+          onClose={() => setSoundOpen(false)}
+        />
+      )}
       {view === "main" ? (
         <>
           <div className="flex items-center justify-between px-3 shrink-0" style={{ paddingTop: "calc(10px + env(safe-area-inset-top, 0px))", height: 58 }}>
@@ -3816,6 +3890,7 @@ function NoteComposer({ me, initial, onClose, onSaved }) {
                 style={{ color: "inherit", font: "inherit", lineHeight: "inherit", minWidth: 150, maxWidth: 240, overflow: "hidden", padding: 0 }}
                 data-note-input=""
               />
+              {sound ? <NoteMusicLine sound={sound} small={false} /> : null}
             </NoteCloud>
             <div className="mt-3">{face}</div>
             {text.length >= 45 && (
@@ -3832,7 +3907,19 @@ function NoteComposer({ me, initial, onClose, onSaved }) {
                 </button>
               </span>
             ) : null}
+            {sound ? (
+              <span className="mt-2 inline-flex items-center gap-1.5 rounded-full ps-3 pe-1.5 h-8 text-[12.5px] max-w-full" style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)", fontWeight: 600 }} data-note-sound={sound.id}>
+                <Music2 size={14} color="#F59E0B" className="shrink-0" />
+                <span className="truncate max-w-[200px]" translate="no">{soundName(sound)}</span>
+                <button onClick={() => setSound(null)} aria-label="Remove audio" className="w-6 h-6 rounded-full flex items-center justify-center shrink-0">
+                  <X size={13} color="var(--text-muted)" />
+                </button>
+              </span>
+            ) : null}
             <div className="flex items-center gap-3 mt-4">
+              <button onClick={() => setSoundOpen(true)} aria-label="Add music" className="w-14 h-10 rounded-full flex items-center justify-center transition-transform active:scale-90" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-note-music-btn="">
+                <Music2 size={20} color="#F59E0B" />
+              </button>
               <button onClick={() => setPlaceOpen(true)} aria-label="Add a place" className="w-14 h-10 rounded-full flex items-center justify-center transition-transform active:scale-90" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-note-place-btn="">
                 <MapPin size={20} color="#8B5CF6" />
               </button>
@@ -3847,10 +3934,24 @@ function NoteComposer({ me, initial, onClose, onSaved }) {
             )}
           </div>
           <div className="flex items-center justify-between gap-3 px-4 shrink-0" style={{ paddingBottom: kb ? 10 : "calc(14px + env(safe-area-inset-bottom, 0px))", paddingTop: 8 }}>
-            <span className="flex items-center gap-1.5 text-[12.5px] min-w-0" style={{ color: "var(--text-muted)", fontWeight: 600 }}>
-              <Clock3 size={15} color="var(--text-muted)" />
-              <span className="truncate">Disappears after 24 hours</span>
-            </span>
+            <button onClick={() => setAudOpen(true)} className="flex items-center gap-2.5 min-w-0 text-start transition-opacity active:opacity-60" data-note-audience={audience}>
+              {audience === "close" ? (
+                <span className="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style={{ background: "#1CD14F" }}>
+                  <Star size={17} color="#FFFFFF" fill="#FFFFFF" />
+                </span>
+              ) : (
+                <span className="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
+                  <Users size={17} color="var(--text)" />
+                </span>
+              )}
+              <span className="min-w-0">
+                <span className="block text-[11.5px]" style={{ color: "var(--text-muted)", fontWeight: 600 }}>Share with</span>
+                <span className="flex items-center gap-1 text-[13.5px] min-w-0" style={{ color: "var(--text)", fontWeight: 700 }}>
+                  <span className="truncate">{audience === "close" ? "Close Friends" : "Followers you follow back"}</span>
+                  <ChevronDown size={15} className="shrink-0" />
+                </span>
+              </span>
+            </button>
             <button
               onClick={() => save(false)}
               disabled={!canShare}
@@ -3992,10 +4093,14 @@ function NoteViewSheet({ person, onClose }) {
         <div className="mt-3">
           <NoteFace gif={person.note_gif} avatarUrl={person.avatar_url} username={person.username} size={96} />
         </div>
-        <p className="text-[12.5px] mt-3" style={{ color: "var(--text-muted)" }}>
-          {ago ? trJoin("{0} ago", ago) : ""}
-          {person.note_place ? <span translate="no">{` · ${person.note_place}`}</span> : ""}
+        <p className="text-[12.5px] mt-3 flex items-center gap-1.5" style={{ color: "var(--text-muted)" }}>
+          {person.note_close ? <CloseFriendsStar size={18} /> : null}
+          <span>
+            {ago ? trJoin("{0} ago", ago) : ""}
+            {person.note_place ? <span translate="no">{` · ${person.note_place}`}</span> : ""}
+          </span>
         </p>
+        <NoteMusicPlayer sound={person.note_sound} />
       </div>
       <div className="flex gap-2.5 px-4 pt-3 pb-6">
         <button
@@ -4034,7 +4139,8 @@ function NotesRow({ meId }) {
     if (!meId) return;
     const base = "id, username, avatar_url, note, note_created_at";
     const mine = await selectWithNotes((x) => supabase.from("profiles").select(x ? `${base}, ${x}` : base).eq("id", meId).maybeSingle());
-    setMe(mine.data || { id: meId });
+    const [meReady] = await readyNotes(meId, [mine.data || { id: meId }]);
+    setMe(meReady);
     const { data: fl } = await supabase.from("follows").select("following_id").eq("follower_id", meId).limit(300);
     const ids = (fl || []).map((f) => f.following_id).filter((x) => x && x !== meId);
     if (!ids.length) {
@@ -4042,17 +4148,28 @@ function NotesRow({ meId }) {
       return;
     }
     const since = new Date(Date.now() - NOTE_LIFE_MS).toISOString();
-    const r = await selectWithNotes((x) =>
-      supabase
-        .from("profiles")
-        .select(x ? `${base}, ${x}` : base)
-        .in("id", ids)
-        .gt("note_created_at", since)
-        .order("note_created_at", { ascending: false })
-        .limit(30)
-    );
+    const [r, cn] = await Promise.all([
+      selectWithNotes((x) =>
+        supabase
+          .from("profiles")
+          .select(x ? `${base}, ${x}` : base)
+          .in("id", ids)
+          .gt("note_created_at", since)
+          .order("note_created_at", { ascending: false })
+          .limit(30)
+      ),
+      supabase.from("close_notes").select("user_id").in("user_id", ids).gt("note_created_at", since).limit(30),
+    ]);
+    let rows = r.data || [];
+    // Close Friends notes (only the ones you're allowed to see come back).
+    const more = ((!cn.error && cn.data) || []).map((x) => x.user_id).filter((id) => !rows.some((p) => p.id === id));
+    if (more.length) {
+      const extra = await selectWithNotes((x) => supabase.from("profiles").select(x ? `${base}, ${x}` : base).in("id", more));
+      rows = rows.concat(extra.data || []);
+    }
+    rows = await readyNotes(meId, rows);
     const rel = await getRelations();
-    setOthers((r.data || []).filter((p) => noteIsFresh(p) && !isHiddenFromFeed(rel, p.id)));
+    setOthers(rows.filter((p) => noteIsFresh(p) && !isHiddenFromFeed(rel, p.id)).sort((a, b) => new Date(b.note_created_at) - new Date(a.note_created_at)));
   }, [meId]);
   useEffect(() => {
     load();
@@ -4080,10 +4197,22 @@ function NotesRow({ meId }) {
             emoji={fresh ? p.note_emoji : ""}
             maxWidth={84}
           >
-            {fresh && p.note ? <span translate="no" style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{p.note}</span> : null}
+            {fresh && (p.note || p.note_sound) ? (
+              <>
+                {p.note ? <span translate="no" style={{ display: "-webkit-box", WebkitLineClamp: p.note_sound ? 1 : 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{p.note}</span> : null}
+                <NoteMusicLine sound={p.note_sound} />
+              </>
+            ) : null}
           </NoteCloud>
         </span>
-        <NoteFace gif={fresh ? p.note_gif : ""} avatarUrl={p.avatar_url} username={p.username} size={64} />
+        <span className="relative">
+          <NoteFace gif={fresh ? p.note_gif : ""} avatarUrl={p.avatar_url} username={p.username} size={64} />
+          {fresh && p.note_close ? (
+            <span className="absolute -bottom-0.5 -end-0.5">
+              <CloseFriendsStar size={20} />
+            </span>
+          ) : null}
+        </span>
         <span className="text-[11.5px] mt-1.5 truncate w-full text-center" style={{ color: own ? "var(--text-muted)" : "var(--text)", fontWeight: 600 }}>
           {own ? "Your note" : <span translate="no">{p.username}</span>}
         </span>
@@ -4125,7 +4254,9 @@ function YourStoryMenu({ meId, hasStory, onAddStory, onViewStory, onClose }) {
   useEffect(() => {
     if (!meId) return;
     const base = "id, username, avatar_url, note, note_created_at";
-    selectWithNotes((x) => supabase.from("profiles").select(x ? `${base}, ${x}` : base).eq("id", meId).maybeSingle()).then((r) => setMe(r.data || { id: meId }));
+    selectWithNotes((x) => supabase.from("profiles").select(x ? `${base}, ${x}` : base).eq("id", meId).maybeSingle())
+      .then((r) => readyNotes(meId, [r.data || { id: meId }]))
+      .then(([m]) => setMe(m));
   }, [meId]);
   const fresh = noteIsFresh(me);
   // The finger that held "Your story" lifts right on the backdrop — that lift must not close the menu.
@@ -4136,8 +4267,12 @@ function YourStoryMenu({ meId, hasStory, onAddStory, onViewStory, onClose }) {
   };
   const del = async () => {
     setBusy(true);
-    let { error } = await supabase.from("profiles").update({ note: null, note_created_at: null, note_gif: null, note_color: null, note_emoji: null, note_place: null }).eq("id", meId);
+    let { error } = await supabase.from("profiles").update({ ...NOTE_CLEARED }).eq("id", meId);
+    if (error) ({ error } = await supabase.from("profiles").update({ note: null, note_created_at: null, note_gif: null, note_color: null, note_emoji: null, note_place: null }).eq("id", meId));
     if (error) ({ error } = await supabase.from("profiles").update({ note: null, note_created_at: null }).eq("id", meId));
+    try {
+      await supabase.from("close_notes").delete().eq("user_id", meId);
+    } catch {}
     setBusy(false);
     try {
       window.dispatchEvent(new CustomEvent("loop:note-changed", { detail: { id: meId, note: null } }));
@@ -4358,6 +4493,1024 @@ const CHAT_FX_CSS25 = `
 button:active .loop-sticker-wobble { transform: scale(1.12) rotate(-6deg); }
 @media (prefers-reduced-motion: reduce) { .loop-secret-veil::after, .loop-secret-dust, .loop-secret-star, .loop-cfx-drip, .loop-cfx-flakefall, .loop-cfx-flakespin { animation: none; } .loop-secret-star { transform: translate(-50%, -50%) scale(.8); opacity: .8; } .loop-cfx-rain, .loop-cfx-snow { animation-duration: .01s !important; } }
 `;
+// Loops already watched: this phone's list plus the account's watch history.
+async function seenLoops(userId) {
+  const seen = new Set(readSeen("loop_seen_reels"));
+  if (!userId) return seen;
+  try {
+    const { data } = await supabase.from("watch_history").select("post_id").eq("user_id", userId).order("watched_at", { ascending: false }).limit(400);
+    (data || []).forEach((r) => seen.add(r.post_id));
+  } catch {}
+  return seen;
+}
+// Same, with an extra ranking (interests, badge boost) applied inside each
+// group, so a boost never lifts something you've seen above something new.
+function freshRank(list, seen, rank = (l) => l) {
+  const all = freshOrder(list, seen);
+  const fresh = all.filter((x) => !(seen && seen.has(x.id)));
+  const old = all.filter((x) => seen && seen.has(x.id));
+  return rank(fresh).concat(rank(old));
+}
+
+// ---- v26: Loops comments with the keyboard open (like Instagram) ----
+// Without the keyboard the comments take the lower part of the screen and
+// the loop plays small above them. While typing, the comments sit right on
+// top of the keyboard and the loop keeps playing in the space left at the
+// top, so it never slides out of sight.
+function readReelSheetLayout() {
+  const vv = typeof window !== "undefined" ? window.visualViewport : null;
+  const inner = typeof window !== "undefined" ? window.innerHeight || 0 : 0;
+  const H = Math.round(vv ? vv.height : inner);
+  const offsetTop = Math.max(0, Math.round(vv ? vv.offsetTop : 0));
+  const kb = vv ? Math.max(0, Math.round(inner - vv.height - vv.offsetTop)) : 0;
+  const typing = kb > 80;
+  const videoBox = typing ? Math.round(Math.min(260, Math.max(150, H * 0.34))) : Math.round(H * (1 - REEL_SHEET_SHARE));
+  return { H, kb, typing, offsetTop, videoBox, sheetH: Math.max(160, H - videoBox) };
+}
+function useReelSheetLayout(on) {
+  const [lay, setLay] = useState(readReelSheetLayout);
+  useEffect(() => {
+    if (!on) return;
+    const vv = window.visualViewport;
+    let raf = 0;
+    const read = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const n = readReelSheetLayout();
+        setLay((p) => (p.H === n.H && p.kb === n.kb && p.offsetTop === n.offsetTop ? p : n));
+      });
+    };
+    read();
+    vv?.addEventListener("resize", read);
+    vv?.addEventListener("scroll", read);
+    window.addEventListener("resize", read);
+    return () => {
+      cancelAnimationFrame(raf);
+      vv?.removeEventListener("resize", read);
+      vv?.removeEventListener("scroll", read);
+      window.removeEventListener("resize", read);
+    };
+  }, [on]);
+  return lay;
+} // null = not checked yet
+const thumbHealMemo = new Set();
+
+// Making one: about 480 px on the long side, a light JPEG.
+async function makeThumbBlob(src, maxSide = 480, quality = 0.72) {
+  const remote = typeof src === "string";
+  const url = remote ? src : URL.createObjectURL(src);
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const i = new Image();
+      if (remote) i.crossOrigin = "anonymous";
+      i.onload = () => resolve(i);
+      i.onerror = reject;
+      i.src = url;
+    });
+    const s = Math.min(1, maxSide / Math.max(1, img.naturalWidth, img.naturalHeight));
+    const w = Math.max(1, Math.round(img.naturalWidth * s));
+    const h = Math.max(1, Math.round(img.naturalHeight * s));
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0, w, h);
+    return await new Promise((resolve) => c.toBlob(resolve, "image/jpeg", quality));
+  } catch {
+    return null;
+  } finally {
+    if (!remote) URL.revokeObjectURL(url);
+  }
+}
+// Never in the way of a post: if anything goes wrong, the grid just keeps
+// using the normal picture.
+async function saveGridThumb(postId, userId, src) {
+  try {
+    if (!postId || !userId || !src || !(await thumbColumnReady())) return null;
+    const blob = await makeThumbBlob(src);
+    if (!blob || blob.size < 200) return null;
+    const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 6)}-thumb.jpg`;
+    const { error } = await supabase.storage.from("posts").upload(path, blob, { contentType: "image/jpeg" });
+    if (error) return null;
+    const url = supabase.storage.from("posts").getPublicUrl(path).data.publicUrl;
+    const { error: e2 } = await supabase.from("posts").update({ thumb_url: url }).eq("id", postId).eq("user_id", userId);
+    if (e2) return null;
+    thumbCache.set(postId, url);
+    return url;
+  } catch {
+    return null;
+  }
+}
+// Older posts: their owner's phone makes the small pictures, a few at a time.
+async function healMissingThumbs(posts, userId) {
+  try {
+    if (!userId || !(await thumbColumnReady())) return;
+    const ids = (posts || []).filter((p) => p && p.id && (!p.user_id || p.user_id === userId) && !thumbHealMemo.has(p.id)).map((p) => p.id).slice(0, 60);
+    if (!ids.length) return;
+    const { data, error } = await supabase.from("posts").select("id, user_id, thumb_url, media_url, media_type, cover_url").in("id", ids).eq("user_id", userId);
+    if (error) return;
+    const todo = (data || []).filter((r) => !r.thumb_url).slice(0, 6);
+    for (const r of todo) {
+      thumbHealMemo.add(r.id);
+      const src = isPhotoPost(r) ? r.media_url : r.cover_url;
+      if (src) await saveGridThumb(r.id, userId, src);
+    }
+  } catch {}
+}
+
+// ---- v26: Search like Instagram ----
+// Mostly loops with a few photos. The loops on screen play one after another
+// (left to right, top to bottom), each to its end. Press and hold one for a
+// big preview with quick actions; tap one to watch it in Loops.
+const EXPLORE_COLS = "id, user_id, media_url, media_type, media_count, caption, created_at, cover_url";
+// The last Search grid, so coming back from a post or a profile finds the
+// same grid at the same place (a fresh one comes after a few minutes, or
+// when Search is tapped again).
+const exploreMemo = { list: null, at: 0, top: 0 };
+const EXPLORE_KEEP_MS = 5 * 60 * 1000;
+
+async function loadExplorePool(me) {
+  const now = new Date().toISOString();
+  const base = () =>
+    supabase
+      .from("posts")
+      .select(EXPLORE_COLS)
+      .eq("archived", false)
+      .is("removed_at", null)
+      .lte("created_at", now)
+      .order("created_at", { ascending: false });
+  const [v, ph, fb, seenR] = await Promise.all([
+    base().in("media_type", ["reel", "video"]).limit(60),
+    base().not("media_type", "in", "(reel,video)").limit(24),
+    me ? supabase.from("post_feedback").select("post_id").eq("user_id", me).eq("kind", "not_interested") : Promise.resolve({ data: [] }),
+    seenLoops(me),
+  ]);
+  const rel = await getRelations();
+  const notForMe = new Set(((fb && fb.data) || []).map((r) => r.post_id));
+  const ok = (p) => p && !notForMe.has(p.id) && !isHiddenFromFeed(rel, p.user_id);
+  const vids = await attachThumbs(await attachLowCopies(await withoutProfileOnly(((v && v.data) || []).filter(ok))));
+  const pics = await attachThumbs(await withoutProfileOnly(((ph && ph.data) || []).filter(ok)));
+  const vs = freshRank(vids, seenR, (l) => nudgeByInterests(l, 4));
+  const ps = freshRank(pics, new Set(readSeen("loop_seen_posts")), (l) => nudgeByInterests(l, 3));
+  // Mostly loops: a photo after every four loops.
+  const out = [];
+  let i = 0;
+  let j = 0;
+  while (i < vs.length || j < ps.length) {
+    if ((out.length % 5 === 4 && j < ps.length) || i >= vs.length) out.push(ps[j++]);
+    else out.push(vs[i++]);
+  }
+  return out;
+}
+
+const explorePlays = (p) => !!p && !isPhotoPost(p) && (p.media_count || 1) <= 1;
+
+function ExploreGrid({ posts, ads = [], every = 15, onOpen, paused = false, onPeekAction }) {
+  const watchedId = useJustWatched();
+  const gridRef = React.useRef(null);
+  const [play, setPlay] = useState({ id: null, run: 0 });
+  const [peek, setPeek] = useState(null); // { post, held }
+  const visRef = React.useRef(new Set());
+  const [visTick, setVisTick] = useState(0);
+  const order = React.useMemo(() => posts.filter(explorePlays).map((p) => p.id), [posts]);
+  const orderRef = React.useRef(order);
+  orderRef.current = order;
+  const saver = dataSaverOn();
+  const live = !paused && !peek && !saver;
+
+  // Which tiles are mostly on screen.
+  useEffect(() => {
+    const root = gridRef.current;
+    if (!root || typeof IntersectionObserver === "undefined") return;
+    visRef.current = new Set();
+    const io = new IntersectionObserver(
+      (ents) => {
+        let changed = false;
+        ents.forEach((en) => {
+          const id = en.target.getAttribute("data-explore-tile");
+          const on = en.isIntersecting && en.intersectionRatio >= 0.6;
+          if (on !== visRef.current.has(id)) {
+            if (on) visRef.current.add(id);
+            else visRef.current.delete(id);
+            changed = true;
+          }
+        });
+        if (changed) setVisTick((n) => n + 1);
+      },
+      { threshold: [0, 0.6, 1] }
+    );
+    root.querySelectorAll("[data-explore-tile]").forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [posts]);
+
+  // The next loop on screen after this one (or the first on screen).
+  const nextAfter = (id) => {
+    const ord = orderRef.current;
+    const vis = ord.filter((x) => visRef.current.has(x));
+    if (!vis.length) return null;
+    if (!id) return vis[0];
+    const at = ord.indexOf(id);
+    return vis.find((x) => ord.indexOf(x) > at) || vis[0];
+  };
+  // One loop plays at a time: keep it while it's on screen, otherwise the
+  // first one that is.
+  useEffect(() => {
+    if (!live) return;
+    if (play.id && visRef.current.has(play.id)) return;
+    const n = nextAfter(null);
+    if (n !== play.id) setPlay((p) => ({ id: n, run: p.run + 1 }));
+  }, [visTick, live, order]);
+  const playNext = (id) => setPlay((p) => ({ id: nextAfter(id), run: p.run + 1 }));
+
+  // Press and hold.
+  const press = React.useRef({ t: null, x: 0, y: 0, fired: false });
+  const startPress = (p, e) => {
+    const t = e.touches ? e.touches[0] : e;
+    clearTimeout(press.current.t);
+    press.current = {
+      x: t.clientX,
+      y: t.clientY,
+      fired: false,
+      t: setTimeout(() => {
+        press.current.fired = true;
+        try {
+          navigator.vibrate?.(10);
+        } catch {}
+        setPeek({ post: p, held: true });
+      }, 380),
+    };
+  };
+  const movePress = (e) => {
+    const t = e.touches ? e.touches[0] : e;
+    if (!press.current.fired && Math.hypot(t.clientX - press.current.x, t.clientY - press.current.y) > 10) clearTimeout(press.current.t);
+  };
+  const endPress = () => clearTimeout(press.current.t);
+  useEffect(() => () => clearTimeout(press.current.t), []);
+  const closePeek = () => {
+    const was = peek?.post?.id;
+    setPeek(null);
+    // Carry on with the next loop after the one you looked at.
+    if (was) setPlay((p) => ({ id: nextAfter(was), run: p.run + 1 }));
+  };
+
+  return (
+    <div ref={gridRef} className="grid grid-cols-3 gap-0.5" data-tallgrid="" data-explore-grid="">
+      <SeeJustWatched rootRef={gridRef} watchedId={watchedId} />
+      {posts.map((p, i) => {
+        const video = !isPhotoPost(p);
+        const playing = live && play.id === p.id;
+        return (
+          <React.Fragment key={p.id}>
+            {ads.length > 0 && i > 0 && i % every === every - 1 && <SponsoredTile ad={ads[Math.floor(i / every) % ads.length]} />}
+            <button
+              onClick={(e) => {
+                if (press.current.fired) {
+                  press.current.fired = false;
+                  e.preventDefault();
+                  return;
+                }
+                onOpen(p, i);
+              }}
+              onTouchStart={(e) => startPress(p, e)}
+              onTouchMove={movePress}
+              onTouchEnd={endPress}
+              onTouchCancel={endPress}
+              onContextMenu={(e) => {
+                e.preventDefault();
+                if (!press.current.fired) setPeek({ post: p, held: false });
+              }}
+              data-watch-id={p.id}
+              data-explore-tile={p.id}
+              data-explore-playing={playing ? "1" : undefined}
+              className="relative overflow-hidden block w-full loop-no-callout"
+              style={{ aspectRatio: "3 / 4", background: "var(--bg-sunken)" }}
+            >
+              <GridThumb p={p} className="absolute inset-0 w-full h-full object-cover" />
+              {playing && <ExploreTileVideo key={`${p.id}-${play.run}`} p={p} onDone={() => playNext(p.id)} />}
+              {p.media_count > 1 ? (
+                <span className="absolute top-1.5 end-1.5" style={{ lineHeight: 0, filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.6))" }}>
+                  <Layers size={16} color="#FFFFFF" strokeWidth={2.2} />
+                </span>
+              ) : video ? (
+                <span className="absolute top-1.5 end-1.5" style={{ lineHeight: 0 }}>
+                  <GridVideoMark size={17} />
+                </span>
+              ) : null}
+              {watchedId === p.id && <JustWatchedTag />}
+            </button>
+          </React.Fragment>
+        );
+      })}
+      {peek && (
+        <ExplorePeek
+          post={peek.post}
+          held={peek.held}
+          onClose={closePeek}
+          onAction={(kind, state) => onPeekAction?.(kind, peek.post, state)}
+        />
+      )}
+    </div>
+  );
+}
+
+// The playing loop sits over its picture and fades in once it really plays.
+// A loop that can't start (or stalls) hands over to the next one.
+function ExploreTileVideo({ p, onDone }) {
+  const [shown, setShown] = useState(false);
+  const doneRef = React.useRef(false);
+  const done = () => {
+    if (doneRef.current) return;
+    doneRef.current = true;
+    onDone();
+  };
+  useEffect(() => {
+    const t = setTimeout(() => {
+      if (!shown) done();
+    }, 6000);
+    return () => clearTimeout(t);
+  }, [shown]);
+  return (
+    <video
+      src={p.media_url_low || p.media_url}
+      className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+      style={{ opacity: shown ? 1 : 0, transition: "opacity 0.25s ease" }}
+      muted
+      autoPlay
+      playsInline
+      preload="auto"
+      disablePictureInPicture
+      disableRemotePlayback
+      aria-hidden="true"
+      tabIndex={-1}
+      data-explore-video={p.id}
+      onPlaying={() => setShown(true)}
+      onEnded={done}
+      onError={done}
+    />
+  );
+}
+
+// The big preview while holding a tile. Slide onto an option and let go to
+// use it; let go anywhere else to close (like Instagram). Opened with a
+// right-click, it stays open and the options are tapped.
+function ExplorePeek({ post, held, onClose, onAction }) {
+  const [who, setWho] = useState(null);
+  const [state, setState] = useState({ liked: false, reposted: false });
+  const [hover, setHover] = useState(null);
+  const hoverRef = React.useRef(null);
+  const video = !isPhotoPost(post);
+  useEffect(() => {
+    let off = false;
+    (async () => {
+      const { data: prof } = await supabase.from("profiles").select("id, username, avatar_url").eq("id", post.user_id).maybeSingle();
+      if (!off && prof) setWho(prof);
+      const me = (await supabase.auth.getUser()).data?.user?.id;
+      if (!me) return;
+      const [l, r] = await Promise.all([
+        supabase.from("likes").select("post_id").eq("post_id", post.id).eq("user_id", me).maybeSingle(),
+        supabase.from("reposts").select("post_id").eq("post_id", post.id).eq("user_id", me).maybeSingle(),
+      ]);
+      if (!off) setState({ liked: !!l?.data, reposted: !!r?.data });
+    })().catch(() => {});
+    return () => {
+      off = true;
+    };
+  }, [post.id]);
+  const stateRef = React.useRef(state);
+  stateRef.current = state;
+  // While the finger is still down: follow it over the options.
+  useEffect(() => {
+    if (!held) return;
+    const at = (e) => {
+      const t = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+      if (!t) return null;
+      const el = document.elementFromPoint(t.clientX, t.clientY);
+      return el?.closest?.("[data-peek-action]")?.getAttribute("data-peek-action") || null;
+    };
+    const move = (e) => {
+      if (e.cancelable) e.preventDefault();
+      const k = at(e);
+      if (k !== hoverRef.current) {
+        hoverRef.current = k;
+        setHover(k);
+        if (k) {
+          try {
+            navigator.vibrate?.(6);
+          } catch {}
+        }
+      }
+    };
+    const end = (e) => {
+      const k = at(e) || hoverRef.current;
+      if (k) onAction(k, stateRef.current);
+      onClose();
+    };
+    const cancel = () => onClose();
+    document.addEventListener("touchmove", move, { passive: false });
+    document.addEventListener("touchend", end);
+    document.addEventListener("touchcancel", cancel);
+    return () => {
+      document.removeEventListener("touchmove", move);
+      document.removeEventListener("touchend", end);
+      document.removeEventListener("touchcancel", cancel);
+    };
+  }, [held]);
+  useEffect(() => {
+    if (held) return;
+    const key = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [held]);
+  const acts = [
+    ["like", state.liked ? "Unlike" : "Like", <Heart key="i" size={23} color={state.liked ? "var(--heart)" : "var(--text)"} fill={state.liked ? "var(--heart)" : "none"} />],
+    ["share", "Share", <ShareIcon key="i" size={23} color="var(--text)" />],
+    ["repost", state.reposted ? "Undo repost" : "Repost", <Repeat2 key="i" size={23} color={state.reposted ? "#22C55E" : "var(--text)"} />],
+    ["download", "Download", <Download key="i" size={23} color="var(--text)" />],
+    ["profile", "View profile", <CircleUserRound key="i" size={23} color="var(--text)" />],
+    ["hide", "Not interested", <Ban key="i" size={23} color="var(--text)" />],
+    ["report", "Report", <Flag key="i" size={23} color="var(--heart)" />],
+  ];
+  const label = hover ? acts.find((a) => a[0] === hover)?.[1] : null;
+  return (
+    <div
+      className="fixed inset-0 z-[90] flex items-center justify-center loop-no-callout"
+      style={{ background: "rgba(0,0,0,0.5)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", animation: "loopFade 0.15s ease-out" }}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (!held) onClose();
+      }}
+      onContextMenu={(e) => e.preventDefault()}
+      data-explore-peek={post.id}
+      data-peek-held={held ? "1" : "0"}
+    >
+      <div
+        className="relative overflow-hidden flex flex-col"
+        style={{ width: "min(88vw, 420px)", borderRadius: 18, background: "var(--surface-raised)", boxShadow: "0 18px 50px rgba(0,0,0,0.45)", animation: "loopPeekIn 0.2s cubic-bezier(0.2, 0.8, 0.2, 1)" }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center gap-2.5 px-3 py-2.5">
+          <Avatar username={who?.username || ""} avatarUrl={who?.avatar_url} size={30} />
+          <span className="text-[14px] truncate" style={{ color: "var(--text)", fontWeight: 700 }} translate="no">
+            {who?.username || ""}
+          </span>
+        </div>
+        <div className="relative w-full" style={{ aspectRatio: "3 / 4", maxHeight: "60vh", background: "#000" }}>
+          {video ? (
+            <video src={post.media_url_low || post.media_url} poster={post.cover_url || undefined} className="absolute inset-0 w-full h-full object-cover" muted autoPlay loop playsInline disableRemotePlayback />
+          ) : (
+            <img src={post.media_url} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} />
+          )}
+          {label && (
+            <span
+              className="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-full text-[13px] whitespace-nowrap"
+              style={{ background: "rgba(20,20,20,0.82)", color: "#FFFFFF", fontWeight: 700 }}
+              data-peek-label=""
+            >
+              {label}
+            </span>
+          )}
+        </div>
+        <div className="grid grid-cols-7 px-1.5 py-2" style={{ borderTop: "1px solid var(--border-subtle)" }}>
+          {acts.map(([k, name, icon]) => (
+            <button
+              key={k}
+              data-peek-action={k}
+              aria-label={name}
+              onClick={() => {
+                onAction(k, state);
+                onClose();
+              }}
+              className="h-11 flex items-center justify-center rounded-xl transition-transform"
+              style={hover === k ? { background: "var(--surface)", transform: "scale(1.12)" } : null}
+            >
+              {icon}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---- v26: Text and Overlay on photos (like Instagram's editor) ----
+// Words and pictures placed on a photo. Their place and size are kept as a
+// share of the photo, so what you see while editing is what gets posted.
+const FX_TEXT_COLORS = ["#FFFFFF", "#000000", "#ED4956", "#F5A623", "#FFD60A", "#22C55E", "#3B82F6", "#A855F7", "#EC4899"];
+const FX_LAYER_MAX = 12;
+let fxLayerSeq = 0;
+const fxLayerId = () => `L${Date.now().toString(36)}${++fxLayerSeq}`;
+function fxInkOn(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ""));
+  if (!m) return "#000000";
+  const n = parseInt(m[1], 16);
+  const lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  return lum > 0.6 ? "#000000" : "#FFFFFF";
+}
+function fxClampLayer(l) {
+  const size = Math.max(l.kind === "text" ? 0.03 : 0.12, Math.min(l.kind === "text" ? 0.3 : 1.2, Number(l.size) || 0.08));
+  return { ...l, size, x: Math.max(0, Math.min(1, Number(l.x))), y: Math.max(0, Math.min(1, Number(l.y))) };
+}
+function fxRoundRect(ctx, x, y, w, h, r) {
+  const rr = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr);
+  ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr);
+  ctx.arcTo(x, y, x + w, y, rr);
+  ctx.closePath();
+}
+function fxLoadImg(src) {
+  return new Promise((resolve, reject) => {
+    const im = new Image();
+    im.onload = () => resolve(im);
+    im.onerror = reject;
+    im.src = src;
+  });
+}
+// Draws the layers on the finished photo (same look as on screen).
+async function fxDrawLayers(canvas, layers) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx || !layers || !layers.length) return;
+  const W = canvas.width;
+  const H = canvas.height;
+  let family = "Inter, system-ui, sans-serif";
+  try {
+    family = getComputedStyle(document.body).fontFamily || family;
+  } catch {}
+  for (const l of layers) {
+    const cx = l.x * W;
+    const cy = l.y * H;
+    if (l.kind === "photo" && l.url) {
+      try {
+        const im = await fxLoadImg(l.url);
+        const w = l.size * W;
+        const h = w / (im.naturalWidth / Math.max(1, im.naturalHeight));
+        ctx.save();
+        ctx.shadowColor = "rgba(0,0,0,0.35)";
+        ctx.shadowBlur = w * 0.04;
+        fxRoundRect(ctx, cx - w / 2, cy - h / 2, w, h, w * 0.06);
+        ctx.fillStyle = "#000";
+        ctx.fill();
+        ctx.shadowColor = "transparent";
+        ctx.clip();
+        ctx.drawImage(im, cx - w / 2, cy - h / 2, w, h);
+        ctx.restore();
+      } catch {}
+      continue;
+    }
+    if (l.kind !== "text" || !String(l.text || "").trim()) continue;
+    const fs = l.size * W;
+    const lineH = fs * 1.25;
+    const lines = String(l.text).split("\n");
+    ctx.save();
+    ctx.font = `800 ${fs}px ${family}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const top = cy - (lines.length * lineH) / 2;
+    lines.forEach((ln, i) => {
+      const y = top + lineH * i + lineH / 2;
+      if (l.bg && ln.length) {
+        const w = ctx.measureText(ln).width;
+        ctx.fillStyle = l.color;
+        fxRoundRect(ctx, cx - w / 2 - fs * 0.32, y - lineH / 2 - fs * 0.02, w + fs * 0.64, lineH + fs * 0.04, fs * 0.28);
+        ctx.fill();
+      }
+    });
+    lines.forEach((ln, i) => {
+      const y = top + lineH * i + lineH / 2;
+      if (!l.bg) {
+        ctx.shadowColor = "rgba(0,0,0,0.35)";
+        ctx.shadowBlur = fs * 0.18;
+      }
+      ctx.fillStyle = l.bg ? fxInkOn(l.color) : l.color;
+      ctx.fillText(ln, cx, y);
+    });
+    ctx.restore();
+  }
+}
+
+// One layer on the photo: drag to move, pinch to resize, tap to edit.
+function FxLayerView({ layer, box, selected, onChange, onTap, onMoving }) {
+  const ptrs = React.useRef(new Map());
+  const g = React.useRef(null);
+  const l = layer;
+  const down = (e) => {
+    e.stopPropagation();
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {}
+    ptrs.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const pts = [...ptrs.current.values()];
+    g.current = {
+      x0: l.x,
+      y0: l.y,
+      size0: l.size,
+      p0: pts[0],
+      d0: pts.length > 1 ? Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) : 0,
+      moved: g.current?.moved && pts.length > 1,
+      two: pts.length > 1,
+    };
+  };
+  const move = (e) => {
+    if (!ptrs.current.has(e.pointerId) || !g.current) return;
+    e.stopPropagation();
+    ptrs.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const pts = [...ptrs.current.values()];
+    const s = g.current;
+    if (pts.length > 1 && s.d0 > 0) {
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      s.moved = true;
+      onChange(fxClampLayer({ ...l, size: s.size0 * (d / s.d0) }));
+      return;
+    }
+    if (s.two) return;
+    const dx = e.clientX - s.p0.x;
+    const dy = e.clientY - s.p0.y;
+    if (!s.moved && Math.hypot(dx, dy) < 6) return;
+    if (!s.moved) onMoving?.(true);
+    s.moved = true;
+    onChange(fxClampLayer({ ...l, x: s.x0 + dx / Math.max(1, box.w), y: s.y0 + dy / Math.max(1, box.h) }));
+  };
+  const up = (e) => {
+    e.stopPropagation();
+    ptrs.current.delete(e.pointerId);
+    if (ptrs.current.size > 0) {
+      // one finger left after a pinch: carry on moving from here
+      const p = [...ptrs.current.values()][0];
+      g.current = { x0: l.x, y0: l.y, size0: l.size, p0: p, d0: 0, moved: true, two: false };
+      return;
+    }
+    const s = g.current;
+    g.current = null;
+    onMoving?.(false);
+    if (s && !s.moved) onTap?.();
+  };
+  const base = {
+    position: "absolute",
+    left: `${l.x * 100}%`,
+    top: `${l.y * 100}%`,
+    transform: "translate(-50%, -50%)",
+    touchAction: "none",
+    cursor: "grab",
+    outline: selected ? "1.5px dashed rgba(255,255,255,0.85)" : "none",
+    outlineOffset: 4,
+  };
+  const handlers = { onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerCancel: up };
+  if (l.kind === "photo") {
+    const w = l.size * box.w;
+    return (
+      <div style={{ ...base, width: w }} {...handlers} data-fx-layer="photo" data-fx-layer-id={l.id}>
+        <img src={l.url} alt="" draggable={false} className="block w-full h-auto" style={{ borderRadius: w * 0.06, boxShadow: "0 2px 12px rgba(0,0,0,0.35)", pointerEvents: "none" }} />
+      </div>
+    );
+  }
+  const fs = l.size * box.w;
+  return (
+    <div
+      style={{
+        ...base,
+        fontSize: fs,
+        fontWeight: 800,
+        lineHeight: 1.25,
+        textAlign: "center",
+        whiteSpace: "pre",
+        color: l.bg ? fxInkOn(l.color) : l.color,
+        textShadow: l.bg ? "none" : `0 0 ${fs * 0.18}px rgba(0,0,0,0.35)`,
+      }}
+      {...handlers}
+      translate="no"
+      data-fx-layer="text"
+      data-fx-layer-id={l.id}
+    >
+      {l.bg ? (
+        <span style={{ background: l.color, padding: "0.02em 0.32em", borderRadius: "0.28em", boxDecorationBreak: "clone", WebkitBoxDecorationBreak: "clone" }}>{l.text}</span>
+      ) : (
+        l.text
+      )}
+    </div>
+  );
+}
+
+// Writing (or changing) the words: colour, a box behind them, and size.
+function FxTextEditor({ initial, boxW, onDone, onCancel }) {
+  const [text, setText] = useState(initial?.text || "");
+  const [color, setColor] = useState(initial?.color || "#FFFFFF");
+  const [bg, setBg] = useState(!!initial?.bg);
+  const [size, setSize] = useState(initial?.size || 0.08);
+  const ref = React.useRef(null);
+  const kb = useKeyboardInset();
+  useEffect(() => {
+    const t = ref.current;
+    if (!t) return;
+    t.focus();
+    const n = t.value.length;
+    try {
+      t.setSelectionRange(n, n);
+    } catch {}
+  }, []);
+  const fs = Math.max(14, Math.min(64, size * (boxW || 360)));
+  return (
+    <div className="fixed inset-0 z-[98] flex flex-col" style={{ background: "rgba(0,0,0,0.8)", color: "#FFFFFF", paddingBottom: kb }} data-fx-text-editor="">
+      <div className="flex items-center justify-between px-3 shrink-0" style={{ height: 54, paddingTop: "env(safe-area-inset-top, 0px)" }}>
+        <button onClick={onCancel} className="px-2 h-9 text-[15px]" style={{ fontWeight: 600 }}>
+          Cancel
+        </button>
+        <button
+          onClick={() => setBg((v) => !v)}
+          aria-label="Text background"
+          className="w-10 h-10 rounded-full flex items-center justify-center"
+          style={{ background: bg ? "#FFFFFF" : "rgba(255,255,255,0.14)" }}
+          data-fx-text-bg={bg ? "on" : "off"}
+        >
+          <CaseSensitive size={22} color={bg ? "#000000" : "#FFFFFF"} />
+        </button>
+        <button onClick={() => onDone({ text: text.replace(/\s+$/g, ""), color, bg, size })} className="px-2 h-9 text-[15px]" style={{ fontWeight: 700, color: "#4FA3FF" }} data-fx-text-done="">
+          Done
+        </button>
+      </div>
+      <div className="flex-1 min-h-0 flex items-center justify-center px-5">
+        <textarea
+          ref={ref}
+          value={text}
+          onChange={(e) => setText(e.target.value.slice(0, 200))}
+          rows={Math.min(5, Math.max(1, text.split("\n").length))}
+          placeholder={trText("Type something…")}
+          className="bg-transparent outline-none resize-none text-center"
+          style={{
+            maxWidth: "100%",
+            minWidth: fs * 1.5,
+            fieldSizing: "content",
+            fontSize: fs,
+            fontWeight: 800,
+            lineHeight: 1.25,
+            color: bg ? fxInkOn(color) : color,
+            background: bg ? color : "transparent",
+            borderRadius: fs * 0.28,
+            padding: bg ? `${fs * 0.08}px ${fs * 0.32}px` : 0,
+            caretColor: bg ? fxInkOn(color) : color,
+          }}
+          data-fx-text-input=""
+        />
+      </div>
+      <div className="px-5 pb-2 shrink-0">
+        <FxSlider value={Math.round(size * 1000)} min={30} max={200} onChange={(v) => setSize(v / 1000)} />
+      </div>
+      <div className="flex items-center justify-center gap-2.5 px-4 pb-4 shrink-0" style={{ paddingBottom: kb ? 10 : "calc(env(safe-area-inset-bottom, 0px) + 14px)" }}>
+        {FX_TEXT_COLORS.map((c) => (
+          <button
+            key={c}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => setColor(c)}
+            aria-label={c}
+            className="rounded-full shrink-0"
+            style={{ width: 28, height: 28, background: c, border: color === c ? "3px solid #FFFFFF" : "2px solid rgba(255,255,255,0.6)", boxShadow: color === c ? "0 0 0 2px #000" : "none" }}
+            data-fx-text-color={c}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+const CLOSE_NOTE_COLS = "user_id, note, note_created_at, note_gif, note_color, note_emoji, note_place, note_sound_id, note_sound_start";
+const NOTE_FIELDS = ["note", "note_created_at", "note_gif", "note_color", "note_emoji", "note_place", "note_sound_id", "note_sound_start"];
+const NOTE_CLEARED = Object.fromEntries(NOTE_FIELDS.map((k) => [k, null]));
+
+// Notes: the person's own words only reach the people they're meant for.
+// "Followers you follow back": you follow them and they follow you.
+async function withNoteAudience(meId, list) {
+  const rows = (list || []).filter(Boolean);
+  if (!rows.length) return list || [];
+  const ids = [...new Set(rows.map((p) => p.id))];
+  const others = ids.filter((id) => id !== meId);
+  let close = {};
+  let followsMe = new Set();
+  let iFollow = new Set();
+  try {
+    const [cn, fb, fo] = await Promise.all([
+      supabase.from("close_notes").select(CLOSE_NOTE_COLS).in("user_id", ids),
+      meId && others.length ? supabase.from("follows").select("follower_id").eq("following_id", meId).in("follower_id", others) : Promise.resolve({ data: [] }),
+      meId && others.length ? supabase.from("follows").select("following_id").eq("follower_id", meId).in("following_id", others) : Promise.resolve({ data: [] }),
+    ]);
+    if (!cn.error) (cn.data || []).forEach((r) => (close[r.user_id] = r));
+    followsMe = new Set(((fb && fb.data) || []).map((r) => r.follower_id));
+    iFollow = new Set(((fo && fo.data) || []).map((r) => r.following_id));
+  } catch {}
+  return (list || []).map((p) => {
+    if (!p) return p;
+    const c = close[p.id];
+    if (c && noteIsFresh(c)) {
+      const merged = { ...p, note_close: true };
+      NOTE_FIELDS.forEach((k) => (merged[k] = c[k] ?? null));
+      return merged;
+    }
+    if (p.id === meId) return { ...p, note_close: false };
+    if (!(followsMe.has(p.id) && iFollow.has(p.id))) return { ...p, ...NOTE_CLEARED, note_close: false };
+    return { ...p, note_close: false };
+  });
+}
+
+// The audio on notes: its name, who made it, and the file it plays from.
+async function noteSoundsFor(list) {
+  const ids = [...new Set((list || []).filter((p) => p && p.note_sound_id && noteIsFresh(p)).map((p) => p.note_sound_id))];
+  if (!ids.length) return list || [];
+  try {
+    let { data: snds, error } = await supabase.from("sounds").select("id, title, code, owner_id, source_post_id").in("id", ids);
+    if (error) ({ data: snds } = await supabase.from("sounds").select("id, title, owner_id, source_post_id").in("id", ids));
+    const srcIds = [...new Set((snds || []).map((x) => x.source_post_id).filter(Boolean))];
+    const ownIds = [...new Set((snds || []).map((x) => x.owner_id).filter(Boolean))];
+    const [sr, ow] = await Promise.all([
+      srcIds.length ? supabase.from("posts").select("id, media_url, cover_url").in("id", srcIds) : Promise.resolve({ data: [] }),
+      ownIds.length ? supabase.from("profiles").select("id, username").in("id", ownIds) : Promise.resolve({ data: [] }),
+    ]);
+    const src = Object.fromEntries((sr.data || []).map((x) => [x.id, x]));
+    const own = Object.fromEntries((ow.data || []).map((x) => [x.id, x.username]));
+    const by = Object.fromEntries((snds || []).map((x) => [x.id, x]));
+    return list.map((p) => {
+      const s = p && by[p.note_sound_id];
+      if (!s) return p;
+      return {
+        ...p,
+        note_sound: {
+          id: s.id,
+          title: s.title || "Original sound",
+          code: s.code || null,
+          start: Number(p.note_sound_start) || 0,
+          ownerName: own[s.owner_id] || "",
+          sourceUrl: src[s.source_post_id]?.media_url || null,
+          cover: src[s.source_post_id]?.cover_url || null,
+        },
+      };
+    });
+  } catch {
+    return list;
+  }
+}
+async function readyNotes(meId, list) {
+  return noteSoundsFor(await withNoteAudience(meId, list));
+}
+
+// The little "♫ name" line inside a note bubble.
+function NoteMusicLine({ sound, small = true }) {
+  if (!sound) return null;
+  return (
+    <span className="flex items-center justify-center gap-1 min-w-0" style={{ fontSize: small ? 10 : 13, opacity: 0.85, marginTop: 2 }} data-note-music="">
+      <Music2 size={small ? 9 : 13} className="shrink-0" />
+      <span translate="no" className="truncate">
+        {soundName(sound)}
+      </span>
+    </span>
+  );
+}
+
+// Plays a note's audio (its 30 seconds, over and over) while it's open.
+function NoteMusicPlayer({ sound }) {
+  const ref = React.useRef(null);
+  const [muted, setMuted] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const start = Number(sound?.start) || 0;
+  useEffect(() => {
+    const a = ref.current;
+    if (!a) return;
+    const go = () => {
+      try {
+        a.currentTime = start;
+      } catch {}
+      a.play()
+        .then(() => setPlaying(true))
+        .catch(() => setPlaying(false));
+    };
+    if (a.readyState >= 1) go();
+    else a.addEventListener("loadedmetadata", go, { once: true });
+    return () => a.pause();
+  }, [sound?.sourceUrl]);
+  if (!sound?.sourceUrl) return null;
+  return (
+    <div className="mt-3 flex items-center gap-2 rounded-full ps-3 pe-1.5 h-9 max-w-full" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-note-player={playing ? "playing" : "paused"}>
+      <Music2 size={15} color="var(--text)" className="shrink-0" />
+      <span className="text-[13px] truncate" translate="no" style={{ color: "var(--text)", fontWeight: 600 }}>
+        {soundName(sound)}
+        {sound.ownerName ? <span style={{ color: "var(--text-muted)", fontWeight: 500 }}>{` · ${sound.ownerName}`}</span> : null}
+      </span>
+      <button
+        onClick={() => {
+          const a = ref.current;
+          setMuted((m) => !m);
+          if (a && a.paused) a.play().then(() => setPlaying(true)).catch(() => {});
+        }}
+        aria-label={muted ? "Unmute" : "Mute"}
+        className="w-7 h-7 rounded-full flex items-center justify-center shrink-0"
+        data-note-mute=""
+      >
+        {muted ? <VolumeX size={15} color="var(--text-muted)" /> : <Volume2 size={15} color="var(--text)" />}
+      </button>
+      <audio
+        ref={ref}
+        src={sound.sourceUrl}
+        muted={muted}
+        preload="auto"
+        onTimeUpdate={(e) => {
+          if (e.currentTarget.currentTime >= start + CLIP_LEN) {
+            try {
+              e.currentTarget.currentTime = start;
+            } catch {}
+          }
+        }}
+        onEnded={(e) => {
+          try {
+            e.currentTarget.currentTime = start;
+            e.currentTarget.play().catch(() => {});
+          } catch {}
+        }}
+      />
+    </div>
+  );
+}
+
+// Close Friends mark (the green star Instagram uses).
+function CloseFriendsStar({ size = 18 }) {
+  return (
+    <span className="inline-flex items-center justify-center rounded-full shrink-0" style={{ width: size, height: size, background: "#1CD14F", border: "2px solid var(--bg)" }} data-close-star="">
+      <Star size={Math.round(size * 0.55)} color="#FFFFFF" fill="#FFFFFF" />
+    </span>
+  );
+}
+
+// "Share with": Followers you follow back, or Close Friends (with the list).
+function NoteAudienceSheet({ value, meId, onPick, onClose }) {
+  const [count, setCount] = useState(null);
+  const [listOpen, setListOpen] = useState(false);
+  const loadCount = () => {
+    if (!meId) return;
+    supabase
+      .from("close_friends")
+      .select("friend_id")
+      .eq("user_id", meId)
+      .then(({ data }) => setCount((data || []).length));
+  };
+  useEffect(loadCount, [meId]);
+  const row = (key, icon, title, sub) => (
+    <button onClick={() => onPick(key)} className="w-full flex items-center gap-3 px-4 py-3 text-start transition-colors active:bg-[var(--active-highlight)]" data-note-audience-opt={key}>
+      {icon}
+      <span className="flex-1 min-w-0">
+        <span className="block text-[15px]" style={{ color: "var(--text)", fontWeight: 600 }}>{title}</span>
+        {sub ? <span className="block text-[12.5px] mt-0.5" style={{ color: "var(--text-muted)" }}>{sub}</span> : null}
+      </span>
+      <span className="w-6 h-6 rounded-full flex items-center justify-center shrink-0" style={{ border: value === key ? "none" : "2px solid var(--toggle-off)", background: value === key ? ACCENT : "transparent" }}>
+        {value === key ? <Check size={14} color="var(--on-accent)" strokeWidth={3} /> : null}
+      </span>
+    </button>
+  );
+  return (
+    <>
+      <div className="fixed inset-0 z-[67]" style={{ background: "rgba(0,0,0,0.5)", animation: "loopFade 0.15s ease-out" }} onClick={onClose} />
+      <div className="fixed start-0 end-0 bottom-0 z-[68] rounded-t-3xl pb-[calc(env(safe-area-inset-bottom,0px)+10px)]" style={{ background: "var(--bg)", border: "1px solid var(--border)", animation: "loopSheetUp 0.22s ease-out" }} data-note-audience-sheet="">
+        <div className="flex items-center justify-center pt-2.5 pb-1">
+          <div className="rounded-full" style={{ width: 40, height: 4, background: "var(--toggle-off)" }} />
+        </div>
+        <p className="text-center text-[16px] pt-1 pb-1" style={{ color: "var(--text)", fontWeight: 700 }}>Share with</p>
+        <p className="text-center text-[12.5px] pb-3 px-6" style={{ color: "var(--text-muted)" }}>Disappears after 24 hours</p>
+        {row(
+          "friends",
+          <span className="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
+            <Users size={19} color="var(--text)" />
+          </span>,
+          "Followers you follow back",
+          null
+        )}
+        {row(
+          "close",
+          <span className="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style={{ background: "#1CD14F" }}>
+            <Star size={19} color="#FFFFFF" fill="#FFFFFF" />
+          </span>,
+          "Close Friends",
+          count === null ? null : trJoin(count === 1 ? "{0} person" : "{0} people", count)
+        )}
+        <div className="px-4 pt-1 pb-2">
+          <button onClick={() => setListOpen(true)} className="text-[14px] px-1 h-9" style={{ color: "var(--accent-solid)", fontWeight: 700 }} data-note-cf-edit="">
+            {count ? "Edit list" : "Add people"}
+          </button>
+        </div>
+      </div>
+      {listOpen && (
+        <div className="fixed inset-0 z-[69] flex flex-col" style={{ background: "var(--bg)", paddingTop: "env(safe-area-inset-top, 0px)" }} data-note-cf-list="">
+          <PeopleListScreen
+            kind="close_friends"
+            title="Close friends"
+            hint="Only these people see stories and notes you share with Close Friends."
+            currentUserId={meId}
+            onBack={() => {
+              setListOpen(false);
+              loadCount();
+            }}
+          />
+        </div>
+      )}
+    </>
+  );
+}
 function fxEmit(detail) {
   if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(FX_EVENT, { detail }));
 }
@@ -11413,7 +12566,7 @@ function SoundScreen({ soundId, onClose, onUseSound, onOpenPost }) {
           <div className="relative grid grid-cols-3 gap-0.5 mt-0.5">
             {shown.map((pp) => (
               <button key={pp.id} onClick={() => onOpenPost?.(pp.id)} className="relative overflow-hidden" style={{ aspectRatio: "9 / 16", background: "var(--surface)" }}>
-                <MediaThumb src={pp.media_url} cover={pp.cover_url} isVideo={!isPhotoPost(pp)} />
+                <GridThumb p={pp} />
                 {pp.id === snd.sourcePostId && (
                   <span className="absolute top-1.5 start-1.5 rounded-full px-2 py-0.5 text-[11px]" style={{ background: "rgba(0,0,0,0.6)", color: "#FFFFFF", fontWeight: 700 }}>
                     Original
@@ -14096,7 +15249,10 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
   }, [index, loopAds.length]);
   useEffect(() => {
     if (!watchedReelId) return;
-    const t = setTimeout(() => markJustWatched(watchedReelId), 1500);
+    const t = setTimeout(() => {
+      markJustWatched(watchedReelId);
+      markSeenId("loop_seen_reels", watchedReelId);
+    }, 1500);
     return () => clearTimeout(t);
   }, [watchedReelId]);
   const [expandedRaw, setExpanded] = useState(false);
@@ -14133,26 +15289,22 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
   const containerRef = React.useRef(null);
   // v24: where the video sits while the comments are open
   const [shrink, setShrink] = useState(null); // { s, ty, left, top, w, h }
+  const sheetLay = useReelSheetLayout(commentSheetOpen);
   useEffect(() => {
     if (!commentSheetOpen) {
       setShrink(null);
       return;
     }
-    const measure = () => {
-      const el = containerRef.current;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const vh = window.innerHeight || r.bottom;
-      const sheetTop = vh * (1 - REEL_SHEET_SHARE);
-      const gap = 10;
-      const room = Math.max(80, sheetTop - Math.max(r.top, 0) - gap * 2);
-      const s = Math.max(0.2, Math.min(1, room / Math.max(1, r.height)));
-      setShrink({ s, ty: Math.max(0, -r.top) + gap, left: r.left, top: r.top, w: r.width, h: r.height });
-    };
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, [commentSheetOpen]);
+    const el = containerRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const gap = sheetLay.typing ? 8 : 10;
+    // The visible top of the screen (it moves when the keyboard pushes the page).
+    const top = Math.max(sheetLay.offsetTop, r.top);
+    const room = Math.max(80, sheetLay.videoBox - Math.max(0, r.top - sheetLay.offsetTop) - gap * 2);
+    const s = Math.max(0.15, Math.min(1, room / Math.max(1, r.height)));
+    setShrink({ s, ty: top - r.top + gap, left: r.left, top: r.top, w: r.width, h: r.height });
+  }, [commentSheetOpen, sheetLay]);
   // The bar along the bottom: where the video is, and where a finger is
   // dragging it to.
   const [cur, setCur] = useState(0);
@@ -14225,29 +15377,21 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
     } catch {}
     if (castShownRef.current === r.id) return;
     castShownRef.current = r.id;
-    castMediaNow(castInfoFor(r, castShownRef.first ? 0 : v?.currentTime || 0));
+    castMediaNow(castInfoFor(r, castShownRef.first ? 0 : v?.currentTime || 0)).then((res) => {
+      if (res !== true && castShownRef.current === r.id) showToast(trJoin("The TV couldn't play this loop ({0})", res || "unknown"));
+    });
     castShownRef.first = true;
   }, [castOn.connected, index, reels[index]?.id]);
-  const castReel = async () => {
+  const [castFail, setCastFail] = useState(null); // { code, browser }
+  const canBrowserCast = () => {
     const v = videoRef.current;
-    setMenuOpen(false);
-    if (castOnRef.current) {
-      stopCasting();
-      showToast("Stopped casting");
-      try {
-        v?.play();
-      } catch {}
-      return;
-    }
-    if (castContext()) {
-      castShownRef.first = false;
-      const res = await pickCastDevice();
-      if (res === "connected" || res === "cancel") return;
-      if (res === "none") {
-        showToast("No TV found. Turn on the TV and use the same Wi-Fi.");
-        return;
-      }
-    }
+    return !!(v && ((v.remote && typeof v.remote.prompt === "function") || typeof v.webkitShowPlaybackTargetPicker === "function"));
+  };
+  // The browser's own picker (Remote Playback / AirPlay). Must run straight
+  // from a tap, so it is never called after waiting for something else.
+  const castWithBrowser = async () => {
+    const v = videoRef.current;
+    setCastFail(null);
     try {
       if (v && v.remote && typeof v.remote.prompt === "function") {
         await v.remote.prompt();
@@ -14259,10 +15403,45 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
       }
     } catch (e) {
       if (e && e.name === "AbortError") return;
-      showToast(e && e.name === "NotFoundError" ? "No TV found. Turn on the TV and use the same Wi-Fi." : castSdkState === "loading" ? "Getting the TV list ready — try again in a moment" : "Casting isn't available in this browser");
+      if (e && e.name === "NotFoundError") {
+        showToast("No TV found. Turn on the TV and use the same Wi-Fi.");
+        return;
+      }
+      setCastFail({ code: castErrCode(e), browser: true });
       return;
     }
-    showToast("Casting isn't available in this browser");
+    setCastFail({ code: castSdkReason || castSdkState, browser: true });
+  };
+  const castReel = async () => {
+    const v = videoRef.current;
+    setMenuOpen(false);
+    setCastFail(null);
+    if (castOnRef.current) {
+      stopCasting();
+      showToast("Stopped casting");
+      try {
+        v?.play();
+      } catch {}
+      return;
+    }
+    if (castSdkState === "loading") {
+      showToast("Getting the TV list ready — try again in a moment");
+      return;
+    }
+    if (castContext() && castSdkState === "ready") {
+      castShownRef.first = false;
+      const { res, code } = await pickCastDevice();
+      if (res === "connected" || res === "cancel") return;
+      if (res === "none") {
+        showToast("No TV found. Turn on the TV and use the same Wi-Fi.");
+        return;
+      }
+      // The TV was picked but didn't start. Don't open another picker on
+      // our own (the browser would refuse without a fresh tap): ask instead.
+      setCastFail({ code, browser: false });
+      return;
+    }
+    await castWithBrowser();
   };
   const showToast = (msg) => {
     setToast(msg);
@@ -14271,6 +15450,7 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
 
   // Reels load 10 at a time; the next 10 arrive while you're 3 from the end.
   const REELS_PAGE = 10;
+  const REELS_FIRST = 20; // the first pool is shuffled, so it's a bit bigger
   const reelsRef = React.useRef({ me: null, cursor: null, busy: false, done: false, skipId: null });
 
   const enrichReels = async (rows, meId) => {
@@ -14330,19 +15510,29 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
         .is("removed_at", null)
         .lte("created_at", new Date().toISOString())
         .order("created_at", { ascending: false })
-        .limit(REELS_PAGE);
+        .limit(st.cursor ? REELS_PAGE : REELS_FIRST);
       if (st.cursor) q = q.lt("created_at", st.cursor);
+      // what you've watched is asked for at the same time (no extra wait)
+      const seenP = st.seen ? null : st.seenP || (st.seenP = seenLoops(st.me));
+      const size = st.cursor ? REELS_PAGE : REELS_FIRST;
       const { data, error } = await q;
       if (error) throw error;
       const batch = data || [];
       if (batch.length > 0) st.cursor = batch[batch.length - 1].created_at;
-      if (batch.length < REELS_PAGE) st.done = true;
+      if (batch.length < size) st.done = true;
+      if (!st.seen) st.seen = await seenP;
       const visible = await withoutProfileOnly(batch.filter((r) => r.id !== st.skipId && !isHiddenFromFeed(rel, r.user_id)));
-      const enriched = boostByBadge(nudgeByInterests(await attachLowCopies(await attachSounds(await enrichReels(visible, st.me))), 4));
+      let enriched = freshRank(await attachLowCopies(await attachSounds(await enrichReels(visible, st.me))), st.seen, (l) => boostByBadge(nudgeByInterests(l, 4)));
+      const replacing = st.replace;
+      st.replace = false;
+      // A refresh never starts with the loop you were just on.
+      if (replacing && enriched.length > 1 && enriched[0].id === st.wasOn) enriched = enriched.slice(1).concat(enriched[0]);
       setReels((prev) => {
+        if (replacing) return enriched;
         const seen = new Set(prev.map((r) => r.id));
         return prev.concat(enriched.filter((r) => !seen.has(r.id)));
       });
+      if (replacing) setIndex(0);
     } catch (e) {
       setLoadError(e.message || "Couldn't load loops");
       st.done = true;
@@ -14412,6 +15602,31 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
     else if (playing) v.play().catch(() => {});
   }, [peopleCard]);
 
+  const [refreshingLoops, setRefreshingLoops] = useState(false);
+  const refreshBusyRef = React.useRef(false);
+  const refreshLoops = async () => {
+    if (blend || refreshBusyRef.current) return;
+    refreshBusyRef.current = true;
+    setRefreshingLoops(true);
+    try {
+      const st = reelsRef.current;
+      const wasOn = reels[index]?.id || null;
+      reelsRef.current = { me: st.me, cursor: null, busy: false, done: false, skipId: null, replace: true, wasOn, seen: null };
+      setCommentSheetOpen(false);
+      setMenuOpen(false);
+      await Promise.all([loadMoreReels(), new Promise((r) => setTimeout(r, 500))]);
+    } catch {}
+    refreshBusyRef.current = false;
+    setRefreshingLoops(false);
+  };
+  const refreshLoopsRef = React.useRef(refreshLoops);
+  refreshLoopsRef.current = refreshLoops;
+  useEffect(() => {
+    const again = () => refreshLoopsRef.current();
+    window.addEventListener("loop:loops-again", again);
+    return () => window.removeEventListener("loop:loops-again", again);
+  }, []);
+
   // Fetch the next page while you're still a few reels away from the end.
   useEffect(() => {
     if (!loading && reels.length > 0 && index >= reels.length - 3) loadMoreReels();
@@ -14426,42 +15641,130 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
     saveVideoQuality(q);
   };
 
+  // v26: the picture follows the finger; the next or previous loop slides
+  // in underneath and snaps into place.
+  const dragRef = React.useRef({ y0: 0, x0: 0, t0: 0, dy: 0, on: false, lock: null });
+  const snappingRef = React.useRef(false);
+  const pendingResetRef = React.useRef(false);
+  const snapTimerRef = React.useRef(null);
+  const indexRef = React.useRef(0);
+  indexRef.current = index;
+  const reelsLenRef = React.useRef(0);
+  reelsLenRef.current = reels.length;
+  const setDragY = (dy, animate, pull = 0) => {
+    const el = containerRef.current;
+    if (!el) return;
+    el.style.setProperty("--reel-dy", dy + "px");
+    el.style.setProperty("--reel-pull", String(pull));
+    if (animate) el.setAttribute("data-reel-snap", "1");
+    else el.removeAttribute("data-reel-snap");
+  };
+  const slideTo = (dir) => {
+    const H = containerRef.current?.clientHeight || window.innerHeight || 700;
+    clearTimeout(snapTimerRef.current);
+    if (!dir) {
+      setDragY(0, true);
+      return;
+    }
+    snappingRef.current = true;
+    setDragY(dir > 0 ? -H : H, true);
+    snapTimerRef.current = setTimeout(() => {
+      const to = Math.max(0, Math.min(indexRef.current + dir, reelsLenRef.current - 1));
+      if (to === indexRef.current) {
+        snappingRef.current = false;
+        setDragY(0, false);
+        return;
+      }
+      pendingResetRef.current = true;
+      setIndex(to);
+    }, 290);
+  };
+  // The new loop is now the middle one: put the strip back without a jump
+  // (before the screen is drawn).
+  React.useLayoutEffect(() => {
+    if (!pendingResetRef.current) return;
+    pendingResetRef.current = false;
+    snappingRef.current = false;
+    setDragY(0, false);
+  }, [index]);
+  useEffect(() => () => clearTimeout(snapTimerRef.current), []);
+  // The loops beside the one on screen stay paused, ready to slide in.
+  useEffect(() => {
+    const v = videoRef.current;
+    containerRef.current?.querySelectorAll("[data-reel-slot] video").forEach((x) => {
+      if (x !== v) {
+        try {
+          x.pause();
+        } catch {}
+      }
+    });
+    if (v) {
+      setDur(v.readyState >= 1 && isFinite(v.duration) ? v.duration : 0);
+      setCur(0);
+    }
+  }, [reels[index]?.id]);
+
   const handleTouchStart = (e) => {
-    touchStartY.current = e.touches[0].clientY;
+    const t0 = e.touches[0];
+    dragRef.current = { y0: t0.clientY, x0: t0.clientX, t0: performance.now(), dy: 0, on: false, lock: null };
+    touchStartY.current = t0.clientY;
     heldRef.current = false;
     clearTimeout(holdTimer.current);
     holdTimer.current = setTimeout(() => {
+      if (dragRef.current.on) return;
       heldRef.current = true;
       setHoldPaused(true);
       videoRef.current?.pause();
     }, 320);
   };
   const handleTouchMove = (e) => {
+    const d = dragRef.current;
+    const t = e.touches[0];
+    const dy = t.clientY - d.y0;
+    const dx = t.clientX - d.x0;
     // A swipe isn't a hold.
-    if (Math.abs(e.touches[0].clientY - touchStartY.current) > 12) clearTimeout(holdTimer.current);
+    if (Math.abs(dy) > 12 || Math.abs(dx) > 12) clearTimeout(holdTimer.current);
+    if (!d.lock && (Math.abs(dy) > 10 || Math.abs(dx) > 10)) d.lock = Math.abs(dy) >= Math.abs(dx) ? "y" : "x";
+    if (d.lock !== "y" || heldRef.current || commentSheetOpen || snappingRef.current || peopleCard || loopAd) return;
+    d.on = true;
+    const atTop = index === 0 && dy > 0;
+    const atEnd = index >= reels.length - 1 && dy < 0;
+    const y = atTop || atEnd ? dy * 0.35 : dy;
+    d.dy = y;
+    setDragY(y, false, atTop && !blend ? Math.min(1, y / 70) : 0);
   };
   const handleTouchEnd = (e) => {
     clearTimeout(holdTimer.current);
+    const d = dragRef.current;
     if (heldRef.current) {
       heldRef.current = false;
       setHoldPaused(false);
       if (playing) videoRef.current?.play().catch(() => {});
+      if (d.on) {
+        d.on = false;
+        setDragY(0, true);
+      }
       return;
     }
-    const deltaY = e.changedTouches[0].clientY - touchStartY.current;
-    if (Math.abs(deltaY) > 50) {
-      if (deltaY < 0 && index < reels.length - 1) {
-        setIndex((i) => i + 1); // swiped up -> next reel
-      } else if (deltaY > 0 && index > 0) {
-        setIndex((i) => i - 1); // swiped down -> previous reel
+    if (d.on) {
+      d.on = false;
+      const H = containerRef.current?.clientHeight || window.innerHeight || 700;
+      const speed = d.dy / Math.max(1, performance.now() - d.t0); // px per ms
+      let dir = 0;
+      if ((d.dy < -H * 0.16 || (speed < -0.45 && d.dy < -30)) && index < reels.length - 1) dir = 1;
+      else if ((d.dy > H * 0.16 || (speed > 0.45 && d.dy > 30)) && index > 0) dir = -1;
+      if (!dir && index === 0 && d.dy >= 70 && !blend) refreshLoops();
+      slideTo(dir);
+      if (dir) {
+        setExpanded(false);
+        setMenuOpen(false);
+        setCommentSheetOpen(false);
       }
-      setExpanded(false);
-      setMenuOpen(false);
-      setCommentSheetOpen(false);
-    } else {
-      // A tap: one = play/pause, two = like (or skip, near an edge).
-      onScreenTap(e);
+      return;
     }
+    if (d.lock === "x") return;
+    // A tap: one = play/pause, two = like (or skip, near an edge).
+    onScreenTap(e);
   };
 
   // Double-tap only ever likes (never un-likes), like Instagram.
@@ -14496,7 +15799,7 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
 
   const handleEnded = () => {
     if (autoScroll && index < reels.length - 1) {
-      setIndex((i) => i + 1);
+      slideTo(1);
     } else if (videoRef.current) {
       videoRef.current.currentTime = 0;
       videoRef.current.play().catch(() => {});
@@ -14689,77 +15992,102 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
         data-reel-video-layer=""
         data-reel-shrunk={shrink ? "1" : "0"}
       >
-        <video
-          key={reel.id}
-          ref={videoRef}
-          src={reelSrc}
-          poster={reel.cover_url || undefined}
-          className={`w-full h-full ${wideReels[reel.id] ? "object-contain" : "object-cover"}`}
-          playsInline
-          autoPlay
-          muted={muted || !!reel.sound?.borrowed}
-          onEnded={handleEnded}
-          onLoadedMetadata={(e) => {
-            setDur(isFinite(e.currentTarget.duration) ? e.currentTarget.duration : 0);
-            setCur(0);
-            const vw = e.currentTarget.videoWidth;
-            const vh = e.currentTarget.videoHeight;
-            if (vw && vh) {
-              const wide = vw / vh > 0.66;
-              const id = reel.id;
-              setWideReels((m) => (m[id] === wide ? m : { ...m, [id]: wide }));
-            }
-            // Switched quality mid-way: carry on from the same moment.
-            const v = e.currentTarget;
-            const at = resumeAtRef.current;
-            resumeAtRef.current = null;
-            if (!isFinite(v.duration)) {
-              // Some phones save the light copy without its length written in;
-              // a jump to the end makes the browser work it out.
-              const back = () => {
-                v.removeEventListener("durationchange", back);
-                try {
-                  v.currentTime = at || 0;
-                } catch {}
-                if (isFinite(v.duration)) setDur(v.duration);
-              };
-              v.addEventListener("durationchange", back);
-              try {
-                v.currentTime = 1e9;
-              } catch {}
-            } else if (at) {
-              try {
-                v.currentTime = at;
-              } catch {}
-            }
-          }}
-          onError={() => {
-            if (reel && reelSrc !== reel.media_url) setLowFailed((m) => ({ ...m, [reel.id]: true }));
-          }}
-          onTimeUpdate={(e) => {
-            if (!scrubbing) setCur(e.currentTarget.currentTime);
-          }}
-          onPlay={(e) => {
-            // Playing on the TV: the phone stays still.
-            if (castOnRef.current) e.currentTarget.pause();
-          }}
-        />
+        <div className="absolute inset-0 loop-reel-move" data-reel-track="">
+          {[-1, 0, 1].map((off) => {
+            const r = reels[index + off];
+            if (!r) return null;
+            if (off === 0)
+              return (
+                <div key={r.id} className="absolute inset-0" data-reel-slot="0" data-reel-id={r.id}>
+                  <video
+                    ref={videoRef}
+                    src={reelSrc}
+                    data-reel-current=""
+                    poster={reel.cover_url || undefined}
+                    className={`w-full h-full ${wideReels[reel.id] ? "object-contain" : "object-cover"}`}
+                    playsInline
+                    autoPlay
+                    muted={muted || !!reel.sound?.borrowed}
+                    onEnded={handleEnded}
+                    onLoadedMetadata={(e) => {
+                      setDur(isFinite(e.currentTarget.duration) ? e.currentTarget.duration : 0);
+                      setCur(0);
+                      const vw = e.currentTarget.videoWidth;
+                      const vh = e.currentTarget.videoHeight;
+                      if (vw && vh) {
+                        const wide = vw / vh > 0.66;
+                        const id = reel.id;
+                        setWideReels((m) => (m[id] === wide ? m : { ...m, [id]: wide }));
+                      }
+                      // Switched quality mid-way: carry on from the same moment.
+                      const v = e.currentTarget;
+                      const at = resumeAtRef.current;
+                      resumeAtRef.current = null;
+                      if (!isFinite(v.duration)) {
+                        // Some phones save the light copy without its length written in;
+                        // a jump to the end makes the browser work it out.
+                        const back = () => {
+                          v.removeEventListener("durationchange", back);
+                          try {
+                            v.currentTime = at || 0;
+                          } catch {}
+                          if (isFinite(v.duration)) setDur(v.duration);
+                        };
+                        v.addEventListener("durationchange", back);
+                        try {
+                          v.currentTime = 1e9;
+                        } catch {}
+                      } else if (at) {
+                        try {
+                          v.currentTime = at;
+                        } catch {}
+                      }
+                    }}
+                    onError={() => {
+                      if (reel && reelSrc !== reel.media_url) setLowFailed((m) => ({ ...m, [reel.id]: true }));
+                    }}
+                    onTimeUpdate={(e) => {
+                      if (!scrubbing) setCur(e.currentTarget.currentTime);
+                    }}
+                    onPlay={(e) => {
+                      // Playing on the TV: the phone stays still.
+                      if (castOnRef.current) e.currentTarget.pause();
+                    }}
+                  />
+                </div>
+              );
+            // The loops just before and after: loaded and paused, so they're
+            // already showing when your finger brings them in.
+            const near = off === 1 || !dataSaverOn();
+            return (
+              <div key={r.id} className="absolute inset-0" style={{ transform: `translate3d(0, ${off * 100}%, 0)` }} data-reel-slot={String(off)} data-reel-id={r.id}>
+                <video
+                  src={lowFailed[r.id] ? r.media_url : pickReelSrc(r, quality)}
+                  poster={r.cover_url || undefined}
+                  className={`w-full h-full ${wideReels[r.id] ? "object-contain" : "object-cover"}`}
+                  preload={near ? (dataSaverOn() ? "metadata" : "auto") : "metadata"}
+                  muted
+                  playsInline
+                  aria-hidden="true"
+                  tabIndex={-1}
+                  data-next-reel={off === 1 ? "" : undefined}
+                  onLoadedMetadata={(e) => {
+                    const vw = e.currentTarget.videoWidth;
+                    const vh = e.currentTarget.videoHeight;
+                    if (vw && vh) {
+                      const wide = vw / vh > 0.66;
+                      setWideReels((m) => (m[r.id] === wide ? m : { ...m, [r.id]: wide }));
+                    }
+                  }}
+                  onError={() => {
+                    if (!lowFailed[r.id] && pickReelSrc(r, quality) !== r.media_url) setLowFailed((m) => ({ ...m, [r.id]: true }));
+                  }}
+                />
+              </div>
+            );
+          })}
+        </div>
         <HeartBurst burstKey={heartBurst} />
-        {/* The next loop warms up quietly (only its start when saving data). */}
-        {reels[index + 1] && (
-          <video
-            key={`next-${reels[index + 1].id}`}
-            src={lowFailed[reels[index + 1].id] ? reels[index + 1].media_url : pickReelSrc(reels[index + 1], quality)}
-            poster={reels[index + 1].cover_url || undefined}
-            preload={dataSaverOn() ? "metadata" : "auto"}
-            muted
-            playsInline
-            aria-hidden="true"
-            tabIndex={-1}
-            data-next-reel=""
-            style={{ position: "absolute", width: 1, height: 1, opacity: 0, pointerEvents: "none", left: 0, top: 0 }}
-          />
-        )}
         {reel.sound?.borrowed && (
           <audio key={`a-${reel.id}`} ref={reelAudioRef} src={reel.sound.sourceUrl} loop muted={muted} preload="auto" />
         )}
@@ -14908,6 +16236,61 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
         </div>
       )}
 
+      {castFail && (
+        <div
+          className="absolute inset-0 z-[70] flex items-end"
+          onClick={() => setCastFail(null)}
+          onTouchStart={(e) => e.stopPropagation()}
+          onTouchEnd={(e) => e.stopPropagation()}
+          data-cast-fail={castFail.code}
+        >
+          <div className="absolute inset-0" style={{ background: "rgba(0,0,0,0.45)" }} />
+          <div
+            className="relative w-full rounded-t-[22px] px-5 pt-5"
+            style={{ background: "var(--surface-raised)", paddingBottom: "calc(env(safe-area-inset-bottom) + 18px)", boxShadow: "0 -8px 30px rgba(0,0,0,0.35)" }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-3">
+              <span className="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style={{ border: "1px solid var(--border)" }}>
+                <Cast size={20} color="var(--text)" />
+              </span>
+              <p className="text-[16px]" style={{ color: "var(--text)", fontWeight: 700 }}>
+                Couldn't connect to the TV
+              </p>
+            </div>
+            <p className="text-[13.5px] mt-3 leading-snug" style={{ color: "var(--text-secondary)" }}>
+              Keep the TV on, with the phone and TV on the same Wi-Fi. If YouTube can cast to this TV, try again.
+            </p>
+            <p className="text-[11.5px] mt-2" style={{ color: "var(--text-muted)" }} data-cast-code="">
+              <span>{trJoin("Code: {0}", <span translate="no" dir="ltr" key="c">{castFail.code}</span>)}</span>
+            </p>
+            <div className="mt-4 flex flex-col gap-2">
+              <button
+                onClick={() => (castFail.browser ? castWithBrowser() : castReel())}
+                className="h-11 rounded-xl text-[15px] transition-transform active:scale-[0.98]"
+                style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700 }}
+                data-cast-retry=""
+              >
+                Try again
+              </button>
+              {!castFail.browser && canBrowserCast() && (
+                <button
+                  onClick={castWithBrowser}
+                  className="h-11 rounded-xl text-[15px] transition-transform active:scale-[0.98]"
+                  style={{ background: "transparent", border: "1px solid var(--border)", color: "var(--text)", fontWeight: 600 }}
+                  data-cast-other=""
+                >
+                  Try another way
+                </button>
+              )}
+              <button onClick={() => setCastFail(null)} className="h-10 text-[14px]" style={{ color: "var(--text-secondary)", fontWeight: 600 }}>
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {toast && (
         <div
           className="absolute top-24 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full text-xs z-30"
@@ -14921,6 +16304,16 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
           }}
         >
           {toast}
+        </div>
+      )}
+
+      {!blend && (
+        <div
+          className="absolute top-[58px] left-1/2 -translate-x-1/2 z-30 pointer-events-none rounded-full flex items-center justify-center"
+          style={{ width: 38, height: 38, background: "rgba(0,0,0,0.55)", opacity: refreshingLoops ? 1 : "var(--reel-pull, 0)", transition: "opacity 0.15s" }}
+          data-reel-pull={refreshingLoops ? "busy" : ""}
+        >
+          <LoopSpinner size={24} color="rgba(255,255,255,0.5)" className={refreshingLoops ? "" : "loop-spinner-still"} />
         </div>
       )}
 
@@ -15110,7 +16503,8 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
 
       {/* bottom-left caption + follow */}
       <div
-        className="absolute start-4 bottom-5 end-20"
+        key={`cap-${reel.id}`}
+        className="absolute start-4 bottom-5 end-20 loop-reel-move loop-reel-info-in"
         onTouchStart={(e) => e.stopPropagation()}
         onTouchEnd={(e) => e.stopPropagation()}
       >
@@ -15178,7 +16572,7 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
 
       {/* Quick Actions — the only action control; expands to full-size icons */}
       <div
-        className="absolute end-3 bottom-6 flex flex-col items-center"
+        className="absolute end-3 bottom-6 flex flex-col items-center loop-reel-move"
         onTouchStart={(e) => e.stopPropagation()}
         onTouchEnd={(e) => e.stopPropagation()}
       >
@@ -15343,14 +16737,15 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
       </div>
 
       {commentSheetOpen && shrink && (
-        <div data-reel-keep="" style={{ display: "contents" }}>
+        <div data-reel-keep="" style={{ display: "contents" }} onTouchStart={stop} onTouchMove={stop} onTouchEnd={stop}>
           <ReelSoundButton shrink={shrink} muted={muted} onToggle={() => setMuted((m) => !m)} />
         </div>
       )}
       {commentSheetOpen && (
-        <div data-reel-keep="" style={{ display: "contents" }}>
+        <div data-reel-keep="" style={{ display: "contents" }} onTouchStart={stop} onTouchMove={stop} onTouchEnd={stop}>
         <ReelCommentsSheet
           overVideo
+          layout={sheetLay}
           postId={reel.id}
           postOwnerId={reel.user_id}
           currentUserId={userId}
@@ -15490,7 +16885,7 @@ const writeRecentSearches = (list) => {
   } catch {}
 };
 
-function SearchScreen({ onOpenInterests, onOpenProfile, onOpenPost, initialQuery = "", onBack = null, fromChannel = null, onBackToChannel = null }) {
+function SearchScreen({ onOpenInterests, onOpenProfile, onOpenPost, initialQuery = "", onBack = null, fromChannel = null, onBackToChannel = null, onUseSound = null, onReelOpen = null }) {
   const [query, setQuery] = useState(initialQuery);
   const [filters, setFilters] = useState({ sort: "relevance", since: "all" });
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -15515,25 +16910,124 @@ function SearchScreen({ onOpenInterests, onOpenProfile, onOpenPost, initialQuery
   };
   const [tagMenu, setTagMenu] = useState(null);
   const exploreAds = useAds("explore");
-  // Explore grid — real posts, no longer placeholder squares.
-  const [explore, setExplore] = useState([]);
-  const [exploreLoading, setExploreLoading] = useState(true);
+  // Explore grid: mostly loops, a fresh order (kept for a few minutes so
+  // coming back from a post finds the same grid at the same place).
+  const keep = !initialQuery && !onBack && exploreMemo.list && Date.now() - exploreMemo.at < EXPLORE_KEEP_MS;
+  const [explore, setExplore] = useState(keep ? exploreMemo.list : []);
+  const [exploreLoading, setExploreLoading] = useState(!keep);
+  const [exploreRefreshing, setExploreRefreshing] = useState(false);
+  const scrollRef = React.useRef(null);
+  const [reelAt, setReelAt] = useState(null); // { id, n } — a loop opened from the grid
+  const [shareItem, setShareItem] = useState(null);
+  const [toast, setToast] = useState("");
+  const toastT = React.useRef(null);
+  const flash = (m) => {
+    setToast(m);
+    clearTimeout(toastT.current);
+    toastT.current = setTimeout(() => setToast(""), 2400);
+  };
 
   useEffect(() => {
-    loadExplore();
+    if (keep) {
+      const top = exploreMemo.top;
+      requestAnimationFrame(() => {
+        if (scrollRef.current) scrollRef.current.scrollTop = top;
+      });
+    } else loadExplore();
+    return () => {
+      clearTimeout(toastT.current);
+      if (scrollRef.current && !onBack) exploreMemo.top = scrollRef.current.scrollTop;
+    };
   }, []);
 
-  const loadExplore = async () => {
-    setExploreLoading(true);
-    const { data } = await supabase
-      .from("posts")
-      .select("id, user_id, media_url, media_type, media_count, caption, created_at, cover_url")
-      .eq("archived", false)
-      .order("created_at", { ascending: false })
-      .limit(48);
-    const rel = await getRelations();
-    setExplore(sortByInterests((data || []).filter((p) => !isHiddenFromFeed(rel, p.user_id) && new Date(p.created_at).getTime() <= Date.now())));
+  const loadExplore = async (fresh = false) => {
+    if (fresh) setExploreRefreshing(true);
+    else setExploreLoading(true);
+    let list = [];
+    try {
+      const uid = (await supabase.auth.getUser()).data?.user?.id || null;
+      list = await loadExplorePool(uid);
+    } catch {}
+    setExplore(list);
+    if (!onBack) {
+      exploreMemo.list = list;
+      exploreMemo.at = Date.now();
+      exploreMemo.top = 0;
+    }
     setExploreLoading(false);
+    setExploreRefreshing(false);
+  };
+
+  // A loop from the grid opens in Loops; Back comes here again.
+  const openReel = (p) => {
+    setReelAt({ id: p.id, n: Date.now() });
+  };
+  const closeReel = () => setReelAt(null);
+  const closeReelRef = React.useRef(closeReel);
+  closeReelRef.current = closeReel;
+  useEffect(() => {
+    onReelOpen?.(!!reelAt, () => closeReelRef.current());
+  }, [!!reelAt]);
+  useEffect(() => () => onReelOpen?.(false, null), []);
+
+  // Search tapped again: to the top, and a fresh grid.
+  useEffect(() => {
+    const again = () => {
+      setReelAt(null);
+      setQuery("");
+      setMode("foryou");
+      scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+      loadExplore(true);
+    };
+    window.addEventListener("loop:search-again", again);
+    return () => window.removeEventListener("loop:search-again", again);
+  }, []);
+
+  const onPeekAction = async (kind, post, st) => {
+    if (kind === "profile") return onOpenProfile?.(post.user_id);
+    if (kind === "report") return reportPostGlobal(post.id);
+    if (kind === "share") return setShareItem(post);
+    if (kind === "download") {
+      const a = document.createElement("a");
+      a.href = post.media_url;
+      a.download = `loop-${post.id}.${isPhotoPost(post) ? "jpg" : "mp4"}`;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      return;
+    }
+    if (!me) return;
+    if (kind === "like") {
+      if (st.liked) {
+        await supabase.from("likes").delete().eq("post_id", post.id).eq("user_id", me);
+      } else {
+        await supabase.from("likes").insert({ post_id: post.id, user_id: me });
+        if (post.user_id !== me) await supabase.from("notifications").insert({ user_id: post.user_id, actor_id: me, type: "like", post_id: post.id });
+        flash("Liked");
+      }
+      return;
+    }
+    if (kind === "repost") {
+      if (st.reposted) {
+        await supabase.from("reposts").delete().eq("post_id", post.id).eq("user_id", me);
+        flash("Repost removed");
+      } else {
+        const { error } = await supabase.from("reposts").insert({ post_id: post.id, user_id: me });
+        flash(error ? "Couldn't repost. Try again." : "Reposted");
+      }
+      return;
+    }
+    if (kind === "hide") {
+      await supabase.from("post_feedback").upsert({ user_id: me, post_id: post.id, kind: "not_interested" }, { onConflict: "user_id,post_id" });
+      setExplore((prev) => {
+        const next = prev.filter((x) => x.id !== post.id);
+        if (exploreMemo.list) exploreMemo.list = next;
+        return next;
+      });
+      flash("Post hidden. You'll see fewer posts like this.");
+    }
   };
 
   if (feedAt) {
@@ -15550,8 +17044,25 @@ function SearchScreen({ onOpenInterests, onOpenProfile, onOpenPost, initialQuery
     );
   }
   return (
-    <div className="flex-1 overflow-y-auto pb-4" data-search-screen="">
+    <>
+    {reelAt && (
+      <ReelsScreen
+        key={`search-reel-${reelAt.n}`}
+        startReelId={reelAt.id}
+        onBack={closeReel}
+        onOpenReport={(id) => reportPostGlobal(id)}
+        onOpenProfile={(id) => onOpenProfile?.(id)}
+        onOpenPost={(id) => onOpenPost?.(id)}
+        onUseSound={(snd) => onUseSound?.(snd)}
+      />
+    )}
+    <div ref={scrollRef} className="flex-1 overflow-y-auto pb-4" style={reelAt ? { display: "none" } : undefined} data-search-screen="">
       {onBack ? <div className="h-3" /> : <TopBar title="Search" />}
+      {exploreRefreshing && (
+        <div className="flex justify-center py-2" data-search-refreshing="">
+          <LoopSpinner size={26} />
+        </div>
+      )}
       <div className="px-4">
         <div className="flex items-center gap-2 mb-3">
           {onBack && (
@@ -15686,7 +17197,14 @@ function SearchScreen({ onOpenInterests, onOpenProfile, onOpenPost, initialQuery
           <p className="text-xs" style={{ color: "var(--text-muted)" }}>New posts from everyone will show up here.</p>
         </div>
       ) : (
-        <TallGrid posts={explore} ads={exploreAds} every={adsConfig().explore_every} onOpen={(p) => onOpenPost?.(p.id)} />
+        <ExploreGrid
+          posts={explore}
+          ads={exploreAds}
+          every={adsConfig().explore_every}
+          paused={!!reelAt || searchFocused}
+          onOpen={(p) => (explorePlays(p) ? openReel(p) : onOpenPost?.(p.id))}
+          onPeekAction={onPeekAction}
+        />
       )}
       {tagMenu && <HashtagMenuSheet tag={tagMenu} onClose={() => setTagMenu(null)} />}
       {filtersOpen && (
@@ -15699,7 +17217,18 @@ function SearchScreen({ onOpenInterests, onOpenProfile, onOpenPost, initialQuery
           }}
         />
       )}
+      {shareItem && <ShareSheet item={shareItem} currentUserId={me} onClose={() => setShareItem(null)} onShared={() => {}} />}
+      {toast && (
+        <div
+          className="fixed left-1/2 -translate-x-1/2 bottom-24 z-[95] px-4 py-2.5 rounded-full text-[13px] max-w-[88vw] text-center"
+          style={{ background: "var(--text)", color: "var(--bg)", fontWeight: 600, animation: "loopFade 0.18s ease-out" }}
+          data-search-toast=""
+        >
+          {toast}
+        </div>
+      )}
     </div>
+    </>
   );
 }
 
@@ -15913,14 +17442,6 @@ function setDataSaver(v) {
   try {
     window.dispatchEvent(new Event("loop:datasaver"));
   } catch {}
-}
-function sortByInterests(posts) {
-  const ints = readInterests();
-  if (!ints.more.length && !ints.less.length) return posts;
-  return posts
-    .map((p, i) => ({ p, i, s: interestScore(p.caption, ints) }))
-    .sort((a, b) => b.s - a.s || a.i - b.i)
-    .map((x) => x.p);
 }
 
 const INTEREST_LESS_BG = "rgba(237, 73, 86, 0.13)";
@@ -17712,7 +19233,7 @@ async function fxLoadSource(file, maxSide) {
 }
 
 // The finished photo, ready to upload: cropped, turned and coloured.
-async function fxExport(file, ed, aspectValue, { side, quality } = {}) {
+async function fxExport(file, ed, aspectValue, { side, quality, layers } = {}) {
   const spec = uploadPhotoSpec();
   side = side || spec.side;
   quality = quality || Math.max(spec.quality, 0.86);
@@ -17744,6 +19265,15 @@ async function fxExport(file, ed, aspectValue, { side, quality } = {}) {
     out.width = outW;
     out.height = outH;
     out.getContext("2d").drawImage(canvas, 0, 0);
+  }
+  if (layers && layers.length) {
+    if (out === canvas && r.kind === "webgl") {
+      out = document.createElement("canvas");
+      out.width = outW;
+      out.height = outH;
+      out.getContext("2d").drawImage(canvas, 0, 0);
+    }
+    await fxDrawLayers(out, layers);
   }
   const blob = await new Promise((resolve) => out.toBlob(resolve, "image/jpeg", quality));
   r.dispose();
@@ -17848,7 +19378,7 @@ const FX_CSS = `
   .loop-fx-range::-webkit-slider-runnable-track { background: transparent; }
 `;
 
-function PhotoEditor({ items, startIndex = 0, aspect, onAspect, onClose, onDone }) {
+function PhotoEditor({ items, startIndex = 0, aspect, onAspect, onClose, onDone, sound = null, onSound = null, onAddMore = null, maxItems = 20 }) {
   const aspectValue = (POST_ASPECTS.find((a) => a.key === aspect) || POST_ASPECTS[0]).value;
   const firstPhoto = Math.max(0, items.findIndex((it, i) => i >= startIndex && it.type === "photo"));
   const [idx, setIdx] = useState(items[startIndex]?.type === "photo" ? startIndex : firstPhoto);
@@ -17878,7 +19408,50 @@ function PhotoEditor({ items, startIndex = 0, aspect, onAspect, onClose, onDone 
   const item = items[idx];
   const isPhoto = item?.type === "photo";
   const ed = edits[idx] || FX_EMPTY;
-  const editedCount = edits.filter((e, i) => items[i]?.type === "photo" && !fxIsDefault(e)).length;
+  // v26: words and pictures on each photo
+  const [layers, setLayers] = useState(() => items.map((it) => (Array.isArray(it.layers) ? it.layers : [])));
+  const [selLayer, setSelLayer] = useState(null);
+  const [textEdit, setTextEdit] = useState(null); // { id|null, text, color, bg, size }
+  const [audioOpen, setAudioOpen] = useState(false);
+  const [layerMoving, setLayerMoving] = useState(false);
+  const overlayInputRef = React.useRef(null);
+  const myLayers = layers[idx] || [];
+  const setMyLayers = (fn) => setLayers((prev) => prev.map((l, i) => (i === idx ? fn(l || []) : l)));
+  const hasLayers = (i) => (layers[i] || []).length > 0;
+  const editedCount = edits.filter((e, i) => items[i]?.type === "photo" && (!fxIsDefault(e) || hasLayers(i))).length;
+  // More photos added with "+": make room for their edits and show the first.
+  const countRef = React.useRef(items.length);
+  useEffect(() => {
+    const was = countRef.current;
+    countRef.current = items.length;
+    setEdits((prev) => items.map((it, i) => prev[i] || fxClone(it.edit)));
+    setLayers((prev) => items.map((it, i) => prev[i] || (Array.isArray(it.layers) ? it.layers : [])));
+    if (items.length > was) {
+      const first = items.findIndex((it, i) => i >= was && it.type === "photo");
+      setIdx(first >= 0 ? first : was);
+      setSelLayer(null);
+    }
+  }, [items.length]);
+  useEffect(() => setSelLayer(null), [idx]);
+  const allPhotos = items.every((it) => it.type !== "video");
+  const addTextLayer = (t) => {
+    setTextEdit(null);
+    if (!t) return;
+    const text = String(t.text || "");
+    setMyLayers((list) => {
+      if (t.id) return text.trim() ? list.map((l) => (l.id === t.id ? fxClampLayer({ ...l, text, color: t.color, bg: t.bg, size: t.size }) : l)) : list.filter((l) => l.id !== t.id);
+      if (!text.trim() || list.length >= FX_LAYER_MAX) return list;
+      return [...list, fxClampLayer({ id: fxLayerId(), kind: "text", text, color: t.color, bg: t.bg, size: t.size, x: 0.5, y: 0.5 })];
+    });
+  };
+  const addOverlay = (e) => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!f || !(f.type || "").startsWith("image")) return;
+    const id = fxLayerId();
+    setMyLayers((list) => (list.length >= FX_LAYER_MAX ? list : [...list, fxClampLayer({ id, kind: "photo", url: URL.createObjectURL(f), size: 0.45, x: 0.5, y: 0.5 })]));
+    setSelLayer(id);
+  };
 
   const setEd = (fn) => setEdits((prev) => prev.map((e, i) => (i === idx ? fn(fxClone(e)) : e)));
 
@@ -18107,19 +19680,20 @@ function PhotoEditor({ items, startIndex = 0, aspect, onAspect, onClose, onDone 
     for (let i = 0; i < items.length; i++) {
       const it = items[i];
       const e = edits[i];
-      if (it.type !== "photo" || fxIsDefault(e)) {
+      const lay = (layers[i] || []).filter((l) => l.kind === "photo" || String(l.text || "").trim());
+      if (it.type !== "photo" || (fxIsDefault(e) && lay.length === 0)) {
         // unchanged: give back the original file (an earlier edit undone)
         if (it.type === "photo" && it.orig) {
-          out.push({ ...it, file: it.orig, url: URL.createObjectURL(it.orig), orig: null, edit: null, oldUrl: it.url });
-        } else out.push({ ...it, edit: it.type === "photo" ? null : it.edit });
+          out.push({ ...it, file: it.orig, url: URL.createObjectURL(it.orig), orig: null, edit: null, layers: null, oldUrl: it.url });
+        } else out.push({ ...it, edit: it.type === "photo" ? null : it.edit, layers: it.type === "photo" ? null : it.layers });
         continue;
       }
       n++;
       setBusy(trJoin("Saving {0} of {1}…", n, editedCount));
       try {
         const orig = it.orig || it.file;
-        const f = await fxExport(orig, e, aspectValue);
-        out.push({ ...it, file: f, url: URL.createObjectURL(f), orig, edit: fxClone(e), oldUrl: it.url });
+        const f = await fxExport(orig, e, aspectValue, { layers: lay });
+        out.push({ ...it, file: f, url: URL.createObjectURL(f), orig, edit: fxClone(e), layers: lay.length ? lay : null, oldUrl: it.url });
       } catch {
         out.push({ ...it });
         setError("One photo couldn't be edited — it will be posted as it was.");
@@ -18151,6 +19725,41 @@ function PhotoEditor({ items, startIndex = 0, aspect, onAspect, onClose, onDone 
           Next
         </button>
       </div>
+
+      {/* Audio · Text · Overlay */}
+      {isPhoto && !tool && strengthOpen === null && tab !== "crop" && (
+        <div className="flex items-center justify-center gap-2 px-3 pb-1.5 shrink-0" data-editor-tools="">
+          {allPhotos && onSound && (
+            <div className="flex items-center rounded-full min-w-0" style={{ background: sound ? "#FFFFFF" : "rgba(255,255,255,0.14)", maxWidth: "46%" }}>
+              <button onClick={() => setAudioOpen(true)} className="flex items-center gap-1.5 ps-3 pe-2.5 h-9 min-w-0" data-editor-tool="audio">
+                <Music2 size={16} color={sound ? "#000000" : "#FFFFFF"} className="shrink-0" />
+                <span className="text-[13px] truncate" translate={sound ? "no" : undefined} style={{ fontWeight: 700, color: sound ? "#000000" : "#FFFFFF" }}>
+                  {sound ? soundName(sound) : trText("Audio")}
+                </span>
+              </button>
+              {sound && (
+                <button onClick={() => onSound(null)} aria-label="Remove audio" className="pe-2.5 h-9 flex items-center" data-editor-audio-remove="">
+                  <X size={15} color="#000000" />
+                </button>
+              )}
+            </div>
+          )}
+          <button
+            onClick={() => setTextEdit({ id: null, text: "", color: "#FFFFFF", bg: false, size: 0.08 })}
+            className="flex items-center gap-1.5 px-3 h-9 rounded-full"
+            style={{ background: "rgba(255,255,255,0.14)" }}
+            data-editor-tool="text"
+          >
+            <Type size={16} color="#FFFFFF" />
+            <span className="text-[13px]" style={{ fontWeight: 700 }}>Text</span>
+          </button>
+          <button onClick={() => overlayInputRef.current?.click()} className="flex items-center gap-1.5 px-3 h-9 rounded-full" style={{ background: "rgba(255,255,255,0.14)" }} data-editor-tool="overlay">
+            <ImagePlus size={16} color="#FFFFFF" />
+            <span className="text-[13px]" style={{ fontWeight: 700 }}>Overlay</span>
+          </button>
+          <input ref={overlayInputRef} type="file" accept="image/*" className="hidden" onChange={addOverlay} data-editor-overlay-input="" />
+        </div>
+      )}
 
       {/* the picture */}
       <div ref={stageRef} className="flex-1 min-h-0 flex items-center justify-center relative overflow-hidden">
@@ -18185,6 +19794,21 @@ function PhotoEditor({ items, startIndex = 0, aspect, onAspect, onClose, onDone 
                 ))}
               </div>
             )}
+            {ready && !comparing && tab !== "crop" &&
+              myLayers.map((l) => (
+                <FxLayerView
+                  key={l.id}
+                  layer={l}
+                  box={boxSize}
+                  selected={selLayer === l.id}
+                  onMoving={setLayerMoving}
+                  onChange={(n) => setMyLayers((list) => list.map((x) => (x.id === n.id ? n : x)))}
+                  onTap={() => {
+                    if (l.kind === "text") setTextEdit({ id: l.id, text: l.text, color: l.color, bg: l.bg, size: l.size });
+                    else setSelLayer((s) => (s === l.id ? null : l.id));
+                  }}
+                />
+              ))}
             {comparing && (
               <span className="absolute top-2 left-1/2 -translate-x-1/2 rounded-full px-2.5 py-1 text-[11px]" style={{ background: "rgba(0,0,0,0.6)", fontWeight: 600 }}>
                 Original
@@ -18206,9 +19830,9 @@ function PhotoEditor({ items, startIndex = 0, aspect, onAspect, onClose, onDone 
         )}
       </div>
 
-      {/* several photos: pick which one */}
-      {items.length > 1 && !tool && strengthOpen === null && (
-        <div className="flex gap-1.5 px-3 py-2 overflow-x-auto shrink-0" style={{ scrollbarWidth: "none" }}>
+      {/* the chosen photos (tap one to edit it) and "+" to add more */}
+      {(items.length > 1 || onAddMore) && !tool && strengthOpen === null && !selLayer && (
+        <div className="flex gap-1.5 px-3 py-2 overflow-x-auto shrink-0" style={{ scrollbarWidth: "none" }} data-editor-strip="">
           {items.map((it, i) => (
             <button
               key={i}
@@ -18221,13 +19845,44 @@ function PhotoEditor({ items, startIndex = 0, aspect, onAspect, onClose, onDone 
               ) : (
                 <video src={it.url} className="w-full h-full object-cover" muted playsInline preload="metadata" />
               )}
-              {it.type === "photo" && !fxIsDefault(edits[i]) && (
+              {it.type === "photo" && (!fxIsDefault(edits[i]) || hasLayers(i)) && (
                 <span className="absolute bottom-0.5 end-0.5 w-2 h-2 rounded-full" style={{ background: "#4FA3FF", border: "1px solid #000" }} />
               )}
             </button>
           ))}
+          {onAddMore && items.length < maxItems && (
+            <button
+              onClick={onAddMore}
+              aria-label="Add more"
+              className="shrink-0 rounded-md flex items-center justify-center"
+              style={{ width: 46, height: 46, background: "rgba(255,255,255,0.14)", border: "1px dashed rgba(255,255,255,0.45)" }}
+              data-editor-add=""
+            >
+              <Plus size={22} color="#FFFFFF" />
+            </button>
+          )}
         </div>
       )}
+
+      {/* a picture on the photo is chosen: its size, or take it off */}
+      {selLayer && !tool && strengthOpen === null && (() => {
+        const l = myLayers.find((x) => x.id === selLayer);
+        if (!l) return null;
+        return (
+          <div className="px-4 pt-2 pb-1 shrink-0" data-layer-panel="">
+            <FxSlider value={Math.round(l.size * 100)} min={12} max={120} onChange={(v) => setMyLayers((list) => list.map((x) => (x.id === l.id ? fxClampLayer({ ...x, size: v / 100 }) : x)))} />
+            <div className="flex items-center justify-between mt-1">
+              <button onClick={() => { setMyLayers((list) => list.filter((x) => x.id !== l.id)); setSelLayer(null); }} className="flex items-center gap-1.5 h-9 px-2 text-[14px]" style={{ fontWeight: 700, color: "#FF6B76" }} data-layer-delete="">
+                <Trash2 size={17} color="#FF6B76" />
+                {trText("Remove")}
+              </button>
+              <button onClick={() => setSelLayer(null)} className="h-9 px-3 text-[15px]" style={{ fontWeight: 700 }} data-layer-done="">
+                Done
+              </button>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* the tools */}
       <div className="shrink-0 flex flex-col justify-end pb-2" style={{ minHeight: 150 }}>
@@ -18445,7 +20100,7 @@ function PhotoEditor({ items, startIndex = 0, aspect, onAspect, onClose, onDone 
       )}
 
       {/* Filter · Edit · Crop */}
-      {!tool && strengthOpen === null && isPhoto && (
+      {!tool && strengthOpen === null && isPhoto && !selLayer && (
         <div className="flex items-center justify-around shrink-0" style={{ height: 52, borderTop: "1px solid rgba(255,255,255,0.08)", paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
           {[
             ["filter", "Filter"],
@@ -18457,6 +20112,18 @@ function PhotoEditor({ items, startIndex = 0, aspect, onAspect, onClose, onDone 
             </button>
           ))}
         </div>
+      )}
+
+      {textEdit && <FxTextEditor initial={textEdit} boxW={boxSize.w} onCancel={() => setTextEdit(null)} onDone={(t) => addTextLayer({ ...t, id: textEdit.id })} />}
+      {audioOpen && (
+        <AudioPickerSheet
+          withClip
+          onPick={(it) => {
+            onSound?.(it);
+            setAudioOpen(false);
+          }}
+          onClose={() => setAudioOpen(false)}
+        />
       )}
 
       {busy && (
@@ -20288,6 +21955,7 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken 
 
     let coverImage;
     let customCover = null;
+    let coverForThumb = null;
     let carouselUploads = null; // set only when items.length > 1
 
     // Every video gets a cover picture. If you picked one, that's used;
@@ -20298,6 +21966,7 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken 
         let coverBlob = coverFile;
         if (!coverBlob) coverBlob = await grabVideoFrame(videoForCover, 0.1);
         const small = coverBlob instanceof File ? await compressImage(coverBlob, 1080) : coverBlob;
+        coverForThumb = small;
         customCover = await uploadCoverBlob(small, user.id);
       } catch (e) {
         // A missing cover is never a reason to lose the post.
@@ -20391,6 +22060,12 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken 
       ({ data: insertedPost, error: insertError } = await supabase.from("posts").insert(postRow).select("id").single());
     }
     if (!insertError && insertedPost?.id) markAiLabel(insertedPost.id, !!postRow.ai_label);
+    // v26: the small grid picture — in the background, never blocks the post
+    if (!insertError && insertedPost?.id) {
+      const first = mode === "reel" ? null : items[0];
+      const thumbSrc = coverForThumb || (first && first.type === "photo" ? first.file : null);
+      if (thumbSrc) saveGridThumb(insertedPost.id, user.id, thumbSrc);
+    }
     // v24: audio on a photo post — never blocks the post
     if (!insertError && insertedPost?.id && photoSound?.id && postRow.media_type === "photo" && items.every((it) => it.type !== "video")) {
       const st = Math.max(0, Number(photoSound.start) || 0);
@@ -20840,7 +22515,7 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken 
           </div>
         )}
 
-        {mode !== "reel" && items.length > 0 && items.every((it) => it.type !== "video") && (
+        {mode !== "reel" && items.every((it) => it.type !== "video") && (
           <div className="rounded-2xl mb-3 overflow-hidden" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-upload-audio="">
             <AudioRow sound={photoSound} onOpen={() => setPhotoSoundPicker(true)} onRemove={() => setPhotoSound(null)} />
           </div>
@@ -21072,6 +22747,9 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken 
           startIndex={Math.min(editorAt, items.length - 1)}
           aspect={aspect}
           onAspect={setAspect}
+          sound={photoSound}
+          onSound={setPhotoSound}
+          onAddMore={() => carouselInputRef.current?.click()}
           onClose={() => setEditorAt(null)}
           onDone={(next) => {
             next.forEach((n) => n.oldUrl && n.oldUrl !== n.url && URL.revokeObjectURL(n.oldUrl));
@@ -26529,10 +28207,17 @@ function NoteBubble({ profile, isOwn, onEdit }) {
       data-profile-note={fresh ? "on" : "empty"}
     >
       <NoteCloud text={fresh ? profile.note || "" : ""} placeholder="Leave a note..." color={color} emoji={fresh ? profile.note_emoji : ""} maxWidth={176}>
-        {fresh && profile.note_gif ? (
-          <span className="flex items-center gap-2">
-            <img src={profile.note_gif} alt="" className="rounded-lg object-cover shrink-0" style={{ width: 34, height: 34 }} draggable={false} />
-            {profile.note ? <span className="text-start" translate="no">{profile.note}</span> : null}
+        {fresh && (profile.note_gif || profile.note_sound) ? (
+          <span className="flex flex-col items-center">
+            {profile.note_gif ? (
+              <span className="flex items-center gap-2">
+                <img src={profile.note_gif} alt="" className="rounded-lg object-cover shrink-0" style={{ width: 34, height: 34 }} draggable={false} />
+                {profile.note ? <span className="text-start" translate="no">{profile.note}</span> : null}
+              </span>
+            ) : profile.note ? (
+              <span translate="no">{profile.note}</span>
+            ) : null}
+            <NoteMusicLine sound={profile.note_sound} />
           </span>
         ) : null}
       </NoteCloud>
@@ -27148,7 +28833,8 @@ function ProfileScreen({ userId, initialHighlightId, onHighlightOpened, onMessag
         .eq("id", targetId)
         .single()
     );
-    setProfile(profileData);
+    const [withNote] = profileData ? await readyNotes(user?.id ?? null, [profileData]) : [profileData];
+    setProfile(withNote);
     // Profile views (only counted when both people have them on) and
     // accounts that are taking a break.
     if (user && profileData && user.id !== profileData.id) {
@@ -27238,8 +28924,10 @@ function ProfileScreen({ userId, initialHighlightId, onHighlightOpened, onMessag
         });
     }
 
-    // Give older videos the picture they never had.
+    // Give older videos the picture they never had, and older posts their
+    // small grid picture.
     if (isViewingOwnPosts && user?.id) {
+      setTimeout(() => healMissingThumbs(sortedPosts.map((pp) => ({ ...pp, user_id: pp.user_id || targetId })), user.id), 2500);
       healMissingCovers(
         sortedPosts.map((pp) => ({ ...pp, user_id: pp.user_id || targetId })),
         user.id,
@@ -28089,7 +29777,7 @@ function ProfileScreen({ userId, initialHighlightId, onHighlightOpened, onMessag
               className="aspect-square flex items-center justify-center relative overflow-hidden"
               style={{ background: "var(--surface)" }}
             >
-              <MediaThumb src={p.media_url} cover={p.cover_url} isVideo={!isPhotoPost(p)} pos={tab === "posts" ? p.grid_pos : undefined} />
+              <GridThumb p={p} pos={tab === "posts" ? p.grid_pos : undefined} />
               {tab === "reposts" && (
                 <RepostIcon size={13} color="#FFFFFF" strokeWidth={2.2} className="absolute top-1.5 end-1.5" style={{ filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.6))" }} />
               )}
@@ -28697,7 +30385,7 @@ function ConvoPeek({ conversationId, meId }) {
       ? "🎁 Gift"
       : m.effect === "secret" && m.sender_id !== meId
       ? "🤫 Secret"
-      : m.content || (m.image_url || m.media_url ? (/\.gif(\?|$)/i.test(m.image_url || "") ? "GIF" : "Photo") : m.audio_url ? "Voice message" : "Attachment");
+      : m.content || (m.image_url || m.media_url ? (/\.gif(\?|$)|\/notoemoji\//i.test(m.image_url || "") ? "GIF" : "Photo") : m.audio_url ? "Voice message" : "Attachment");
   return (
     <div className="mx-4 mb-2 rounded-2xl p-3" style={{ background: "var(--bg-sunken)" }}>
       <p className="text-[11px] mb-2" style={{ color: "var(--text-muted)", fontWeight: 600 }}>Peek · they won't see that you read this</p>
@@ -28983,6 +30671,13 @@ function StreakRestoreSheet({ conversationId, lost, name, onClose, onRestored })
 // The last Chats/Channels choice, kept while the app is open (an object, so it can move with the screen).
 const INBOX_MEMORY = { tab: "chats" };
 function MessagesScreen({ onBack, startWith, asTab = false, onChatOpenChange }) {
+  const [notesShown, setNotesShown] = useState(() => {
+    try {
+      return localStorage.getItem("loop_notes_row") !== "hidden";
+    } catch {
+      return true;
+    }
+  });
   const [userId, setUserId] = useState(null);
   const [conversations, setConversations] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -29588,7 +31283,8 @@ function MessagesScreen({ onBack, startWith, asTab = false, onChatOpenChange }) 
           ))}
         </div>
         {inboxTab === "chats" && (
-        <div className="flex items-center gap-2.5 rounded-full px-4 h-11" style={{ background: "var(--bg-sunken)", border: "1px solid var(--border)" }}>
+        <div className="flex items-center gap-2">
+        <div className="flex-1 min-w-0 flex items-center gap-2.5 rounded-full px-4 h-11" style={{ background: "var(--bg-sunken)", border: "1px solid var(--border)" }}>
           <Search size={16} color="var(--text-muted)" />
           <input
             value={query}
@@ -29603,11 +31299,27 @@ function MessagesScreen({ onBack, startWith, asTab = false, onChatOpenChange }) 
             </button>
           )}
         </div>
+        <button
+          onClick={() => {
+            const next = !notesShown;
+            setNotesShown(next);
+            try {
+              localStorage.setItem("loop_notes_row", next ? "shown" : "hidden");
+            } catch {}
+          }}
+          aria-label={notesShown ? "Hide notes" : "Show notes"}
+          className="w-11 h-11 rounded-full flex items-center justify-center shrink-0 transition-transform active:scale-90"
+          style={{ background: "var(--bg-sunken)", border: "1px solid var(--border)" }}
+          data-notes-toggle={notesShown ? "open" : "closed"}
+        >
+          <ChevronDown size={20} color="var(--text)" style={{ transform: notesShown ? "rotate(180deg)" : "none", transition: "transform 0.2s ease" }} />
+        </button>
+        </div>
         )}
       </div>
 
       <div className="flex-1 overflow-y-auto">
-        {inboxTab === "chats" && !query.trim() && <NotesRow meId={userId} />}
+        {inboxTab === "chats" && !query.trim() && notesShown && <NotesRow meId={userId} />}
         {inboxTab === "chats" && !query.trim() && requests.length > 0 && (
           <button
             onClick={() => setShowRequests(true)}
@@ -31959,7 +33671,7 @@ function MediaTile({ post, onClick, selected, selectable, badge }) {
       className="aspect-square relative overflow-hidden"
       style={{ background: "var(--bg-sunken)" }}
     >
-      <MediaThumb src={post.media_url} cover={post.cover_url} isVideo={!isPhotoPost(post)} />
+      <GridThumb p={post} />
       {post.media_count > 1 ? (
         <span className="absolute top-1.5 end-1.5" style={{ filter: "drop-shadow(0 1px 3px rgba(0,0,0,0.7))" }}>
           <Layers size={13} color="#FFFFFF" />
@@ -33848,7 +35560,7 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
   const [shakeId, setShakeId] = useState(null);
   const [giftOpen, setGiftOpen] = useState(() => fxStore.read("loop_gift_open"));
   const [openingGift, setOpeningGift] = useState(null);
-  const [revealed, setRevealed] = useState(() => fxStore.read("loop_secret_open"));
+  const [revealed, setRevealed] = useState(() => new Set()); // only for this visit to the chat
   const [stickerOpen, setStickerOpen] = useState(false);
   const sendHoldRef = React.useRef(null);
   const sendHeldRef = React.useRef(false);
@@ -34300,9 +36012,9 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
       setFxPlay((p) => ({ kind: "gift", n: (p?.n || 0) + 1 }));
     }, 520);
   };
-  // Invisible ink: once someone taps it, it stays open.
+  // Invisible ink: once tapped it stays open while you're here; leaving the
+  // chat covers it again.
   const revealSecret = (m) => {
-    fxStore.add("loop_secret_open", [m.id]);
     setRevealed((prev) => new Set(prev).add(m.id));
   };
 
@@ -34770,7 +36482,7 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
     if (m.effect === "gift" && m.sender_id !== currentUserId && !giftOpen.has(m.id)) return "🎁 Gift";
     if (m.content) return m.content;
     if (m.audio_url) return "🎤 Voice message";
-    if (m.image_url) return /\.gif(\?|$)/i.test(m.image_url) ? "GIF" : "📷 Photo";
+    if (m.image_url) return /\.gif(\?|$)|\/notoemoji\//i.test(m.image_url) ? "GIF" : "📷 Photo";
     return "";
   };
 
