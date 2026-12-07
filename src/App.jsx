@@ -259,7 +259,7 @@ let I18N_DICT = null;
 let I18N_PACK_V = 0; // which version of Loop the saved language file belongs to
 // The language files that go with this version of the app (public/locales,
 // "v" inside each file). Raise both together when new words are added.
-const LANG_PACK_NEEDED = 26;
+const LANG_PACK_NEEDED = 27;
 let I18N_RTL = false;
 let I18N_PATTERNS = null;
 let I18N_VALUES = null; // every translated sentence, so it is never translated twice
@@ -641,7 +641,6 @@ function useLanguageReady() {
   return ready;
 }
 import QRCode from "qrcode";
-
 // ---- Screens that open later live in AppMore.jsx (Loop opens faster) ----
 let loopMorePromise = null;
 function loadLoopMore() {
@@ -788,6 +787,7 @@ const DownloadDataScreen = lazyPart("DownloadDataScreen");
 const LoginActivityScreen = lazyPart("LoginActivityScreen");
 const SponsoredFullScreen = lazyPart("SponsoredFullScreen");
 const YourStoryMenu = lazyPart("YourStoryMenu");
+
 
 
 // ============================================================
@@ -1001,7 +1001,7 @@ function createDemoClient(mode) {
     ],
     posts: [
       post(1, NADIA, pic("#ff9a9e", "#fad0c4", "🎨", "New painting"), "Sunset over the Buriganga, finished last night 🌅 #art #dhaka", 35, { location: "Dhaka, Bangladesh" }),
-      post(2, RAFI, pic("#43cea2", "#185a9d", "⛰️", "Bandarban"), "Woke up above the clouds at Nilgiri ☁️ #travel #bandarban", 90, { location: "Bandarban" }),
+      post(2, RAFI, pic("#43cea2", "#185a9d", "⛰️", "Bandarban"), "Woke up above the clouds at Nilgiri ☁️ #travel #bandarban", 90, { location: "Bandarban", sound_id: "d5500000-0000-4000-8000-000000000012", sound_start: 0 }),
       post(3, EATS, pic("#f7971e", "#ffd200", "🍢", "Fuchka test"), "Rated 5 fuchka stalls in Dhanmondi. Number 3 surprised us 😮 #food", 160, { prompt: "Show your favourite street food 🍢", prompt_of: P(3) }),
       post(4, TANIA, pic("#c471f5", "#fa71cd", "📚", "Book of the week"), "This week: Pather Panchali. What should I read next? #books", 300),
       post(5, ME, pic("#7F5AF0", "#2CB67D", "👋", "Hello Loop"), "My first post on Loop! #hello", 600),
@@ -1013,7 +1013,7 @@ function createDemoClient(mode) {
       post(11, MITU, videoUrl(DEMO_VIDEO_1), "Rickshaw art in Old Dhaka 🛺 #loops", 380, { media_type: "reel", cover_url: pic("#11998e", "#38ef7d", "🛺", "Rickshaw art", 720, 1280), views_count: 760 }),
       post(12, JOY, videoUrl(DEMO_VIDEO_2), "Friday song 🎸 #music #loops", 520, { media_type: "reel", cover_url: pic("#FF8008", "#FFC837", "🎸", "Friday song", 720, 1280), views_count: 2310 }),
       post(13, SADIA, videoUrl(DEMO_VIDEO_1), "One-pot khichuri in a minute 🍲 #food #loops", 700, { media_type: "reel", cover_url: pic("#f857a6", "#ff5858", "🍲", "Khichuri", 720, 1280), views_count: 4100 }),
-      post(15, ME, pic("#43cea2", "#185a9d", "🍃", "Tea garden"), "Weekend in Sylhet 🍃 Swipe for more →", 1800, { media_count: 3, location: "Sylhet" }),
+      post(15, ME, pic("#43cea2", "#185a9d", "🍃", "Tea garden"), "Weekend in Sylhet 🍃 Swipe for more →", 1800, { media_count: 3, location: "Sylhet", sound_id: "d5500000-0000-4000-8000-000000000009", sound_start: 0 }),
       post(16, NADIA, pic("#3a0b0b", "#8b1e1e", "🎃", "Fake blood make-up"), "Halloween make-up test — the blood is fake, promise 🎃 #makeup", 1300, { is_mature: true }),
       post(14, ARIF, videoUrl(DEMO_VIDEO_2), "A day as a student coder 💻 #loops", 900, { media_type: "reel", cover_url: pic("#4776E6", "#8E54E9", "💻", "Student coder", 720, 1280), views_count: 990 }),
     ],
@@ -2425,7 +2425,17 @@ function createDemoClient(mode) {
       channels.clear();
       return Promise.resolve([]);
     },
-    functions: { invoke: async () => ({ data: null, error: nope }) },
+    functions: {
+      invoke: async (name, opts) => {
+        if (name !== "loop-gifs") return { data: null, error: nope };
+        const b = opts?.body || {};
+        const q = String(b.q || "").toLowerCase().trim();
+        const page = Math.max(1, Number(b.page) || 1);
+        const all = FREE_GIFS.filter((g) => !q || g.name.toLowerCase().includes(q));
+        const items = all.slice((page - 1) * 24, page * 24).map((g) => ({ id: g.code, url: g.url, preview: g.url, w: 512, h: 512, title: g.name }));
+        return { data: { items, next: all.length > page * 24 ? page + 1 : null, by: "KLIPY" }, error: null };
+      },
+    },
   };
 }
 
@@ -2798,8 +2808,12 @@ function useTabSwipe(frame, { enabled, active, onGo }) {
   useEffect(() => {
     if (!frame) return;
     const screen = () => frame.firstElementChild;
+    let moved = null; // the screen the last swipe moved
+    let watch = null;
     const reset = (animate) => {
-      const s = screen();
+      clearInterval(watch);
+      const s = moved || screen();
+      moved = null;
       if (!s) return;
       if (animate) {
         s.style.transition = "transform 0.18s ease-out";
@@ -2815,13 +2829,15 @@ function useTabSwipe(frame, { enabled, active, onGo }) {
       }
     };
     const onStart = (e) => {
+      // A second finger, or a lift that never came: put the screen back first.
+      if (st.current?.moved || moved) reset(true);
       st.current = null;
       if (!live.current.enabled || e.touches.length !== 1) return;
       const t = e.touches[0];
       const w = window.innerWidth || 400;
       if (t.clientX < 24 || t.clientX > w - 24) return;
       if (swipeBlockedFrom(e.target, frame)) return;
-      st.current = { x: t.clientX, y: t.clientY, at: Date.now(), dir: 0, moved: false };
+      st.current = { x: t.clientX, y: t.clientY, at: Date.now(), dir: 0, moved: false, target: e.target };
     };
     const onMove = (e) => {
       const s0 = st.current;
@@ -2839,7 +2855,18 @@ function useTabSwipe(frame, { enabled, active, onGo }) {
       const canGo = dx < 0 ? i < order.length - 1 : i > 0;
       const s = screen();
       if (!s) return;
+      if (!s0.moved) {
+        clearInterval(watch);
+        watch = setInterval(() => {
+          if (st.current !== s0) return clearInterval(watch);
+          if (s0.target && !s0.target.isConnected) {
+            st.current = null;
+            reset(true);
+          }
+        }, 200);
+      }
       s0.moved = true;
+      moved = s;
       s.style.willChange = "transform";
       const pull = canGo ? dx * 0.35 : dx * 0.08;
       s.style.transform = `translate3d(${Math.max(-60, Math.min(60, pull))}px,0,0)`;
@@ -2878,6 +2905,7 @@ function useTabSwipe(frame, { enabled, active, onGo }) {
       frame.removeEventListener("touchmove", onMove);
       frame.removeEventListener("touchend", onEnd);
       frame.removeEventListener("touchcancel", onCancel);
+      clearInterval(watch);
     };
   }, [frame]);
 }
@@ -3048,6 +3076,7 @@ const THEME_CSS = `
   .loop-press-ring { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 9999px; opacity: 0; pointer-events: none; animation: loopPressRing 0.6s ease-out; }
   @keyframes loopPressRing { 0% { opacity: 0.35; transform: scale(0.4); } 100% { opacity: 0; transform: scale(9); } }
   @media (prefers-reduced-motion: reduce) { .loop-press, .loop-press:not(:disabled):active { transition: none; transform: none; } .loop-press-done, .loop-press-ring { animation: none; } }
+  html[data-loop-reels], html[data-loop-reels] body { overscroll-behavior: none; }
   .loop-reel-move { transform: translate3d(0, var(--reel-dy, 0px), 0); will-change: transform; }
   [data-reel-snap="1"] .loop-reel-move { transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
   .loop-reel-info-in { animation: loopReelInfoIn 0.24s ease-out; }
@@ -6449,6 +6478,156 @@ function installCaretAtEnd() {
   );
 }
 
+// ---- v27: real GIFs (search like GIPHY), through Loop's own server ("loop-gifs") ----
+// The GIF service's key stays on the server (Supabase → Edge Functions → Secrets), never in the app.
+const webGifMemo = new Map(); // "q|page" -> { items, next, by }
+function gifLocale() {
+  const c = String(I18N_CODE || "en");
+  const lang = c.split("-")[0].toLowerCase();
+  const region = (c.split("-")[1] || { en: "US", bn: "BD", hi: "IN", ur: "PK", ar: "SA", pt: "BR", es: "ES", fr: "FR", zh: "CN" }[lang] || lang).toUpperCase();
+  return /^[a-z]{2}$/.test(lang) && /^[A-Z]{2}$/.test(region) ? `${lang}_${region}` : "en_US";
+}
+async function fetchWebGifs(q, page) {
+  const key = `${q}|${page}|${gifLocale()}`;
+  const hit = webGifMemo.get(key);
+  if (hit && Date.now() - hit.at < 10 * 60 * 1000) return hit;
+  const { data, error } = await supabase.functions.invoke("loop-gifs", { body: { q, page, locale: gifLocale() } });
+  if (error) {
+    const msg = String(error.message || error.name || error);
+    const status = error.context?.status || 0;
+    throw Object.assign(new Error(msg), { status });
+  }
+  if (!data || data.error) throw Object.assign(new Error(String(data?.error || "no_data")), { status: data?.error === "no_key" ? 503 : 0 });
+  const out = { items: Array.isArray(data.items) ? data.items.filter((g) => g && /^https:\/\//.test(g.url || "")) : [], next: data.next || null, by: data.by || "KLIPY", at: Date.now() };
+  webGifMemo.set(key, out);
+  if (webGifMemo.size > 80) webGifMemo.delete(webGifMemo.keys().next().value);
+  return out;
+}
+// Two columns that fill evenly, like GIPHY's.
+function WebGifGrid({ onPick, onUnavailable }) {
+  const [q, setQ] = useState("");
+  const [items, setItems] = useState(null);
+  const [next, setNext] = useState(null);
+  const [by, setBy] = useState("KLIPY");
+  const [err, setErr] = useState("");
+  const [more, setMore] = useState(false);
+  const [gone, setGone] = useState(() => new Set());
+  const reqRef = React.useRef(0);
+  const scrollRef = React.useRef(null);
+  const load = async (query, page, add) => {
+    const n = ++reqRef.current;
+    if (!add) {
+      setErr("");
+      setItems(null);
+    } else setMore(true);
+    try {
+      const r = await fetchWebGifs(query, page);
+      if (n !== reqRef.current) return;
+      setBy(r.by);
+      setNext(r.next);
+      setItems((prev) => (add ? [...(prev || []), ...r.items.filter((g) => !(prev || []).some((x) => x.id === g.id))] : r.items));
+    } catch (e) {
+      if (n !== reqRef.current) return;
+      const off = e.status === 503 || e.status === 404 || /no_key|not found|FunctionsHttpError|FunctionsRelayError|Failed to send/i.test(e.message || "");
+      if (!add) setItems([]);
+      setErr(off ? "off" : "net");
+      if (off && !add) onUnavailable?.();
+    }
+    if (n === reqRef.current) setMore(false);
+  };
+  useEffect(() => {
+    const t = setTimeout(() => load(q.trim(), 1, false), q.trim() ? 380 : 0);
+    return () => clearTimeout(t);
+  }, [q]);
+  const onScroll = (e) => {
+    const el = e.currentTarget;
+    if (!next || more || err) return;
+    if (el.scrollTop + el.clientHeight > el.scrollHeight - 400) load(q.trim(), next, true);
+  };
+  const shown = (items || []).filter((g) => !gone.has(g.id));
+  const cols = [[], []];
+  const hgt = [0, 0];
+  shown.forEach((g) => {
+    const h = g.w && g.h ? g.h / g.w : 1;
+    const c = hgt[0] <= hgt[1] ? 0 : 1;
+    cols[c].push(g);
+    hgt[c] += h;
+  });
+  return (
+    <>
+      <div className="px-4 pb-2.5 shrink-0">
+        <div className="flex items-center gap-2 rounded-full px-3.5 h-9" style={{ background: "var(--bg-sunken)", border: "1px solid var(--border)" }}>
+          <Search size={15} color="var(--text-muted)" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={trText("Search GIFs")} className="flex-1 bg-transparent outline-none text-[13px] min-w-0" style={{ color: "var(--text)" }} data-web-gif-search="" />
+          {q && (
+            <button onClick={() => setQ("")} aria-label="Clear" className="shrink-0">
+              <X size={14} color="var(--text-muted)" />
+            </button>
+          )}
+        </div>
+      </div>
+      <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto px-3 pb-3" style={{ overscrollBehavior: "contain" }} onScroll={onScroll} data-web-gifs="">
+        {items === null ? (
+          <div className="flex justify-center py-10">
+            <LoopSpinner />
+          </div>
+        ) : err === "off" ? (
+          <div className="text-center py-10 px-6" data-web-gifs-off="">
+            <p className="text-[13px] mb-1" style={{ color: "var(--text)", fontWeight: 700 }}>GIF search isn't turned on yet</p>
+            <p className="text-[12px]" style={{ color: "var(--text-muted)" }}>Meanwhile, the Animated tab has plenty to pick from.</p>
+          </div>
+        ) : err === "net" && !shown.length ? (
+          <div className="text-center py-10 px-6">
+            <p className="text-[13px] mb-3" style={{ color: "var(--text)", fontWeight: 700 }}>Couldn't load GIFs</p>
+            <button onClick={() => load(q.trim(), 1, false)} className="rounded-full px-4 h-9 text-[13px]" style={{ background: "var(--text)", color: "var(--bg)", fontWeight: 700 }}>
+              Try again
+            </button>
+          </div>
+        ) : !shown.length ? (
+          <p className="text-center py-10 text-[13px]" style={{ color: "var(--text-muted)" }}>No GIFs found</p>
+        ) : (
+          <>
+            <div className="flex gap-1.5 items-start">
+              {cols.map((col, ci) => (
+                <div key={ci} className="flex-1 min-w-0 flex flex-col gap-1.5">
+                  {col.map((g) => (
+                    <button
+                      key={g.id}
+                      onClick={() => onPick({ id: null, url: g.url, width: g.w || null, height: g.h || null })}
+                      className="relative w-full rounded-xl overflow-hidden block"
+                      style={{ aspectRatio: g.w && g.h ? `${g.w} / ${g.h}` : "1 / 1", background: "var(--bg-sunken)" }}
+                      aria-label={g.title || "GIF"}
+                      data-web-gif={g.id}
+                    >
+                      <img
+                        src={g.preview || g.url}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        draggable={false}
+                        className="absolute inset-0 w-full h-full object-cover"
+                        onError={() => setGone((s) => new Set(s).add(g.id))}
+                      />
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </div>
+            {more && (
+              <div className="flex justify-center py-4">
+                <LoopSpinner size={22} />
+              </div>
+            )}
+            <p className="text-center text-[10.5px] mt-3" style={{ color: "var(--text-muted)" }} translate="no">
+              {`Powered by ${by}`}
+            </p>
+          </>
+        )}
+      </div>
+    </>
+  );
+}
+
 // ---- Little celebrations: reaction bursts and emoji showers ----
 // Any screen can fire one; a single layer at the top of the app draws it,
 // so it is never clipped by a scrolling list or hidden behind a sheet.
@@ -6797,6 +6976,34 @@ function appConfig() {
   } catch {}
   return appConfigCache || APP_CONFIG_DEFAULTS;
 }
+// v27 speed: connect early. Both kinds are needed: the app's own requests use CORS,
+// pictures and videos don't.
+function warmConnections() {
+  if (DEMO_MODE || typeof document === "undefined" || !document.head) return;
+  const add = (href) => {
+    let o = "";
+    try {
+      o = new URL(href).origin;
+    } catch {
+      return;
+    }
+    if (!/^https:\/\//.test(o)) return;
+    for (const cors of [true, false]) {
+      if (document.head.querySelector(`link[rel="preconnect"][href="${o}"]${cors ? "[crossorigin]" : ":not([crossorigin])"}`)) continue;
+      const l = document.createElement("link");
+      l.rel = "preconnect";
+      l.href = o;
+      if (cors) l.crossOrigin = "anonymous";
+      document.head.appendChild(l);
+    }
+  };
+  try {
+    add(liveSupabase?.supabaseUrl || liveSupabase?.rest?.url || "");
+    const w = String((appConfig().media || {}).worker || "").trim();
+    if (w && isWorkerAddress(w)) add(w);
+  } catch {}
+}
+if (typeof window !== "undefined") setTimeout(warmConnections, 0);
 function loadAppConfig(force) {
   if (appConfigPromise && !force) return appConfigPromise;
   appConfigPromise = supabase
@@ -7324,7 +7531,7 @@ function RepostBadge({ size = 17 }) {
   );
 }
 
-function RepostNoteBubble({ entry, onTap, avatarSize = 34 }) {
+function RepostNoteBubble({ entry, onTap, avatarSize = 34, swipeThrough = false }) {
   if (!entry) return null;
   const empty = !entry.note;
   if (empty && !entry.mine) return null;
@@ -7335,8 +7542,8 @@ function RepostNoteBubble({ entry, onTap, avatarSize = 34 }) {
         e.stopPropagation();
         onTap?.(entry);
       }}
-      onTouchStart={(e) => e.stopPropagation()}
-      onTouchEnd={(e) => e.stopPropagation()}
+      onTouchStart={swipeThrough ? undefined : (e) => e.stopPropagation()}
+      onTouchEnd={swipeThrough ? undefined : (e) => e.stopPropagation()}
       className="flex items-end text-start transition-transform active:scale-95"
       style={{ maxWidth: 250, animation: "loopPop 0.28s ease-out", transformOrigin: "bottom left" }}
     >
@@ -7572,6 +7779,10 @@ const openChannelGlobal = (id) => {
 // to every post that has a sound. It asks for sound_id on its own, so if
 // the database isn't ready yet it simply adds nothing.
 async function attachSounds(list) {
+  const [out, aud] = await Promise.all([attachSoundsOnly(list), optionalCols("posts", (list || []).map((pp) => pp.id).filter(Boolean), "audience")]);
+  return (out || []).map((pp) => (aud[pp.id]?.audience === "close" ? { ...pp, audience: "close" } : pp));
+}
+async function attachSoundsOnly(list) {
   if (!list || list.length === 0) return list || [];
   try {
     let { data: links, error } = await supabase
@@ -8295,6 +8506,12 @@ async function loadMeLite() {
     ME_LITE = null;
   }
   return ME_LITE;
+}
+
+function closeRepostBlocked(post) {
+  if (!post || post.reposted || post.audience !== "close") return false;
+  loopToast(trText("Posts shared with Close Friends can't be reposted."));
+  return true;
 }
 
 function showRepostToast(opts) {
@@ -9767,6 +9984,11 @@ function PostAuthorLine({ post, onOpenProfile, light = false, className = "text-
       <button onClick={() => onOpenProfile?.(post.user_id)} className="truncate text-start">{post.username}</button>
       {post.verified && <VerifiedBadge size={13} tier={post.tier} />}
       {post.isFavorite && <Star size={12} color="#F5B800" fill="#F5B800" className="shrink-0" />}
+      {post.audience === "close" && (
+        <span className="shrink-0 flex" title={trText("Close Friends")} data-post-close="">
+          <CloseFriendsStar size={15} />
+        </span>
+      )}
       <AiInfoChip postId={post.id} light={light} />
       {collabs.length > 0 && (
         <>
@@ -10641,6 +10863,7 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
 
   const toggleRepost = async (post) => {
     if (!userId) return;
+    if (closeRepostBlocked(post)) return;
 
     setPosts((prev) =>
       prev.map((p) =>
@@ -11317,6 +11540,7 @@ function ReelCommentsSheet({
   onCommentPosted,
   overVideo = false,
   layout = null,
+  focusOnOpen = false,
 }) {
   useFollowReqTick();
   const [comments, setComments] = useState([]);
@@ -11331,6 +11555,15 @@ function ReelCommentsSheet({
   const [gifOpen, setGifOpen] = useState(false);
   const attachRef = React.useRef(null);
   const inputRef = React.useRef(null);
+  useEffect(() => {
+    if (!focusOnOpen) return;
+    const t = setTimeout(() => {
+      try {
+        inputRef.current?.focus();
+      } catch {}
+    }, 230);
+    return () => clearTimeout(t);
+  }, [focusOnOpen]);
   const [expanded, setExpanded] = useState(new Set()); // threads with replies open
   const [showHidden, setShowHidden] = useState(false);
   const [followsOwner, setFollowsOwner] = useState(null); // null = unknown/self
@@ -11946,8 +12179,9 @@ function gifSize(file) {
   });
 }
 
+let webGifsOff = false; // the server said GIF search isn't set up: open on Animated next time
 function GifPickerSheet({ onPick, onClose }) {
-  const [tab, setTab] = useState("free");
+  const [tab, setTab] = useState(() => (webGifsOff ? "free" : "web"));
   const [list, setList] = useState(null);
   const [freeQ, setFreeQ] = useState("");
   const [broken, setBroken] = useState(() => new Set());
@@ -11965,6 +12199,10 @@ function GifPickerSheet({ onPick, onClose }) {
     setError("");
     if (tab === "free") {
       setList(FREE_GIFS);
+      return;
+    }
+    if (tab === "web") {
+      setList([]);
       return;
     }
     supabase.rpc("gif_list", { p_sort: tab, p_limit: 45 }).then(({ data, error: err }) => {
@@ -12050,8 +12288,9 @@ function GifPickerSheet({ onPick, onClose }) {
             <X size={18} color="var(--text-muted)" />
           </button>
         </div>
-        <div className="flex items-center gap-1.5 px-4 pb-2.5 shrink-0">
+        <div className="flex items-center gap-1.5 px-4 pb-2.5 shrink-0 overflow-x-auto" style={{ scrollbarWidth: "none" }}>
           {[
+            ["web", "GIFs"],
             ["free", "Animated"],
             ["popular", "Popular"],
             ["new", "New"],
@@ -12084,6 +12323,14 @@ function GifPickerSheet({ onPick, onClose }) {
         {(error || note) && (
           <p className="px-4 pb-2 text-[12px] shrink-0" style={{ color: error ? "var(--heart)" : "var(--text-muted)", fontWeight: 600 }}>{error || note}</p>
         )}
+        {tab === "web" && (
+          <WebGifGrid
+            onPick={onPick}
+            onUnavailable={() => {
+              webGifsOff = true;
+            }}
+          />
+        )}
         {tab === "free" && (
           <div className="px-4 pb-2.5 shrink-0">
             <div className="flex items-center gap-2 rounded-full px-3.5 h-9" style={{ background: "var(--bg-sunken)", border: "1px solid var(--border)" }}>
@@ -12097,7 +12344,7 @@ function GifPickerSheet({ onPick, onClose }) {
             </div>
           </div>
         )}
-        <div className="flex-1 min-h-0 overflow-y-auto px-3 pb-3" style={{ overscrollBehavior: "contain" }}>
+        <div className="flex-1 min-h-0 overflow-y-auto px-3 pb-3" style={{ overscrollBehavior: "contain", display: tab === "web" ? "none" : undefined }}>
           {tab === "free" ? (
             <>
               <div className="grid grid-cols-4 gap-1.5" data-free-gifs="">
@@ -13268,6 +13515,36 @@ const INTEREST_TOPICS = [
   { key: "business", label: "Business & Money", emoji: "💼", words: ["business", "money", "income", "freelancing", "invest", "ব্যবসা", "আয়"] },
   { key: "animals", label: "Pets & Animals", emoji: "🐾", words: ["cat", "dog", "pet", "animal", "বিড়াল", "কুকুর"] },
   { key: "kids", label: "Family & Kids", emoji: "👨‍👩‍👧", words: ["family", "kids", "baby", "parenting", "পরিবার", "বাচ্চা"] },
+  { key: "news", label: "News", emoji: "📰", words: ["news", "breaking", "update", "খবর", "সংবাদ"] },
+  { key: "science", label: "Science", emoji: "🔬", words: ["science", "physics", "chemistry", "biology", "বিজ্ঞান"] },
+  { key: "space", label: "Space", emoji: "🚀", words: ["space", "nasa", "planet", "moon", "galaxy", "মহাকাশ", "চাঁদ"] },
+  { key: "history", label: "History", emoji: "🏛️", words: ["history", "historical", "heritage", "ইতিহাস", "ঐতিহ্য"] },
+  { key: "books", label: "Books & Reading", emoji: "📖", words: ["book", "books", "reading", "novel", "বই", "উপন্যাস"] },
+  { key: "poetry", label: "Poetry", emoji: "✍️", words: ["poem", "poetry", "kobita", "কবিতা", "ছন্দ"] },
+  { key: "health", label: "Health", emoji: "🩺", words: ["health", "doctor", "medicine", "healthy", "স্বাস্থ্য", "ডাক্তার"] },
+  { key: "mindful", label: "Yoga & Mindfulness", emoji: "🧘", words: ["yoga", "meditation", "mindfulness", "calm", "ধ্যান"] },
+  { key: "dance", label: "Dance", emoji: "💃", words: ["dance", "dancing", "choreography", "নাচ", "নৃত্য"] },
+  { key: "anime", label: "Anime & Cartoons", emoji: "📺", words: ["anime", "cartoon", "manga", "animation", "কার্টুন"] },
+  { key: "diy", label: "DIY & Crafts", emoji: "🧶", words: ["diy", "craft", "crafts", "handmade", "হাতের কাজ"] },
+  { key: "home", label: "Home & Decor", emoji: "🏠", words: ["decor", "interior", "room makeover", "home tour", "ঘর সাজানো"] },
+  { key: "garden", label: "Gardening", emoji: "🪴", words: ["garden", "gardening", "plant", "plants", "rooftop garden", "বাগান", "গাছ"] },
+  { key: "farming", label: "Farming & Village Life", emoji: "🌾", words: ["farm", "farming", "agriculture", "village life", "কৃষি", "চাষ"] },
+  { key: "careers", label: "Jobs & Careers", emoji: "🧑‍💼", words: ["job", "jobs", "career", "interview", "cv", "চাকরি", "ক্যারিয়ার"] },
+  { key: "freelance", label: "Freelancing", emoji: "💻", words: ["freelancing", "freelance", "fiverr", "upwork", "ফ্রিল্যান্সিং"] },
+  { key: "abroad", label: "Study Abroad", emoji: "🎓", words: ["abroad", "scholarship", "ielts", "student visa", "বিদেশ", "স্কলারশিপ"] },
+  { key: "coding", label: "Coding", emoji: "👨‍💻", words: ["code", "coding", "programming", "developer", "javascript", "python", "প্রোগ্রামিং"] },
+  { key: "memes", label: "Memes", emoji: "🤣", words: ["meme", "memes", "troll", "মিম"] },
+  { key: "motivation", label: "Motivation", emoji: "🔥", words: ["motivation", "inspiration", "success", "mindset", "অনুপ্রেরণা"] },
+  { key: "sports", label: "More Sports", emoji: "🏸", words: ["badminton", "tennis", "basketball", "kabaddi", "volleyball", "hockey", "ব্যাডমিন্টন", "কাবাডি"] },
+  { key: "adventure", label: "Hiking & Adventure", emoji: "🥾", words: ["hiking", "trekking", "camping", "adventure", "পাহাড়", "ট্রেকিং"] },
+  { key: "weddings", label: "Weddings", emoji: "💍", words: ["wedding", "bride", "groom", "holud", "বিয়ে", "হলুদ"] },
+  { key: "sweets", label: "Desserts & Sweets", emoji: "🍰", words: ["cake", "dessert", "sweets", "pitha", "মিষ্টি", "পিঠা"] },
+  { key: "environment", label: "Environment", emoji: "🌍", words: ["climate", "environment", "tree planting", "recycle", "পরিবেশ"] },
+  { key: "charity", label: "Charity & Helping", emoji: "🤝", words: ["charity", "volunteer", "donation", "help", "সাহায্য", "দান"] },
+  { key: "languages", label: "Languages", emoji: "🗣️", words: ["language", "spoken english", "learn english", "ভাষা", "ইংরেজি"] },
+  { key: "shopping", label: "Shopping & Deals", emoji: "🛍️", words: ["shopping", "sale", "deal", "offer", "discount", "অফার", "ছাড়"] },
+  { key: "architecture", label: "Architecture", emoji: "🏗️", words: ["architecture", "building", "স্থাপত্য"] },
+  { key: "vlogs", label: "Daily Vlogs", emoji: "🎥", words: ["vlog", "daily life", "day in my life", "ভ্লগ"] },
 ];
 const INTEREST_KEY = "loop_interests";
 // { more, less, asked, at } — `at` is when it last changed on this phone.
@@ -18220,7 +18497,7 @@ function LoopApp() {
         )}
 
         {/* Bottom nav */}
-        {!overlayOpen && !(active === "messages" && dmChatOpen) && (
+        {!overlayOpen && !(active === "messages" && dmChatOpen) && !(active === "search" && searchReelOpen) && (
           <div
             className="flex items-center px-1 pt-2.5 shrink-0"
             style={{ background: "var(--bg)", borderTop: "1px solid var(--border-subtle)", paddingBottom: "calc(10px + env(safe-area-inset-bottom, 0px))" }}
@@ -18293,4 +18570,13 @@ function LoopApp() {
   );
 }
 
-export { ACCENT, APP_CONFIG_DEFAULTS, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, AudioRow, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CLIP_LEN, CaptionText, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifMark, GifPickerSheet, GridThumb, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, NOTE_EXTRA_COLS, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, SponsoredTile, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VerifiedBadge, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, attachThumbs, badgeIsActive, boostByBadge, cleanWorker, compressImage, connectionKind, dataSaverOn, describeDevice, emitLowCopy, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshOrder, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, loadAppConfig, loadMeLite, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopStripBanned, loopToast, lowCopyJobs, markAccountExpired, markJustWatched, markSeenId, mmss, momentSoundChoice, momentTimeFor, needsTranslation, nudgeByInterests, openAd, openChannelGlobal, openProfileByUsername, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pullInterests, pushSupported, r2Path, r2Put, readAccounts, readInterests, readQuickUnlock, readSeen, readTimePrefs, readTimeSpent, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, savePack, savePushSubscription, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, thumbCache, thumbColumnReady, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useJustWatched, useKeyboardInset, useLowCopyJobs, usePeopleSearch, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutProfileOnly, writeAccounts, writeQuickUnlock };
+// Close Friends mark (the green star Instagram uses).
+function CloseFriendsStar({ size = 18 }) {
+  return (
+    <span className="inline-flex items-center justify-center rounded-full shrink-0" style={{ width: size, height: size, background: "#1CD14F", border: "2px solid var(--bg)" }} data-close-star="">
+      <Star size={Math.round(size * 0.55)} color="#FFFFFF" fill="#FFFFFF" />
+    </span>
+  );
+}
+
+export { ACCENT, APP_CONFIG_DEFAULTS, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CLIP_LEN, CaptionText, CloseFriendsStar, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifMark, GifPickerSheet, GridThumb, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, IMG_PRI_PROP, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, NOTE_EXTRA_COLS, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, SponsoredTile, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VIDEO_URL_RE, VerifiedBadge, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, attachThumbs, badgeIsActive, boostByBadge, cleanWorker, closeRepostBlocked, compressImage, connectionKind, dataSaverOn, describeDevice, emitLowCopy, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshOrder, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, loadAppConfig, loadMeLite, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopStripBanned, loopToast, lowCopyJobs, markAccountExpired, markJustWatched, markSeenId, mmss, momentSoundChoice, momentTimeFor, needsTranslation, nudgeByInterests, openAd, openChannelGlobal, openProfileByUsername, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pullInterests, pushSupported, r2Path, r2Put, readAccounts, readInterests, readQuickUnlock, readSeen, readTimePrefs, readTimeSpent, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, savePack, savePushSubscription, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, thumbCache, thumbColumnReady, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useJustWatched, useKeyboardInset, useLowCopyJobs, usePeopleSearch, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutProfileOnly, writeAccounts, writeQuickUnlock };

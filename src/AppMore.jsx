@@ -5,10 +5,200 @@
 // (and quietly in the background once the app is up), so Loop opens faster.
 // This file is made together with App.jsx — always upload both.
 import React, { useState, useEffect } from "react";
-import { CircleUserRound, Link2, SlidersHorizontal, MapPin, Layers, Clock, BarChart2, MessageSquareQuote, X, Plus, ChevronRight, Pencil, Music2, Settings, Video, Wifi, Search, MessageCircle, Bookmark, Mail, Lock, Bell, VolumeX, Download, Sparkles, Gauge, UserPlus, TrendingUp, Archive, Star, Smartphone, LogOut, KeyRound, Globe, Info, HandHeart, UserX, Palette, LifeBuoy, Shield, HeartOff, BadgeCheck, ArchiveRestore, Footprints, Power, Check, ChevronLeft, Trash2, AtSign, Ellipsis, Type, WandSparkles, Undo2, PenLine, Highlighter, Brush, Eraser, Sticker, ImagePlus, RotateCw, FlipHorizontal2, Move, ZoomIn, Phone, CirclePlus, Flag, Film, Wallet, Cloud, Play, Copy, UserMinus, Pin, SmilePlus, Languages, Share2, Reply, VenetianMask, SwitchCamera, Hash, Pause, QrCode, Users, Heart, Image as ImageIcon, SendHorizontal, BellRing, Radio, ShieldAlert, Inbox, Volume2, ChevronDown, MailOpen, Send, BarChart3, RotateCcw, Cast, ChevronsDown, Minimize, Maximize, PlusSquare, UserSquare2, Ban, CaseSensitive, Cake, Monitor, MessageCircleMore, RefreshCw, ArrowUpDown, EllipsisVertical, BellOff, List, PinOff, ArrowUpRight, HelpCircle, Shuffle, Repeat2, EyeOff, ExternalLink, Timer, Smile, Camera, Minus, Sun, Contrast, Droplet, Thermometer, Blend, SunDim, Moon, Aperture, Focus, CircleDot, Grid3x3, CircleDashed, AlignLeft, AlignRight, AlignCenter, Pipette, ArrowLeftRight, UserCheck, Mic, Ghost, Forward, PartyPopper, CornerUpLeft, Minimize2, ArrowUp, Contact, Captions, Rocket, ChefHat, Trophy, HeartHandshake, BookOpen, Headphones, Tv, Gamepad2, GraduationCap, Hammer, UtensilsCrossed, Lightbulb, Plane, Dumbbell, Gift } from "lucide-react";
+import { CircleUserRound, Link2, SlidersHorizontal, MapPin, Globe, Layers, Clock, BarChart2, MessageSquareQuote, X, Plus, ChevronRight, Music2, Settings, Pencil, Video, Wifi, Search, MessageCircle, Bookmark, Mail, Lock, Bell, VolumeX, Download, Sparkles, Gauge, UserPlus, TrendingUp, Archive, Star, Smartphone, LogOut, KeyRound, Info, HandHeart, UserX, Palette, LifeBuoy, Shield, HeartOff, BadgeCheck, ArchiveRestore, Footprints, Power, Check, ChevronLeft, Trash2, AtSign, Ellipsis, Type, WandSparkles, Undo2, PenLine, Highlighter, Brush, Eraser, Sticker, ImagePlus, RotateCw, FlipHorizontal2, Move, ZoomIn, Phone, CirclePlus, Flag, Film, Wallet, Cloud, Play, Pin, UserMinus, Copy, Share2, SmilePlus, Languages, Reply, VenetianMask, SwitchCamera, Hash, Pause, QrCode, Users, Heart, Image as ImageIcon, SendHorizontal, BellRing, Radio, ShieldAlert, Inbox, Volume2, ChevronDown, MailOpen, Send, BarChart3, RotateCcw, Cast, ChevronsDown, Minimize, Maximize, PlusSquare, UserSquare2, Ban, CaseSensitive, Cake, Monitor, MessageCircleMore, RefreshCw, ArrowUpDown, EllipsisVertical, BellOff, List, PinOff, ArrowUpRight, HelpCircle, Shuffle, Repeat2, EyeOff, ExternalLink, Timer, Smile, Camera, Minus, Sun, Contrast, Droplet, Thermometer, Blend, SunDim, Moon, Aperture, Focus, CircleDot, Grid3x3, CircleDashed, AlignLeft, AlignRight, AlignCenter, Pipette, ArrowLeftRight, UserCheck, Mic, Ghost, Forward, PartyPopper, CornerUpLeft, Minimize2, ArrowUp, Contact, Captions, Rocket, ChefHat, Trophy, HeartHandshake, BookOpen, Headphones, Tv, Gamepad2, GraduationCap, Hammer, UtensilsCrossed, Lightbulb, Plane, Dumbbell, Gift } from "lucide-react";
 import QRCode from "qrcode";
 import { supabase as liveSupabase } from "./lib/supabaseClient";
-import { ACCENT, APP_CONFIG_DEFAULTS, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, AudioRow, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CLIP_LEN, CaptionText, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifMark, GifPickerSheet, GridThumb, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, NOTE_EXTRA_COLS, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, SponsoredTile, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VerifiedBadge, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, attachThumbs, badgeIsActive, boostByBadge, cleanWorker, compressImage, connectionKind, dataSaverOn, describeDevice, emitLowCopy, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshOrder, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, loadAppConfig, loadMeLite, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopStripBanned, loopToast, lowCopyJobs, markAccountExpired, markJustWatched, markSeenId, mmss, momentSoundChoice, momentTimeFor, needsTranslation, nudgeByInterests, openAd, openChannelGlobal, openProfileByUsername, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pullInterests, pushSupported, r2Path, r2Put, readAccounts, readInterests, readQuickUnlock, readSeen, readTimePrefs, readTimeSpent, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, savePack, savePushSubscription, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, thumbCache, thumbColumnReady, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useJustWatched, useKeyboardInset, useLowCopyJobs, usePeopleSearch, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutProfileOnly, writeAccounts, writeQuickUnlock } from "./App.jsx";
+import { ACCENT, APP_CONFIG_DEFAULTS, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CLIP_LEN, CaptionText, CloseFriendsStar, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifMark, GifPickerSheet, GridThumb, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, IMG_PRI_PROP, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, NOTE_EXTRA_COLS, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, SponsoredTile, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VIDEO_URL_RE, VerifiedBadge, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, attachThumbs, badgeIsActive, boostByBadge, cleanWorker, closeRepostBlocked, compressImage, connectionKind, dataSaverOn, describeDevice, emitLowCopy, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshOrder, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, loadAppConfig, loadMeLite, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopStripBanned, loopToast, lowCopyJobs, markAccountExpired, markJustWatched, markSeenId, mmss, momentSoundChoice, momentTimeFor, needsTranslation, nudgeByInterests, openAd, openChannelGlobal, openProfileByUsername, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pullInterests, pushSupported, r2Path, r2Put, readAccounts, readInterests, readQuickUnlock, readSeen, readTimePrefs, readTimeSpent, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, savePack, savePushSubscription, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, thumbCache, thumbColumnReady, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useJustWatched, useKeyboardInset, useLowCopyJobs, usePeopleSearch, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutProfileOnly, writeAccounts, writeQuickUnlock } from "./App.jsx";
+
+
+// ---- v27: photos in Loops (photos with music, and photos opened from Search) ----
+// A carousel's pictures come along, so a photo post can be swiped through right in Loops.
+async function attachReelMedia(list) {
+  const many = (list || []).filter((p) => isPhotoPost(p) && (p.media_count || 1) > 1 && !p.media);
+  if (!many.length) return list || [];
+  try {
+    const map = await fetchPostMediaMap(many.map((p) => p.id));
+    return list.map((p) => (map[p.id]?.length ? { ...p, media: map[p.id] } : p));
+  } catch {
+    return list;
+  }
+}
+// Photos that have music, for Loops (same time window as the loops page being loaded).
+async function loadPhotoLoops({ cols, cursor, size, until }) {
+  try {
+    let q = supabase
+      .from("posts")
+      .select(cols)
+      .eq("media_type", "photo")
+      .not("sound_id", "is", null)
+      .eq("archived", false)
+      .is("removed_at", null)
+      .lte("created_at", new Date().toISOString())
+      .order("created_at", { ascending: false })
+      .limit(size);
+    if (cursor) q = q.lt("created_at", cursor);
+    if (until) q = q.gte("created_at", until);
+    const { data, error } = await q;
+    if (error) return [];
+    return data || [];
+  } catch {
+    return [];
+  }
+}
+
+// One photo post on the Loops strip: its pictures side by side (swipe sideways), "2/5" and dots,
+// and its music playing while it's the one on screen.
+function ReelPhotoSlide({ r, active, playing, muted, onRatio, topOffset = 64 }) {
+  const items = r.media?.length ? r.media : [{ id: r.id, media_url: r.media_url, media_type: "photo" }];
+  const [at, setAt] = useState(0);
+  const [ratio, setRatio] = useState({});
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  const boxRef = React.useRef(null);
+  const stripRef = React.useRef(null);
+  const audioRef = React.useRef(null);
+  const sound = r.sound?.sourceUrl ? r.sound : null;
+  const start = Number(sound?.start) || 0;
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    const read = () => setBox({ w: el.clientWidth, h: el.clientHeight });
+    read();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  // the music: plays only while this photo is the one on screen
+  useEffect(() => {
+    const a = audioRef.current;
+    if (!a) return;
+    if (active && playing && !document.hidden) {
+      if (a.currentTime < start || a.currentTime > start + CLIP_LEN) {
+        try {
+          a.currentTime = start;
+        } catch {}
+      }
+      a.play().catch(() => {});
+    } else a.pause();
+  }, [active, playing, sound?.sourceUrl]);
+  useEffect(() => {
+    if (!active) return;
+    const vis = () => {
+      if (document.hidden) audioRef.current?.pause();
+      else if (playing) audioRef.current?.play().catch(() => {});
+    };
+    document.addEventListener("visibilitychange", vis);
+    return () => document.removeEventListener("visibilitychange", vis);
+  }, [active, playing]);
+  useEffect(() => () => audioRef.current?.pause(), []);
+  useEffect(() => {
+    if (!active) return;
+    const it = items[at];
+    const rt = ratio[at];
+    if (rt) onRatio?.(r.id, rt);
+    // videos inside a photo post play only on screen
+    stripRef.current?.querySelectorAll("video").forEach((v, i) => {
+      if (i === at && playing) v.play().catch(() => {});
+      else v.pause();
+    });
+    void it;
+  }, [active, at, ratio, playing]);
+  const onScroll = (e) => {
+    const el = e.currentTarget;
+    const w = el.clientWidth || 1;
+    const i = Math.round(Math.abs(el.scrollLeft) / w);
+    if (i !== at) setAt(Math.max(0, Math.min(items.length - 1, i)));
+  };
+  const seen = (i, w, h) => {
+    if (!w || !h) return;
+    setRatio((m) => (m[i] ? m : { ...m, [i]: h / w }));
+  };
+  // where the picture's lower edge is (for the dots)
+  const rt = ratio[at] || 1.25;
+  const picH = box.w && box.h ? Math.min(box.h, box.w * rt) : 0;
+  const dotsTop = box.h ? Math.min(box.h - 26, (box.h + picH) / 2 + 10) : null;
+  return (
+    <div ref={boxRef} className="absolute inset-0" style={{ background: "#000" }} data-reel-photo={r.id} data-reel-photo-active={active ? "1" : "0"}>
+      {items.length > 1 ? (
+        <div
+          ref={stripRef}
+          className="absolute inset-0 flex overflow-x-auto"
+          style={{ scrollSnapType: "x mandatory", touchAction: "pan-x", overscrollBehaviorX: "contain", scrollbarWidth: "none" }}
+          onScroll={onScroll}
+          data-reel-photo-strip=""
+        >
+          {items.map((it, i) => (
+            <div key={it.id || i} className="relative shrink-0 w-full h-full flex items-center justify-center" style={{ scrollSnapAlign: "center" }}>
+              {it.media_type === "video" || VIDEO_URL_RE.test(it.media_url || "") ? (
+                <video src={it.media_url} className="w-full h-full object-contain" muted loop playsInline preload={active ? "auto" : "metadata"} onLoadedMetadata={(e) => seen(i, e.currentTarget.videoWidth, e.currentTarget.videoHeight)} />
+              ) : (
+                <img src={it.media_url} alt={it.alt_text || ""} className="w-full h-full object-contain" draggable={false} loading={active || i === 0 ? "eager" : "lazy"} decoding="async" {...{ [IMG_PRI_PROP]: active && i === 0 ? "high" : "auto" }} onLoad={(e) => seen(i, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)} />
+              )}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <img
+          src={items[0].media_url}
+          alt={items[0].alt_text || ""}
+          className="absolute inset-0 w-full h-full object-contain"
+          draggable={false}
+          decoding="async"
+          {...{ [IMG_PRI_PROP]: active ? "high" : "auto" }}
+          onLoad={(e) => seen(0, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)}
+        />
+      )}
+      {items.length > 1 && (
+        <>
+          <span
+            className="absolute end-3 z-[5] px-2.5 py-1 rounded-full text-[12px] pointer-events-none"
+            style={{ top: topOffset, background: "rgba(20,20,20,0.7)", color: "#FFFFFF", fontWeight: 700 }}
+            data-reel-photo-count=""
+          >
+            {`${at + 1}/${items.length}`}
+          </span>
+          {dotsTop != null && (
+            <div className="absolute inset-x-0 z-[5] flex justify-center pointer-events-none" style={{ top: dotsTop }} data-reel-photo-dots="">
+              <div className="flex items-center gap-1.5 px-2 py-1 rounded-full" style={{ background: "rgba(0,0,0,0.35)" }}>
+                {items.slice(0, 9).map((_, i) => (
+                  <span key={i} className="rounded-full" style={{ width: i === Math.min(at, 8) ? 7 : 5, height: i === Math.min(at, 8) ? 7 : 5, background: i === Math.min(at, 8) ? "#FFFFFF" : "rgba(255,255,255,0.5)", transition: "all 0.15s" }} />
+                ))}
+              </div>
+            </div>
+          )}
+        </>
+      )}
+      {sound && (
+        <audio
+          ref={audioRef}
+          src={sound.sourceUrl}
+          muted={muted}
+          preload={active ? "auto" : "none"}
+          data-reel-photo-audio=""
+          onLoadedMetadata={(e) => {
+            try {
+              e.currentTarget.currentTime = start;
+            } catch {}
+          }}
+          onTimeUpdate={(e) => {
+            if (e.currentTarget.currentTime >= start + CLIP_LEN) {
+              try {
+                e.currentTarget.currentTime = start;
+              } catch {}
+            }
+          }}
+          onEnded={(e) => {
+            try {
+              e.currentTarget.currentTime = start;
+              if (active && playing) e.currentTarget.play().catch(() => {});
+            } catch {}
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
 
 async function fetchLanguageList() {
   const res = await fetch(`/locales/index.json?v=${Date.now()}`, { cache: "no-store" });
@@ -2879,8 +3069,13 @@ function ReelSoundButton({ shrink, muted, onToggle }) {
   const h = shrink.h * shrink.s;
   const side = (shrink.w - w) / 2;
   const outside = side >= 54;
-  const left = shrink.left + (outside ? side + w + (side - 40) / 2 : side + w - 48);
-  const top = shrink.top + shrink.ty + h - 48;
+  let left = shrink.left + (outside ? side + w + (side - 40) / 2 : side + w - 48);
+  let top = shrink.top + shrink.ty + h - 48;
+  if (shrink.wide) {
+    // v27: just under a wide video, on the right (Instagram)
+    left = shrink.left + shrink.w - 52;
+    top = shrink.top + shrink.ty + (shrink.ct + shrink.ch) * shrink.s + 5;
+  }
   return (
     <button
       onClick={(e) => {
@@ -3626,6 +3821,23 @@ function noteRoom(p, isOwn) {
   return Math.round(Math.max(12, body + 14 - 18 + 8));
 }
 
+// v27: what an empty note bubble says, taking turns (like Instagram).
+const NOTE_PROMPTS = ["Leave a note...", "New day, new note...", "Can't decide...", "Obsessed with...", "Ready for...", "Today's vibe...", "Listening to...", "Thinking about...", "Craving...", "Weekend plans...", "Watching...", "Feeling..."];
+function NotePrompt({ every = 5000 }) {
+  const [i, setI] = useState(() => Math.floor(Date.now() / 60000) % NOTE_PROMPTS.length);
+  useEffect(() => {
+    const t = setInterval(() => {
+      if (!document.hidden) setI((n) => (n + 1) % NOTE_PROMPTS.length);
+    }, every);
+    return () => clearInterval(t);
+  }, [every]);
+  return (
+    <span key={i} style={{ display: "inline-block", animation: "loopFade 0.45s ease-out" }} data-note-prompt={String(i)}>
+      {trText(NOTE_PROMPTS[i])}
+    </span>
+  );
+}
+
 // The bubble itself: text (or the placeholder), its colour, an emoji on its corner.
 function NoteCloud({ text, placeholder, color, emoji, size = "sm", maxWidth = 150, children, onEmojiTap, emojiSlot = false }) {
   const bg = color || "var(--surface-raised)";
@@ -3674,7 +3886,7 @@ function NoteCloud({ text, placeholder, color, emoji, size = "sm", maxWidth = 15
         )}
       </span>
       <span className="block rounded-full" style={{ width: big ? 12 : 7, height: big ? 12 : 7, background: bg, border: color ? "none" : "1px solid var(--border)", marginTop: big ? 3 : 2, alignSelf: "flex-start", marginInlineStart: big ? 26 : 12 }} data-note-dot="1" />
-      <span className="block rounded-full" style={{ width: big ? 7 : 4, height: big ? 7 : 4, background: bg, border: color ? "none" : "1px solid var(--border)", marginTop: 1, alignSelf: "flex-start", marginInlineStart: big ? 18 : 8 }} data-note-dot="2" />
+      <span className="block rounded-full" style={{ width: big ? 7 : 4, height: big ? 7 : 4, background: bg, border: color ? "none" : "1px solid var(--border)", marginTop: big ? 0 : -1, alignSelf: "flex-start", marginInlineStart: big ? 38 : 20 }} data-note-dot="2" />
     </span>
   );
 }
@@ -4192,7 +4404,7 @@ function NotesRow({ meId }) {
         <span className="flex items-end justify-center" style={{ height: 58, marginBottom: -6, position: "relative", zIndex: 1 }}>
           <NoteCloud
             text={fresh ? p.note || "" : ""}
-            placeholder={own ? (fresh ? "" : "Leave a note...") : ""}
+            placeholder={own ? (fresh ? "" : <NotePrompt />) : ""}
             color={fresh ? cleanNoteColor(p.note_color) : null}
             emoji={fresh ? p.note_emoji : ""}
             maxWidth={84}
@@ -4808,6 +5020,13 @@ function ExploreGrid({ posts, ads = [], every = 15, onOpen, paused = false, onPe
           post={peek.post}
           held={peek.held}
           onClose={closePeek}
+          onRelease={() => setPeek((x) => (x ? { ...x, held: false, releasedAt: Date.now() } : x))}
+          releasedAt={peek.releasedAt || 0}
+          onOpen={() => {
+            const p = peek.post;
+            setPeek(null);
+            onOpen(p);
+          }}
           onAction={(kind, state) => onPeekAction?.(kind, peek.post, state)}
         />
       )}
@@ -4855,10 +5074,21 @@ function ExploreTileVideo({ p, onDone }) {
 // The big preview while holding a tile. Slide onto an option and let go to
 // use it; let go anywhere else to close (like Instagram). Opened with a
 // right-click, it stays open and the options are tapped.
-function ExplorePeek({ post, held, onClose, onAction }) {
+function ExplorePeek({ post, held, onClose, onAction, onRelease, onOpen, releasedAt = 0 }) {
   const [who, setWho] = useState(null);
   const [state, setState] = useState({ liked: false, reposted: false });
   const [hover, setHover] = useState(null);
+  const [muted, setMuted] = useGlobalMuted();
+  const [sound, setSound] = useState(undefined); // undefined = still asking
+  useEffect(() => {
+    let off = false;
+    attachSounds([post])
+      .then(([x]) => !off && setSound(x?.sound || null))
+      .catch(() => !off && setSound(null));
+    return () => {
+      off = true;
+    };
+  }, [post.id]);
   const hoverRef = React.useRef(null);
   const video = !isPhotoPost(post);
   useEffect(() => {
@@ -4904,10 +5134,17 @@ function ExplorePeek({ post, held, onClose, onAction }) {
     };
     const end = (e) => {
       const k = at(e) || hoverRef.current;
-      if (k) onAction(k, stateRef.current);
-      onClose();
+      if (k) {
+        onAction(k, stateRef.current);
+        onClose();
+        return;
+      }
+      hoverRef.current = null;
+      setHover(null);
+      if (onRelease) onRelease();
+      else onClose();
     };
-    const cancel = () => onClose();
+    const cancel = () => (onRelease ? onRelease() : onClose());
     document.addEventListener("touchmove", move, { passive: false });
     document.addEventListener("touchend", end);
     document.addEventListener("touchcancel", cancel);
@@ -4939,7 +5176,8 @@ function ExplorePeek({ post, held, onClose, onAction }) {
       style={{ background: "rgba(0,0,0,0.5)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", animation: "loopFade 0.15s ease-out" }}
       onClick={(e) => {
         e.stopPropagation();
-        if (!held) onClose();
+        // the tap that ends the press itself doesn't count
+        if (!held && Date.now() - releasedAt > 350) onClose();
       }}
       onContextMenu={(e) => e.preventDefault()}
       data-explore-peek={post.id}
@@ -4951,16 +5189,64 @@ function ExplorePeek({ post, held, onClose, onAction }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-2.5 px-3 py-2.5">
-          <Avatar username={who?.username || ""} avatarUrl={who?.avatar_url} size={30} />
-          <span className="text-[14px] truncate" style={{ color: "var(--text)", fontWeight: 700 }} translate="no">
-            {who?.username || ""}
+          <Avatar username={who?.username || ""} avatarUrl={who?.avatar_url} size={32} />
+          <span className="min-w-0 flex flex-col">
+            <span className="text-[14px] truncate" style={{ color: "var(--text)", fontWeight: 700 }} translate="no">
+              {who?.username || ""}
+            </span>
+            {(video || sound) && sound !== undefined && (
+              <span className="flex items-center gap-1 text-[12px] truncate" style={{ color: "var(--text-muted)" }} data-peek-audio="">
+                <Music2 size={12} className="shrink-0" />
+                <span className="truncate" translate="no">
+                  {sound ? `${soundName(sound)} · ${sound.ownerName || who?.username || ""}` : `${who?.username || ""} · ${trText("Original audio")}`}
+                </span>
+              </span>
+            )}
           </span>
         </div>
-        <div className="relative w-full" style={{ aspectRatio: "3 / 4", maxHeight: "60vh", background: "#000" }}>
+        <div className="relative w-full" style={{ aspectRatio: "3 / 4", maxHeight: "60vh", background: "#000" }} data-peek-media="">
           {video ? (
-            <video src={post.media_url_low || post.media_url} poster={post.cover_url || undefined} className="absolute inset-0 w-full h-full object-cover" muted autoPlay loop playsInline disableRemotePlayback />
+            <video
+              src={post.media_url_low || post.media_url}
+              poster={post.cover_url || undefined}
+              className="absolute inset-0 w-full h-full object-cover"
+              muted={muted || !!sound?.borrowed}
+              autoPlay
+              loop
+              playsInline
+              disableRemotePlayback
+              onClick={() => !held && Date.now() - releasedAt > 350 && onOpen?.()}
+            />
           ) : (
-            <img src={post.media_url} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} />
+            <img src={post.media_url} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} onClick={() => !held && Date.now() - releasedAt > 350 && onOpen?.()} />
+          )}
+          {/* the music of a photo, or a loop's borrowed sound */}
+          {sound?.sourceUrl && (!video || sound.borrowed) && (
+            <audio
+              src={sound.sourceUrl}
+              autoPlay
+              loop
+              muted={muted}
+              onLoadedMetadata={(e) => {
+                try {
+                  e.currentTarget.currentTime = Number(sound.start) || 0;
+                } catch {}
+              }}
+            />
+          )}
+          {(video || sound?.sourceUrl) && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setMuted((m) => !m);
+              }}
+              aria-label={muted ? "Unmute" : "Mute"}
+              className="absolute bottom-2.5 end-2.5 w-9 h-9 rounded-full flex items-center justify-center"
+              style={{ background: "rgba(20,20,20,0.72)" }}
+              data-peek-sound={muted ? "off" : "on"}
+            >
+              {muted ? <VolumeX size={17} color="#FFFFFF" /> : <Volume2 size={17} color="#FFFFFF" />}
+            </button>
           )}
           {label && (
             <span
@@ -5429,17 +5715,8 @@ function NoteMusicPlayer({ sound }) {
   );
 }
 
-// Close Friends mark (the green star Instagram uses).
-function CloseFriendsStar({ size = 18 }) {
-  return (
-    <span className="inline-flex items-center justify-center rounded-full shrink-0" style={{ width: size, height: size, background: "#1CD14F", border: "2px solid var(--bg)" }} data-close-star="">
-      <Star size={Math.round(size * 0.55)} color="#FFFFFF" fill="#FFFFFF" />
-    </span>
-  );
-}
-
 // "Share with": Followers you follow back, or Close Friends (with the list).
-function NoteAudienceSheet({ value, meId, onPick, onClose }) {
+function NoteAudienceSheet({ value, meId, onPick, onClose, forPost = false }) {
   const [count, setCount] = useState(null);
   const [listOpen, setListOpen] = useState(false);
   const loadCount = () => {
@@ -5470,16 +5747,26 @@ function NoteAudienceSheet({ value, meId, onPick, onClose }) {
         <div className="flex items-center justify-center pt-2.5 pb-1">
           <div className="rounded-full" style={{ width: 40, height: 4, background: "var(--toggle-off)" }} />
         </div>
-        <p className="text-center text-[16px] pt-1 pb-1" style={{ color: "var(--text)", fontWeight: 700 }}>Share with</p>
-        <p className="text-center text-[12.5px] pb-3 px-6" style={{ color: "var(--text-muted)" }}>Disappears after 24 hours</p>
-        {row(
-          "friends",
-          <span className="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
-            <Users size={19} color="var(--text)" />
-          </span>,
-          "Followers you follow back",
-          null
-        )}
+        <p className="text-center text-[16px] pt-1 pb-1" style={{ color: "var(--text)", fontWeight: 700 }}>{forPost ? "Audience" : "Share with"}</p>
+        {!forPost && <p className="text-center text-[12.5px] pb-3 px-6" style={{ color: "var(--text-muted)" }}>Disappears after 24 hours</p>}
+        {forPost && <div className="pb-2" />}
+        {forPost
+          ? row(
+              "all",
+              <span className="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
+                <Globe size={19} color="var(--text)" />
+              </span>,
+              "Everyone",
+              null
+            )
+          : row(
+              "friends",
+              <span className="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
+                <Users size={19} color="var(--text)" />
+              </span>,
+              "Followers you follow back",
+              null
+            )}
         {row(
           "close",
           <span className="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style={{ background: "#1CD14F" }}>
@@ -5499,7 +5786,7 @@ function NoteAudienceSheet({ value, meId, onPick, onClose }) {
           <PeopleListScreen
             kind="close_friends"
             title="Close friends"
-            hint="Only these people see stories and notes you share with Close Friends."
+            hint={forPost ? "Only these people see what you share with Close Friends." : "Only these people see stories and notes you share with Close Friends."}
             currentUserId={meId}
             onBack={() => {
               setListOpen(false);
@@ -15226,7 +15513,7 @@ function BlendSheet({ blend, meId, isGroup, title, nameOf, onStart, onJoin, onLe
   );
 }
 
-function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onOpenPost, onBack, blend = null }) {
+function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onOpenPost, onBack, blend = null, seedPosts = null, commentBar = false }) {
   useFollowReqTick();
   const [reels, setReels] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -15273,6 +15560,16 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
   const [shareReel, setShareReel] = useState(null);
   const [noteFor, setNoteFor] = useState(null); // reel whose repost note is being written
   const [wideReels, setWideReels] = useState({}); // reelId -> true when the video is wider than a phone screen
+  // v27: height ÷ width of what's on screen (for the comments layout of wide videos and photos)
+  const [ratios, setRatios] = useState({});
+  const noteRatio = React.useCallback((id, rt) => {
+    if (!id || !rt || !isFinite(rt)) return;
+    setRatios((m) => (Math.abs((m[id] || 0) - rt) < 0.01 ? m : { ...m, [id]: rt }));
+  }, []);
+  const [focusComment, setFocusComment] = useState(false);
+  useEffect(() => {
+    if (!commentSheetOpen) setFocusComment(false);
+  }, [commentSheetOpen]);
   const [quality, setQuality] = useState(getVideoQuality); // auto | high | saver
   const [qualityOpen, setQualityOpen] = useState(false);
   const [countsOpen, setCountsOpen] = useState(false);
@@ -15290,6 +15587,8 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
   // v24: where the video sits while the comments are open
   const [shrink, setShrink] = useState(null); // { s, ty, left, top, w, h }
   const sheetLay = useReelSheetLayout(commentSheetOpen);
+  const ratioNow = reels[index] ? ratios[reels[index].id] || null : null;
+  const wideNow = !!ratioNow && ratioNow <= 1.05;
   useEffect(() => {
     if (!commentSheetOpen) {
       setShrink(null);
@@ -15301,10 +15600,26 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
     const gap = sheetLay.typing ? 8 : 10;
     // The visible top of the screen (it moves when the keyboard pushes the page).
     const top = Math.max(sheetLay.offsetTop, r.top);
+    if (wideNow) {
+      // v27: wide (16:9) or square — full width at the top, like Instagram
+      const ch = Math.min(r.height, r.width * ratioNow);
+      const maxH = Math.max(110, sheetLay.H * (sheetLay.typing ? 0.4 : 0.5) - gap * 2 - 44);
+      const s = Math.max(0.3, Math.min(1, maxH / Math.max(1, ch)));
+      const ct = (r.height - ch) / 2;
+      setShrink({ s, ty: top + gap - r.top - ct * s, left: r.left, top: r.top, w: r.width, h: r.height, wide: true, ct, ch });
+      return;
+    }
     const room = Math.max(80, sheetLay.videoBox - Math.max(0, r.top - sheetLay.offsetTop) - gap * 2);
     const s = Math.max(0.15, Math.min(1, room / Math.max(1, r.height)));
     setShrink({ s, ty: top - r.top + gap, left: r.left, top: r.top, w: r.width, h: r.height });
-  }, [commentSheetOpen, sheetLay]);
+  }, [commentSheetOpen, sheetLay, wideNow, ratioNow]);
+  // the sheet starts right under a wide video (room for the sound button between them)
+  const sheetLayout = React.useMemo(() => {
+    if (!shrink?.wide) return sheetLay;
+    const videoBottom = shrink.top + shrink.ty + (shrink.ct + shrink.ch) * shrink.s;
+    const sheetTop = videoBottom + 50;
+    return { ...sheetLay, sheetH: Math.max(170, Math.round(sheetLay.offsetTop + sheetLay.H - sheetTop)) };
+  }, [shrink, sheetLay]);
   // The bar along the bottom: where the video is, and where a finger is
   // dragging it to.
   const [cur, setCur] = useState(0);
@@ -15328,7 +15643,7 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
       videoRef.current.currentTime = 0;
       setPlaying(true);
       videoRef.current.play().catch(() => {});
-    }
+    } else setPlaying(true);
     setCaptionExpanded(false);
 
     const activeId = reels[index]?.id;
@@ -15494,7 +15809,7 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
     }).map((p) => applyCounts(p, counts[p.id]));
   };
 
-  const REEL_COLS = "id, media_url, media_type, caption, created_at, user_id, hide_likes, hide_comments, hide_reposts, hide_saves, comments_disabled, views_count, location, link_url, cover_url";
+  const REEL_COLS = "id, media_url, media_type, media_count, caption, created_at, user_id, hide_likes, hide_comments, hide_reposts, hide_saves, comments_disabled, views_count, location, link_url, cover_url";
 
   const loadMoreReels = async () => {
     const st = reelsRef.current;
@@ -15517,12 +15832,27 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
       const size = st.cursor ? REELS_PAGE : REELS_FIRST;
       const { data, error } = await q;
       if (error) throw error;
-      const batch = data || [];
-      if (batch.length > 0) st.cursor = batch[batch.length - 1].created_at;
-      if (batch.length < size) st.done = true;
+      let batch = data || [];
+      const videosDone = batch.length < size;
+      const until = videosDone ? null : batch[batch.length - 1]?.created_at || null;
+      // v27: photos that have music come into Loops too (only in the same stretch of time as these loops)
+      let photosDone = true;
+      if (!blend) {
+        const pLimit = size;
+        const photos = await loadPhotoLoops({ cols: REEL_COLS, cursor: st.pcursor || st.cursor || null, size: pLimit, until });
+        photosDone = photos.length < pLimit;
+        st.pcursor = photos.length >= pLimit ? photos[photos.length - 1].created_at : until || st.pcursor;
+        if (photos.length) {
+          const have = new Set(batch.map((x) => x.id));
+          batch = batch.concat(photos.filter((x) => !have.has(x.id))).sort((x, y) => (x.created_at < y.created_at ? 1 : -1));
+        }
+      }
+      if (!videosDone) st.cursor = until;
+      else if (batch.length > 0) st.cursor = batch[batch.length - 1].created_at;
+      if (videosDone && photosDone) st.done = true;
       if (!st.seen) st.seen = await seenP;
-      const visible = await withoutProfileOnly(batch.filter((r) => r.id !== st.skipId && !isHiddenFromFeed(rel, r.user_id)));
-      let enriched = freshRank(await attachLowCopies(await attachSounds(await enrichReels(visible, st.me))), st.seen, (l) => boostByBadge(nudgeByInterests(l, 4)));
+      const visible = await withoutProfileOnly(batch.filter((r) => r.id !== st.skipId && !(st.skip && st.skip.has(r.id)) && !isHiddenFromFeed(rel, r.user_id)));
+      let enriched = freshRank(await attachReelMedia(await attachLowCopies(await attachSounds(await enrichReels(visible, st.me)))), st.seen, (l) => boostByBadge(nudgeByInterests(l, 4)));
       const replacing = st.replace;
       st.replace = false;
       // A refresh never starts with the loop you were just on.
@@ -15576,11 +15906,26 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
       return;
     }
 
+    // v27: opened from Search: the pictures and loops of the grid, from the one tapped, then Loops as usual.
+    if (seedPosts?.length) {
+      const ids = seedPosts.map((x) => x.id);
+      const { data: rows } = await supabase.from("posts").select(REEL_COLS).in("id", ids);
+      const rel = await getRelations();
+      const by = Object.fromEntries((rows || []).map((x) => [x.id, x]));
+      const ordered = await withoutProfileOnly(ids.map((id) => by[id]).filter((x) => x && !isHiddenFromFeed(rel, x.user_id)));
+      const seeded = await attachReelMedia(await attachLowCopies(await attachSounds(await enrichReels(ordered, user?.id ?? null))));
+      reelsRef.current.skip = new Set(ids);
+      setReels(seeded);
+      setIndex(0);
+      setLoading(false);
+      await loadMoreReels();
+      return;
+    }
     // Opened from a reel on Home: that reel comes first, then the newest.
     let first = [];
     if (startReelId) {
       const { data: one } = await supabase.from("posts").select(REEL_COLS).eq("id", startReelId).maybeSingle();
-      if (one) first = await attachLowCopies(await attachSounds(await enrichReels([one], user?.id ?? null)));
+      if (one) first = await attachReelMedia(await attachLowCopies(await attachSounds(await enrichReels([one], user?.id ?? null))));
     }
     setReels(first);
     setIndex(0);
@@ -15611,7 +15956,7 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
     try {
       const st = reelsRef.current;
       const wasOn = reels[index]?.id || null;
-      reelsRef.current = { me: st.me, cursor: null, busy: false, done: false, skipId: null, replace: true, wasOn, seen: null };
+      reelsRef.current = { me: st.me, cursor: null, pcursor: null, busy: false, done: false, skipId: null, skip: st.skip || null, replace: true, wasOn, seen: null };
       setCommentSheetOpen(false);
       setMenuOpen(false);
       await Promise.all([loadMoreReels(), new Promise((r) => setTimeout(r, 500))]);
@@ -15647,6 +15992,8 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
   const snappingRef = React.useRef(false);
   const pendingResetRef = React.useRef(false);
   const snapTimerRef = React.useRef(null);
+  const snapToRef = React.useRef(null);
+  const dragWatchRef = React.useRef(null);
   const indexRef = React.useRef(0);
   indexRef.current = index;
   const reelsLenRef = React.useRef(0);
@@ -15668,7 +16015,8 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
     }
     snappingRef.current = true;
     setDragY(dir > 0 ? -H : H, true);
-    snapTimerRef.current = setTimeout(() => {
+    const finish = () => {
+      snapToRef.current = null;
       const to = Math.max(0, Math.min(indexRef.current + dir, reelsLenRef.current - 1));
       if (to === indexRef.current) {
         snappingRef.current = false;
@@ -15677,7 +16025,9 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
       }
       pendingResetRef.current = true;
       setIndex(to);
-    }, 290);
+    };
+    snapToRef.current = finish;
+    snapTimerRef.current = setTimeout(finish, 290);
   };
   // The new loop is now the middle one: put the strip back without a jump
   // (before the screen is drawn).
@@ -15687,7 +16037,23 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
     snappingRef.current = false;
     setDragY(0, false);
   }, [index]);
-  useEffect(() => () => clearTimeout(snapTimerRef.current), []);
+  useEffect(
+    () => () => {
+      clearTimeout(snapTimerRef.current);
+      clearInterval(dragWatchRef.current);
+    },
+    []
+  );
+  // v27: while Loops is open the page itself can't be pulled (no browser refresh, no sideways drift).
+  useEffect(() => {
+    const html = document.documentElement;
+    html.setAttribute("data-loop-reels", String((Number(html.getAttribute("data-loop-reels")) || 0) + 1));
+    return () => {
+      const n = (Number(html.getAttribute("data-loop-reels")) || 1) - 1;
+      if (n > 0) html.setAttribute("data-loop-reels", String(n));
+      else html.removeAttribute("data-loop-reels");
+    };
+  }, []);
   // The loops beside the one on screen stay paused, ready to slide in.
   useEffect(() => {
     const v = videoRef.current;
@@ -15704,14 +16070,54 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
     }
   }, [reels[index]?.id]);
 
+  // v27: one finger, followed from the moment it lands on Loops until it lifts (or the browser takes
+  // it, or what it touched goes away) — a swipe can never be left half-way.
+  const releaseHold = () => {
+    if (!heldRef.current) return;
+    heldRef.current = false;
+    setHoldPaused(false);
+    if (playing) videoRef.current?.play().catch(() => {});
+  };
+  const settleDrag = (d, fromCancel) => {
+    clearInterval(dragWatchRef.current);
+    if (!d.on) return;
+    d.on = false;
+    const H = containerRef.current?.clientHeight || window.innerHeight || 700;
+    const speed = d.dy / Math.max(1, performance.now() - d.t0); // px per ms
+    let dir = 0;
+    const far = fromCancel ? H * 0.3 : H * 0.16;
+    if ((d.dy < -far || (!fromCancel && speed < -0.45 && d.dy < -30)) && indexRef.current < reelsLenRef.current - 1) dir = 1;
+    else if ((d.dy > far || (!fromCancel && speed > 0.45 && d.dy > 30)) && indexRef.current > 0) dir = -1;
+    if (!fromCancel && !dir && indexRef.current === 0 && d.dy >= 60 && !blend) refreshLoops();
+    slideTo(dir);
+    if (dir) {
+      setExpanded(false);
+      setMenuOpen(false);
+      setCommentSheetOpen(false);
+    }
+  };
   const handleTouchStart = (e) => {
+    const old = dragRef.current;
+    // Something from the last touch never finished: finish it now.
+    if (old.on) settleDrag(old, true);
+    releaseHold();
+    if (snappingRef.current && snapToRef.current) {
+      clearTimeout(snapTimerRef.current);
+      snapToRef.current();
+    }
+    clearTimeout(holdTimer.current);
+    if (e.touches.length !== 1) {
+      dragRef.current = { ...old, active: false, on: false };
+      return;
+    }
     const t0 = e.touches[0];
-    dragRef.current = { y0: t0.clientY, x0: t0.clientX, t0: performance.now(), dy: 0, on: false, lock: null };
+    const onUi = !!e.target?.closest?.("button, a, input, textarea, select, [role=button], [data-reel-ui]");
+    dragRef.current = { y0: t0.clientY, x0: t0.clientX, t0: performance.now(), dy: 0, on: false, lock: null, active: true, id: t0.identifier, target: e.target, ui: onUi };
     touchStartY.current = t0.clientY;
     heldRef.current = false;
-    clearTimeout(holdTimer.current);
+    if (e.target?.closest?.("button, a, input, textarea, select, [role=button]")) return;
     holdTimer.current = setTimeout(() => {
-      if (dragRef.current.on) return;
+      if (dragRef.current.on || !dragRef.current.active) return;
       heldRef.current = true;
       setHoldPaused(true);
       videoRef.current?.pause();
@@ -15719,50 +16125,63 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
   };
   const handleTouchMove = (e) => {
     const d = dragRef.current;
-    const t = e.touches[0];
+    if (!d.active) return;
+    const t = Array.from(e.touches).find((x) => x.identifier === d.id);
+    if (!t) return;
     const dy = t.clientY - d.y0;
     const dx = t.clientX - d.x0;
     // A swipe isn't a hold.
     if (Math.abs(dy) > 12 || Math.abs(dx) > 12) clearTimeout(holdTimer.current);
     if (!d.lock && (Math.abs(dy) > 10 || Math.abs(dx) > 10)) d.lock = Math.abs(dy) >= Math.abs(dx) ? "y" : "x";
     if (d.lock !== "y" || heldRef.current || commentSheetOpen || snappingRef.current || peopleCard || loopAd) return;
-    d.on = true;
+    if (!d.on) {
+      d.on = true;
+      // If what the finger is on goes away, its lift never arrives here: settle by ourselves.
+      clearInterval(dragWatchRef.current);
+      dragWatchRef.current = setInterval(() => {
+        const cur = dragRef.current;
+        if (cur !== d || !d.on) return clearInterval(dragWatchRef.current);
+        if (d.target && !d.target.isConnected) {
+          d.active = false;
+          settleDrag(d, true);
+        }
+      }, 200);
+    }
     const atTop = index === 0 && dy > 0;
     const atEnd = index >= reels.length - 1 && dy < 0;
-    const y = atTop || atEnd ? dy * 0.35 : dy;
+    const y = atTop ? dy * 0.4 : atEnd ? dy * 0.35 : dy;
     d.dy = y;
-    setDragY(y, false, atTop && !blend ? Math.min(1, y / 70) : 0);
+    setDragY(y, false, atTop && !blend ? Math.min(1, y / 60) : 0);
+  };
+  const handleTouchCancel = () => {
+    clearTimeout(holdTimer.current);
+    const d = dragRef.current;
+    if (!d.active) return;
+    d.active = false;
+    releaseHold();
+    settleDrag(d, true);
   };
   const handleTouchEnd = (e) => {
     clearTimeout(holdTimer.current);
     const d = dragRef.current;
+    if (!d.active) return;
+    // Another finger lifted; ours is still down.
+    if (Array.from(e.touches || []).some((x) => x.identifier === d.id)) return;
+    d.active = false;
     if (heldRef.current) {
-      heldRef.current = false;
-      setHoldPaused(false);
-      if (playing) videoRef.current?.play().catch(() => {});
+      releaseHold();
       if (d.on) {
         d.on = false;
+        clearInterval(dragWatchRef.current);
         setDragY(0, true);
       }
       return;
     }
     if (d.on) {
-      d.on = false;
-      const H = containerRef.current?.clientHeight || window.innerHeight || 700;
-      const speed = d.dy / Math.max(1, performance.now() - d.t0); // px per ms
-      let dir = 0;
-      if ((d.dy < -H * 0.16 || (speed < -0.45 && d.dy < -30)) && index < reels.length - 1) dir = 1;
-      else if ((d.dy > H * 0.16 || (speed > 0.45 && d.dy > 30)) && index > 0) dir = -1;
-      if (!dir && index === 0 && d.dy >= 70 && !blend) refreshLoops();
-      slideTo(dir);
-      if (dir) {
-        setExpanded(false);
-        setMenuOpen(false);
-        setCommentSheetOpen(false);
-      }
+      settleDrag(d, false);
       return;
     }
-    if (d.lock === "x") return;
+    if (d.lock || d.ui) return;
     // A tap: one = play/pause, two = like (or skip, near an edge).
     onScreenTap(e);
   };
@@ -15787,7 +16206,10 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
   const stop = (e) => e.stopPropagation();
 
   const togglePlay = () => {
-    if (!videoRef.current) return;
+    if (!videoRef.current) {
+      if (reel && isPhotoPost(reel)) setPlaying((v) => !v);
+      return;
+    }
     if (playing) {
       videoRef.current.pause();
       setPlaying(false);
@@ -15835,6 +16257,7 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
 
   const toggleRepost = async () => {
     if (!userId || !reel) return;
+    if (closeRepostBlocked(reel)) return;
     const wasReposted = reel.reposted;
 
     setReels((prev) =>
@@ -15974,21 +16397,28 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
 
   const isFollowing = followingSet.has(reel.user_id);
 
-  return (
+  const screen = (
     <div
       ref={containerRef}
       className="flex-1 relative overflow-hidden"
-      style={{ background: commentSheetOpen ? "#000000" : "var(--bg-sunken)" }}
+      style={{ background: commentSheetOpen ? "#000000" : "var(--bg-sunken)", touchAction: "none", overscrollBehavior: "none" }}
       data-reel-comments={commentSheetOpen ? "1" : "0"}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
+      onTouchCancel={handleTouchCancel}
     >
       {/* Reel video — a tall video fills the screen; a wide or square one is
           shown whole in the middle, the way Instagram does it. */}
       <div
         className="absolute inset-0 overflow-hidden"
-        style={{ background: "#000000", transform: shrink ? `translateY(${shrink.ty}px) scale(${shrink.s})` : "none", borderRadius: shrink ? 16 / shrink.s : 0 }}
+        style={{
+          background: "#000000",
+          transform: shrink ? `translateY(${shrink.ty}px) scale(${shrink.s})` : "none",
+          borderRadius: shrink && !shrink.wide ? 16 / shrink.s : 0,
+          clipPath: shrink?.wide ? `inset(${shrink.ct}px 0 ${Math.max(0, shrink.h - shrink.ct - shrink.ch)}px 0 round ${14 / shrink.s}px)` : undefined,
+        }}
+        data-reel-wide-comments={shrink?.wide ? "1" : undefined}
         data-reel-video-layer=""
         data-reel-shrunk={shrink ? "1" : "0"}
       >
@@ -15996,6 +16426,12 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
           {[-1, 0, 1].map((off) => {
             const r = reels[index + off];
             if (!r) return null;
+            if (isPhotoPost(r))
+              return (
+                <div key={r.id} className="absolute inset-0" style={off ? { transform: `translate3d(0, ${off * 100}%, 0)` } : undefined} data-reel-slot={String(off)} data-reel-id={r.id}>
+                  <ReelPhotoSlide r={r} active={off === 0} playing={off === 0 && playing && !holdPaused && !peopleCard && !loopAd && !castOn.connected} muted={muted} onRatio={noteRatio} />
+                </div>
+              );
             if (off === 0)
               return (
                 <div key={r.id} className="absolute inset-0" data-reel-slot="0" data-reel-id={r.id}>
@@ -16015,6 +16451,7 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
                       const vw = e.currentTarget.videoWidth;
                       const vh = e.currentTarget.videoHeight;
                       if (vw && vh) {
+                        noteRatio(reel.id, vh / vw);
                         const wide = vw / vh > 0.66;
                         const id = reel.id;
                         setWideReels((m) => (m[id] === wide ? m : { ...m, [id]: wide }));
@@ -16075,6 +16512,7 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
                     const vw = e.currentTarget.videoWidth;
                     const vh = e.currentTarget.videoHeight;
                     if (vw && vh) {
+                      noteRatio(r.id, vh / vw);
                       const wide = vw / vh > 0.66;
                       setWideReels((m) => (m[r.id] === wide ? m : { ...m, [r.id]: wide }));
                     }
@@ -16169,8 +16607,6 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
           <div className="flex items-center gap-7">
             <button
               onClick={() => seekBy(-5)}
-              onTouchStart={stop}
-              onTouchEnd={stop}
               aria-label="Back 5 seconds"
               className="pointer-events-auto w-12 h-12 rounded-full flex items-center justify-center transition-transform active:scale-90"
               style={{ background: "rgba(0,0,0,0.4)", backdropFilter: "blur(8px)", border: "1px solid rgba(255,255,255,0.15)" }}
@@ -16180,8 +16616,6 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
             </button>
             <button
               onClick={togglePlay}
-              onTouchStart={stop}
-              onTouchEnd={stop}
               aria-label="Play"
               className="pointer-events-auto w-[72px] h-[72px] rounded-full flex items-center justify-center transition-transform active:scale-90"
               style={{ background: "rgba(0,0,0,0.4)", backdropFilter: "blur(6px)", border: "1px solid rgba(255,255,255,0.15)" }}
@@ -16190,8 +16624,6 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
             </button>
             <button
               onClick={() => seekBy(5)}
-              onTouchStart={stop}
-              onTouchEnd={stop}
               aria-label="Forward 5 seconds"
               className="pointer-events-auto w-12 h-12 rounded-full flex items-center justify-center transition-transform active:scale-90"
               style={{ background: "rgba(0,0,0,0.4)", backdropFilter: "blur(8px)", border: "1px solid rgba(255,255,255,0.15)" }}
@@ -16202,8 +16634,6 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
           </div>
           <button
             onClick={() => setMuted((m) => !m)}
-            onTouchStart={stop}
-            onTouchEnd={stop}
             aria-label={muted ? "Unmute" : "Mute"}
             className="pointer-events-auto flex items-center gap-1.5 rounded-full px-3.5 h-9 transition-transform active:scale-95"
             style={{ background: "rgba(0,0,0,0.4)", backdropFilter: "blur(8px)", border: "1px solid rgba(255,255,255,0.15)" }}
@@ -16261,6 +16691,18 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
             <p className="text-[13.5px] mt-3 leading-snug" style={{ color: "var(--text-secondary)" }}>
               Keep the TV on, with the phone and TV on the same Wi-Fi. If YouTube can cast to this TV, try again.
             </p>
+            {/session_error|NotAllowedError|receiver_unavailable|timeout|channel_error|launch/i.test(String(castFail.code || "")) && (
+              <div className="mt-3 rounded-2xl px-3.5 py-3" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-cast-help="">
+                <p className="text-[13px]" style={{ color: "var(--text)", fontWeight: 700 }}>
+                  The TV was found but couldn't open the player.
+                </p>
+                <ol className="mt-1.5 flex flex-col gap-1.5 text-[12.5px] leading-snug" style={{ color: "var(--text-secondary)", listStyle: "decimal", paddingInlineStart: 18 }}>
+                  <li>On the TV: Settings → Apps → update “Android System WebView” and “Chromecast built-in” (or clear their data).</li>
+                  <li>Check the TV's date and time, make sure a Google account is signed in on the TV, then restart the TV.</li>
+                  <li>Or show your phone's screen on the TV: swipe down from the top of the phone and tap Smart View (or Screen cast).</li>
+                </ol>
+              </div>
+            )}
             <p className="text-[11.5px] mt-2" style={{ color: "var(--text-muted)" }} data-cast-code="">
               <span>{trJoin("Code: {0}", <span translate="no" dir="ltr" key="c">{castFail.code}</span>)}</span>
             </p>
@@ -16310,7 +16752,7 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
       {!blend && (
         <div
           className="absolute top-[58px] left-1/2 -translate-x-1/2 z-30 pointer-events-none rounded-full flex items-center justify-center"
-          style={{ width: 38, height: 38, background: "rgba(0,0,0,0.55)", opacity: refreshingLoops ? 1 : "var(--reel-pull, 0)", transition: "opacity 0.15s" }}
+          style={{ width: 38, height: 38, background: "rgba(0,0,0,0.55)", opacity: refreshingLoops ? 1 : "var(--reel-pull, 0)", transform: refreshingLoops ? "translateX(-50%)" : "translateX(-50%) translateY(calc(var(--reel-pull, 0) * 18px - 10px)) scale(calc(0.7 + var(--reel-pull, 0) * 0.3))", transition: "opacity 0.15s" }}
           data-reel-pull={refreshingLoops ? "busy" : ""}
         >
           <LoopSpinner size={24} color="rgba(255,255,255,0.5)" className={refreshingLoops ? "" : "loop-spinner-still"} />
@@ -16320,8 +16762,7 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
       {/* top label + options menu — sits above the pause/play buttons */}
       <div
         className="absolute top-4 start-0 end-0 z-30 flex items-center justify-center"
-        onTouchStart={(e) => e.stopPropagation()}
-        onTouchEnd={(e) => e.stopPropagation()}
+        data-reel-ui=""
       >
         {onBack && (
           <button onClick={onBack} aria-label="Back" className="absolute start-3 p-0.5" style={{ filter: "drop-shadow(0 1px 3px rgba(0,0,0,0.6))" }}>
@@ -16330,7 +16771,7 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
         )}
         <span className="flex flex-col items-center" style={{ filter: "drop-shadow(0 1px 3px rgba(0,0,0,0.6))" }}>
           <span className="text-[17px]" style={{ color: "#FFFFFF", fontWeight: 700, fontFamily: "'Sora', sans-serif" }}>
-            {blend ? "Blend" : "Loops"}
+            {blend ? "Blend" : commentBar ? "Explore" : "Loops"}
           </span>
           {blend && reel && (
             <span className="text-[11.5px] mt-0.5" style={{ color: "rgba(255,255,255,0.85)", fontWeight: 600 }} data-blend-for="">
@@ -16383,11 +16824,14 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
                   style={{ color: "var(--text)" }}
                 >{trJoin("{0} Download", <Download size={18} />)}</button>
 
+                {!isPhotoPost(reel) && (
                 <button onClick={castReel} className="w-full flex items-center gap-3 px-4 py-3 text-[15px]" style={{ color: "var(--text)" }} data-reel-cast={castOn.connected ? "on" : "off"}>
                   <Cast size={18} color={castOn.connected ? ACCENT : undefined} />
                   <span>{castOn.connected ? "Stop casting" : "Cast"}</span>
                 </button>
+                )}
 
+                {!isPhotoPost(reel) && (
                 <button
                   onClick={() => setQualityOpen((v) => !v)}
                   className="w-full flex items-center justify-between px-4 py-3 text-[15px]"
@@ -16399,7 +16843,8 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
                     <ChevronDown size={13} style={{ transform: qualityOpen ? "rotate(180deg)" : "none", transition: "transform 0.15s" }} />
                   </span>
                 </button>
-                {qualityOpen && (
+                )}
+                {qualityOpen && !isPhotoPost(reel) && (
                   <div className="pb-1" style={{ background: "var(--bg-sunken)" }}>
                     {[
                       ["auto", "Standard", reel.media_url_low ? "Smaller copy, loads faster" : "No smaller copy yet — plays the original"],
@@ -16505,12 +16950,11 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
       <div
         key={`cap-${reel.id}`}
         className="absolute start-4 bottom-5 end-20 loop-reel-move loop-reel-info-in"
-        onTouchStart={(e) => e.stopPropagation()}
-        onTouchEnd={(e) => e.stopPropagation()}
+        data-reel-ui=""
       >
         {repostNotes[reel.id] && (
           <div className="mb-2.5">
-            <RepostNoteBubble entry={repostNotes[reel.id]} onTap={(en) => (en.mine ? setNoteFor(reel) : onOpenProfile(en.userId))} />
+            <RepostNoteBubble swipeThrough entry={repostNotes[reel.id]} onTap={(en) => (en.mine ? setNoteFor(reel) : onOpenProfile(en.userId))} />
           </div>
         )}
         <div className="flex items-center gap-2.5 mb-2.5">
@@ -16573,8 +17017,7 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
       {/* Quick Actions — the only action control; expands to full-size icons */}
       <div
         className="absolute end-3 bottom-6 flex flex-col items-center loop-reel-move"
-        onTouchStart={(e) => e.stopPropagation()}
-        onTouchEnd={(e) => e.stopPropagation()}
+        data-reel-ui=""
       >
         <div className="relative flex flex-col items-center">
           {expanded && (
@@ -16745,7 +17188,8 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
         <div data-reel-keep="" style={{ display: "contents" }} onTouchStart={stop} onTouchMove={stop} onTouchEnd={stop}>
         <ReelCommentsSheet
           overVideo
-          layout={sheetLay}
+          layout={sheetLayout}
+          focusOnOpen={focusComment}
           postId={reel.id}
           postOwnerId={reel.user_id}
           currentUserId={userId}
@@ -16807,6 +17251,32 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
           }}
         />
       )}
+    </div>
+  );
+  if (!commentBar) return screen;
+  const barOff = !!reel?.comments_disabled;
+  return (
+    <div className="flex-1 flex flex-col min-h-0" style={{ background: "#000000" }} data-reel-with-bar="">
+      {screen}
+      <div
+        className="shrink-0 px-3 pt-2"
+        style={{ background: "#000000", paddingBottom: "calc(10px + env(safe-area-inset-bottom, 0px))", display: commentSheetOpen ? "none" : undefined }}
+        data-reel-comment-bar=""
+      >
+        <button
+          onClick={() => {
+            if (barOff || !reel) return;
+            setFocusComment(true);
+            setCommentSheetOpen(true);
+          }}
+          disabled={barOff}
+          className="w-full h-11 rounded-full px-4 text-start text-[14.5px] transition-transform active:scale-[0.99]"
+          style={{ background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.12)", color: "rgba(255,255,255,0.62)" }}
+          data-reel-comment-open=""
+        >
+          {barOff ? "Comments are turned off" : "Add comment..."}
+        </button>
+      </div>
     </div>
   );
 }
@@ -16960,7 +17430,11 @@ function SearchScreen({ onOpenInterests, onOpenProfile, onOpenPost, initialQuery
 
   // A loop from the grid opens in Loops; Back comes here again.
   const openReel = (p) => {
-    setReelAt({ id: p.id, n: Date.now() });
+    // v27: the grid's pictures and loops from the one tapped (ads and duplicates left out)
+    const list = (explore || []).filter((x) => x && x.id && !x.ad);
+    const at = Math.max(0, list.findIndex((x) => x.id === p.id));
+    const seed = list.slice(at, at + 40);
+    setReelAt({ id: p.id, n: Date.now(), seed: seed.length && seed[0].id === p.id ? seed : [p] });
   };
   const closeReel = () => setReelAt(null);
   const closeReelRef = React.useRef(closeReel);
@@ -17010,6 +17484,7 @@ function SearchScreen({ onOpenInterests, onOpenProfile, onOpenPost, initialQuery
       return;
     }
     if (kind === "repost") {
+      if (!st.reposted && closeRepostBlocked(post)) return;
       if (st.reposted) {
         await supabase.from("reposts").delete().eq("post_id", post.id).eq("user_id", me);
         flash("Repost removed");
@@ -17049,6 +17524,8 @@ function SearchScreen({ onOpenInterests, onOpenProfile, onOpenPost, initialQuery
       <ReelsScreen
         key={`search-reel-${reelAt.n}`}
         startReelId={reelAt.id}
+        seedPosts={reelAt.seed || null}
+        commentBar
         onBack={closeReel}
         onOpenReport={(id) => reportPostGlobal(id)}
         onOpenProfile={(id) => onOpenProfile?.(id)}
@@ -17202,7 +17679,7 @@ function SearchScreen({ onOpenInterests, onOpenProfile, onOpenPost, initialQuery
           ads={exploreAds}
           every={adsConfig().explore_every}
           paused={!!reelAt || searchFocused}
-          onOpen={(p) => (explorePlays(p) ? openReel(p) : onOpenPost?.(p.id))}
+          onOpen={(p) => openReel(p)}
           onPeekAction={onPeekAction}
         />
       )}
@@ -21635,6 +22112,8 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken 
   const [location, setLocation] = useState("");
   const [placePicker, setPlacePicker] = useState(false);
   const [meForPlaces, setMeForPlaces] = useState(null);
+  const [audience, setAudience] = useState("all"); // v27: "all" | "close"
+  const [audienceSheet, setAudienceSheet] = useState(false);
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setMeForPlaces(data?.user?.id || null), () => {});
   }, []);
@@ -22052,6 +22531,8 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken 
         // lands in the feed in the right place when that moment arrives.
         ...(scheduledFor ? { created_at: scheduledFor.toISOString() } : {}),
         ...(aiLabel ? { ai_label: true } : {}),
+        // v27: only for Close Friends (the database keeps it from everyone else)
+        ...(audience === "close" ? { audience: "close" } : {}),
     };
     let { data: insertedPost, error: insertError } = await supabase.from("posts").insert(postRow).select("id").single();
     if (insertError && postRow.ai_label && /ai_label/.test(insertError.message || "")) {
@@ -22084,7 +22565,9 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken 
     if (insertError) {
       setUploading(false);
       setError(
-        /profile_only_needs_badge/.test(insertError.message)
+        /audience/.test(insertError.message || "")
+          ? "Close Friends posts start working once loop-step-33 has been run."
+          : /profile_only_needs_badge/.test(insertError.message)
           ? "Profile-only posts need an active Elite or Supreme badge."
           : /profile_only/.test(insertError.message)
           ? "Profile-only posts start working once loop-step-18.sql has been run."
@@ -22377,6 +22860,41 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken 
           </div>
         )}
 
+        {mode !== "reel" && items.every((it) => it.type !== "video") && (
+          <div className="rounded-xl mb-3 flex items-center gap-3 px-3 py-2.5" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-upload-audio="">
+            <button onClick={() => setPhotoSoundPicker(true)} className="flex items-center gap-3 flex-1 min-w-0 text-start" data-audio-row-field="">
+              {photoSound ? (
+                <SoundCover s={photoSound} size={36} radius={8} />
+              ) : (
+                <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style={{ background: "var(--bg-sunken)" }}>
+                  <Music2 size={17} color="var(--text)" />
+                </div>
+              )}
+              <div className="flex-1 min-w-0">
+                <p className="text-sm truncate" translate="no" style={{ color: "var(--text)", fontWeight: 600 }}>
+                  {photoSound ? soundName(photoSound) : trText("Add audio")}
+                </p>
+                <p className="text-[11px] truncate" style={{ color: "var(--text-muted)" }}>
+                  {photoSound
+                    ? [photoSound.ownerName, photoSound.start ? trJoin("from {0}", mmss(photoSound.start)) : null].filter(Boolean).join(" · ")
+                    : "Music that plays with your photos"}
+                </p>
+              </div>
+            </button>
+            <button
+              onClick={() => setPhotoSoundPicker(true)}
+              className="rounded-lg px-3 h-8 text-xs shrink-0"
+              style={{ background: "var(--bg-sunken)", color: "var(--text)", fontWeight: 700, border: "1px solid var(--border)" }}
+            >
+              {photoSound ? "Change" : "Add"}
+            </button>
+            {photoSound && (
+              <button onClick={() => setPhotoSound(null)} aria-label="Remove audio" className="shrink-0" data-audio-remove="">
+                <X size={15} color="var(--text-muted)" />
+              </button>
+            )}
+          </div>
+        )}
         {mode === "reel" && (
           <div className="rounded-xl mb-3 flex items-center gap-3 px-3 py-2.5" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
             <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style={{ background: "var(--bg-sunken)" }}>
@@ -22384,7 +22902,7 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken 
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm truncate" style={{ color: "var(--text)", fontWeight: 600 }}>
-                {sound ? sound.title : "Music"}
+                {sound ? sound.title : "Audio"}
               </p>
               <p className="text-[11px] truncate" style={{ color: "var(--text-muted)" }}>
                 {sound
@@ -22515,10 +23033,25 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken 
           </div>
         )}
 
-        {mode !== "reel" && items.every((it) => it.type !== "video") && (
-          <div className="rounded-2xl mb-3 overflow-hidden" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-upload-audio="">
-            <AudioRow sound={photoSound} onOpen={() => setPhotoSoundPicker(true)} onRemove={() => setPhotoSound(null)} />
-          </div>
+        <div className="rounded-2xl mb-3 overflow-hidden" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
+          <button onClick={() => setAudienceSheet(true)} className="w-full flex items-center gap-3 px-3.5 py-3 text-start transition-colors active:bg-[var(--active-highlight)]" data-upload-audience={audience}>
+            {audience === "close" ? <CloseFriendsStar size={20} /> : <Globe size={20} color="var(--text)" strokeWidth={1.9} />}
+            <span className="flex-1 text-[15px]" style={{ color: "var(--text)" }}>Audience</span>
+            <span className="text-[13px]" style={{ color: audience === "close" ? "#1CD14F" : "var(--text-muted)", fontWeight: 600 }}>{audience === "close" ? "Close Friends" : "Everyone"}</span>
+            <ChevronRight size={18} color="var(--text-muted)" className="rtl:-scale-x-100" />
+          </button>
+        </div>
+        {audienceSheet && (
+          <NoteAudienceSheet
+            forPost
+            value={audience}
+            meId={meForPlaces}
+            onPick={(k) => {
+              setAudience(k === "close" ? "close" : "all");
+              setAudienceSheet(false);
+            }}
+            onClose={() => setAudienceSheet(false)}
+          />
         )}
         <div className="rounded-2xl mb-3 overflow-hidden" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
           <button onClick={() => setTagScreen(true)} className="w-full flex items-center gap-3 px-3.5 py-3 text-start transition-colors active:bg-[var(--active-highlight)]">
@@ -24604,7 +25137,7 @@ function PostDetailScreen({ postId, onBack, onOpenProfile, onOpenReport, onDelet
       alt_text: altRow?.alt_text || null,
     }, counts[p.id]));
     setLoading(false);
-    attachSounds([p]).then(([x]) => x?.sound && setPost((prev) => (prev && prev.id === x.id ? { ...prev, sound: x.sound } : prev)), () => {});
+    attachSounds([p]).then(([x]) => x && (x.sound || x.audience) && setPost((prev) => (prev && prev.id === x.id ? { ...prev, sound: x.sound || prev.sound, audience: x.audience || prev.audience } : prev)), () => {});
   };
 
   const toggleLike = async () => {
@@ -24623,6 +25156,7 @@ function PostDetailScreen({ postId, onBack, onOpenProfile, onOpenReport, onDelet
 
   const toggleRepost = async () => {
     if (!userId || !post) return;
+    if (closeRepostBlocked(post)) return;
     const was = post.reposted;
     setPost((prev) => ({ ...prev, reposted: !was, repostCount: was ? prev.repostCount - 1 : prev.repostCount + 1 }));
     if (was) {
@@ -24683,7 +25217,14 @@ function PostDetailScreen({ postId, onBack, onOpenProfile, onOpenReport, onDelet
           <button onClick={() => onOpenProfile?.(post.user_id)} className="flex items-center gap-2.5 min-w-0">
             <Avatar username={post.username} avatarUrl={post.avatarUrl} size={36} />
             <div className="flex flex-col leading-tight min-w-0 text-start">
-              <span className="text-[13px] truncate" style={{ color: "var(--text)", fontWeight: 600 }}>{post.username}</span>
+              <span className="flex items-center gap-1 min-w-0">
+                <span className="text-[13px] truncate" style={{ color: "var(--text)", fontWeight: 600 }}>{post.username}</span>
+                {post.audience === "close" && (
+                <span className="shrink-0 flex" title={trText("Close Friends")} data-post-close="">
+                  <CloseFriendsStar size={14} />
+                </span>
+              )}
+              </span>
               <LocationLink location={post.location} />
               <AiInfoChip postId={post.id} />
             </div>
@@ -27141,7 +27682,8 @@ function ProfileFeedScreen({ postIds, startIndex, title, currentUserId, onBack, 
         (withSnd) => {
           if (cancelled) return;
           const by = Object.fromEntries((withSnd || []).filter((x) => x.sound).map((x) => [x.id, x.sound]));
-          if (Object.keys(by).length) setPosts((prev) => prev.map((pp) => (by[pp.id] ? { ...pp, sound: by[pp.id] } : pp)));
+          const close = new Set((withSnd || []).filter((x) => x.audience === "close").map((x) => x.id));
+          if (Object.keys(by).length || close.size) setPosts((prev) => prev.map((pp) => (by[pp.id] || close.has(pp.id) ? { ...pp, ...(by[pp.id] ? { sound: by[pp.id] } : {}), ...(close.has(pp.id) ? { audience: "close" } : {}) } : pp)));
         },
         () => {}
       );
@@ -27193,6 +27735,7 @@ function ProfileFeedScreen({ postIds, startIndex, title, currentUserId, onBack, 
 
   const toggleRepost = async (post) => {
     if (!currentUserId) return;
+    if (closeRepostBlocked(post)) return;
     const was = post.reposted;
     setPosts((prev) =>
       prev.map((p) =>
@@ -27267,7 +27810,14 @@ function ProfileFeedScreen({ postIds, startIndex, title, currentUserId, onBack, 
                 <button onClick={() => onOpenProfile?.(post.user_id)} className="flex items-center gap-2.5 min-w-0">
                   <Avatar username={post.username} avatarUrl={post.avatarUrl} size={36} />
                   <div className="flex flex-col leading-tight min-w-0 text-start">
-                    <span className="text-[13px] truncate" style={{ color: "var(--text)", fontWeight: 600 }}>{post.username}</span>
+                    <span className="flex items-center gap-1 min-w-0">
+                      <span className="text-[13px] truncate" style={{ color: "var(--text)", fontWeight: 600 }}>{post.username}</span>
+                      {post.audience === "close" && (
+                      <span className="shrink-0 flex" title={trText("Close Friends")} data-post-close="">
+                        <CloseFriendsStar size={14} />
+                      </span>
+                    )}
+                    </span>
                     <LocationLink location={post.location} />
                     <AiInfoChip postId={post.id} />
                   </div>
@@ -28203,10 +28753,10 @@ function NoteBubble({ profile, isOwn, onEdit }) {
       onClick={isOwn ? onEdit : undefined}
       disabled={!isOwn}
       className="absolute text-start z-10 transition-transform active:scale-95"
-      style={{ bottom: "calc(100% - 18px)", left: 40, width: "max-content", maxWidth: 176 }}
+      style={{ bottom: "calc(100% - 18px)", insetInlineStart: -4, width: "max-content", maxWidth: 176 }}
       data-profile-note={fresh ? "on" : "empty"}
     >
-      <NoteCloud text={fresh ? profile.note || "" : ""} placeholder="Leave a note..." color={color} emoji={fresh ? profile.note_emoji : ""} maxWidth={176}>
+      <NoteCloud text={fresh ? profile.note || "" : ""} placeholder={<NotePrompt />} color={color} emoji={fresh ? profile.note_emoji : ""} maxWidth={176}>
         {fresh && (profile.note_gif || profile.note_sound) ? (
           <span className="flex flex-col items-center">
             {profile.note_gif ? (
@@ -28802,6 +29352,25 @@ function ProfileScreen({ userId, initialHighlightId, onHighlightOpened, onMessag
   const followRequested = !!profile && isFollowRequested(profile.id);
   // Someone's private account you don't follow: only the top of the profile shows.
   const privateLocked = !!profile && !isOwnProfile && !!profile.is_private && !isFollowing && !["admin", "moderator"].includes(staffRole || "");
+  // v27: the posts are hidden, their number isn't
+  const [lockedCounts, setLockedCounts] = useState(null);
+  useEffect(() => {
+    if (!privateLocked || !profile?.id) {
+      setLockedCounts(null);
+      return;
+    }
+    let off = false;
+    supabase.rpc("about_account", { p_user: profile.id }).then(
+      ({ data, error }) => {
+        const row = !error && Array.isArray(data) ? data[0] : null;
+        if (!off && row) setLockedCounts({ posts: Number(row.posts) || 0, followers: Number(row.followers) || 0, following: Number(row.following) || 0 });
+      },
+      () => {}
+    );
+    return () => {
+      off = true;
+    };
+  }, [privateLocked, profile?.id]);
   const [away, setAway] = useState(false); // deactivated for now
 
   const touchStartX = React.useRef(0);
@@ -29447,7 +30016,7 @@ function ProfileScreen({ userId, initialHighlightId, onHighlightOpened, onMessag
 
         <div className="flex-1 flex justify-around">
           <button onClick={() => !privateLocked && showGrid()} className="flex flex-col items-center transition-opacity active:opacity-60" data-profile-posts="">
-            <span className="text-[17px]" style={{ color: "var(--text)", fontWeight: 700 }}>{posts.length}</span>
+            <span className="text-[17px]" style={{ color: "var(--text)", fontWeight: 700 }} data-profile-posts-count="">{privateLocked && lockedCounts ? formatCount(lockedCounts.posts) : posts.length}</span>
             <span className="text-[12px]" style={{ color: "var(--text-secondary)" }}>Posts</span>
           </button>
           <button onClick={() => !privateLocked && setFollowList("followers")} className="flex flex-col items-center transition-opacity active:opacity-60" data-profile-followers="">
@@ -30385,7 +30954,7 @@ function ConvoPeek({ conversationId, meId }) {
       ? "🎁 Gift"
       : m.effect === "secret" && m.sender_id !== meId
       ? "🤫 Secret"
-      : m.content || (m.image_url || m.media_url ? (/\.gif(\?|$)|\/notoemoji\//i.test(m.image_url || "") ? "GIF" : "Photo") : m.audio_url ? "Voice message" : "Attachment");
+      : m.content || (m.image_url || m.media_url ? (/\.gif(\?|$)|\/notoemoji\/|klipy\.|giphy\./i.test(m.image_url || "") ? "GIF" : "Photo") : m.audio_url ? "Voice message" : "Attachment");
   return (
     <div className="mx-4 mb-2 rounded-2xl p-3" style={{ background: "var(--bg-sunken)" }}>
       <p className="text-[11px] mb-2" style={{ color: "var(--text-muted)", fontWeight: 600 }}>Peek · they won't see that you read this</p>
@@ -36482,7 +37051,7 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
     if (m.effect === "gift" && m.sender_id !== currentUserId && !giftOpen.has(m.id)) return "🎁 Gift";
     if (m.content) return m.content;
     if (m.audio_url) return "🎤 Voice message";
-    if (m.image_url) return /\.gif(\?|$)|\/notoemoji\//i.test(m.image_url) ? "GIF" : "📷 Photo";
+    if (m.image_url) return /\.gif(\?|$)|\/notoemoji\/|klipy\.|giphy\./i.test(m.image_url) ? "GIF" : "📷 Photo";
     return "";
   };
 
