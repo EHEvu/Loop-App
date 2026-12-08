@@ -13898,7 +13898,7 @@ function StoryStickerLayer({ story, isOwner, currentUserId, onOpenProfile, setSh
               onResults={() => openResults(st)}
               joined={st.chain ? joined[st.chain] || 0 : 0}
               onOpen={() => {
-                if (st.type === "link") window.open(st.url, "_blank", "noopener,noreferrer");
+                if (st.type === "link" && /^https?:\/\//i.test(String(st.url || ""))) window.open(st.url, "_blank", "noopener,noreferrer");
                 if (st.type === "mention") onOpenProfile?.(st.user_id);
                 if (st.type === "hashtag" && st.tag) onLeave?.(() => window.dispatchEvent(new CustomEvent("loop:hashtag", { detail: st.tag })));
                 if (st.type === "highlight" && st.highlight_id && st.user_id)
@@ -26994,6 +26994,14 @@ function EditProfileScreen({ currentUserId: passedUserId, onBack, onSaved }) {
         setPhonePublic(!!data.contact_phone_public);
         setCategory(data.category || "");
         setContactPhone(data.contact_phone || "");
+        // Hidden contact details are kept privately; only you can read them back.
+        supabase.rpc("public_contact", { p_user: currentUserId }).then((r) => {
+          const c = r?.data;
+          const row = Array.isArray(c) ? c[0] : c;
+          if (!row) return;
+          if (row.email) setContactEmail(row.email);
+          if (row.phone) setContactPhone(row.phone);
+        }, () => {});
         // Birthday lives in its own owner-only table so nobody else can read it.
         supabase
           .from("profile_private")
@@ -27138,11 +27146,7 @@ function EditProfileScreen({ currentUserId: passedUserId, onBack, onSaved }) {
         avatar_url: avatarUrl,
         avatar_video_url: avatarVideoUrl,
         avatar_video_plays: avatarVideoPlays,
-        contact_email: contactEmail.trim() || null,
         category: category.trim().slice(0, 30) || null,
-        contact_phone: contactPhone.trim() || null,
-        contact_email_public: !!contactEmail.trim() && emailPublic,
-        contact_phone_public: !!contactPhone.trim() && phonePublic,
         links: cleanLinks,
         gender,
       })
@@ -27157,8 +27161,35 @@ function EditProfileScreen({ currentUserId: passedUserId, onBack, onSaved }) {
     if (err) {
       setSaving(false);
       // The unique index fires here if someone took the name in between.
-      setError(err.message.includes("profiles_username_lower_idx") ? "That username is taken" : err.message);
+      setError(
+        /profiles_username_lower_idx|profiles_username_key/.test(err.message)
+          ? "That username is taken"
+          : /profiles_username_format/.test(err.message)
+          ? "Usernames can only use letters, numbers, periods and underscores (up to 30)."
+          : err.message
+      );
       return;
+    }
+
+    // Contact details: hidden ones are kept privately (only you can see them).
+    const showEmail = !!contactEmail.trim() && emailPublic;
+    const showPhone = !!contactPhone.trim() && phonePublic;
+    let { error: contactErr } = await supabase.rpc("set_my_contact", {
+      p_email: contactEmail.trim() || null,
+      p_phone: contactPhone.trim() || null,
+      p_email_public: showEmail,
+      p_phone_public: showPhone,
+    });
+    if (contactErr && isMissingFn(contactErr, "set_my_contact")) {
+      ({ error: contactErr } = await supabase
+        .from("profiles")
+        .update({
+          contact_email: contactEmail.trim() || null,
+          contact_phone: contactPhone.trim() || null,
+          contact_email_public: showEmail,
+          contact_phone_public: showPhone,
+        })
+        .eq("id", currentUserId));
     }
 
     const { error: privErr } = await supabase
@@ -27186,6 +27217,10 @@ function EditProfileScreen({ currentUserId: passedUserId, onBack, onSaved }) {
       setSavedBioFont(bioFont);
     }
     setSaving(false);
+    if (contactErr) {
+      setError(`Saved, but the contact details didn't: ${contactErr.message}`);
+      return;
+    }
     if (privErr) {
       setError(`Saved, but the birthday didn't: ${privErr.message}`);
       return;
@@ -30092,7 +30127,7 @@ function ProfileScreen({ userId, initialHighlightId, onHighlightOpened, onMessag
         )}
         {Array.isArray(profile.links) && profile.links.length > 0 && (
           <div className="flex flex-wrap gap-x-3 gap-y-1 mt-1.5">
-            {profile.links.map((l, i) => (
+            {profile.links.filter((l) => /^https?:\/\//i.test(String(l?.url || ""))).map((l, i) => (
               <a
                 key={i}
                 href={l.url}

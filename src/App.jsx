@@ -3420,6 +3420,8 @@ async function r2Put(base, bucket, path, body, contentType) {
     throw new Error(
       out.error === "file_too_large"
         ? "That file is too large."
+        : out.error === "daily_upload_limit"
+        ? "You've uploaded a lot today. Please try again tomorrow."
         : out.error === "file_type_not_allowed"
         ? "That kind of file can't be uploaded."
         : out.error === "not_logged_in"
@@ -7350,9 +7352,14 @@ async function translateOnWorker(text, from, to) {
   if (DEMO_MODE || !isWorkerAddress(base)) return null;
   const t = withTimeout(15000);
   try {
+    // A new translation needs a Loop login (media Worker version 5).
+    let token = "";
+    try {
+      token = (await liveSupabase.auth.getSession())?.data?.session?.access_token || "";
+    } catch {}
     const res = await fetch(`${base}/translate`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: JSON.stringify({ text, to: to.toLowerCase(), from: from === "latin" ? "" : from }),
       signal: t.signal,
     });
