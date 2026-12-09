@@ -183,6 +183,10 @@ import {
   ArchiveRestore,
   Footprints,
   Power,
+  FlaskConical,
+  Briefcase,
+  LocateFixed,
+  Map as MapIcon,
 } from "lucide-react";
 
 // ===================== Languages =====================
@@ -259,7 +263,7 @@ let I18N_DICT = null;
 let I18N_PACK_V = 0; // which version of Loop the saved language file belongs to
 // The language files that go with this version of the app (public/locales,
 // "v" inside each file). Raise both together when new words are added.
-const LANG_PACK_NEEDED = 27;
+const LANG_PACK_NEEDED = 28;
 let I18N_RTL = false;
 let I18N_PATTERNS = null;
 let I18N_VALUES = null; // every translated sentence, so it is never translated twice
@@ -787,6 +791,9 @@ const DownloadDataScreen = lazyPart("DownloadDataScreen");
 const LoginActivityScreen = lazyPart("LoginActivityScreen");
 const SponsoredFullScreen = lazyPart("SponsoredFullScreen");
 const YourStoryMenu = lazyPart("YourStoryMenu");
+const FriendsMapScreen = lazyPart("FriendsMapScreen");
+const AccountTypeScreen = lazyPart("AccountTypeScreen");
+const TemplateEditor = lazyPart("TemplateEditor");
 
 
 
@@ -984,6 +991,11 @@ function createDemoClient(mode) {
   });
 
   const db = {
+    // v28: two friends share their spot on the Friends Map
+    friend_locations: [
+      { user_id: NADIA, lat: 23.794, lng: 90.414, updated_at: ago(12) },
+      { user_id: RAFI, lat: 24.306, lng: 91.733, updated_at: ago(95) },
+    ],
     profiles: [
       person(SPAM, "promo.deals.24", "", { created_at: ago(60 * 24 * 2) }),
       person(GONE, "old.friend", "Old Friend", { avatar_url: face("#bdc3c7", "#2c3e50", "O") }),
@@ -1317,7 +1329,7 @@ function createDemoClient(mode) {
   }
   db.channel_posts.push({ id: "d2100000-0000-4000-8000-000000000033", channel_id: "d2000000-0000-4000-8000-000000000003", author_id: EATS, content: "Best #food this week: kala bhuna in Old Dhaka 🍛", image_url: null, pinned: false, created_at: ago(60 * 5), edited_at: null });
   const v24TagsOf = (text) => [...String(text || "").matchAll(/#([\p{L}\p{M}\p{N}_]+)/gu)].map((m) => m[1].toLowerCase());
-  const v24Since = (range) => Date.now() - (range === "month" ? 30 : range === "week" ? 7 : 1) * 86400000;
+  const v24Since = (range) => Date.now() - (range === "year" ? 365 : range === "month" ? 30 : range === "week" ? 7 : 1) * 86400000;
   const afterInsert = (table, row) => {
     if (table === "messages" && row.sender_id === ME) {
       const convo = db.conversations.find((c) => c.id === row.conversation_id);
@@ -1678,7 +1690,7 @@ function createDemoClient(mode) {
     },
     trending_posts: ({ p_range = "day", p_limit = 60 }) => {
       const since = v24Since(p_range);
-      const share = p_range === "month" ? 1 : p_range === "week" ? 0.35 : 0.08;
+      const share = p_range === "month" || p_range === "year" ? 1 : p_range === "week" ? 0.35 : 0.08;
       return db.posts
         .filter((p) => !p.archived && !p.is_mature && new Date(p.created_at).getTime() <= Date.now())
         .map((p) => {
@@ -1732,6 +1744,24 @@ function createDemoClient(mode) {
     verification_checklist: () =>
       ["account_30_days", "profile_photo", "full_name", "bio", "public_account", "five_posts", "no_suspension", "not_recently_declined"].map((rule) => ({ rule, ok: true })),
     badge_pay_info: () => ({ bkash: "01000000000", nagad: "", bkash_open: true, nagad_open: false, eligible: true }),
+    // v28
+    share_trial: ({ p_post }) => {
+      const p = db.posts.find((x) => x.id === p_post && x.user_id === ME && x.trial);
+      if (!p) return false;
+      p.trial = false;
+      p.created_at = new Date().toISOString();
+      return true;
+    },
+    trial_settle: () => 0,
+    gif_creator: ({ p_url }) => (/\/gifs\//.test(String(p_url || "")) ? [{ id: "d6600000-0000-4000-8000-0000000000aa", uploader: TANIA, username: usernameOf(TANIA), avatar_url: relationOf(TANIA)?.avatar_url || null }] : []),
+    gif_by_uploader: () => rpcs.gif_list({ p_limit: 6 }),
+    mod_undo_decline: ({ p_id }) => {
+      const r = db.verification_requests.find((x) => x.id === p_id && x.status === "rejected");
+      if (!r) throw new Error("not_declined");
+      if (db.verification_requests.some((x) => x.user_id === r.user_id && x.status === "pending" && x.id !== p_id)) throw new Error("already_pending");
+      Object.assign(r, { status: "pending", note: null, decided_at: null, decided_by: null });
+      return null;
+    },
     support_pay_info: () => ({ bkash: "01000000000", nagad: "01000000001", bkash_open: true, nagad_open: true }),
     submit_support: (a) => {
       if (db.support_gifts.some((g) => g.trx_id.toLowerCase() === String(a.p_trx).toLowerCase())) throw new Error("trx_used");
@@ -2801,6 +2831,14 @@ function swipeBlockedFrom(target, frame) {
   }
   return false;
 }
+// A finger that is holding a preview open is choosing a button, not swiping.
+function loopHolding() {
+  try {
+    return !!document.querySelector("[data-peek-held='1'], [data-loop-hold='1']");
+  } catch {
+    return false;
+  }
+}
 function useTabSwipe(frame, { enabled, active, onGo }) {
   const st = React.useRef(null);
   const live = React.useRef({ enabled, active, onGo });
@@ -2842,6 +2880,11 @@ function useTabSwipe(frame, { enabled, active, onGo }) {
     const onMove = (e) => {
       const s0 = st.current;
       if (!s0) return;
+      if (loopHolding()) {
+        st.current = null;
+        if (s0.moved) reset(true);
+        return;
+      }
       const t = e.touches[0];
       const dx = t.clientX - s0.x;
       const dy = t.clientY - s0.y;
@@ -2874,6 +2917,10 @@ function useTabSwipe(frame, { enabled, active, onGo }) {
     const onEnd = (e) => {
       const s0 = st.current;
       st.current = null;
+      if (s0 && loopHolding()) {
+        if (s0.moved) reset(true);
+        return;
+      }
       if (!s0 || s0.dir !== 1) {
         if (s0?.moved) reset(true);
         return;
@@ -3420,8 +3467,6 @@ async function r2Put(base, bucket, path, body, contentType) {
     throw new Error(
       out.error === "file_too_large"
         ? "That file is too large."
-        : out.error === "daily_upload_limit"
-        ? "You've uploaded a lot today. Please try again tomorrow."
         : out.error === "file_type_not_allowed"
         ? "That kind of file can't be uploaded."
         : out.error === "not_logged_in"
@@ -3759,78 +3804,8 @@ function AiLabelIcon({ size = 24, color = "currentColor", strokeWidth = 2, class
 
 // ---- v21: a nicer look while uploading ----
 
-// The data-saver copy card at the top: a picture of the video, what's
-// happening in plain words, and a thin progress line.
-function LowCopyChip() {
-  const jobs = useLowCopyJobs();
-  const entries = [...jobs.entries()];
-  if (!entries.length) return null;
-  const [postId, job] = entries[entries.length - 1];
-  const pct = Math.round((job.progress || 0) * 100);
-  const working = job.state === "working";
-  const done = job.state === "done";
-  const stopped = job.state === "cancelled";
-  const title = working ? "Making a data-saver copy" : done ? "Data-saver copy ready" : stopped ? "Data-saver copy stopped" : "Couldn't make a data-saver copy";
-  const sub = working ? trJoin("A lighter copy for people on mobile data · {0}%", pct) : done ? "People on mobile data will get the lighter copy." : stopped ? "" : job.error || "";
-  const close = () => {
-    lowCopyJobs.delete(postId);
-    emitLowCopy();
-  };
-  return (
-    <div className="fixed start-0 end-0 flex justify-center pointer-events-none px-3" style={{ top: "calc(10px + env(safe-area-inset-top, 0px))", zIndex: 120 }}>
-      <div
-        className="pointer-events-auto w-full rounded-2xl overflow-hidden loop-moment-drop"
-        style={{ maxWidth: 380, background: "rgba(24,24,30,0.94)", color: "#fff", boxShadow: "0 14px 34px rgba(0,0,0,0.38), inset 0 0 0 1px rgba(255,255,255,0.08)" }}
-        data-lowcopy-card=""
-        data-state={job.state}
-      >
-        <div className="flex items-center gap-3 ps-2.5 pe-2 py-2.5">
-          <span className="relative shrink-0 rounded-xl overflow-hidden flex items-center justify-center" style={{ width: 44, height: 44, background: "rgba(255,255,255,0.1)" }}>
-            {job.thumb ? <img src={job.thumb} alt="" className="w-full h-full object-cover" draggable={false} /> : <Film size={18} color="rgba(255,255,255,0.75)" />}
-            {done && (
-              <span className="absolute inset-0 flex items-center justify-center" style={{ background: "rgba(22,163,74,0.78)" }}>
-                <span className="loop-press-done inline-flex">
-                  <Check size={22} color="#fff" strokeWidth={3} />
-                </span>
-              </span>
-            )}
-            {!working && !done && (
-              <span className="absolute inset-0 flex items-center justify-center" style={{ background: "rgba(0,0,0,0.45)" }}>
-                <Info size={18} color="#FBBF24" />
-              </span>
-            )}
-          </span>
-          <span className="flex-1 min-w-0">
-            <span className="block text-[13.5px] truncate" style={{ fontWeight: 700, letterSpacing: 0.1 }}>{title}</span>
-            {sub && (
-              <span className="block text-[11.5px] truncate mt-0.5 tabular-nums" style={{ color: "rgba(255,255,255,0.66)" }}>
-                {sub}
-              </span>
-            )}
-          </span>
-          <button
-            onClick={() => (working ? job.ctrl?.abort() : close())}
-            aria-label={working ? "Stop" : "Close"}
-            className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 loop-press"
-            style={{ background: "rgba(255,255,255,0.12)" }}
-            data-lowcopy-x=""
-          >
-            <X size={14} color="#fff" />
-          </button>
-        </div>
-        {(working || done) && (
-          <div style={{ height: 3, background: "rgba(255,255,255,0.1)" }}>
-            <div
-              className={working ? "loop-bar-shine" : ""}
-              style={{ height: "100%", width: `${done ? 100 : Math.max(4, pct)}%`, background: done ? "#22C55E" : ACCENT, transition: "width 0.45s ease" }}
-              data-lowcopy-bar=""
-            />
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
+// v28: the data-saver copy is made quietly; its progress shows only in the
+// loop's own Quality menu.
 
 // Columns added in later SQL steps are fetched on their own, so a missing
 // column never breaks the screen (it just isn't shown until the step runs).
@@ -6630,6 +6605,337 @@ function WebGifGrid({ onPick, onUnavailable }) {
   );
 }
 
+// ---- v28: Trial loops (like Instagram's trial reels) ----
+// A loop posted as a Trial goes only to people who don't follow you (in
+// Loops and Search). It isn't on your followers' Home, Loops or your
+// profile for them. You can share it with your followers whenever you like,
+// or let it share itself after 72 hours if it did well (loop-step-34).
+const TRIAL_HOURS = 72;
+// Drops trial posts from a list. `keep(post)` may keep some (Loops and Search
+// keep trials of people you don't follow). Before loop-step-34 nothing changes.
+async function withoutTrials(list, keep = () => false) {
+  if (!list || !list.length) return list || [];
+  try {
+    const { data, error } = await supabase.from("posts").select("id").in("id", list.map((p) => p.id)).eq("trial", true);
+    if (error || !data?.length) return list;
+    const trial = new Set(data.map((r) => r.id));
+    return list.filter((p) => !trial.has(p.id) || keep(p));
+  } catch {
+    return list;
+  }
+}
+// Once a session: trials set to share by themselves that are 72 hours old
+// and did well get shared now.
+let trialSettled = false;
+async function settleTrials() {
+  if (trialSettled || DEMO_MODE) return;
+  trialSettled = true;
+  try {
+    const { data, error } = await supabase.rpc("trial_settle");
+    const n = Number(data) || 0;
+    if (!error && n > 0) loopToast(n === 1 ? trText("Your trial loop did well and was shared with your followers") : trJoin("{0} trial loops did well and were shared with your followers", n));
+  } catch {}
+}
+function trialHoursLeft(p) {
+  if (!p?.trial_started_at) return TRIAL_HOURS;
+  const h = TRIAL_HOURS - (Date.now() - new Date(p.trial_started_at).getTime()) / 3600000;
+  return Math.max(0, Math.ceil(h));
+}
+// Profile-only loops and trials, both asked at the same time (no extra wait).
+async function withoutHiddenPosts(list, keepTrial = () => false) {
+  if (!list || !list.length) return list || [];
+  const [a, b] = await Promise.all([withoutProfileOnly(list), withoutTrials(list, keepTrial)]);
+  const ok = new Set(b.map((p) => p.id));
+  return a.filter((p) => ok.has(p.id));
+}
+
+// v28: comments opened from anywhere (a held post's "Comment") use the same
+// comments sheet as Home and Loops — with GIFs, replies and the GIF hold.
+function GlobalCommentsSheet({ postId, onClose }) {
+  const [info, setInfo] = useState(null);
+  const [me, setMe] = useState(null);
+  useEffect(() => {
+    let off = false;
+    (async () => {
+      const [{ data: u }, { data: p }] = await Promise.all([
+        supabase.auth.getUser(),
+        supabase.from("posts").select("id, user_id, caption, created_at, link_url, comments_disabled").eq("id", postId).maybeSingle(),
+      ]);
+      if (off) return;
+      setMe(u?.user?.id || null);
+      if (!p) return onClose();
+      const { data: a } = await supabase.from("profiles").select("username, avatar_url").eq("id", p.user_id).maybeSingle();
+      if (!off) setInfo({ ...p, username: a?.username || "", avatarUrl: a?.avatar_url || null });
+    })().catch(() => !off && onClose());
+    return () => {
+      off = true;
+    };
+  }, [postId]);
+  if (!info) return null;
+  return (
+    <ReelCommentsSheet
+      postId={info.id}
+      postOwnerId={info.user_id}
+      currentUserId={me}
+      postUsername={info.username}
+      postCaption={info.caption}
+      postAvatar={info.avatarUrl}
+      postCreatedAt={info.created_at}
+      postLink={info.link_url}
+      commentsDisabled={!!info.comments_disabled}
+      onOpenProfile={(id) => {
+        onClose();
+        openProfileGlobal(id);
+      }}
+      onClose={onClose}
+    />
+  );
+}
+
+// ---- v28: Press and hold a GIF in a comment ----
+// A bigger look at the comment and its GIF. For GIFs people added to Loop:
+// "See all by creator" (every GIF that person added), Report and Block.
+// GIFs from the GIF service have no creator on Loop, so only Report shows.
+const gifCreatorMemo = new Map();
+async function gifCreatorOf(url) {
+  if (!url || !isLibraryGif(url)) return null;
+  if (gifCreatorMemo.has(url)) return gifCreatorMemo.get(url);
+  let out = null;
+  try {
+    const { data, error } = await supabase.rpc("gif_creator", { p_url: url });
+    const row = !error && (Array.isArray(data) ? data[0] : data);
+    if (row && row.uploader) out = { gifId: row.id, id: row.uploader, username: row.username || "", avatar_url: row.avatar_url || null };
+  } catch {}
+  gifCreatorMemo.set(url, out);
+  return out;
+}
+async function blockPersonNow(meId, target) {
+  if (!meId || !target?.id || meId === target.id) return false;
+  if (!window.confirm(trJoin("Block {0}? They won't be able to find your profile, posts or story on Loop. They won't be told.", target.username || ""))) return false;
+  const { error } = await supabase.from("user_relations").insert({ user_id: meId, target_id: target.id, kind: "blocked" });
+  if (error && !/duplicate|unique/i.test(error.message || "")) {
+    loopToast(error.message);
+    return false;
+  }
+  try {
+    invalidateRelations();
+  } catch {}
+  loopToast(trJoin("{0} is blocked", target.username || ""));
+  return true;
+}
+function CommentGifPeek({ comment, meId, onClose, onSeeAll, onReportComment, onBlocked }) {
+  const [creator, setCreator] = useState(undefined);
+  const [note, setNote] = useState("");
+  const releasedAt = React.useRef(0);
+  const [held, setHeld] = useState(true);
+  const library = isLibraryGif(comment.image_url);
+  useEffect(() => {
+    let off = false;
+    gifCreatorOf(comment.image_url).then((c) => !off && setCreator(c));
+    const up = () => {
+      releasedAt.current = Date.now();
+      setHeld(false);
+    };
+    document.addEventListener("touchend", up, { once: true });
+    document.addEventListener("touchcancel", up, { once: true });
+    const t = setTimeout(() => setHeld(false), 1500);
+    return () => {
+      off = true;
+      clearTimeout(t);
+      document.removeEventListener("touchend", up);
+      document.removeEventListener("touchcancel", up);
+    };
+  }, [comment.id]);
+  const ok = () => Date.now() - releasedAt.current > 300;
+  const mineGif = !!creator && creator.id === meId;
+  const rows = [];
+  if (creator) rows.push(["see", "See all by creator", <Grid3x3 key="i" size={20} color="var(--text)" />]);
+  if (!mineGif && (library ? !!creator : comment.user_id !== meId)) rows.push(["report", "Report", <Flag key="i" size={20} color="var(--heart)" />, true]);
+  if (creator && !mineGif) rows.push(["block", "Block", <Ban key="i" size={20} color="var(--heart)" />, true]);
+  const act = async (k) => {
+    if (!ok()) return;
+    if (k === "see") return onSeeAll(creator);
+    if (k === "report") {
+      if (library) setNote(await reportGifByUrl(comment.image_url));
+      else {
+        await onReportComment?.(comment);
+        onClose();
+      }
+      return;
+    }
+    if (k === "block") {
+      if (await blockPersonNow(meId, creator)) {
+        onBlocked?.(creator.id);
+        onClose();
+      }
+    }
+  };
+  return (
+    <div
+      className="fixed inset-0 z-[96] flex flex-col items-center justify-center gap-2 px-5 loop-no-callout"
+      style={{ background: "rgba(0,0,0,0.55)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", animation: "loopFade 0.15s ease-out" }}
+      onClick={() => ok() && onClose()}
+      onContextMenu={(e) => e.preventDefault()}
+      data-gif-peek={comment.id}
+      data-peek-held={held ? "1" : "0"}
+    >
+      <div className="w-full rounded-[18px] overflow-hidden" style={{ maxWidth: 340, background: "var(--surface-raised)", boxShadow: "0 18px 50px rgba(0,0,0,0.45)", animation: "loopPeekIn 0.2s cubic-bezier(0.2, 0.8, 0.2, 1)" }} onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-start gap-2.5 px-3.5 pt-3">
+          <Avatar username={comment.username || ""} avatarUrl={comment.avatarUrl} size={30} />
+          <div className="min-w-0 flex-1">
+            <span className="block text-[13.5px]" style={{ color: "var(--text)", fontWeight: 700 }} translate="no">
+              {comment.username}
+            </span>
+            {comment.content && (
+              <p className="text-[13.5px] mt-0.5" style={{ color: "var(--text)", whiteSpace: "pre-wrap", wordBreak: "break-word", maxHeight: 84, overflow: "hidden" }}>
+                {comment.content}
+              </p>
+            )}
+          </div>
+        </div>
+        <div className="px-3.5 pt-2.5 pb-3">
+          <img src={comment.image_url} alt="" className="w-full rounded-xl object-contain" style={{ maxHeight: "42vh", background: "var(--bg-sunken)" }} draggable={false} data-gif-peek-img="" />
+          {creator && (
+            <span className="flex items-center gap-1.5 mt-2 text-[12px]" style={{ color: "var(--text-muted)" }} data-gif-creator={creator.username}>
+              <Avatar username={creator.username} avatarUrl={creator.avatar_url} size={18} />
+              <span translate="no">{trJoin("GIF by {0}", creator.username)}</span>
+            </span>
+          )}
+        </div>
+      </div>
+      {rows.length > 0 && (
+        <div className="w-full rounded-2xl overflow-hidden" style={{ maxWidth: 340, background: "var(--surface-raised)", animation: "loopPeekIn 0.24s cubic-bezier(0.2, 0.8, 0.2, 1)" }} onClick={(e) => e.stopPropagation()}>
+          {rows.map(([k, label, icon, danger], i) => (
+            <button
+              key={k}
+              onClick={() => act(k)}
+              className="w-full h-11 flex items-center justify-between px-4 text-[15px]"
+              style={{ color: danger ? "var(--heart)" : "var(--text)", fontWeight: 500, borderTop: i ? "1px solid var(--border-subtle)" : "none" }}
+              data-gif-peek-action={k}
+            >
+              <span>{label}</span>
+              <span style={{ lineHeight: 0 }}>{icon}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {note && (
+        <p className="text-[12.5px] px-3 py-1.5 rounded-full" style={{ background: "rgba(0,0,0,0.6)", color: "#FFFFFF", fontWeight: 600 }} data-gif-peek-note="">
+          {note}
+        </p>
+      )}
+    </div>
+  );
+}
+// Every GIF one person added to Loop. Tap one to use it in your comment.
+function CreatorGifsSheet({ creator, onClose, onPick }) {
+  const [gifs, setGifs] = useState(null);
+  const [err, setErr] = useState("");
+  useEffect(() => {
+    let off = false;
+    supabase.rpc("gif_by_uploader", { p_uploader: creator.id, p_limit: 60 }).then(({ data, error }) => {
+      if (off) return;
+      if (error) {
+        setErr(/function|schema cache|could not find/i.test(error.message || "") ? trText("This starts working once loop-step-34 has been run.") : error.message);
+        setGifs([]);
+      } else setGifs(data || []);
+    });
+    return () => {
+      off = true;
+    };
+  }, [creator.id]);
+  return (
+    <div className="fixed inset-0 z-[97] flex items-end" onClick={onClose} data-creator-gifs={creator.id}>
+      <div className="absolute inset-0" style={{ background: "rgba(0,0,0,0.45)" }} />
+      <div
+        className="relative w-full rounded-t-[22px] flex flex-col"
+        style={{ background: "var(--surface-raised)", maxHeight: "78vh", paddingBottom: "calc(env(safe-area-inset-bottom) + 10px)", animation: "loopSheetUp 0.22s ease-out" }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="mx-auto mt-2.5 mb-2 rounded-full shrink-0" style={{ width: 38, height: 4, background: "var(--border)" }} />
+        <div className="flex items-center gap-2.5 px-4 pb-3 shrink-0">
+          <Avatar username={creator.username} avatarUrl={creator.avatar_url} size={34} />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] truncate" style={{ color: "var(--text)", fontWeight: 700 }} translate="no">
+              {creator.username}
+            </span>
+            <span className="block text-[12px]" style={{ color: "var(--text-muted)" }}>
+              {onPick ? "GIFs they added · tap one to use it" : "GIFs they added"}
+            </span>
+          </span>
+          <button onClick={onClose} aria-label="Close" className="w-9 h-9 flex items-center justify-center">
+            <X size={20} color="var(--text)" />
+          </button>
+        </div>
+        <div className="flex-1 overflow-y-auto px-2">
+          {gifs === null ? (
+            <div className="py-10 flex justify-center">
+              <LoopSpinner size={26} />
+            </div>
+          ) : gifs.length === 0 ? (
+            <p className="text-center text-[13px] py-10 px-6" style={{ color: "var(--text-muted)" }}>
+              {err || "No GIFs to show."}
+            </p>
+          ) : (
+            <div className="grid grid-cols-3 gap-1.5 pb-2">
+              {gifs.map((g) => (
+                <button
+                  key={g.id}
+                  onClick={() => onPick && onPick({ id: g.id, url: g.url, width: g.width, height: g.height })}
+                  className="relative rounded-lg overflow-hidden"
+                  style={{ aspectRatio: "1 / 1", background: "var(--bg-sunken)" }}
+                  data-creator-gif={g.id}
+                >
+                  <img src={g.url} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+const roundSpot = (v) => Math.round(v * 1000) / 1000;
+async function myMapShare(meId) {
+  try {
+    const { data, error } = await supabase.from("profiles").select("map_share").eq("id", meId).maybeSingle();
+    if (error) return { mode: "off", ready: !/map_share/.test(error.message || "") };
+    return { mode: ["mutuals", "close"].includes(data?.map_share) ? data.map_share : "off", ready: true };
+  } catch {
+    return { mode: "off", ready: true };
+  }
+}
+function getSpot() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) return reject(new Error("no_geo"));
+    navigator.geolocation.getCurrentPosition(
+      (p) => resolve({ lat: roundSpot(p.coords.latitude), lng: roundSpot(p.coords.longitude) }),
+      (e) => reject(e),
+      { enableHighAccuracy: false, timeout: 15000, maximumAge: 5 * 60000 }
+    );
+  });
+}
+async function saveMySpot(meId, spot) {
+  const { error } = await supabase.from("friend_locations").upsert({ user_id: meId, lat: spot.lat, lng: spot.lng, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+  return !error;
+}
+// When Loop opens: if you share and already allowed location, update quietly.
+let mapRefreshed = false;
+async function refreshMyLocationQuiet(meId) {
+  if (mapRefreshed || DEMO_MODE || !meId) return;
+  mapRefreshed = true;
+  try {
+    const st = await navigator.permissions?.query?.({ name: "geolocation" });
+    if (!st || st.state !== "granted") return;
+    const { mode } = await myMapShare(meId);
+    if (mode === "off") return;
+    const { data } = await supabase.from("friend_locations").select("updated_at").eq("user_id", meId).maybeSingle();
+    if (data?.updated_at && Date.now() - new Date(data.updated_at).getTime() < 20 * 60000) return;
+    await saveMySpot(meId, await getSpot());
+  } catch {}
+}
+
 // ---- Little celebrations: reaction bursts and emoji showers ----
 // Any screen can fire one; a single layer at the top of the app draws it,
 // so it is never clipped by a scrolling list or hidden behind a sheet.
@@ -7161,22 +7467,6 @@ function pickReelSrc(reel, quality) {
   return low;
 }
 
-const lowCopyJobs = new Map(); // postId -> { state, progress, error, ctrl }
-function emitLowCopy() {
-  try {
-    window.dispatchEvent(new CustomEvent("loop:lowcopy"));
-  } catch {}
-}
-function useLowCopyJobs() {
-  const [, setTick] = useState(0);
-  useEffect(() => {
-    const on = () => setTick((t) => t + 1);
-    window.addEventListener("loop:lowcopy", on);
-    return () => window.removeEventListener("loop:lowcopy", on);
-  }, []);
-  return lowCopyJobs;
-}
-
 
 // ---- Translating what people write ----
 // "See translation" under posts, comments and bios, and "Translate" on a
@@ -7352,14 +7642,9 @@ async function translateOnWorker(text, from, to) {
   if (DEMO_MODE || !isWorkerAddress(base)) return null;
   const t = withTimeout(15000);
   try {
-    // A new translation needs a Loop login (media Worker version 5).
-    let token = "";
-    try {
-      token = (await liveSupabase.auth.getSession())?.data?.session?.access_token || "";
-    } catch {}
     const res = await fetch(`${base}/translate`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text, to: to.toLowerCase(), from: from === "latin" ? "" : from }),
       signal: t.signal,
     });
@@ -7481,7 +7766,7 @@ async function fetchRepostNotes(postIds, meId) {
   if (!postIds.length || !meId) return {};
   try {
     const [{ data: rows, error }, { data: fol }] = await Promise.all([
-      supabase.from("reposts").select("post_id, user_id, note, note_at").in("post_id", postIds),
+      supabase.from("reposts").select("post_id, user_id, note, note_at, created_at").in("post_id", postIds),
       supabase.from("follows").select("following_id").eq("follower_id", meId),
     ]);
     if (error) return {};
@@ -7489,11 +7774,13 @@ async function fetchRepostNotes(postIds, meId) {
     const pick = {};
     (rows || []).forEach((r) => {
       const mine = r.user_id === meId;
-      if (!mine && !(following.has(r.user_id) && r.note)) return;
+      if (!mine && !following.has(r.user_id)) return;
       const cur = pick[r.post_id];
       if (cur && cur.mine) return;
-      if (mine || !cur || new Date(r.note_at || 0) > new Date(cur.noteAt || 0)) {
-        pick[r.post_id] = { userId: r.user_id, note: r.note || "", noteAt: r.note_at, mine };
+      // a note beats no note; then the newest
+      const better = !cur || (!!r.note && !cur.note) || (!!r.note === !!cur.note && new Date(r.note_at || r.created_at || 0) > new Date(cur.noteAt || 0));
+      if (mine || better) {
+        pick[r.post_id] = { userId: r.user_id, note: r.note || "", noteAt: r.note_at || r.created_at, mine };
       }
     });
     const ids = [...new Set(Object.values(pick).map((x) => x.userId))];
@@ -7541,8 +7828,26 @@ function RepostBadge({ size = 17 }) {
 function RepostNoteBubble({ entry, onTap, avatarSize = 34, swipeThrough = false }) {
   if (!entry) return null;
   const empty = !entry.note;
-  if (empty && !entry.mine) return null;
   const white = "#FFFFFF";
+  // Someone you follow reposted it without a note: just their photo and the mark.
+  if (empty && !entry.mine)
+    return (
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+          onTap?.(entry);
+        }}
+        onTouchStart={swipeThrough ? undefined : (e) => e.stopPropagation()}
+        onTouchEnd={swipeThrough ? undefined : (e) => e.stopPropagation()}
+        className="relative rounded-full shrink-0 transition-transform active:scale-95"
+        style={{ padding: 1.5, background: white, boxShadow: "0 2px 8px rgba(0,0,0,0.3)", animation: "loopPop 0.28s ease-out" }}
+        aria-label={trJoin("Reposted by {0}", entry.username || "")}
+        data-repost-mark={entry.userId}
+      >
+        <Avatar username={entry.username || "?"} avatarUrl={entry.avatarUrl} size={avatarSize} />
+        <RepostBadge size={Math.max(14, Math.round(avatarSize * 0.48))} />
+      </button>
+    );
   return (
     <button
       onClick={(e) => {
@@ -7551,6 +7856,7 @@ function RepostNoteBubble({ entry, onTap, avatarSize = 34, swipeThrough = false 
       }}
       onTouchStart={swipeThrough ? undefined : (e) => e.stopPropagation()}
       onTouchEnd={swipeThrough ? undefined : (e) => e.stopPropagation()}
+      data-repost-bubble={entry.userId}
       className="flex items-end text-start transition-transform active:scale-95"
       style={{ maxWidth: 250, animation: "loopPop 0.28s ease-out", transformOrigin: "bottom left" }}
     >
@@ -7574,7 +7880,7 @@ function RepostNoteBubble({ entry, onTap, avatarSize = 34, swipeThrough = false 
             boxShadow: "0 4px 14px rgba(0,0,0,0.22), 0 1px 2px rgba(0,0,0,0.12)",
           }}
         >
-          {empty ? "Add a note…" : entry.note}
+          {empty ? "Drop an emoji…" : entry.note}
         </span>
       </span>
     </button>
@@ -8987,8 +9293,8 @@ function PollBlock({ postId, currentUserId, inSheet = false }) {
 
 // Bottom sheet for the post owner to change per-post visibility settings
 // after publishing (opened from the Edit option in their own Profile grid)
-function PostOptionsSheet({ post, onClose, onSaved, onDeleted }) {
-  const [view, setView] = useState("menu"); // "menu" | "edit" | "cover" | "preview"
+function PostOptionsSheet({ post, onClose, onSaved, onDeleted, initialView = "menu" }) {
+  const [view, setView] = useState(initialView); // "menu" | "edit" | "cover" | "preview"
   const [busyField, setBusyField] = useState(null);
   const [menuError, setMenuError] = useState("");
   const [editCaption, setEditCaption] = useState(post.caption || "");
@@ -9244,10 +9550,11 @@ function PostOptionsSheet({ post, onClose, onSaved, onDeleted }) {
         ) : view === "preview" ? (
           <AdjustPreviewEditor
             post={{ ...post, cover_url: localCover || post.cover_url }}
-            onBack={() => setView("menu")}
+            onBack={() => (initialView === "preview" ? onClose() : setView("menu"))}
             onSaved={(v) => {
               onSaved?.({ grid_pos: v });
-              setView("menu");
+              if (initialView === "preview") onClose();
+              else setView("menu");
             }}
           />
         ) : view === "cover" ? (
@@ -10680,7 +10987,39 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
           } catch {}
         }
       }
-      gathered = await withoutProfileOnly(gathered);
+      if (!st.repostsMixed && st.followIds && st.followIds.length) {
+        st.repostsMixed = true;
+        try {
+          const since = new Date(Date.now() - 7 * 86400000).toISOString();
+          const { data: rp } = await supabase
+            .from("reposts")
+            .select("post_id, user_id, created_at")
+            .in("user_id", st.followIds.slice(0, 300))
+            .gte("created_at", since)
+            .order("created_at", { ascending: false })
+            .limit(40);
+          const have = new Set(gathered.map((p) => p.id));
+          const fol = new Set(st.followIds);
+          const ids = [...new Set((rp || []).map((r) => r.post_id))].filter((id) => !have.has(id)).slice(0, 12);
+          if (ids.length) {
+            const { data: rows } = await supabase.from("posts").select(FEED_COLS26).in("id", ids).eq("archived", false).is("removed_at", null).lte("created_at", new Date().toISOString());
+            const extra = (rows || [])
+              .filter((p) => p.user_id !== st.me && !fol.has(p.user_id) && !isHiddenFromFeed(rel, p.user_id) && !(st.hiddenPosts && st.hiddenPosts.has(p.id)) && !seenP.has(p.id))
+              .slice(0, 6)
+              .map((p) => ({ ...p, suggested: false, viaRepost: true }));
+            if (extra.length) {
+              const mixed = [];
+              let k = 0;
+              gathered.forEach((p, i) => {
+                mixed.push(p);
+                if (k < extra.length && i % 3 === 2) mixed.push(extra[k++]);
+              });
+              gathered = mixed.concat(extra.slice(k));
+            }
+          }
+        } catch {}
+      }
+      gathered = await withoutHiddenPosts(gathered);
       const enriched = boostByBadge(nudgeByInterests(await attachSounds(await enrichPosts(gathered, st.me)), 2), (p) => p.suggested);
       const replacing = st.replace;
       st.replace = false;
@@ -11560,6 +11899,8 @@ function ReelCommentsSheet({
   const [editText, setEditText] = useState("");
   const [attachment, setAttachment] = useState(null); // { file, url } or { gif: { id, url }, url }
   const [gifOpen, setGifOpen] = useState(false);
+  const [gifPeek, setGifPeek] = useState(null); // a comment whose GIF is held
+  const [creatorGifs, setCreatorGifs] = useState(null);
   const attachRef = React.useRef(null);
   const inputRef = React.useRef(null);
   useEffect(() => {
@@ -11969,6 +12310,7 @@ function ReelCommentsSheet({
                 onReact: (type) => setReaction(x, type),
                 onReply: () => startReply(top, x),
                 onOpenMenu: () => setMenuFor(x.id),
+                onOpenGif: x.image_url ? () => setGifPeek(x) : undefined,
                 onOpenProfile: () => {
                   onClose?.();
                   onOpenProfile?.(x.user_id);
@@ -12027,6 +12369,7 @@ function ReelCommentsSheet({
           const top = mc.parent_id ? comments.find((x) => x.id === mc.parent_id) || mc : mc;
           return (
             <CommentActionSheet
+              key={mc.id}
               comment={mc}
               isOwn={mc.user_id === currentUserId}
               isPostOwner={postOwnerId === currentUserId}
@@ -12040,6 +12383,34 @@ function ReelCommentsSheet({
             />
           );
         })()}
+                {gifPeek && (
+                  <CommentGifPeek
+                    comment={gifPeek}
+                    meId={currentUserId}
+                    onClose={() => setGifPeek(null)}
+                    onSeeAll={(c) => {
+                      setGifPeek(null);
+                      setCreatorGifs(c);
+                    }}
+                    onReportComment={(c) => reportComment(c)}
+                    onBlocked={(uid) => setComments((prev) => prev.filter((c) => c.user_id !== uid))}
+                  />
+                )}
+                {creatorGifs && (
+                  <CreatorGifsSheet
+                    creator={creatorGifs}
+                    onClose={() => setCreatorGifs(null)}
+                    onPick={
+                      commentsDisabled
+                        ? null
+                        : (g) => {
+                            if (attachment && !attachment.gif) URL.revokeObjectURL(attachment.url);
+                            setAttachment({ gif: g, url: g.url });
+                            setCreatorGifs(null);
+                          }
+                    }
+                  />
+                )}
 
         <div className="px-4 pt-2 pb-4" style={{ borderTop: "1px solid var(--border)" }}>
           {commentsDisabled ? (
@@ -12591,10 +12962,17 @@ function CommentRow({
   onOpenMenu,
   onOpenProfile,
   onMention,
+  onOpenGif,
 }) {
   const pressTimer = React.useRef(null);
-  const startPress = () => {
-    pressTimer.current = setTimeout(() => onOpenMenu(), 450);
+  const startPress = (e) => {
+    const onGif = !!onOpenGif && !!e?.target?.closest?.("[data-comment-gif]");
+    pressTimer.current = setTimeout(() => {
+      try {
+        navigator.vibrate?.(8);
+      } catch {}
+      onGif ? onOpenGif() : onOpenMenu();
+    }, 420);
   };
   const cancelPress = () => clearTimeout(pressTimer.current);
   const startsWithMention = /^@[a-zA-Z0-9_.]+/.test(comment.content || "");
@@ -12607,7 +12985,9 @@ function CommentRow({
       onTouchMove={cancelPress}
       onContextMenu={(e) => {
         e.preventDefault();
-        onOpenMenu();
+        clearTimeout(pressTimer.current);
+        if (onOpenGif && e.target?.closest?.("[data-comment-gif]")) onOpenGif();
+        else onOpenMenu();
       }}
     >
       <button onClick={onOpenProfile} className="shrink-0">
@@ -12680,7 +13060,9 @@ function CommentRow({
                 src={comment.image_url}
                 alt=""
                 loading="lazy"
-                className="mt-1.5 rounded-xl object-cover"
+                draggable={false}
+                data-comment-gif=""
+                className="mt-1.5 rounded-xl object-cover loop-no-callout"
                 style={{ maxWidth: 190, maxHeight: 230, border: "1px solid var(--border)" }}
               />
             )}
@@ -17496,6 +17878,9 @@ function LoopApp() {
   const [locationPage, setLocationPage] = useState(null); // a place name
   const [soundPage, setSoundPage] = useState(null); // a sound id
   const [uploadMode, setUploadMode] = useState("photo");
+  const [sheetComments, setSheetComments] = useState(null); // v28: comments opened from anywhere
+  const [presetTemplate, setPresetTemplate] = useState(null); // v28: from "Use template"
+  const [templateFor, setTemplateFor] = useState(null);
   const [presetSound, setPresetSound] = useState(null); // from "Use this sound"
   const [uploadNonce, setUploadNonce] = useState(0);
   const [dmChatOpen, setDmChatOpen] = useState(false);
@@ -17584,6 +17969,13 @@ function LoopApp() {
       setMessageTarget(null);
       if (activeRef.current === "messages") setActive("feed");
     };
+    const onOpenComments = (e) => {
+      const d = e.detail || {};
+      if (d.postId) setSheetComments({ postId: d.postId, at: Date.now() });
+    };
+    window.addEventListener("loop:open-comments", onOpenComments);
+    const onUseTemplate = (e) => e.detail?.post && setTemplateFor(e.detail.post);
+    window.addEventListener("loop:use-template", onUseTemplate);
     window.addEventListener("loop:open-convo", onOpenConvo);
     window.addEventListener("loop:chat-minimized", onMinimized);
     window.addEventListener("loop:location", onLocation);
@@ -17596,6 +17988,8 @@ function LoopApp() {
       window.removeEventListener("loop:open-sound", onSound);
       window.removeEventListener("loop:open-profile", onProfile);
       window.removeEventListener("loop:report-post", onReport);
+      window.removeEventListener("loop:open-comments", onOpenComments);
+      window.removeEventListener("loop:use-template", onUseTemplate);
       window.removeEventListener("loop:view-post", onViewPost);
       window.removeEventListener("loop:message-user", onMessageUser);
       window.removeEventListener("loop:open-convo", onOpenConvo);
@@ -17638,6 +18032,8 @@ function LoopApp() {
   const [myBan, setMyBan] = useState(null); // { until, reason } while suspended
   useEffect(() => {
     if (meId && !DEMO_MODE) syncMyClock();
+    if (meId) setTimeout(settleTrials, 4000);
+    if (meId) setTimeout(() => refreshMyLocationQuiet(meId), 6000);
   }, [meId]);
   const [myDeletion, setMyDeletion] = useState(null); // { delete_after } while deletion is pending
   const [myDeactivated, setMyDeactivated] = useState(false);
@@ -17907,6 +18303,8 @@ function LoopApp() {
     },
   });
   const overlayStack = [
+    [sheetComments !== null, () => setSheetComments(null)],
+    [templateFor !== null, () => setTemplateFor(null)],
     [channelOpen !== null, () => setChannelOpen(null)],
     [soundPage !== null, () => setSoundPage(null)],
     [moderationOpen, () => setModerationOpen(false)],
@@ -18154,7 +18552,6 @@ function LoopApp() {
       <style>{THEME_CSS}</style>
       <FxLayer />
       <DemoPill />
-      <LowCopyChip />
       <div
         ref={setFrameEl}
         className="loop-frame flex flex-col w-full max-w-[390px] h-[780px] overflow-hidden relative"
@@ -18277,6 +18674,43 @@ function LoopApp() {
                 setViewProfileId(id);
               }}
             />
+          ) : templateFor ? (
+            <TemplateEditor
+              post={templateFor}
+              onClose={() => setTemplateFor(null)}
+              onNext={(t) => {
+                setTemplateFor(null);
+                setProfileFeed(null);
+                setViewProfileId(null);
+                setPresetTemplate(t);
+                setUploadMode("photo");
+                setUploadNonce((n) => n + 1);
+                setActive("upload");
+              }}
+            />
+          ) : profileFeed && profileFeed.reposter ? (
+            <ReelsScreen
+              key={"reposted-" + profileFeed.postIds[profileFeed.index]}
+              startReelId={profileFeed.postIds[profileFeed.index] || null}
+              seedPosts={profileFeed.postIds.map((id) => ({ id }))}
+              seedOnly
+              reposter={{ ...profileFeed.reposter, notes: profileFeed.notes || {} }}
+              onBack={() => setProfileFeed(null)}
+              onOpenReport={(postId) => setReportPostId(postId)}
+              onOpenProfile={(id) => {
+                setProfileFeed(null);
+                setViewProfileId(id);
+              }}
+              onOpenPost={(postId) => setViewPostId(postId)}
+              onUseSound={(snd) => {
+                setProfileFeed(null);
+                setViewProfileId(null);
+                setPresetSound(snd);
+                setUploadMode("reel");
+                setUploadNonce((n) => n + 1);
+                setActive("upload");
+              }}
+            />
           ) : profileFeed ? (
             <ProfileFeedScreen
               postIds={profileFeed.postIds}
@@ -18363,8 +18797,8 @@ function LoopApp() {
               onOpenPost={(postId) => setViewPostId(postId)}
               onBack={() => setViewProfileId(null)}
               onOpenProfile={(id) => setViewProfileId(id)}
-              onOpenProfileFeed={({ posts, index, title }) =>
-                setProfileFeed({ postIds: posts.map((x) => x.id), index, title })
+              onOpenProfileFeed={({ posts, index, title, reposter }) =>
+                setProfileFeed({ postIds: posts.map((x) => x.id), index, title, reposter: reposter || null, notes: title === "reposts" ? Object.fromEntries(posts.map((x) => [x.id, x.repostNote || ""])) : null })
               }
             />
           ) : active === "feed" ? (
@@ -18432,8 +18866,8 @@ function LoopApp() {
               onOpenModeration={() => setModerationOpen(true)}
               onAddAccount={() => setAddingAccount(true)}
               onSwitched={() => window.location.reload()}
-              onOpenProfileFeed={({ posts, index, title }) =>
-                setProfileFeed({ postIds: posts.map((x) => x.id), index, title })
+              onOpenProfileFeed={({ posts, index, title, reposter }) =>
+                setProfileFeed({ postIds: posts.map((x) => x.id), index, title, reposter: reposter || null, notes: title === "reposts" ? Object.fromEntries(posts.map((x) => [x.id, x.repostNote || ""])) : null })
               }
             />
           ) : active === "messages" ? (
@@ -18444,11 +18878,18 @@ function LoopApp() {
               initialMode={uploadMode}
               presetSound={presetSound}
               onSoundTaken={() => setPresetSound(null)}
+              presetTemplate={presetTemplate}
+              onTemplateTaken={() => setPresetTemplate(null)}
             />
           ) : (
             <ActiveScreen />
           )}
         </ErrorBoundary>
+        {sheetComments && meId && (
+          <ErrorBoundary key={`comments-${sheetComments.at}`}>
+            <GlobalCommentsSheet postId={sheetComments.postId} onClose={() => setSheetComments(null)} />
+          </ErrorBoundary>
+        )}
 
         {soundPage && meId && !locked && (
           <ErrorBoundary key={`sound-${soundPage}`}>
@@ -18576,6 +19017,9 @@ function LoopApp() {
     </div>
   );
 }
+const openProfileGlobal = (id) => {
+  if (id && typeof window !== "undefined") window.dispatchEvent(new CustomEvent("loop:open-profile", { detail: id }));
+};
 
 // Close Friends mark (the green star Instagram uses).
 function CloseFriendsStar({ size = 18 }) {
@@ -18586,4 +19030,4 @@ function CloseFriendsStar({ size = 18 }) {
   );
 }
 
-export { ACCENT, APP_CONFIG_DEFAULTS, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CLIP_LEN, CaptionText, CloseFriendsStar, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifMark, GifPickerSheet, GridThumb, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, IMG_PRI_PROP, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, NOTE_EXTRA_COLS, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, SponsoredTile, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VIDEO_URL_RE, VerifiedBadge, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, attachThumbs, badgeIsActive, boostByBadge, cleanWorker, closeRepostBlocked, compressImage, connectionKind, dataSaverOn, describeDevice, emitLowCopy, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshOrder, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, loadAppConfig, loadMeLite, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopStripBanned, loopToast, lowCopyJobs, markAccountExpired, markJustWatched, markSeenId, mmss, momentSoundChoice, momentTimeFor, needsTranslation, nudgeByInterests, openAd, openChannelGlobal, openProfileByUsername, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pullInterests, pushSupported, r2Path, r2Put, readAccounts, readInterests, readQuickUnlock, readSeen, readTimePrefs, readTimeSpent, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, savePack, savePushSubscription, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, thumbCache, thumbColumnReady, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useJustWatched, useKeyboardInset, useLowCopyJobs, usePeopleSearch, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutProfileOnly, writeAccounts, writeQuickUnlock };
+export { ACCENT, APP_CONFIG_DEFAULTS, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CLIP_LEN, CaptionText, CloseFriendsStar, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifMark, GifPickerSheet, GridThumb, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, IMG_PRI_PROP, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, NOTE_EXTRA_COLS, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, SponsoredTile, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VIDEO_URL_RE, VerifiedBadge, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, attachThumbs, badgeIsActive, boostByBadge, cleanWorker, closeRepostBlocked, compressImage, connectionKind, dataSaverOn, describeDevice, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshOrder, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getSpot, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, loadAppConfig, loadMeLite, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopHolding, loopStripBanned, loopToast, markAccountExpired, markJustWatched, markSeenId, mmss, momentSoundChoice, momentTimeFor, myMapShare, needsTranslation, nudgeByInterests, openAd, openChannelGlobal, openProfileByUsername, openProfileGlobal, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pullInterests, pushSupported, r2Path, r2Put, readAccounts, readInterests, readQuickUnlock, readSeen, readTimePrefs, readTimeSpent, recordShare, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, saveMySpot, savePack, savePushSubscription, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, thumbCache, thumbColumnReady, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useJustWatched, useKeyboardInset, usePeopleSearch, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutHiddenPosts, withoutProfileOnly, writeAccounts, writeQuickUnlock };
