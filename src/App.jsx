@@ -263,7 +263,7 @@ let I18N_DICT = null;
 let I18N_PACK_V = 0; // which version of Loop the saved language file belongs to
 // The language files that go with this version of the app (public/locales,
 // "v" inside each file). Raise both together when new words are added.
-const LANG_PACK_NEEDED = 28;
+const LANG_PACK_NEEDED = 29;
 let I18N_RTL = false;
 let I18N_PATTERNS = null;
 let I18N_VALUES = null; // every translated sentence, so it is never translated twice
@@ -3123,6 +3123,19 @@ const THEME_CSS = `
   .loop-press-ring { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 9999px; opacity: 0; pointer-events: none; animation: loopPressRing 0.6s ease-out; }
   @keyframes loopPressRing { 0% { opacity: 0.35; transform: scale(0.4); } 100% { opacity: 0; transform: scale(9); } }
   @media (prefers-reduced-motion: reduce) { .loop-press, .loop-press:not(:disabled):active { transition: none; transform: none; } .loop-press-done, .loop-press-ring { animation: none; } }
+  @keyframes loopUpIn { from { opacity: 0; transform: translateY(-10px); max-height: 0; } to { opacity: 1; transform: none; max-height: 120px; } }
+  .loop-up-in { animation: loopUpIn 0.42s cubic-bezier(0.2, 0.9, 0.3, 1) both; overflow: hidden; }
+  @keyframes loopUpRise { from { opacity: 0; transform: translateY(18px) scale(0.97); } to { opacity: 1; transform: none; } }
+  .loop-up-rise { animation: loopUpRise 0.4s cubic-bezier(0.2, 1.25, 0.4, 1) both; }
+  @keyframes loopUpLeave { from { opacity: 1; max-height: 120px; } to { opacity: 0; transform: translateY(-6px) scale(0.98); max-height: 0; padding-top: 0; padding-bottom: 0; } }
+  .loop-up-leave { animation: loopUpLeave 0.3s ease-in both; overflow: hidden; }
+  @keyframes loopUpBreath { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.93); } }
+  .loop-up-breath { animation: loopUpBreath 1.6s ease-in-out infinite; }
+  @keyframes loopUpSwap { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .loop-up-swap { animation: loopUpSwap 0.35s ease-out both; }
+  @keyframes loopUpPop { 0% { opacity: 0; transform: scale(0.6); } 70% { opacity: 1; transform: scale(1.08); } 100% { opacity: 1; transform: scale(1); } }
+  .loop-up-pop { animation: loopUpPop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) 0.12s both; }
+  @media (prefers-reduced-motion: reduce) { .loop-up-in, .loop-up-rise, .loop-up-leave, .loop-up-breath, .loop-up-swap, .loop-up-pop { animation: none; } }
   html[data-loop-reels], html[data-loop-reels] body { overscroll-behavior: none; }
   .loop-reel-move { transform: translate3d(0, var(--reel-dy, 0px), 0); will-change: transform; }
   [data-reel-snap="1"] .loop-reel-move { transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -3452,11 +3465,50 @@ function mediaWorkerBase() {
   return m.uploads && isWorkerAddress(w) ? w : "";
 }
 const r2Path = (bucket, path) => `${bucket}/${String(path).split("/").map(encodeURIComponent).join("/")}`;
-async function r2Put(base, bucket, path, body, contentType) {
+// v28b: with `onProgress`, the upload says how far it has got (0…1).
+function r2PutXhr(url, token, contentType, body, onProgress) {
+  return new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest();
+    x.open("PUT", url);
+    x.setRequestHeader("Authorization", `Bearer ${token}`);
+    x.setRequestHeader("Content-Type", contentType);
+    x.upload.onprogress = (e) => {
+      if (e.lengthComputable && e.total > 0)
+        try {
+          onProgress(e.loaded / e.total);
+        } catch {}
+    };
+    x.onload = () => {
+      let out = {};
+      try {
+        out = JSON.parse(x.responseText || "{}");
+      } catch {}
+      resolve({ ok: x.status >= 200 && x.status < 300, status: x.status, out });
+    };
+    x.onerror = () => reject(new Error("Upload failed. Check your connection."));
+    x.onabort = () => reject(new Error("Upload failed. Check your connection."));
+    x.send(body);
+  });
+}
+async function r2Put(base, bucket, path, body, contentType, onProgress) {
   const {
     data: { session },
   } = await liveSupabase.auth.getSession();
   if (!session?.access_token) throw new Error("Please log in again.");
+  if (typeof onProgress === "function" && typeof XMLHttpRequest !== "undefined") {
+    const r = await r2PutXhr(`${base}/u/${r2Path(bucket, path)}`, session.access_token, contentType, body, onProgress);
+    if (!r.ok || !r.out.url)
+      throw new Error(
+        r.out.error === "file_too_large"
+          ? "That file is too large."
+          : r.out.error === "file_type_not_allowed"
+          ? "That kind of file can't be uploaded."
+          : r.out.error === "not_logged_in"
+          ? "Please log in again."
+          : `Upload failed (${r.status}).`
+      );
+    return r.out;
+  }
   const res = await fetch(`${base}/u/${r2Path(bucket, path)}`, {
     method: "PUT",
     headers: { Authorization: `Bearer ${session.access_token}`, "Content-Type": contentType },
@@ -3554,17 +3606,18 @@ function wrapLoopFetch(orig, swapMedia) {
         } catch {}
       const base = mediaWorkerBase();
       const bucket = this.bucketId;
+      const { onProgress, ...rest } = opts || {};
       if (base && R2_BUCKETS.has(bucket)) {
         try {
-          const type = (opts && opts.contentType) || (body && body.type) || guessType(path);
-          const out = await r2Put(base, bucket, path, body, type);
+          const type = (rest && rest.contentType) || (body && body.type) || guessType(path);
+          const out = await r2Put(base, bucket, path, body, type, onProgress);
           r2Urls.set(`${bucket}/${path}`, out.url);
           return { data: { path, fullPath: out.key }, error: null };
         } catch (e) {
           return { data: null, error: { message: e?.message || "Upload failed." } };
         }
       }
-      return upload.call(this, path, body, { cacheControl: LONG_CACHE, ...(opts || {}) });
+      return upload.call(this, path, body, { cacheControl: LONG_CACHE, ...rest });
     };
     if (typeof publicUrl === "function")
       proto.getPublicUrl = function (path, o) {
@@ -6934,6 +6987,201 @@ async function refreshMyLocationQuiet(meId) {
     if (data?.updated_at && Date.now() - new Date(data.updated_at).getTime() < 20 * 60000) return;
     await saveMySpot(meId, await getSpot());
   } catch {}
+}
+
+// ---- v28b: posting in the background, with a progress card (like Instagram) ----
+// Share takes you back to where you were; the post keeps uploading. Home shows
+// a card under the stories ("Keep Loop open to finish posting…"), other screens
+// a bar above the tabs ("Sharing to Loops…"). When it's done: "Posted! Nicely
+// done." with Send.
+const loopUploads = { list: [], subs: new Set() };
+function uploadsEmit() {
+  const list = loopUploads.list.slice();
+  loopUploads.subs.forEach((f) => {
+    try {
+      f(list);
+    } catch {}
+  });
+}
+function uploadsPatch(key, patch) {
+  const i = loopUploads.list.findIndex((u) => u.key === key);
+  if (i < 0) loopUploads.list = [...loopUploads.list, { key, progress: 0, state: "up", at: Date.now(), ...patch }];
+  else loopUploads.list = loopUploads.list.map((u) => (u.key === key ? { ...u, ...patch } : u));
+  uploadsEmit();
+}
+function uploadsRemove(key) {
+  loopUploads.list = loopUploads.list.filter((u) => u.key !== key);
+  uploadsEmit();
+}
+function useLoopUploads() {
+  const [list, setList] = useState(loopUploads.list);
+  useEffect(() => {
+    loopUploads.subs.add(setList);
+    setList(loopUploads.list);
+    return () => loopUploads.subs.delete(setList);
+  }, []);
+  return list;
+}
+function UploadThumb({ u, size = 44 }) {
+  const h = Math.round(size * 1.27);
+  return (
+    <span className={"relative block shrink-0" + (u.state === "up" ? " loop-up-breath" : "")} style={{ width: size, height: h }}>
+      <span className="block w-full h-full rounded-[10px] overflow-hidden" style={{ background: "var(--surface)", boxShadow: "0 0 0 1px var(--border)" }}>
+        {u.thumb ? (
+          u.thumbVideo ? (
+            <video src={u.thumb + (u.thumb.includes("#") ? "" : "#t=0.1")} muted playsInline preload="metadata" className="w-full h-full object-cover" />
+          ) : (
+            <img src={u.thumb} alt="" className="w-full h-full object-cover" draggable={false} />
+          )
+        ) : null}
+      </span>
+      {u.state === "done" && (
+        <span className="absolute -bottom-1.5 -end-1.5 w-5 h-5 rounded-full flex items-center justify-center loop-press-done" style={{ background: "var(--accent-solid)", boxShadow: "0 0 0 2px var(--bg)" }}>
+          <Check size={12} color="var(--on-accent)" strokeWidth={3.4} />
+        </span>
+      )}
+      {u.state === "failed" && (
+        <span className="absolute -bottom-1.5 -end-1.5 w-5 h-5 rounded-full flex items-center justify-center" style={{ background: "#ED4956", boxShadow: "0 0 0 2px var(--bg)" }}>
+          <span style={{ color: "#fff", fontSize: 12, fontWeight: 900, lineHeight: 1 }}>!</span>
+        </span>
+      )}
+    </span>
+  );
+}
+function UploadLine({ u }) {
+  return (
+    <span className="block w-full rounded-full overflow-hidden" style={{ height: 3, background: "var(--toggle-off)" }}>
+      <span
+        className={"block h-full rounded-full" + (u.state === "up" ? " loop-bar-shine" : "")}
+        style={{ width: `${Math.round((u.state === "done" ? 1 : u.progress || 0) * 1000) / 10}%`, background: u.state === "failed" ? "#ED4956" : ACCENT, transition: "width 0.5s cubic-bezier(0.25, 0.8, 0.3, 1)" }}
+        data-upload-fill={Math.round((u.progress || 0) * 100)}
+      />
+    </span>
+  );
+}
+const uploadSend = (u) => {
+  if (u?.postId) window.dispatchEvent(new CustomEvent("loop:upload-send", { detail: u.postId }));
+};
+const uploadRetry = (u) => window.dispatchEvent(new CustomEvent("loop:upload-retry", { detail: u.key }));
+const uploadDismiss = (u) => window.dispatchEvent(new CustomEvent("loop:upload-dismiss", { detail: u.key }));
+// Finished cards leave by themselves after a while (failed ones stay until you act).
+function useUploadAutoClear(list) {
+  useEffect(() => {
+    const done = list.filter((u) => u.state === "done");
+    if (!done.length) return;
+    const timers = done.map((u) =>
+      setTimeout(() => {
+        uploadsPatch(u.key, { leaving: true });
+        setTimeout(() => uploadsRemove(u.key), 320);
+      }, Math.max(0, (u.doneAt || Date.now()) + 9000 - Date.now()))
+    );
+    return () => timers.forEach(clearTimeout);
+  }, [list.map((u) => u.key + u.state).join(",")]);
+}
+// Home: cards under the stories.
+function UploadFeedCards() {
+  const list = useLoopUploads();
+  useUploadAutoClear(list);
+  if (!list.length) return null;
+  return (
+    <div className="mb-1" data-upload-cards="">
+      {list.map((u) => (
+        <div
+          key={u.key}
+          className={"flex items-center gap-3 px-4 py-2.5 " + (u.leaving ? "loop-up-leave" : "loop-up-in")}
+          style={{ borderBottom: "1px solid var(--border-subtle)" }}
+          data-upload-card={u.state}
+        >
+          <UploadThumb u={u} />
+          <div className="flex-1 min-w-0">
+            {u.state === "up" ? (
+              <>
+                <p className="text-[13.5px] truncate mb-2" style={{ color: "var(--text-muted)" }}>Keep Loop open to finish posting…</p>
+                <UploadLine u={u} />
+              </>
+            ) : u.state === "done" ? (
+              <div className="loop-up-swap">
+                <p className="text-[14.5px] truncate" style={{ color: "var(--text)", fontWeight: 800 }}>{u.scheduledText ? "Scheduled!" : "Posted! Nicely done."}</p>
+                <p className="text-[12.5px] truncate" style={{ color: "var(--text-muted)" }}>{u.scheduledText || "Want to send it to friends?"}</p>
+              </div>
+            ) : (
+              <div className="loop-up-swap">
+                <p className="text-[14px] truncate" style={{ color: "var(--text)", fontWeight: 700 }}>Couldn't post</p>
+                <p className="text-[12px] truncate" style={{ color: "var(--text-muted)" }}>{u.error || "Check your connection and try again."}</p>
+              </div>
+            )}
+          </div>
+          {u.state === "done" && !u.scheduledText && u.postId && (
+            <button onClick={() => uploadSend(u)} className="h-9 px-4 rounded-xl text-[13.5px] shrink-0 loop-press loop-up-pop" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 800 }} data-upload-send="">
+              Send
+            </button>
+          )}
+          {u.state === "failed" && (
+            <>
+              <button onClick={() => uploadRetry(u)} className="h-9 px-3.5 rounded-xl text-[13px] shrink-0 loop-press" style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)", fontWeight: 700 }} data-upload-retry="">
+                Try again
+              </button>
+              <button onClick={() => uploadDismiss(u)} aria-label="Close" className="w-8 h-8 -me-1.5 flex items-center justify-center shrink-0" data-upload-dismiss="">
+                <X size={17} color="var(--text-muted)" />
+              </button>
+            </>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+// Other screens: one bar above the tabs (the newest post).
+function UploadBar() {
+  const list = useLoopUploads();
+  useUploadAutoClear(list);
+  const u = list[list.length - 1];
+  if (!u) return null;
+  const more = list.length - 1;
+  return (
+    <div className="relative shrink-0 z-30" style={{ height: 0 }}>
+      <div className="absolute bottom-0 start-0 end-0 px-2 pb-2 pointer-events-none">
+        <div
+          key={u.key}
+          className={"pointer-events-auto flex items-center gap-3 rounded-2xl ps-2.5 pe-3 py-2.5 " + (u.leaving ? "loop-up-leave" : "loop-up-rise")}
+          style={{ background: "rgba(28,28,30,0.94)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", boxShadow: "0 10px 30px rgba(0,0,0,0.35)", border: "1px solid rgba(255,255,255,0.08)" }}
+          data-upload-bar={u.state}
+        >
+          <UploadThumb u={u} size={34} />
+          <div className="flex-1 min-w-0">
+            {u.state === "up" ? (
+              <>
+                <p className="text-[13.5px] truncate mb-1.5" style={{ color: "#FFFFFF", fontWeight: 600 }}>
+                  {u.kind === "reel" ? "Sharing to Loops…" : "Sharing your post…"}
+                  {more > 0 && <span style={{ color: "rgba(255,255,255,0.6)", fontWeight: 500 }}> {trJoin("+{0} more", more)}</span>}
+                </p>
+                <UploadLine u={u} />
+              </>
+            ) : u.state === "done" ? (
+              <p className="text-[13.5px] truncate loop-up-swap" style={{ color: "#FFFFFF", fontWeight: 700 }}>{u.scheduledText ? "Scheduled!" : "Posted! Nicely done."}</p>
+            ) : (
+              <p className="text-[13.5px] truncate loop-up-swap" style={{ color: "#FFFFFF", fontWeight: 700 }}>Couldn't post</p>
+            )}
+          </div>
+          {u.state === "done" && !u.scheduledText && u.postId && (
+            <button onClick={() => uploadSend(u)} className="h-8 px-3.5 rounded-xl text-[13px] shrink-0 loop-press loop-up-pop" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 800 }} data-upload-send="">
+              Send
+            </button>
+          )}
+          {u.state === "failed" && (
+            <>
+              <button onClick={() => uploadRetry(u)} className="h-8 px-3 rounded-xl text-[12.5px] shrink-0 loop-press" style={{ background: "rgba(255,255,255,0.14)", color: "#FFFFFF", fontWeight: 700 }} data-upload-retry="">
+                Try again
+              </button>
+              <button onClick={() => uploadDismiss(u)} aria-label="Close" className="w-7 h-7 -me-1 flex items-center justify-center shrink-0" data-upload-dismiss="">
+                <X size={16} color="rgba(255,255,255,0.75)" />
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 // ---- Little celebrations: reaction bursts and emoji showers ----
@@ -10824,6 +11072,17 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
     window.addEventListener("loop:home-again", again);
     return () => window.removeEventListener("loop:home-again", again);
   }, []);
+  useEffect(() => {
+    const onPosted = () => {
+      const el = feedScrollRef.current;
+      if (refreshingRef.current || (el && el.scrollTop > 300)) return;
+      setTimeout(() => {
+        if (!refreshingRef.current) loadFeed(true).catch(() => {});
+      }, 400);
+    };
+    window.addEventListener("loop:upload-done", onPosted);
+    return () => window.removeEventListener("loop:upload-done", onPosted);
+  }, []);
 
   const loadBadges = async () => {
     const {
@@ -11320,6 +11579,7 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
         </div>
       )}
       <StoriesBar onOpenProfile={onOpenProfile} suggested={suggestedPeople} onFollowSuggested={followSuggested} />
+      <UploadFeedCards />
       <TodaysLoopRow meId={userId} />
       <ChallengeCard meId={userId} />
       <InstallBanner />
@@ -17882,7 +18142,56 @@ function LoopApp() {
   const [presetTemplate, setPresetTemplate] = useState(null); // v28: from "Use template"
   const [templateFor, setTemplateFor] = useState(null);
   const [presetSound, setPresetSound] = useState(null); // from "Use this sound"
-  const [uploadNonce, setUploadNonce] = useState(0);
+  const [uploadNonce, setUploadNonceRaw] = useState(0);
+  // v28b: every new post screen gets a number never used before (one can be
+  // posting in the background while you start another).
+  const nonceTopRef = React.useRef(0);
+  const setUploadNonce = (fn) =>
+    setUploadNonceRaw((n) => {
+      const v = Math.max(typeof fn === "function" ? fn(n) : fn, nonceTopRef.current + 1);
+      nonceTopRef.current = v;
+      return v;
+    });
+  const [bgUploads, setBgUploads] = useState([]); // [{ key, mode }] posting in the background
+  const [uploadShare, setUploadShare] = useState(null); // "Send" on a finished post
+  const lastTabRef = React.useRef("feed");
+  useEffect(() => {
+    if (active !== "upload") lastTabRef.current = active;
+  }, [active]);
+  useEffect(() => {
+    const onBg = (e) => {
+      const d = e.detail || {};
+      setBgUploads((l) => (l.some((x) => x.key === d.key) ? l : [...l, { key: d.key, mode: d.mode }]));
+      setActive((a) => (a === "upload" ? lastTabRef.current || "feed" : a));
+    };
+    const onDone = (e) => setBgUploads((l) => l.filter((x) => x.key !== e.detail));
+    const onRetry = (e) => {
+      setUploadNonceRaw(e.detail);
+      setActive("upload");
+    };
+    const onDismiss = (e) => {
+      setBgUploads((l) => l.filter((x) => x.key !== e.detail));
+      uploadsRemove(e.detail);
+    };
+    const onSend = async (e) => {
+      try {
+        const { data } = await supabase.from("posts").select("*").eq("id", e.detail).single();
+        if (data) setUploadShare(data);
+      } catch {}
+    };
+    window.addEventListener("loop:upload-bg", onBg);
+    window.addEventListener("loop:upload-done", onDone);
+    window.addEventListener("loop:upload-retry", onRetry);
+    window.addEventListener("loop:upload-dismiss", onDismiss);
+    window.addEventListener("loop:upload-send", onSend);
+    return () => {
+      window.removeEventListener("loop:upload-bg", onBg);
+      window.removeEventListener("loop:upload-done", onDone);
+      window.removeEventListener("loop:upload-retry", onRetry);
+      window.removeEventListener("loop:upload-dismiss", onDismiss);
+      window.removeEventListener("loop:upload-send", onSend);
+    };
+  }, []);
   const [dmChatOpen, setDmChatOpen] = useState(false);
   const [accountSheet, setAccountSheet] = useState(false);
   const [addingAccount, setAddingAccount] = useState(false);
@@ -18282,6 +18591,7 @@ function LoopApp() {
     const t = setTimeout(() => warmAnimatedEmoji(CHAT_QUICK_REACTIONS), 6000);
     return () => clearTimeout(t);
   }, [meId]);
+  let uploadSlotShown = false; // set while drawing the screens below
   const overlayOpen = inboxOpen || notificationsOpen || interestsOpen || commentsPostId !== null || reportPostId !== null || viewProfileId !== null || settingsOpen || viewPostId !== null || savedOpen || profileFeed !== null || editProfileOpen || activityOpen || archiveOpen || peopleList !== null || moderationOpen || !!myBan || !!myDeletion || hashtag !== null || locationPage !== null || locked || channelOpen !== null || soundPage !== null;
 
   // ---- Back button ----
@@ -18873,18 +19183,32 @@ function LoopApp() {
           ) : active === "messages" ? (
             <MessagesScreen asTab onBack={() => goTab("feed")} onChatOpenChange={setDmChatOpen} />
           ) : active === "upload" ? (
-            <UploadScreen
-              key={`upload-${uploadNonce}`}
-              initialMode={uploadMode}
-              presetSound={presetSound}
-              onSoundTaken={() => setPresetSound(null)}
-              presetTemplate={presetTemplate}
-              onTemplateTaken={() => setPresetTemplate(null)}
-            />
+            ((uploadSlotShown = true), null)
           ) : (
             <ActiveScreen />
           )}
         </ErrorBoundary>
+        {/* New post screens: the one you're on, and any still posting in the background (kept, hidden) */}
+        {[...new Set([...bgUploads.map((b) => b.key), ...(active === "upload" ? [uploadNonce] : [])])]
+          .sort((a, b) => a - b)
+          .map((k) => {
+            const here = active === "upload" && k === uploadNonce;
+            const shown = here && uploadSlotShown;
+            return (
+              <UploadSlot key={`upload-${k}`} shown={shown}>
+                <ErrorBoundary>
+                  <UploadScreen
+                    uploadKey={k}
+                    initialMode={uploadMode}
+                    presetSound={here ? presetSound : null}
+                    onSoundTaken={() => setPresetSound(null)}
+                    presetTemplate={here ? presetTemplate : null}
+                    onTemplateTaken={() => setPresetTemplate(null)}
+                  />
+                </ErrorBoundary>
+              </UploadSlot>
+            );
+          })}
         {sheetComments && meId && (
           <ErrorBoundary key={`comments-${sheetComments.at}`}>
             <GlobalCommentsSheet postId={sheetComments.postId} onClose={() => setSheetComments(null)} />
@@ -18944,6 +19268,9 @@ function LoopApp() {
           />
         )}
 
+        {/* v28b: "Sharing to Loops…" above the tabs (Home shows it under the stories) */}
+        {!overlayOpen && !(active === "messages" && dmChatOpen) && !(active === "search" && searchReelOpen) && active !== "feed" && active !== "upload" && <UploadBar />}
+        {uploadShare && meId && <ShareSheet item={uploadShare} currentUserId={meId} onClose={() => setUploadShare(null)} />}
         {/* Bottom nav */}
         {!overlayOpen && !(active === "messages" && dmChatOpen) && !(active === "search" && searchReelOpen) && (
           <div
@@ -19021,6 +19348,46 @@ const openProfileGlobal = (id) => {
   if (id && typeof window !== "undefined") window.dispatchEvent(new CustomEvent("loop:open-profile", { detail: id }));
 };
 
+// The "Posted!" screen: a tick that pops in on a picture of what was shared.
+// v28b: a post screen kept while it posts in the background; hidden ones are paused.
+function UploadSlot({ shown, children }) {
+  const ref = React.useRef(null);
+  useEffect(() => {
+    if (shown || !ref.current) return;
+    ref.current.querySelectorAll("video, audio").forEach((m) => {
+      try {
+        m.pause();
+      } catch {}
+    });
+  }, [shown]);
+  return (
+    <div ref={ref} style={{ display: shown ? "contents" : "none" }} data-upload-slot={shown ? "shown" : "hidden"}>
+      {children}
+    </div>
+  );
+}
+function openVideoInOtherApp(url, title) {
+  try {
+    const u = new URL(url, location.href);
+    const intent =
+      "intent://" +
+      u.host +
+      u.pathname +
+      u.search +
+      "#Intent;scheme=" +
+      u.protocol.replace(":", "") +
+      ";action=android.intent.action.VIEW;type=video/mp4" +
+      (title ? ";S.title=" + encodeURIComponent(String(title).slice(0, 60)) : "") +
+      ";S.browser_fallback_url=" +
+      encodeURIComponent(u.href) +
+      ";end";
+    location.href = intent;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // Close Friends mark (the green star Instagram uses).
 function CloseFriendsStar({ size = 18 }) {
   return (
@@ -19030,4 +19397,4 @@ function CloseFriendsStar({ size = 18 }) {
   );
 }
 
-export { ACCENT, APP_CONFIG_DEFAULTS, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CLIP_LEN, CaptionText, CloseFriendsStar, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifMark, GifPickerSheet, GridThumb, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, IMG_PRI_PROP, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, NOTE_EXTRA_COLS, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, SponsoredTile, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VIDEO_URL_RE, VerifiedBadge, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, attachThumbs, badgeIsActive, boostByBadge, cleanWorker, closeRepostBlocked, compressImage, connectionKind, dataSaverOn, describeDevice, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshOrder, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getSpot, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, loadAppConfig, loadMeLite, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopHolding, loopStripBanned, loopToast, markAccountExpired, markJustWatched, markSeenId, mmss, momentSoundChoice, momentTimeFor, myMapShare, needsTranslation, nudgeByInterests, openAd, openChannelGlobal, openProfileByUsername, openProfileGlobal, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pullInterests, pushSupported, r2Path, r2Put, readAccounts, readInterests, readQuickUnlock, readSeen, readTimePrefs, readTimeSpent, recordShare, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, saveMySpot, savePack, savePushSubscription, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, thumbCache, thumbColumnReady, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useJustWatched, useKeyboardInset, usePeopleSearch, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutHiddenPosts, withoutProfileOnly, writeAccounts, writeQuickUnlock };
+export { ACCENT, APP_CONFIG_DEFAULTS, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CLIP_LEN, CaptionText, CloseFriendsStar, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifMark, GifPickerSheet, GridThumb, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, IMG_PRI_PROP, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, NOTE_EXTRA_COLS, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, SponsoredTile, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VIDEO_URL_RE, VerifiedBadge, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, attachThumbs, badgeIsActive, boostByBadge, cleanWorker, closeRepostBlocked, compressImage, connectionKind, dataSaverOn, describeDevice, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshOrder, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getSpot, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, loadAppConfig, loadMeLite, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopHolding, loopStripBanned, loopToast, markAccountExpired, markJustWatched, markSeenId, mmss, momentSoundChoice, momentTimeFor, myMapShare, needsTranslation, nudgeByInterests, openAd, openChannelGlobal, openProfileByUsername, openProfileGlobal, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pullInterests, pushSupported, r2Path, r2Put, readAccounts, readInterests, readQuickUnlock, readSeen, readTimePrefs, readTimeSpent, recordShare, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, saveMySpot, savePack, savePushSubscription, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, thumbCache, thumbColumnReady, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, uploadsPatch, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useJustWatched, useKeyboardInset, usePeopleSearch, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutHiddenPosts, withoutProfileOnly, writeAccounts, writeQuickUnlock };

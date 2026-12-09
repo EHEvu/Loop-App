@@ -5,10 +5,10 @@
 // (and quietly in the background once the app is up), so Loop opens faster.
 // This file is made together with App.jsx — always upload both.
 import React, { useState, useEffect } from "react";
-import { CircleUserRound, Link2, SlidersHorizontal, MapPin, Globe, Layers, Clock, BarChart2, MessageSquareQuote, X, Plus, ChevronRight, Music2, Settings, Pencil, Video, FlaskConical, Wifi, Search, MessageCircle, Bookmark, Mail, Lock, Bell, VolumeX, Download, Sparkles, Gauge, UserPlus, TrendingUp, Archive, Star, Smartphone, LogOut, KeyRound, Info, HandHeart, UserX, Palette, LifeBuoy, Shield, HeartOff, BadgeCheck, ArchiveRestore, Footprints, Power, Briefcase, ChevronLeft, Check, Trash2, AtSign, Ellipsis, Undo2, Type, WandSparkles, PenLine, Highlighter, Brush, Eraser, Sticker, ImagePlus, RotateCw, FlipHorizontal2, Move, ZoomIn, Phone, CirclePlus, Flag, Wallet, Cloud, Film, Play, Pin, UserMinus, Copy, Share2, SmilePlus, Languages, Reply, VenetianMask, SwitchCamera, Hash, Pause, QrCode, Users, Heart, Image as ImageIcon, SendHorizontal, BellRing, Radio, ShieldAlert, Inbox, Volume2, ChevronDown, MailOpen, Send, BarChart3, RotateCcw, Cast, ChevronsDown, Minimize, Maximize, PlusSquare, UserSquare2, Ban, CaseSensitive, Cake, Monitor, MessageCircleMore, Minus, LocateFixed, Repeat2, Grid3x3, PinOff, ArrowUpDown, Crop, Blend, RefreshCw, EllipsisVertical, BellOff, List, ArrowUpRight, HelpCircle, Shuffle, Map as MapIcon, EyeOff, ExternalLink, Timer, Smile, Camera, Sun, Contrast, Droplet, Thermometer, SunDim, Moon, Aperture, Focus, CircleDot, CircleDashed, AlignLeft, AlignRight, AlignCenter, Pipette, ArrowLeftRight, UserCheck, Mic, Ghost, Forward, PartyPopper, CornerUpLeft, Minimize2, ArrowUp, Contact, Captions, Rocket, ChefHat, Trophy, HeartHandshake, BookOpen, Headphones, Tv, Gamepad2, GraduationCap, Hammer, UtensilsCrossed, Lightbulb, Plane, Dumbbell, Gift } from "lucide-react";
+import { CircleUserRound, Link2, SlidersHorizontal, MapPin, Globe, Layers, Clock, BarChart2, MessageSquareQuote, X, Plus, ChevronRight, Music2, Settings, Pencil, Video, FlaskConical, Wifi, Search, MessageCircle, Bookmark, Mail, Lock, Bell, VolumeX, Download, Sparkles, Gauge, UserPlus, TrendingUp, Archive, Star, Smartphone, LogOut, KeyRound, Info, HandHeart, UserX, Palette, LifeBuoy, Shield, HeartOff, BadgeCheck, ArchiveRestore, Footprints, Power, Briefcase, ChevronLeft, Check, Trash2, AtSign, Ellipsis, Undo2, Type, WandSparkles, PenLine, Highlighter, Brush, Eraser, Sticker, ImagePlus, RotateCw, FlipHorizontal2, Move, ZoomIn, Phone, CirclePlus, Flag, Wallet, Cloud, Film, Play, Pin, UserMinus, Copy, Share2, SmilePlus, Languages, Reply, VenetianMask, SwitchCamera, Hash, Pause, QrCode, Users, Heart, Image as ImageIcon, SendHorizontal, BellRing, Radio, ShieldAlert, Inbox, Volume2, ChevronDown, MailOpen, Send, BarChart3, RotateCcw, ExternalLink, Cast, ChevronsDown, Minimize, Maximize, PlusSquare, UserSquare2, Ban, CaseSensitive, Cake, Monitor, MessageCircleMore, Minus, LocateFixed, Repeat2, Grid3x3, PinOff, ArrowUpDown, Crop, Blend, RefreshCw, EllipsisVertical, BellOff, List, ArrowUpRight, HelpCircle, Shuffle, Map as MapIcon, EyeOff, Timer, Smile, Camera, Sun, Contrast, Droplet, Thermometer, SunDim, Moon, Aperture, Focus, CircleDot, CircleDashed, AlignLeft, AlignRight, AlignCenter, Pipette, ArrowLeftRight, UserCheck, Mic, Ghost, Forward, PartyPopper, CornerUpLeft, Minimize2, ArrowUp, Contact, Captions, Rocket, ChefHat, Trophy, HeartHandshake, BookOpen, Headphones, Tv, Gamepad2, GraduationCap, Hammer, UtensilsCrossed, Lightbulb, Plane, Dumbbell, Gift } from "lucide-react";
 import QRCode from "qrcode";
 import { supabase as liveSupabase } from "./lib/supabaseClient";
-import { ACCENT, APP_CONFIG_DEFAULTS, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CLIP_LEN, CaptionText, CloseFriendsStar, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifMark, GifPickerSheet, GridThumb, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, IMG_PRI_PROP, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, NOTE_EXTRA_COLS, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, SponsoredTile, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VIDEO_URL_RE, VerifiedBadge, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, attachThumbs, badgeIsActive, boostByBadge, cleanWorker, closeRepostBlocked, compressImage, connectionKind, dataSaverOn, describeDevice, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshOrder, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getSpot, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, loadAppConfig, loadMeLite, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopHolding, loopStripBanned, loopToast, markAccountExpired, markJustWatched, markSeenId, mmss, momentSoundChoice, momentTimeFor, myMapShare, needsTranslation, nudgeByInterests, openAd, openChannelGlobal, openProfileByUsername, openProfileGlobal, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pullInterests, pushSupported, r2Path, r2Put, readAccounts, readInterests, readQuickUnlock, readSeen, readTimePrefs, readTimeSpent, recordShare, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, saveMySpot, savePack, savePushSubscription, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, thumbCache, thumbColumnReady, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useJustWatched, useKeyboardInset, usePeopleSearch, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutHiddenPosts, withoutProfileOnly, writeAccounts, writeQuickUnlock } from "./App.jsx";
+import { ACCENT, APP_CONFIG_DEFAULTS, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CLIP_LEN, CaptionText, CloseFriendsStar, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifMark, GifPickerSheet, GridThumb, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, IMG_PRI_PROP, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, NOTE_EXTRA_COLS, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, SponsoredTile, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VIDEO_URL_RE, VerifiedBadge, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, attachThumbs, badgeIsActive, boostByBadge, cleanWorker, closeRepostBlocked, compressImage, connectionKind, dataSaverOn, describeDevice, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshOrder, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getSpot, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, loadAppConfig, loadMeLite, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopHolding, loopStripBanned, loopToast, markAccountExpired, markJustWatched, markSeenId, mmss, momentSoundChoice, momentTimeFor, myMapShare, needsTranslation, nudgeByInterests, openAd, openChannelGlobal, openProfileByUsername, openProfileGlobal, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pullInterests, pushSupported, r2Path, r2Put, readAccounts, readInterests, readQuickUnlock, readSeen, readTimePrefs, readTimeSpent, recordShare, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, saveMySpot, savePack, savePushSubscription, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, thumbCache, thumbColumnReady, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, uploadsPatch, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useJustWatched, useKeyboardInset, usePeopleSearch, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutHiddenPosts, withoutProfileOnly, writeAccounts, writeQuickUnlock } from "./App.jsx";
 
 
 // ---- v27: photos in Loops (photos with music, and photos opened from Search) ----
@@ -1777,6 +1777,55 @@ function TemplateEditor({ post, onClose, onNext }) {
     </div>
   );
 }
+// One post's progress: real numbers while the file goes up, a gentle estimate
+// when the storage can't say, never backwards, never 100% before it's saved.
+function makeUploadTrack(key, info) {
+  let p = 0;
+  let creepTimer = null;
+  let ended = false;
+  const set = (v) => {
+    if (ended) return;
+    v = Math.max(p, Math.min(0.97, v));
+    if (v - p < 0.004 && v < 0.97) return;
+    p = v;
+    uploadsPatch(key, { progress: p });
+  };
+  const stopCreep = () => {
+    clearInterval(creepTimer);
+    creepTimer = null;
+  };
+  uploadsPatch(key, { ...info, progress: 0.02, state: "up", error: "", postId: null, leaving: false, at: Date.now() });
+  p = 0.02;
+  return {
+    get active() {
+      return !ended;
+    },
+    set,
+    // Moves slowly toward `to` (fast at first, then slower), about `ms` to get most of the way.
+    creep(to, ms) {
+      stopCreep();
+      const from = p;
+      const t0 = Date.now();
+      creepTimer = setInterval(() => {
+        const k = 1 - Math.exp(-(Date.now() - t0) / Math.max(400, ms / 2.5));
+        set(from + (to - from) * k);
+      }, 250);
+    },
+    stopCreep,
+    done(postId, scheduledText) {
+      if (ended) return;
+      stopCreep();
+      ended = true;
+      uploadsPatch(key, { progress: 1, state: "done", postId: postId || null, scheduledText: scheduledText || "", doneAt: Date.now() });
+    },
+    fail(msg) {
+      if (ended) return;
+      stopCreep();
+      ended = true;
+      uploadsPatch(key, { state: "failed", error: String(msg || "") });
+    },
+  };
+}
 
 const lowCopyJobs = new Map(); // postId -> { state, progress, error, ctrl }
 function emitLowCopy() {
@@ -2116,8 +2165,16 @@ function lowCopyThumb(job, src) {
       .catch(() => {});
   } catch {}
 }
-
-// The "Posted!" screen: a tick that pops in on a picture of what was shared.
+// v28b: when the post is saved, its card turns to "Posted!" and the form is let go.
+function UploadPostedWatch({ trackRef, postIdRef, uploadKey, scheduled, children }) {
+  useEffect(() => {
+    const t = trackRef.current;
+    if (!t || !t.active) return;
+    t.done(postIdRef.current, scheduled ? scheduled.toLocaleString(I18N_LOCALE, { dateStyle: "medium", timeStyle: "short" }) : "");
+    if (uploadKey != null) window.dispatchEvent(new CustomEvent("loop:upload-done", { detail: uploadKey }));
+  }, []);
+  return children;
+}
 function PostedCard({ thumb, isVideo, scheduledText, onAnother }) {
   return (
     <div className="flex-1 flex flex-col items-center justify-center px-6 text-center" style={{ background: "var(--bg)" }} data-posted="">
@@ -5310,20 +5367,34 @@ function useCastState() {
   return st;
 }
 
-// Puts one video on the connected TV, from `startAt` seconds.
-async function castMediaNow({ url, title, subtitle, image, startAt = 0, photo = false }) {
-  const ctx = castContext();
-  const session = ctx?.getCurrentSession?.();
-  if (!session || !url) return false;
+function castAbs(url) {
+  try {
+    return new URL(url, location.href).href;
+  } catch {
+    return String(url || "");
+  }
+}
+// What the TV gets for one loop: the video (or photo), its title, who made it, the cover.
+function castMediaInfoOf({ url, title, subtitle, image, photo = false, id = "" }) {
   const c = window.chrome.cast;
-  const abs = new URL(url, location.href).href;
+  const abs = castAbs(url);
   const info = new c.media.MediaInfo(abs, photo ? (/\.png(\?|$)/i.test(abs) ? "image/png" : /\.webp(\?|$)/i.test(abs) ? "image/webp" : "image/jpeg") : /\.webm(\?|$)/i.test(abs) ? "video/webm" : "video/mp4");
   info.streamType = c.media.StreamType.BUFFERED;
   const meta = new c.media.GenericMediaMetadata();
   meta.title = title || "Loop";
   if (subtitle) meta.subtitle = subtitle;
-  if (image) meta.images = [new c.Image(new URL(image, location.href).href)];
+  if (image) meta.images = [new c.Image(castAbs(image))];
   info.metadata = meta;
+  if (id) info.customData = { loopId: id }; // the TV hands it back, so the phone knows which loop is on
+  return info;
+}
+// Puts one video on the connected TV, from `startAt` seconds.
+async function castMediaNow({ url, title, subtitle, image, startAt = 0, photo = false, id = "" }) {
+  const ctx = castContext();
+  const session = ctx?.getCurrentSession?.();
+  if (!session || !url) return false;
+  const c = window.chrome.cast;
+  const info = castMediaInfoOf({ url, title, subtitle, image, photo, id });
   const req = new c.media.LoadRequest(info);
   req.autoplay = true;
   if (!photo) req.currentTime = Math.max(0, startAt || 0);
@@ -5333,6 +5404,93 @@ async function castMediaNow({ url, title, subtitle, image, startAt = 0, photo = 
     return true;
   } catch (e) {
     return castErrCode(e);
+  }
+}
+// v28b: the loop on screen and the next ones go to the TV as one list, so
+// the TV moves on by itself when a loop ends (even with the phone locked).
+// Resolves true, an error code, or null when this TV/browser can't take a list.
+function castQueueNow(list, startAt = 0) {
+  const session = castContext()?.getCurrentSession?.();
+  const c = window.chrome?.cast?.media;
+  let obj = null;
+  try {
+    obj = session?.getSessionObj?.();
+  } catch {}
+  if (!session || !obj || typeof obj.queueLoad !== "function" || !c?.QueueItem || !c?.QueueLoadRequest || list.length < 2) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    let done = false;
+    const fin = (v) => {
+      if (done) return;
+      done = true;
+      resolve(v);
+    };
+    try {
+      const items = list.map((x, i) => {
+        const it = new c.QueueItem(castMediaInfoOf(x));
+        it.autoplay = true;
+        it.preloadTime = 6;
+        if (i === 0 && startAt > 0) it.startTime = startAt;
+        return it;
+      });
+      const req = new c.QueueLoadRequest(items);
+      req.startIndex = 0;
+      if (c.RepeatMode) req.repeatMode = c.RepeatMode.OFF;
+      obj.queueLoad(req, () => fin(true), (e) => fin(castErrCode(e)));
+    } catch (e) {
+      fin(castErrCode(e));
+    }
+    setTimeout(() => fin("timeout"), 15000);
+  });
+}
+function castMediaSession() {
+  try {
+    return castContext()?.getCurrentSession?.()?.getMediaSession?.() || null;
+  } catch {
+    return null;
+  }
+}
+// Adds loops to the end of the TV's list.
+function castQueueAdd(list) {
+  const m = castMediaSession();
+  const c = window.chrome?.cast?.media;
+  if (!m || typeof m.queueInsertItems !== "function" || !c?.QueueItem || !c?.QueueInsertItemsRequest || !list.length) return false;
+  try {
+    const items = list.map((x) => {
+      const it = new c.QueueItem(castMediaInfoOf(x));
+      it.autoplay = true;
+      it.preloadTime = 6;
+      return it;
+    });
+    m.queueInsertItems(new c.QueueInsertItemsRequest(items), () => {}, () => {});
+    return true;
+  } catch {
+    return false;
+  }
+}
+// The phone's buttons working the TV: play, pause, seek, mute.
+function castRemote(op, value) {
+  const c = window.chrome?.cast?.media;
+  try {
+    if (op === "mute") {
+      const s = castContext()?.getCurrentSession?.();
+      if (!s || typeof s.setMute !== "function") return false;
+      const r = s.setMute(!!value);
+      if (r && typeof r.catch === "function") r.catch(() => {});
+      return true;
+    }
+    const m = castMediaSession();
+    if (!m || !c) return false;
+    if (op === "play") m.play(c.PlayRequest ? new c.PlayRequest() : null, () => {}, () => {});
+    else if (op === "pause") m.pause(c.PauseRequest ? new c.PauseRequest() : null, () => {}, () => {});
+    else if (op === "seek") {
+      if (!c.SeekRequest) return false;
+      const r = new c.SeekRequest();
+      r.currentTime = Math.max(0, value || 0);
+      m.seek(r, () => {}, () => {});
+    } else return false;
+    return true;
+  } catch {
+    return false;
   }
 }
 function stopCasting() {
@@ -5390,27 +5548,6 @@ function castLateSession(ms) {
 // a casting app, VLC…). Must run straight from a tap.
 function canOpenInOtherApp() {
   return /Android/i.test(navigator.userAgent || "");
-}
-function openVideoInOtherApp(url, title) {
-  try {
-    const u = new URL(url, location.href);
-    const intent =
-      "intent://" +
-      u.host +
-      u.pathname +
-      u.search +
-      "#Intent;scheme=" +
-      u.protocol.replace(":", "") +
-      ";action=android.intent.action.VIEW;type=video/mp4" +
-      (title ? ";S.title=" + encodeURIComponent(String(title).slice(0, 60)) : "") +
-      ";S.browser_fallback_url=" +
-      encodeURIComponent(u.href) +
-      ";end";
-    location.href = intent;
-    return true;
-  } catch {
-    return false;
-  }
 }
 // Opens the TV picker. Resolves { res, code }: res is "connected", "cancel",
 // "none" (no TV found), "failed" (the TV didn't start) or "unavailable".
@@ -17472,11 +17609,15 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
   const castOn = useCastState();
   const castOnRef = React.useRef(false);
   castOnRef.current = castOn.connected;
+  const reelsNowRef = React.useRef(reels);
+  reelsNowRef.current = reels;
+  const castQueueRef = React.useRef([]); // loop ids the TV has, in order
   useEffect(() => {
     loadCastSdk();
   }, []);
   const castInfoFor = (r, startAt = 0) =>
     r && {
+      id: r.id,
       url: r.media_url,
       photo: isPhotoPost(r),
       title: r.caption ? String(r.caption).split("\n")[0].slice(0, 80) : "Loop",
@@ -17498,12 +17639,124 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
     } catch {}
     if (castShownRef.current === r.id) return;
     castShownRef.current = r.id;
-    castMediaNow(castInfoFor(r, castShownRef.first ? 0 : v?.currentTime || 0)).then((res) => {
+    const startAt = castShownRef.first ? 0 : v?.currentTime || 0;
+    castShownRef.first = true;
+    const list = castListFrom(index);
+    const single = () => {
+      castQueueRef.current = [r.id];
+      return castMediaNow(castInfoFor(r, startAt));
+    };
+    const sent =
+      list.length > 1
+        ? castQueueNow(
+            list.map((x) => castInfoFor(x)),
+            startAt
+          ).then((res) => {
+            if (res === true) {
+              if (castShownRef.current === r.id) castQueueRef.current = list.map((x) => x.id);
+              return true;
+            }
+            if (castShownRef.current !== r.id) return true;
+            return single();
+          })
+        : single();
+    sent.then((res) => {
       if (res !== true && castShownRef.current === r.id) showToast(trJoin("The TV couldn't play this loop ({0})", res || "unknown"));
     });
-    castShownRef.first = true;
   }, [castOn.connected, index, reels[index]?.id]);
+  // The loop at `i` and the next videos after it (photos stay on the phone).
+  const castListFrom = (i) => {
+    const all = reelsNowRef.current;
+    const r = all[i];
+    if (!r) return [];
+    if (isPhotoPost(r)) return [r];
+    const out = [r];
+    for (let k = i + 1; k < all.length && out.length < 8; k++) if (all[k]?.media_url && !isPhotoPost(all[k])) out.push(all[k]);
+    return out;
+  };
+  // Follows the TV: when it moves on, the phone shows the same loop; near the
+  // end of its list more are added; when it has played everything it was
+  // given, the next loop goes from here. Also keeps the phone's bar and
+  // play button in step with the TV.
+  const scrubbingNowRef = React.useRef(false);
+  scrubbingNowRef.current = scrubbing;
+  useEffect(() => {
+    if (!castOn.connected) return;
+    let endedFor = null;
+    let idleTicks = 0;
+    const tick = () => {
+      const m = castMediaSession();
+      if (!m) return;
+      const st = m.playerState;
+      const cid = m.media?.contentId || "";
+      const all = reelsNowRef.current;
+      if (st && st !== "IDLE") {
+        endedFor = null;
+        idleTicks = 0;
+        setPlaying(st !== "PAUSED");
+        if (!scrubbingNowRef.current) {
+          try {
+            const t = typeof m.getEstimatedTime === "function" ? m.getEstimatedTime() : m.currentTime;
+            if (isFinite(t)) setCur(t);
+            const d = m.media?.duration;
+            if (d && isFinite(d)) setDur(d);
+          } catch {}
+        }
+        const q = castQueueRef.current;
+        const tvId = m.media?.customData?.loopId || "";
+        let at = tvId ? all.findIndex((x) => x.id === tvId) : -1;
+        if (at < 0 && cid) {
+          // no id back from the TV: the first loop in its list, from the one on screen on, with that video
+          const from = Math.max(0, q.indexOf(castShownRef.current));
+          const hit = q.slice(from).concat(q.slice(0, from)).find((id) => {
+            const x = all.find((y) => y.id === id);
+            return x && castAbs(x.media_url) === cid;
+          });
+          at = hit ? all.findIndex((x) => x.id === hit) : -1;
+        }
+        if (at >= 0 && all[at].id !== castShownRef.current && q.includes(all[at].id) && !snappingRef.current) {
+          castShownRef.current = all[at].id; // already on the TV: don't send it again
+          if (at === indexRef.current + 1) slideTo(1);
+          else if (at !== indexRef.current) setIndex(at);
+        }
+        const pos = at >= 0 ? q.indexOf(all[at].id) : -1;
+        if (pos >= 0 && q.length - pos <= 2) {
+          const lastAt = all.findIndex((x) => x.id === q[q.length - 1]);
+          const more = [];
+          for (let k = lastAt + 1; lastAt >= 0 && k < all.length && more.length < 6; k++) if (all[k]?.media_url && !isPhotoPost(all[k])) more.push(all[k]);
+          if (more.length && castQueueAdd(more.map((x) => castInfoFor(x)))) castQueueRef.current = q.concat(more.map((x) => x.id));
+        }
+      } else if (st === "IDLE" && m.idleReason === "FINISHED") {
+        idleTicks++;
+        const q = castQueueRef.current;
+        const pos = q.indexOf(castShownRef.current);
+        const tvGoesOn = pos >= 0 && pos < q.length - 1;
+        const key = cid || castShownRef.current || "?";
+        if (endedFor !== key && (!tvGoesOn || idleTicks >= 4) && !snappingRef.current) {
+          endedFor = key;
+          let k = indexRef.current + 1;
+          while (k < all.length && !(all[k]?.media_url && !isPhotoPost(all[k]))) k++;
+          if (k < all.length) {
+            if (k === indexRef.current + 1) slideTo(1);
+            else setIndex(k);
+          }
+        }
+      } else idleTicks = 0;
+    };
+    const t = setInterval(tick, 1000);
+    return () => clearInterval(t);
+  }, [castOn.connected]);
+  // Mute on the phone mutes the TV while casting.
+  const mutedSeenRef = React.useRef(muted);
+  useEffect(() => {
+    if (mutedSeenRef.current !== muted && castOnRef.current) castRemote("mute", muted);
+    mutedSeenRef.current = muted;
+  }, [muted]);
   const [castFail, setCastFail] = useState(null); // { code, browser }
+  const [castMirrorOpen, setCastMirrorOpen] = useState(false);
+  useEffect(() => {
+    if (!castFail) setCastMirrorOpen(false);
+  }, [castFail]);
   const [castWaiting, setCastWaiting] = useState(false);
   useEffect(() => {
     const on = (e) => setCastWaiting(!!e.detail);
@@ -17751,7 +18004,7 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
   };
 
   useEffect(() => {
-    if (blend || !userId) return;
+    if (blend || !userId || castOnRef.current) return;
     const due = index === 4 || (index > 4 && (index - 4) % 20 === 0);
     if (!due || peopleShownRef.current.has(index)) return;
     peopleShownRef.current.add(index);
@@ -18014,6 +18267,11 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
   );
 
   const seekBy = (secs) => {
+    if (castOnRef.current && reel && !isPhotoPost(reel)) {
+      const to = Math.max(0, dur > 0 ? Math.min(dur - 0.5, cur + secs) : cur + secs);
+      if (castRemote("seek", to)) setCur(to);
+      return;
+    }
     const v = videoRef.current;
     if (!v) return;
     const end = isFinite(v.duration) ? v.duration : v.currentTime + secs;
@@ -18023,6 +18281,11 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
   const stop = (e) => e.stopPropagation();
 
   const togglePlay = () => {
+    if (castOnRef.current && videoRef.current && reel && !isPhotoPost(reel)) {
+      const next = !playing;
+      if (castRemote(next ? "play" : "pause")) setPlaying(next);
+      return;
+    }
     if (!videoRef.current) {
       if (reel && isPhotoPost(reel)) setPlaying((v) => !v);
       return;
@@ -18380,7 +18643,8 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
           }}
           onTouchEnd={(e) => {
             e.stopPropagation();
-            if (videoRef.current) videoRef.current.currentTime = Math.min(cur, Math.max(dur - 0.05, 0));
+            if (castOnRef.current && reel && !isPhotoPost(reel)) castRemote("seek", Math.min(cur, Math.max(dur - 0.5, 0)));
+            else if (videoRef.current) videoRef.current.currentTime = Math.min(cur, Math.max(dur - 0.05, 0));
             setScrubbing(false);
           }}
           onClick={(e) => e.stopPropagation()}
@@ -18494,8 +18758,8 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
         >
           <div className="absolute inset-0" style={{ background: "rgba(0,0,0,0.45)" }} />
           <div
-            className="relative w-full rounded-t-[22px] px-5 pt-5"
-            style={{ background: "var(--surface-raised)", paddingBottom: "calc(env(safe-area-inset-bottom) + 18px)", boxShadow: "0 -8px 30px rgba(0,0,0,0.35)" }}
+            className="relative w-full rounded-t-[22px] px-5 pt-5 overflow-y-auto overscroll-contain"
+            style={{ background: "var(--surface-raised)", paddingBottom: "calc(env(safe-area-inset-bottom) + 18px)", boxShadow: "0 -8px 30px rgba(0,0,0,0.35)", maxHeight: "calc(100% - 12px)" }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-3">
@@ -18533,19 +18797,52 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
               >
                 Try again
               </button>
-              {canOpenInOtherApp() && reels[index] && !isPhotoPost(reels[index]) && (
-                <button
-                  onClick={() => {
-                    const r = reels[index];
-                    setCastFail(null);
-                    if (r) openVideoInOtherApp(r.media_url, castInfoFor(r)?.title);
-                  }}
-                  className="h-11 rounded-xl text-[15px] transition-transform active:scale-[0.98]"
-                  style={{ background: "transparent", border: "1px solid var(--border)", color: "var(--text)", fontWeight: 600 }}
-                  data-cast-app=""
-                >
-                  Play on TV with another app
-                </button>
+              {canOpenInOtherApp() && (
+                <div className="rounded-xl overflow-hidden" style={{ border: "1px solid var(--border)" }} data-cast-mirror={castMirrorOpen ? "open" : "closed"}>
+                  <button
+                    onClick={(e) => {
+                      const box = e.currentTarget.parentElement;
+                      setCastMirrorOpen((v) => !v);
+                      setTimeout(() => {
+                        try {
+                          box.scrollIntoView({ block: "nearest", behavior: "smooth" });
+                        } catch {}
+                      }, 60);
+                    }}
+                    className="w-full h-11 flex items-center justify-center gap-2 text-[15px] transition-transform active:scale-[0.98]"
+                    style={{ color: "var(--text)", fontWeight: 600 }}
+                    aria-expanded={castMirrorOpen}
+                    data-cast-mirror-toggle=""
+                  >
+                    <Smartphone size={17} color="var(--text)" />
+                    <span>Cast my screen</span>
+                    <ChevronDown size={16} color="var(--text-muted)" style={{ transform: castMirrorOpen ? "rotate(180deg)" : "none", transition: "transform 0.25s ease" }} />
+                  </button>
+                  {castMirrorOpen && (
+                    <div className="px-3.5 pb-3.5 loop-up-swap" data-cast-mirror-steps="">
+                      <p className="text-[12.5px] leading-snug" style={{ color: "var(--text-secondary)" }}>
+                        Shows your whole phone screen on the TV. Works even when the TV can't open Loop's player.
+                      </p>
+                      <ol className="mt-2 flex flex-col gap-1.5 text-[12.5px] leading-snug" style={{ color: "var(--text)", listStyle: "decimal", paddingInlineStart: 18 }}>
+                        <li>Open the Google Home app on your phone.</li>
+                        <li>Tap your TV.</li>
+                        <li>Tap “Cast my screen”, then “Start now”.</li>
+                        <li>Come back to Loop and play any loop. It shows on the TV, with sound.</li>
+                      </ol>
+                      <a
+                        href="https://play.google.com/store/apps/details?id=com.google.android.apps.chromecast.app"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-3 h-10 rounded-xl flex items-center justify-center gap-2 text-[14px] transition-transform active:scale-[0.98]"
+                        style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)", fontWeight: 700 }}
+                        data-cast-home=""
+                      >
+                        <ExternalLink size={15} color="var(--text)" />
+                        <span>Open Google Home</span>
+                      </a>
+                    </div>
+                  )}
+                </div>
               )}
               {!castFail.browser && canBrowserCast() && (
                 <button
@@ -18662,9 +18959,9 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
                   style={{ color: "var(--text)" }}
                 >{trJoin("{0} Download", <Download size={18} />)}</button>
 
-                {!isPhotoPost(reel) && (
+                {(!isPhotoPost(reel) || castOn.connected) && (
                 <button onClick={castReel} className="w-full flex items-center gap-3 px-4 py-3 text-[15px]" style={{ color: "var(--text)" }} data-reel-cast={castOn.connected ? "on" : "off"}>
-                  <Cast size={18} color={castOn.connected ? ACCENT : undefined} />
+                  <Cast size={18} color={castOn.connected ? "var(--accent-solid)" : undefined} />
                   <span>{castOn.connected ? "Stop casting" : "Cast"}</span>
                 </button>
                 )}
@@ -23956,8 +24253,10 @@ function StoryEditor({ file, onCancel, onPublished }) {
   );
 }
 
-function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken, presetTemplate = null, onTemplateTaken }) {
+function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken, presetTemplate = null, onTemplateTaken, uploadKey = null }) {
   const [mode, setMode] = useState(initialMode);
+  const trackRef = React.useRef(null); // v28b: the progress card for this post
+  const postIdRef = React.useRef(null);
   const [sound, setSound] = useState(presetSound); // a sound from someone else's video
   const [soundPicker, setSoundPicker] = useState(false);
   const [photoSound, setPhotoSound] = useState(null); // v24: audio on a photo post, with its start
@@ -24034,6 +24333,9 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken,
   const [upCount, setUpCount] = useState([0, 0]); // [files done, files in all]
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
+  useEffect(() => {
+    if (error && trackRef.current?.active) trackRef.current.fail(error);
+  }, [error]);
   const carouselInputRef = React.useRef(null);
   const [scheduleOn, setScheduleOn] = useState(false);
   const [scheduleAt, setScheduleAt] = useState(""); // datetime-local value
@@ -24295,6 +24597,24 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken,
     }
     setUploading(true);
     setUpCount([0, mode === "reel" ? 1 : Math.max(1, items.length)]);
+    // v28b: from here it carries on in the background; you go back to where you were.
+    postIdRef.current = null;
+    const totalBytes = mode === "reel" ? file?.size || 0 : items.reduce((s, it) => s + (it.file?.size || 0), 0);
+    const upMs = Math.min(150000, Math.max(3500, totalBytes / 220));
+    if (uploadKey != null) {
+      const first0 = items[0];
+      trackRef.current = makeUploadTrack(uploadKey, {
+        kind: mode === "reel" ? "reel" : "post",
+        thumb: mode === "reel" ? coverUrl || previewUrl : first0?.url || previewUrl,
+        thumbVideo: mode === "reel" ? !coverUrl : first0?.type === "video",
+      });
+      trackRef.current.creep(0.1, 1600);
+      window.dispatchEvent(new CustomEvent("loop:upload-bg", { detail: { key: uploadKey, mode } }));
+    }
+    const upProgress = (f) => {
+      trackRef.current?.stopCreep();
+      trackRef.current?.set(0.1 + 0.78 * f);
+    };
 
     const {
       data: { user },
@@ -24329,7 +24649,8 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken,
 
     if (mode === "reel") {
       const filePath = `${user.id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-      const { error: uploadError } = await supabase.storage.from("posts").upload(filePath, file);
+      trackRef.current?.creep(0.86, upMs);
+      const { error: uploadError } = await supabase.storage.from("posts").upload(filePath, file, { onProgress: upProgress });
       if (uploadError) {
         setUploading(false);
         setError(uploadError.message);
@@ -24345,7 +24666,8 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken,
       const only = items[0];
       const onlyFile = await compressImage(only.file);
       const filePath = `${user.id}/${Date.now()}-${onlyFile.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-      const { error: uploadError } = await supabase.storage.from("posts").upload(filePath, onlyFile);
+      trackRef.current?.creep(0.86, upMs);
+      const { error: uploadError } = await supabase.storage.from("posts").upload(filePath, onlyFile, { onProgress: upProgress });
       if (uploadError) {
         setUploading(false);
         setError(uploadError.message);
@@ -24358,6 +24680,8 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken,
     } else {
       // Carousel: upload every item in parallel. Promise.all keeps results
       // in the original selection order regardless of which finishes first.
+      let doneItems = 0;
+      trackRef.current?.creep(0.86, upMs);
       try {
         carouselUploads = await Promise.all(
           items.map(async (it, i) => {
@@ -24366,6 +24690,8 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken,
             const { error: uploadError } = await supabase.storage.from("posts").upload(filePath, upFile);
             if (uploadError) throw uploadError;
             setUpCount(([d, t]) => [d + 1, t]);
+            doneItems++;
+            trackRef.current?.set(0.1 + 0.78 * (doneItems / items.length));
             const {
               data: { publicUrl },
             } = supabase.storage.from("posts").getPublicUrl(filePath);
@@ -24410,6 +24736,9 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken,
         // v28: a Trial loop goes to people who don't follow you first (loop-step-34)
         ...(mode === "reel" && trialOn && audience !== "close" ? { trial: true, trial_autoshare: !!trialAuto } : {}),
     };
+    trackRef.current?.stopCreep();
+    trackRef.current?.set(0.9);
+    trackRef.current?.creep(0.97, 2500);
     let { data: insertedPost, error: insertError } = await supabase.from("posts").insert(postRow).select("id").single();
     if (insertError && postRow.ai_label && /ai_label/.test(insertError.message || "")) {
       // The AI label needs loop-step-21.sql; post without it rather than fail.
@@ -24417,6 +24746,7 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken,
       ({ data: insertedPost, error: insertError } = await supabase.from("posts").insert(postRow).select("id").single());
     }
     if (!insertError && insertedPost?.id) markAiLabel(insertedPost.id, !!postRow.ai_label);
+    if (!insertError && insertedPost?.id) postIdRef.current = insertedPost.id;
     // v26: the small grid picture — in the background, never blocks the post
     if (!insertError && insertedPost?.id) {
       const first = mode === "reel" ? null : items[0];
@@ -24575,12 +24905,14 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken,
   if (success) {
     const first = items[0];
     return (
+      <UploadPostedWatch trackRef={trackRef} postIdRef={postIdRef} uploadKey={uploadKey} scheduled={postedScheduled}>
       <PostedCard
         thumb={mode === "reel" ? coverUrl || previewUrl : first?.url || previewUrl}
         isVideo={mode === "reel" ? !coverUrl : first?.type === "video"}
         scheduledText={postedScheduled ? trJoin("It goes live {0}. Until then only you can see it, on your profile.", postedScheduled.toLocaleString(I18N_LOCALE, { dateStyle: "medium", timeStyle: "short" })) : ""}
         onAnother={resetForm}
       />
+      </UploadPostedWatch>
     );
   }
 
