@@ -263,7 +263,7 @@ let I18N_DICT = null;
 let I18N_PACK_V = 0; // which version of Loop the saved language file belongs to
 // The language files that go with this version of the app (public/locales,
 // "v" inside each file). Raise both together when new words are added.
-const LANG_PACK_NEEDED = 30;
+const LANG_PACK_NEEDED = 31;
 let I18N_RTL = false;
 let I18N_PATTERNS = null;
 let I18N_VALUES = null; // every translated sentence, so it is never translated twice
@@ -2407,6 +2407,26 @@ function createDemoClient(mode) {
     claim_invite_reward: () => {
       throw new Error("not_enough_invites");
     },
+    r2_cleanup_list: () => {
+      if (!db.old_copies)
+        db.old_copies = [
+          { bucket: "posts", name: `${ME}/1793528843635-photo.jpg`, size: 61440, status: "copied", unused: false, old_address: true, created: "2026-11-01" },
+          { bucket: "posts", name: `${ME}/1793893850490-video.mp4`, size: 10957619, status: "copied", unused: false, old_address: false, created: "2026-11-05" },
+          { bucket: "stories", name: `${ME}/1793981272227-story.mp4`, size: 7801405, status: "already", unused: false, old_address: false, created: "2026-11-06" },
+          { bucket: "posts", name: `${ME}/1793525525918-not-used.mp4`, size: 27944550, status: "skipped", unused: true, old_address: false, created: "2026-11-01" },
+        ];
+      return db.old_copies.map((f) => ({ ...f }));
+    },
+    r2_repoint_old_addresses: () => {
+      let total = 0;
+      for (const f of db.old_copies || [])
+        if (f.old_address) {
+          f.old_address = false;
+          total += 1;
+        }
+      db.repointed = (db.repointed || 0) + total;
+      return { total };
+    },
     ad_event: ({ p_ad, p_kind }) => {
       const a = (db.ad_campaigns || []).find((x) => x.id === p_ad);
       if (a) a[p_kind === "click" ? "clicks" : "views"] = (a[p_kind === "click" ? "clicks" : "views"] || 0) + 1;
@@ -2438,8 +2458,12 @@ function createDemoClient(mode) {
     async createSignedUrl(path) {
       return { data: { signedUrl: files.get(`${this.bucket}/${path}`) || "" }, error: null };
     }
-    async remove() {
-      return { data: [], error: null };
+    async remove(paths) {
+      const keys = (paths || []).map((p) => `${this.bucket}/${p}`);
+      const have = new Set((db.old_copies || []).map((f) => `${f.bucket}/${f.name}`));
+      if (db.old_copies) db.old_copies = db.old_copies.filter((f) => !keys.includes(`${f.bucket}/${f.name}`));
+      db.removed_copies = (db.removed_copies || []).concat(keys.filter((k) => have.has(k)));
+      return { data: keys.filter((k) => have.has(k)).map((k) => ({ name: k.slice(this.bucket.length + 1), bucket_id: this.bucket })), error: null };
     }
     async list() {
       return { data: [], error: null };
@@ -3629,10 +3653,13 @@ function wrapLoopFetch(orig, swapMedia) {
 }
 (function wrapSupabase() {
   try {
-    if (liveSupabase.rest && typeof liveSupabase.rest.fetch === "function") liveSupabase.rest.fetch = wrapLoopFetch(liveSupabase.rest.fetch, true);
-    if (liveSupabase.auth && typeof liveSupabase.auth.fetch === "function") liveSupabase.auth.fetch = wrapLoopFetch(liveSupabase.auth.fetch, false);
+    if (liveSupabase.rest && typeof liveSupabase.rest.fetch === "function") liveSupabase.rest.fetch = routeFetch(wrapLoopFetch(liveSupabase.rest.fetch, true));
+    if (liveSupabase.auth && typeof liveSupabase.auth.fetch === "function") liveSupabase.auth.fetch = routeFetch(wrapLoopFetch(liveSupabase.auth.fetch, false));
+    // storage and functions make their helpers from this one each time
+    if (typeof liveSupabase.fetch === "function") liveSupabase.fetch = routeFetch(liveSupabase.fetch);
   } catch {}
 })();
+let sbOnlyRemove = null; // v29: Supabase's own remove — never touches R2
 (function routeUploads() {
   try {
     // supabase.storage makes a fresh helper each time, so the change goes on
@@ -3642,6 +3669,7 @@ function wrapLoopFetch(orig, swapMedia) {
     const upload = proto.upload;
     const publicUrl = proto.getPublicUrl;
     const remove = proto.remove;
+    if (typeof remove === "function") sbOnlyRemove = remove;
     try {
       if (!DEMO_MODE && typeof publicUrl === "function")
         SB_PUBLIC_PREFIX = String(publicUrl.call(liveSupabase.storage.from("posts"), "x").data.publicUrl || "").replace(/posts\/x$/, "");
@@ -7341,6 +7369,210 @@ function ViewSpot({ post }) {
   return <span ref={ref} className="absolute inset-0 pointer-events-none" aria-hidden="true" data-view-spot={post?.id || ""} />;
 }
 
+// ---- v29: a second road to the database, through Cloudflare ----
+// Some internet providers block supabase.co. Then Loop sends the very same
+// requests to the loop-db Worker on Cloudflare, which passes them on to
+// Supabase and hands the answers back. Admins choose in App settings →
+// Database road: "auto" (only when supabase.co can't be reached — the
+// default), "always", or "off". A phone that needed the second road remembers
+// it for a day, and keeps checking whether the direct road works again.
+// The Worker's address: the one saved in the setting, or else the media
+// Worker's address with loop-db in place of loop-media (same Cloudflare account).
+const DB_ROAD_SEEN = "loop_db_road_on";
+const DB_ROAD_DAY = 864e5;
+const SB_ORIGIN = (() => {
+  try {
+    return new URL(String(liveSupabase?.supabaseUrl || liveSupabase?.rest?.url || "")).origin;
+  } catch {
+    return "";
+  }
+})();
+const rawFetch = typeof fetch === "function" ? fetch.bind(globalThis) : null;
+let dbRoadOn = false;
+let dbRoadCheck = null;
+let dbRoadRt = "";
+const dbRoadPending = new Set();
+
+function dbRoadDefault(media) {
+  const w = cleanWorker((media || {}).worker || "");
+  return /^https:\/\/loop-media\.[a-z0-9.-]+$/.test(w) ? w.replace("://loop-media.", "://loop-db.") : "";
+}
+function dbRoadSettings(early) {
+  let c = null;
+  try {
+    // Before the app has started, read what the phone kept from last time.
+    c = early ? JSON.parse(localStorage.getItem("loop_app_config") || "null") || {} : appConfig();
+  } catch {}
+  const r = (c && c.db_route) || null;
+  const mode = ["auto", "always", "off"].includes(r?.mode) ? r.mode : "auto";
+  const url = cleanWorker(r?.url || "");
+  return { mode, base: /^https:\/\/[a-z0-9.-]+$/.test(url) ? url : dbRoadDefault(c && c.media) };
+}
+function dbRoadBase(early) {
+  if (DEMO_MODE || !SB_ORIGIN || !rawFetch) return "";
+  const s = dbRoadSettings(early);
+  return s.mode === "off" ? "" : s.base;
+}
+// The road requests take right now: the Worker's address, or "" for direct.
+function dbRoadNow(early) {
+  const base = dbRoadBase(early);
+  if (!base) return "";
+  return dbRoadOn || dbRoadSettings(early).mode === "always" ? base : "";
+}
+const urlOfInput = (input) => (typeof input === "string" ? input : input instanceof URL ? input.href : (input && input.url) || "");
+function onDbRoad(input, base) {
+  const u = urlOfInput(input);
+  if (!SB_ORIGIN || !u.startsWith(SB_ORIGIN + "/")) return input;
+  const to = base + u.slice(SB_ORIGIN.length);
+  return typeof input === "string" || input instanceof URL ? to : new Request(to, input);
+}
+// Does this address answer? (Any answer counts; Supabase being down doesn't.)
+async function dbRoadReaches(base, ms) {
+  if (!rawFetch) return false;
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), ms);
+  try {
+    const res = await rawFetch(`${base}/auth/v1/health`, { headers: { apikey: String(liveSupabase?.supabaseKey || "") }, signal: ctl.signal, cache: "no-store" });
+    return res.status < 500;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(t);
+  }
+}
+function setDbRoad(on) {
+  if (on) {
+    try {
+      localStorage.setItem(DB_ROAD_SEEN, String(Date.now()));
+    } catch {}
+  }
+  if (dbRoadOn === on) return;
+  dbRoadOn = on;
+  if (!on) {
+    try {
+      localStorage.removeItem(DB_ROAD_SEEN);
+    } catch {}
+  }
+  // Requests still waiting on the blocked road start again on the new one.
+  if (on)
+    for (const p of dbRoadPending) {
+      p.moved = true;
+      try {
+        p.ctl.abort();
+      } catch {}
+    }
+  pointRealtimeRoad();
+  try {
+    window.dispatchEvent(new CustomEvent("loop:db-road", { detail: on }));
+  } catch {}
+}
+// supabase.co out of reach while the Worker answers? One check at a time.
+function checkDbRoad() {
+  if (dbRoadCheck) return dbRoadCheck;
+  dbRoadCheck = (async () => {
+    const base = dbRoadBase();
+    if (!base || dbRoadOn) return !!base && dbRoadOn;
+    if (await dbRoadReaches(SB_ORIGIN, 5000)) return false;
+    if (!(await dbRoadReaches(base, 8000))) return false;
+    setDbRoad(true);
+    return true;
+  })();
+  dbRoadCheck.finally(() => setTimeout(() => (dbRoadCheck = null), 20000));
+  return dbRoadCheck;
+}
+// On the second road and it fails: is the Worker down while supabase.co works?
+// Then this request goes direct (and "auto" goes back to direct for good).
+let dbRoadBack = null;
+function checkDbRoadBroken(base) {
+  if (dbRoadBack) return dbRoadBack;
+  dbRoadBack = (async () => {
+    if (await dbRoadReaches(base, 8000)) return false;
+    if (!(await dbRoadReaches(SB_ORIGIN, 5000))) return false;
+    if (dbRoadSettings().mode === "auto") setDbRoad(false);
+    return true;
+  })();
+  dbRoadBack.finally(() => setTimeout(() => (dbRoadBack = null), 20000));
+  return dbRoadBack;
+}
+// Wraps one of Supabase's fetch functions so it can take the second road.
+function routeFetch(orig) {
+  if (typeof orig !== "function" || orig.__loopRoad) return orig;
+  const f = async (input, init) => {
+    if (!SB_ORIGIN || !urlOfInput(input).startsWith(SB_ORIGIN + "/")) return orig(input, init);
+    const now = dbRoadNow();
+    if (now) {
+      try {
+        return await orig(onDbRoad(input, now), init);
+      } catch (e) {
+        if (e?.name === "AbortError" || (init && init.signal && init.signal.aborted)) throw e;
+        if (await checkDbRoadBroken(now)) return orig(input, init);
+        throw e;
+      }
+    }
+    if (!dbRoadBase()) return orig(input, init);
+    const outer = init && init.signal;
+    const ctl = new AbortController();
+    if (outer) {
+      if (outer.aborted) ctl.abort();
+      else outer.addEventListener("abort", () => ctl.abort(), { once: true });
+    }
+    const p = { ctl, moved: false };
+    dbRoadPending.add(p);
+    // Taking very long? Maybe the road is blocked by slowness, not an error.
+    const slow = setTimeout(() => checkDbRoad(), 7000);
+    try {
+      return await orig(input, { ...(init || {}), signal: ctl.signal });
+    } catch (e) {
+      const again = () => {
+        const b = dbRoadNow();
+        return b ? orig(onDbRoad(input, b), init) : Promise.reject(e);
+      };
+      if (p.moved) return again();
+      if (outer && outer.aborted) throw e;
+      if (await checkDbRoad()) return again();
+      throw e;
+    } finally {
+      clearTimeout(slow);
+      dbRoadPending.delete(p);
+    }
+  };
+  f.__loopRoad = true;
+  return f;
+}
+// For the few places that talk to Supabase without its library.
+const dbFetch = routeFetch((input, init) => (rawFetch ? rawFetch(input, init) : fetch(input, init)));
+// Live updates (chats, notifications) follow the same road on their next connect.
+function pointRealtimeRoad(early) {
+  try {
+    const rt = liveSupabase && liveSupabase.realtime;
+    if (!rt || !SB_ORIGIN) return;
+    const base = dbRoadNow(early) || SB_ORIGIN;
+    if (base === (dbRoadRt || SB_ORIGIN)) {
+      dbRoadRt = base;
+      return;
+    }
+    dbRoadRt = base;
+    rt.endPoint = `${base.replace(/^http/i, "ws")}/realtime/v1/websocket`;
+    if ("httpEndpoint" in rt) rt.httpEndpoint = `${base}/realtime/v1`;
+  } catch {}
+}
+(function startDbRoad() {
+  if (DEMO_MODE || !SB_ORIGIN || typeof window === "undefined") return;
+  try {
+    const t = Number(localStorage.getItem(DB_ROAD_SEEN) || 0);
+    if (t && Date.now() - t < DB_ROAD_DAY && dbRoadBase(true)) dbRoadOn = true;
+  } catch {}
+  pointRealtimeRoad(true);
+  // On the second road: is the direct road back? (auto only)
+  const recheck = async () => {
+    if (!dbRoadOn || dbRoadSettings().mode !== "auto") return;
+    if (await dbRoadReaches(SB_ORIGIN, 6000)) setDbRoad(false);
+    else setDbRoad(true);
+  };
+  setTimeout(recheck, 30000);
+  setInterval(recheck, 10 * 60000);
+})();
+
 // ---- Little celebrations: reaction bursts and emoji showers ----
 // Any screen can fire one; a single layer at the top of the app draws it,
 // so it is never clipped by a scrolling list or hidden behind a sheet.
@@ -7663,6 +7895,7 @@ const APP_CONFIG_DEFAULTS = {
   badge_prices: { ocean: 99, ruby: 499, gold: 899 },
   support_pay: { bkash: "", nagad: "" },
   media: { worker: "", uploads: false, old: false },
+  db_route: { url: "", mode: "auto" },
   ads: { enabled: false, feed_every: 8, stories_every: 5, loops_every: 7, explore_every: 15 },
   badge_rules: { min_days: 30, min_posts: 5 },
   stars: { enabled: true, open: true, packs: [[50, 50], [100, 95], [250, 230], [500, 450], [1000, 880]], ad_stars: 1, ad_daily: 5, ad_seconds: 15 },
@@ -13918,7 +14151,7 @@ async function revokeSavedLogin(acc) {
       (SB_PUBLIC_PREFIX ? SB_PUBLIC_PREFIX.replace(/\/storage\/v1\/object\/public\/?$/, "/auth/v1") : "");
     const key = (auth.headers && (auth.headers.apikey || auth.headers.apiKey)) || supabase.rest?.headers?.apikey || supabase.supabaseKey || "";
     if (!base || !key) return;
-    await fetch(`${base}/logout?scope=local`, { method: "POST", headers: { apikey: key, Authorization: `Bearer ${r.session.access_token}` } });
+    await dbFetch(`${base}/logout?scope=local`, { method: "POST", headers: { apikey: key, Authorization: `Bearer ${r.session.access_token}` } });
   } catch {}
 }
 
@@ -16505,7 +16738,7 @@ async function freshSessionFor(acc) {
   const key = (auth.headers && (auth.headers.apikey || auth.headers.apiKey)) || supabase.rest?.headers?.apikey || supabase.supabaseKey || "";
   if (!base || !key || DEMO_MODE) return { session: { access_token: acc.access_token, refresh_token: acc.refresh_token }, direct: false };
   try {
-    const res = await fetch(`${base}/token?grant_type=refresh_token`, {
+    const res = await dbFetch(`${base}/token?grant_type=refresh_token`, {
       method: "POST",
       headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json;charset=UTF-8" },
       body: JSON.stringify({ refresh_token: acc.refresh_token }),
@@ -19566,4 +19799,4 @@ function CloseFriendsStar({ size = 18 }) {
   );
 }
 
-export { ACCENT, APP_CONFIG_DEFAULTS, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CLIP_LEN, CaptionText, CloseFriendsStar, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifMark, GifPickerSheet, GridThumb, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, IMG_PRI_PROP, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, NOTE_EXTRA_COLS, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, SponsoredTile, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VIDEO_URL_RE, VerifiedBadge, ViewSpot, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, attachThumbs, badgeIsActive, boostByBadge, cleanWorker, closeRepostBlocked, compressImage, connectionKind, countView, dataSaverOn, describeDevice, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshOrder, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getSpot, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, loadAppConfig, loadMeLite, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopHolding, loopStripBanned, loopToast, makeViewTracker, markAccountExpired, markJustWatched, markSeenId, mmss, momentSoundChoice, momentTimeFor, myMapShare, needsTranslation, nudgeByInterests, openAd, openChannelGlobal, openProfileByUsername, openProfileGlobal, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pullInterests, pushSupported, r2Path, r2Put, readAccounts, readInterests, readQuickUnlock, readSeen, readTimePrefs, readTimeSpent, recordShare, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, saveMySpot, savePack, savePushSubscription, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, thumbCache, thumbColumnReady, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, uploadsPatch, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useJustWatched, useKeyboardInset, usePeopleSearch, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutHiddenPosts, withoutProfileOnly, writeAccounts, writeQuickUnlock };
+export { ACCENT, APP_CONFIG_DEFAULTS, APP_CONFIG_EVENT, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CLIP_LEN, CaptionText, CloseFriendsStar, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifMark, GifPickerSheet, GridThumb, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, IMG_PRI_PROP, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, NOTE_EXTRA_COLS, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, SponsoredTile, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VIDEO_URL_RE, VerifiedBadge, ViewSpot, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, attachThumbs, badgeIsActive, boostByBadge, cleanWorker, closeRepostBlocked, compressImage, connectionKind, countView, dataSaverOn, dbRoadDefault, dbRoadNow, dbRoadReaches, describeDevice, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshOrder, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getSpot, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, loadAppConfig, loadMeLite, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopHolding, loopStripBanned, loopToast, makeViewTracker, markAccountExpired, markJustWatched, markSeenId, mmss, momentSoundChoice, momentTimeFor, myMapShare, needsTranslation, nudgeByInterests, openAd, openChannelGlobal, openProfileByUsername, openProfileGlobal, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pullInterests, pushSupported, r2Path, r2Put, rawFetch, readAccounts, readInterests, readQuickUnlock, readSeen, readTimePrefs, readTimeSpent, recordShare, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, saveMySpot, savePack, savePushSubscription, sbOnlyRemove, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, thumbCache, thumbColumnReady, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, uploadsPatch, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useJustWatched, useKeyboardInset, usePeopleSearch, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutHiddenPosts, withoutProfileOnly, writeAccounts, writeQuickUnlock };

@@ -8,7 +8,7 @@ import React, { useState, useEffect } from "react";
 import { CircleUserRound, Link2, SlidersHorizontal, MapPin, Globe, Layers, Clock, BarChart2, MessageSquareQuote, X, Plus, ChevronRight, Music2, Settings, Pencil, Video, FlaskConical, Wifi, Search, MessageCircle, Bookmark, Mail, Lock, Bell, VolumeX, Download, Sparkles, Gauge, UserPlus, TrendingUp, Archive, Star, Smartphone, LogOut, KeyRound, Info, HandHeart, UserX, Palette, LifeBuoy, Shield, HeartOff, BadgeCheck, ArchiveRestore, Footprints, Power, Briefcase, ChevronLeft, Check, Trash2, AtSign, Ellipsis, Undo2, Type, WandSparkles, PenLine, Highlighter, Brush, Eraser, Sticker, ImagePlus, RotateCw, FlipHorizontal2, Move, ZoomIn, Phone, CirclePlus, Flag, Wallet, Cloud, Film, Play, Pin, UserMinus, Copy, Share2, SmilePlus, Languages, Reply, VenetianMask, SwitchCamera, Hash, Pause, QrCode, Users, Heart, Image as ImageIcon, SendHorizontal, BellRing, Radio, ShieldAlert, Inbox, Volume2, ChevronDown, MailOpen, Send, BarChart3, RotateCcw, ExternalLink, Cast, ChevronsDown, Minimize, Maximize, PlusSquare, UserSquare2, Ban, CaseSensitive, Cake, Monitor, MessageCircleMore, Minus, LocateFixed, Repeat2, Grid3x3, PinOff, ArrowUpDown, Crop, Blend, RefreshCw, EllipsisVertical, BellOff, List, ArrowUpRight, HelpCircle, Shuffle, Map as MapIcon, EyeOff, Timer, Smile, Camera, Sun, Contrast, Droplet, Thermometer, SunDim, Moon, Aperture, Focus, CircleDot, CircleDashed, AlignLeft, AlignRight, AlignCenter, Pipette, ArrowLeftRight, UserCheck, Mic, Ghost, Forward, PartyPopper, CornerUpLeft, Minimize2, ArrowUp, Contact, Captions, Rocket, ChefHat, Trophy, HeartHandshake, BookOpen, Headphones, Tv, Gamepad2, GraduationCap, Hammer, UtensilsCrossed, Lightbulb, Plane, Dumbbell, Gift } from "lucide-react";
 import QRCode from "qrcode";
 import { supabase as liveSupabase } from "./lib/supabaseClient";
-import { ACCENT, APP_CONFIG_DEFAULTS, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CLIP_LEN, CaptionText, CloseFriendsStar, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifMark, GifPickerSheet, GridThumb, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, IMG_PRI_PROP, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, NOTE_EXTRA_COLS, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, SponsoredTile, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VIDEO_URL_RE, VerifiedBadge, ViewSpot, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, attachThumbs, badgeIsActive, boostByBadge, cleanWorker, closeRepostBlocked, compressImage, connectionKind, countView, dataSaverOn, describeDevice, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshOrder, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getSpot, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, loadAppConfig, loadMeLite, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopHolding, loopStripBanned, loopToast, makeViewTracker, markAccountExpired, markJustWatched, markSeenId, mmss, momentSoundChoice, momentTimeFor, myMapShare, needsTranslation, nudgeByInterests, openAd, openChannelGlobal, openProfileByUsername, openProfileGlobal, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pullInterests, pushSupported, r2Path, r2Put, readAccounts, readInterests, readQuickUnlock, readSeen, readTimePrefs, readTimeSpent, recordShare, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, saveMySpot, savePack, savePushSubscription, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, thumbCache, thumbColumnReady, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, uploadsPatch, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useJustWatched, useKeyboardInset, usePeopleSearch, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutHiddenPosts, withoutProfileOnly, writeAccounts, writeQuickUnlock } from "./App.jsx";
+import { ACCENT, APP_CONFIG_DEFAULTS, APP_CONFIG_EVENT, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CLIP_LEN, CaptionText, CloseFriendsStar, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifMark, GifPickerSheet, GridThumb, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, IMG_PRI_PROP, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, NOTE_EXTRA_COLS, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, SponsoredTile, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VIDEO_URL_RE, VerifiedBadge, ViewSpot, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, attachThumbs, badgeIsActive, boostByBadge, cleanWorker, closeRepostBlocked, compressImage, connectionKind, countView, dataSaverOn, dbRoadDefault, dbRoadNow, dbRoadReaches, describeDevice, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshOrder, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getSpot, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, loadAppConfig, loadMeLite, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopHolding, loopStripBanned, loopToast, makeViewTracker, markAccountExpired, markJustWatched, markSeenId, mmss, momentSoundChoice, momentTimeFor, myMapShare, needsTranslation, nudgeByInterests, openAd, openChannelGlobal, openProfileByUsername, openProfileGlobal, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pullInterests, pushSupported, r2Path, r2Put, rawFetch, readAccounts, readInterests, readQuickUnlock, readSeen, readTimePrefs, readTimeSpent, recordShare, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, saveMySpot, savePack, savePushSubscription, sbOnlyRemove, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, thumbCache, thumbColumnReady, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, uploadsPatch, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useJustWatched, useKeyboardInset, usePeopleSearch, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutHiddenPosts, withoutProfileOnly, writeAccounts, writeQuickUnlock } from "./App.jsx";
 
 
 // ---- v27: photos in Loops (photos with music, and photos opened from Search) ----
@@ -1835,6 +1835,301 @@ function TileViews({ n }) {
         {formatCount(n || 0)}
       </span>
     </span>
+  );
+}
+function dbRoadUsing() {
+  return !!dbRoadNow();
+}
+
+// ---- v29: App settings → Database road (admins only) ----
+function DbRoadSettings({ flash, onSaved }) {
+  const cfg = useAppConfig();
+  const cur = cfg.db_route || {};
+  const [url, setUrl] = useState(cur.url || "");
+  const [mode, setMode] = useState(["auto", "always", "off"].includes(cur.mode) ? cur.mode : "auto");
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [using, setUsing] = useState(() => dbRoadUsing());
+  useEffect(() => {
+    const on = () => setUsing(dbRoadUsing());
+    window.addEventListener("loop:db-road", on);
+    window.addEventListener(APP_CONFIG_EVENT, on);
+    return () => {
+      window.removeEventListener("loop:db-road", on);
+      window.removeEventListener(APP_CONFIG_EVENT, on);
+    };
+  }, []);
+  const typed = cleanWorker(url);
+  const fallback = dbRoadDefault(cfg.media);
+  const address = typed || fallback;
+  const badAddress = !!typed && !/^https:\/\/[a-z0-9.-]+$/.test(typed);
+  // The Worker has to say it is loop-db, and reach the database.
+  const test = async () => {
+    if (badAddress || !address) {
+      setMsg("That doesn't look like a Worker address.");
+      return false;
+    }
+    setMsg("Testing…");
+    if (DEMO_MODE) {
+      await new Promise((r) => setTimeout(r, 300));
+      setMsg("✓ The Cloudflare road works.");
+      return true;
+    }
+    try {
+      const h = await rawFetch(`${address}/health`, { cache: "no-store" });
+      const j = await h.json().catch(() => ({}));
+      if (!h.ok || j.name !== "loop-db") throw new Error("not loop-db");
+    } catch {
+      setMsg("No answer from that address. Is the loop-db Worker deployed?");
+      return false;
+    }
+    const ok = await dbRoadReaches(address, 8000);
+    setMsg(ok ? "✓ The Cloudflare road works." : "The Worker answers, but it can't reach the database.");
+    return ok;
+  };
+  const save = async () => {
+    if (busy) return;
+    if (badAddress) {
+      setMsg("That doesn't look like a Worker address.");
+      return;
+    }
+    setBusy(true);
+    // "Always" sends everyone through the Worker, so it has to work first.
+    if (mode === "always" && !(await test())) {
+      setBusy(false);
+      return;
+    }
+    const { error } = await supabase.rpc("admin_set_config", { p_key: "db_route", p_value: { url: typed, mode } });
+    if (error) {
+      setBusy(false);
+      setMsg(/unknown_setting/.test(error.message || "") ? "Run loop-step-36.sql in Supabase first." : /bad_db_route/.test(error.message || "") ? "That doesn't look like a Worker address." : verifyErrorText(error.message));
+      return;
+    }
+    await loadAppConfig(true);
+    setBusy(false);
+    flash("Changes saved");
+    onSaved?.();
+  };
+  const box = { background: "var(--bg-sunken)", border: "1px solid var(--border)", color: "var(--text)" };
+  const modes = [
+    ["auto", "Only when needed", "Phones use the road only when supabase.co doesn't answer, and go back when it does. Recommended."],
+    ["always", "Always", "Every phone always uses the road. Use this if many people can't open Loop."],
+    ["off", "Off", "Never use the road."],
+  ];
+  return (
+    <div className="px-3.5 pb-3.5" data-db-road="">
+      <p className="text-[12px] mb-2.5 rounded-xl px-3 py-2" style={{ color: "var(--text-secondary)", background: "var(--bg-sunken)", lineHeight: 1.45 }}>
+        If an internet provider blocks Supabase, Loop keeps working by sending the same requests through your loop-db Worker on Cloudflare. Nothing is stored there.
+      </p>
+      <label className="block mb-2.5">
+        <span className="text-[11px] block mb-1" style={{ color: "var(--text-muted)" }}>Worker address</span>
+        <input value={url} onChange={(e) => setUrl(e.target.value.slice(0, 200))} inputMode="url" autoComplete="off" spellCheck={false} placeholder={fallback || "https://loop-db.yourname.workers.dev"} translate="no" className="w-full rounded-xl px-3.5 h-10 text-sm outline-none" style={box} data-db-road-url="" />
+        <span className="text-[11px] block mt-1" style={{ color: "var(--text-muted)", lineHeight: 1.4 }}>
+          {fallback ? "Leave it empty to use the address shown." : "Save the media Worker address first, or type the loop-db address here."}
+        </span>
+      </label>
+      <span className="text-[11px] block mb-1" style={{ color: "var(--text-muted)" }}>When to use it</span>
+      <div className="flex gap-2 mb-1.5">
+        {modes.map(([k, label]) => (
+          <button
+            key={k}
+            onClick={() => setMode(k)}
+            className="flex-1 rounded-xl min-h-10 py-1.5 text-[13px] px-1 leading-tight"
+            style={{ fontWeight: 700, background: mode === k ? "var(--text)" : "var(--bg-sunken)", color: mode === k ? "var(--bg)" : "var(--text)", border: "1px solid var(--border)" }}
+            data-db-road-mode={k}
+            aria-pressed={mode === k}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <p className="text-[11px] mb-2.5" style={{ color: "var(--text-muted)", lineHeight: 1.4 }}>
+        {modes.find((m) => m[0] === mode)[2]}
+      </p>
+      <button onClick={test} disabled={busy} className="w-full rounded-xl h-10 text-sm mb-2" style={{ background: "var(--bg-sunken)", color: "var(--text)", border: "1px solid var(--border)", fontWeight: 700 }} data-db-road-test="">
+        Test the road
+      </button>
+      {msg && (
+        <p className="text-[12px] mb-2" style={{ color: msg.startsWith("✓") ? "#22C55E" : msg === "Testing…" ? "var(--text-muted)" : "var(--heart)", lineHeight: 1.45 }} data-db-road-msg="">
+          {msg}
+        </p>
+      )}
+      <p className="text-[11px] mb-2" style={{ color: "var(--text-muted)", lineHeight: 1.4 }} data-db-road-now={using ? "road" : "direct"}>
+        {using ? "This phone is using the Cloudflare road right now." : "This phone is talking to the database directly right now."}
+      </p>
+      <button onClick={save} disabled={busy} className="w-full rounded-xl h-10 text-sm mt-1" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700, opacity: busy ? 0.6 : 1 }} data-db-road-save="">
+        {busy ? "Saving…" : "Save"}
+      </button>
+    </div>
+  );
+}
+function dbRoadSubtitle(cfg) {
+  const m = (cfg.db_route || {}).mode;
+  return m === "always" ? "Always through Cloudflare" : m === "off" ? "Off" : "Only when supabase.co is blocked";
+}
+
+// ---- v29: Old photos and videos → 4. Remove the old copies from Supabase ----
+// Shows the list first; nothing goes before "Yes, remove". Every copy must
+// answer from Cloudflare R2 before anything is removed, and only Supabase's copy
+// is removed — never the one in R2 (sbOnlyRemove skips the R2 part).
+function OldCopiesCleaner({ base }) {
+  const [list, setList] = useState(null);
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [sure, setSure] = useState(false);
+  const [withUnused, setWithUnused] = useState(true); // the owner said files no post uses may go too
+  const load = async () => {
+    setSure(false);
+    const { data, error } = await supabase.rpc("r2_cleanup_list");
+    if (error) {
+      setList(null);
+      setMsg(isMissingFn(error, "r2_cleanup_list") ? "Run loop-step-36.sql in Supabase first." : verifyErrorText(error.message));
+      return null;
+    }
+    setList(data || []);
+    return data || [];
+  };
+  const safe = (list || []).filter((f) => !f.unused);
+  const unused = (list || []).filter((f) => f.unused);
+  const picked = withUnused ? list || [] : safe;
+  const bytesOf = (arr) => arr.reduce((n, f) => n + (Number(f.size) || 0), 0);
+  const oldAddr = safe.filter((f) => f.old_address).length;
+  const remove = async () => {
+    if (busy || !picked.length) return;
+    if (typeof sbOnlyRemove !== "function") {
+      setMsg("Please reload Loop and try again.");
+      return;
+    }
+    setBusy(true);
+    try {
+      if (!DEMO_MODE) {
+        if (!isWorkerAddress(base)) throw new Error(trText("Save the Worker address above first."));
+        setMsg("Checking the copies in Cloudflare…");
+        const todo = picked.filter((f) => !f.unused);
+        let missing = 0;
+        for (let i = 0; i < todo.length; i += 6) {
+          const answers = await Promise.all(
+            todo.slice(i, i + 6).map(async (f) => {
+              try {
+                const r = await fetch(`${base}/${r2Path(f.bucket, f.name)}`, { headers: { Range: "bytes=0-0" }, cache: "no-store" });
+                try {
+                  await r.body?.cancel?.();
+                } catch {}
+                return r.ok;
+              } catch {
+                return false;
+              }
+            })
+          );
+          missing += answers.filter((a) => !a).length;
+        }
+        if (missing) throw new Error(trJoin("{0} copies didn't answer from Cloudflare, so nothing was removed.", String(missing)));
+      }
+      setMsg("Pointing old addresses at Cloudflare…");
+      const { error: fixErr } = await supabase.rpc("r2_repoint_old_addresses");
+      if (fixErr) throw new Error(/no_worker_address/.test(fixErr.message || "") ? trText("Save the Worker address above first.") : verifyErrorText(fixErr.message));
+      setMsg("Removing…");
+      const byBucket = {};
+      for (const f of picked) (byBucket[f.bucket] = byBucket[f.bucket] || []).push(f);
+      let gone = 0;
+      let goneBytes = 0;
+      for (const [bucket, files] of Object.entries(byBucket)) {
+        for (let i = 0; i < files.length; i += 50) {
+          const part = files.slice(i, i + 50);
+          const api = supabase.storage.from(bucket);
+          const { data, error } = await sbOnlyRemove.call(api, part.map((f) => f.name));
+          if (error) continue;
+          const names = new Set((data || []).map((o) => String(o.name || "").replace(new RegExp(`^${bucket}/`), "")));
+          for (const f of part)
+            if (names.has(f.name)) {
+              gone += 1;
+              goneBytes += Number(f.size) || 0;
+            }
+        }
+      }
+      const left = picked.length - gone;
+      await load();
+      setMsg(
+        gone
+          ? `✓ ${trJoin("Removed {0} old copies ({1}).", String(gone), fmtBytes(goneBytes))}${left ? " " + trJoin("{0} couldn't be removed.", String(left)) : ""}`
+          : "Nothing was removed. Has loop-step-36.sql been run?"
+      );
+    } catch (e) {
+      setMsg(e?.message || "Something went wrong. Nothing more was removed.");
+    }
+    setSure(false);
+    setBusy(false);
+  };
+  const btn = { background: "var(--bg-sunken)", color: "var(--text)", border: "1px solid var(--border)", fontWeight: 700 };
+  return (
+    <div className="mt-2.5 pt-2.5" style={{ borderTop: "1px solid var(--border)" }} data-old-cleanup="">
+      <p className="text-sm" style={{ color: "var(--text)", fontWeight: 600 }}>
+        4. Remove the old copies from Supabase
+      </p>
+      <p className="text-[11px] mt-0.5 mb-2" style={{ color: "var(--text-muted)", lineHeight: 1.4 }}>
+        Frees space in Supabase. Only files that are safe in Cloudflare R2 can go, and you see the list first. The copies in R2 are never touched.
+      </p>
+      {!list && (
+        <button onClick={load} disabled={busy} className="w-full rounded-xl h-10 text-sm mb-2" style={btn} data-old-cleanup-list="">
+          See what can be removed
+        </button>
+      )}
+      {list && (
+        <>
+          <p className="text-[12px] mb-1.5" style={{ color: "var(--text-secondary)", lineHeight: 1.45 }} data-old-cleanup-sum="">
+            {safe.length ? trJoin("{0} old copies · {1}. All of them are safe in Cloudflare R2.", String(safe.length), fmtBytes(bytesOf(safe))) : trText("Nothing left to remove.")}
+            {oldAddr > 0 ? " " + trJoin("Still shown from the old address: {0}. They'll be pointed at Cloudflare first.", String(oldAddr)) : ""}
+          </p>
+          {unused.length > 0 && (
+            <button
+              onClick={() => setWithUnused((v) => !v)}
+              className="w-full flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 mb-2 text-start"
+              style={{ background: "var(--bg-sunken)", border: "1px solid var(--border)" }}
+              data-old-cleanup-unused={withUnused ? "on" : "off"}
+            >
+              <span className="text-[12px]" style={{ color: "var(--text)", lineHeight: 1.4 }}>
+                {trJoin("Also remove {0} that no post uses ({1}). It has no copy in R2.", String(unused.length), fmtBytes(bytesOf(unused)))}
+              </span>
+              <LoopSwitch on={withUnused} small />
+            </button>
+          )}
+          {picked.length > 0 && (
+            <div className="rounded-xl px-3 py-2 mb-2 max-h-48 overflow-y-auto" style={{ background: "var(--bg-sunken)", border: "1px solid var(--border)" }} data-old-cleanup-files="">
+              {picked.map((f) => (
+                <p key={`${f.bucket}/${f.name}`} className="text-[11px] py-0.5" translate="no" style={{ color: "var(--text-secondary)", wordBreak: "break-all" }}>
+                  {f.bucket}/{f.name} · {fmtBytes(f.size)}
+                </p>
+              ))}
+            </div>
+          )}
+          {picked.length > 0 && !sure && (
+            <button onClick={() => setSure(true)} disabled={busy} className="w-full rounded-xl h-10 text-sm mb-2" style={{ background: "var(--heart)", color: "#FFFFFF", fontWeight: 700, opacity: busy ? 0.6 : 1 }} data-old-cleanup-remove="">
+              {trJoin("Remove {0} files ({1})", String(picked.length), fmtBytes(bytesOf(picked)))}
+            </button>
+          )}
+          {sure && (
+            <div className="rounded-xl px-3 py-2.5 mb-2" style={{ background: "var(--bg-sunken)", border: "1px solid var(--heart)" }} data-old-cleanup-sure="">
+              <p className="text-[12px] mb-2" style={{ color: "var(--text)", lineHeight: 1.45, fontWeight: 600 }}>
+                This can't be undone. Remove them from Supabase?
+              </p>
+              <div className="flex gap-2">
+                <button onClick={() => setSure(false)} disabled={busy} className="flex-1 rounded-xl h-10 text-sm" style={btn}>
+                  Cancel
+                </button>
+                <button onClick={remove} disabled={busy} className="flex-1 rounded-xl h-10 text-sm" style={{ background: "var(--heart)", color: "#FFFFFF", fontWeight: 700, opacity: busy ? 0.6 : 1 }} data-old-cleanup-yes="">
+                  Yes, remove
+                </button>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+      {msg && (
+        <p className="text-[12px] mb-1" style={{ color: msg.startsWith("✓") ? "#22C55E" : /…$/.test(msg) ? "var(--text-muted)" : "var(--heart)", lineHeight: 1.45 }} data-old-cleanup-msg="">
+          {msg}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -10314,6 +10609,9 @@ function AdminAppSettings({ flash }) {
         </div>
       )}
       <div className="h-px" style={{ background: "var(--border)" }} />
+      {head("road", <Globe size={16} color="var(--text-muted)" />, "Database road", dbRoadSubtitle(cfg))}
+      {open === "road" && <DbRoadSettings flash={flash} onSaved={() => setOpen(null)} />}
+      <div className="h-px" style={{ background: "var(--border)" }} />
       {head("old", <Archive size={16} color="var(--text-muted)" />, "Old photos and videos", (cfg.media || {}).old ? "Shown from Cloudflare R2" : "Still shown from Supabase")}
       {open === "old" && <OldFilesMover flash={flash} />}
       <div className="h-px" style={{ background: "var(--border)" }} />
@@ -10552,7 +10850,7 @@ function OldFilesMover({ flash }) {
   return (
     <div className="px-3.5 pb-3.5">
       <p className="text-[12px] mb-2.5 rounded-xl px-3 py-2" style={{ color: "var(--text-secondary)", background: "var(--bg-sunken)", lineHeight: 1.45 }}>
-        Copies the photos, videos and voice notes that are still in Supabase into Cloudflare R2. Each copy is checked against the original before it counts. Nothing is deleted from Supabase — the originals stay as a backup.
+        Copies the photos, videos and voice notes that are still in Supabase into Cloudflare R2. Each copy is checked against the original before it counts. The originals stay in Supabase as a backup until you remove them in step 4.
       </p>
       <button onClick={check} disabled={running} className="w-full rounded-xl h-10 text-sm mb-2" style={{ ...btn, opacity: running ? 0.6 : 1 }}>
         1. Check
@@ -10628,6 +10926,7 @@ function OldFilesMover({ flash }) {
           <span className="rounded-full bg-white absolute" style={{ width: 18, height: 18, top: 2, left: media.old ? 18 : 2, transition: "left 0.15s" }} />
         </span>
       </button>
+      <OldCopiesCleaner base={base} />
     </div>
   );
 }
