@@ -8,7 +8,7 @@ import React, { useState, useEffect } from "react";
 import { CircleUserRound, Link2, SlidersHorizontal, MapPin, Globe, Layers, Clock, BarChart2, MessageSquareQuote, X, Plus, ChevronRight, Music2, Settings, Pencil, Video, FlaskConical, Wifi, Search, MessageCircle, Bookmark, Mail, Lock, Bell, VolumeX, Download, Sparkles, Gauge, UserPlus, TrendingUp, Archive, Star, Smartphone, LogOut, KeyRound, Info, HandHeart, UserX, Palette, LifeBuoy, Shield, HeartOff, BadgeCheck, ArchiveRestore, Footprints, Power, Briefcase, ChevronLeft, Check, Trash2, AtSign, Ellipsis, Undo2, Type, WandSparkles, PenLine, Highlighter, Brush, Eraser, Sticker, ImagePlus, RotateCw, FlipHorizontal2, Move, ZoomIn, Phone, CirclePlus, Flag, Wallet, Cloud, Film, Play, Pin, UserMinus, Copy, Share2, SmilePlus, Languages, Reply, VenetianMask, SwitchCamera, Hash, Pause, QrCode, Users, Heart, Image as ImageIcon, SendHorizontal, BellRing, Radio, ShieldAlert, Inbox, Volume2, ChevronDown, MailOpen, Send, BarChart3, RotateCcw, ExternalLink, Cast, ChevronsDown, Minimize, Maximize, PlusSquare, UserSquare2, Ban, CaseSensitive, Cake, Monitor, MessageCircleMore, Minus, LocateFixed, Repeat2, Grid3x3, PinOff, ArrowUpDown, Crop, Blend, RefreshCw, EllipsisVertical, BellOff, List, ArrowUpRight, HelpCircle, Shuffle, Map as MapIcon, EyeOff, Timer, Smile, Camera, Sun, Contrast, Droplet, Thermometer, SunDim, Moon, Aperture, Focus, CircleDot, CircleDashed, AlignLeft, AlignRight, AlignCenter, Pipette, ArrowLeftRight, UserCheck, Mic, Ghost, Forward, PartyPopper, CornerUpLeft, Minimize2, ArrowUp, Contact, Captions, Rocket, ChefHat, Trophy, HeartHandshake, BookOpen, Headphones, Tv, Gamepad2, GraduationCap, Hammer, UtensilsCrossed, Lightbulb, Plane, Dumbbell, Gift } from "lucide-react";
 import QRCode from "qrcode";
 import { supabase as liveSupabase } from "./lib/supabaseClient";
-import { ACCENT, APP_CONFIG_DEFAULTS, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CLIP_LEN, CaptionText, CloseFriendsStar, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifMark, GifPickerSheet, GridThumb, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, IMG_PRI_PROP, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, NOTE_EXTRA_COLS, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, SponsoredTile, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VIDEO_URL_RE, VerifiedBadge, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, attachThumbs, badgeIsActive, boostByBadge, cleanWorker, closeRepostBlocked, compressImage, connectionKind, dataSaverOn, describeDevice, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshOrder, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getSpot, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, loadAppConfig, loadMeLite, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopHolding, loopStripBanned, loopToast, markAccountExpired, markJustWatched, markSeenId, mmss, momentSoundChoice, momentTimeFor, myMapShare, needsTranslation, nudgeByInterests, openAd, openChannelGlobal, openProfileByUsername, openProfileGlobal, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pullInterests, pushSupported, r2Path, r2Put, readAccounts, readInterests, readQuickUnlock, readSeen, readTimePrefs, readTimeSpent, recordShare, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, saveMySpot, savePack, savePushSubscription, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, thumbCache, thumbColumnReady, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, uploadsPatch, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useJustWatched, useKeyboardInset, usePeopleSearch, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutHiddenPosts, withoutProfileOnly, writeAccounts, writeQuickUnlock } from "./App.jsx";
+import { ACCENT, APP_CONFIG_DEFAULTS, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CLIP_LEN, CaptionText, CloseFriendsStar, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifMark, GifPickerSheet, GridThumb, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, IMG_PRI_PROP, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, NOTE_EXTRA_COLS, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, SponsoredTile, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VIDEO_URL_RE, VerifiedBadge, ViewSpot, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, attachThumbs, badgeIsActive, boostByBadge, cleanWorker, closeRepostBlocked, compressImage, connectionKind, countView, dataSaverOn, describeDevice, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshOrder, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getSpot, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, loadAppConfig, loadMeLite, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopHolding, loopStripBanned, loopToast, makeViewTracker, markAccountExpired, markJustWatched, markSeenId, mmss, momentSoundChoice, momentTimeFor, myMapShare, needsTranslation, nudgeByInterests, openAd, openChannelGlobal, openProfileByUsername, openProfileGlobal, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pullInterests, pushSupported, r2Path, r2Put, readAccounts, readInterests, readQuickUnlock, readSeen, readTimePrefs, readTimeSpent, recordShare, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, saveMySpot, savePack, savePushSubscription, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, thumbCache, thumbColumnReady, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, uploadsPatch, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useJustWatched, useKeyboardInset, usePeopleSearch, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutHiddenPosts, withoutProfileOnly, writeAccounts, writeQuickUnlock } from "./App.jsx";
 
 
 // ---- v27: photos in Loops (photos with music, and photos opened from Search) ----
@@ -1825,6 +1825,17 @@ function makeUploadTrack(key, info) {
       uploadsPatch(key, { state: "failed", error: String(msg || "") });
     },
   };
+}
+// The play count on a grid tile (like Instagram's Reels tab).
+function TileViews({ n }) {
+  return (
+    <span className="absolute bottom-1.5 start-1.5 flex items-center gap-0.5 pointer-events-none" style={{ filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.75))" }} data-tile-views={n || 0}>
+      <Play size={13} color="#FFFFFF" strokeWidth={2.4} />
+      <span className="text-[12px]" style={{ color: "#FFFFFF", fontWeight: 700 }} translate="no">
+        {formatCount(n || 0)}
+      </span>
+    </span>
+  );
 }
 
 const lowCopyJobs = new Map(); // postId -> { state, progress, error, ctrl }
@@ -15798,7 +15809,7 @@ function StoryStickerLayer({ story, isOwner, currentUserId, onOpenProfile, setSh
               onResults={() => openResults(st)}
               joined={st.chain ? joined[st.chain] || 0 : 0}
               onOpen={() => {
-                if (st.type === "link") window.open(st.url, "_blank", "noopener,noreferrer");
+                if (st.type === "link" && /^https?:\/\//i.test(String(st.url || ""))) window.open(st.url, "_blank", "noopener,noreferrer");
                 if (st.type === "mention") onOpenProfile?.(st.user_id);
                 if (st.type === "hashtag" && st.tag) onLeave?.(() => window.dispatchEvent(new CustomEvent("loop:hashtag", { detail: st.tag })));
                 if (st.type === "highlight" && st.highlight_id && st.user_id)
@@ -17525,6 +17536,8 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
   const [countPrefs, toggleCountPref] = useCountPrefs();
   const touchStartY = React.useRef(0);
   const videoRef = React.useRef(null);
+  // v28c: views — the loop on screen is followed by its own clock
+  const viewTrackRef = React.useRef(null);
   const containerRef = React.useRef(null);
   // v24: where the video sits while the comments are open
   const [shrink, setShrink] = useState(null); // { s, ty, left, top, w, h }
@@ -17591,18 +17604,21 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
     const activeId = reels[index]?.id;
     if (activeId) {
       rememberWatched(userId, activeId);
-      setReels((prev) => prev.map((r) => (r.id === activeId ? { ...r, views_count: (r.views_count || 0) + 1 } : r)));
-      try {
-        supabase.rpc("increment_post_views", { p_post_id: activeId }).then(
-          () => {},
-          () => {}
-        );
-      } catch (e) {
-        // View counting is best-effort only — never let it break the screen
-      }
     }
   }, [index, reels[index]?.id]);
 
+  useEffect(() => {
+    const r = reels[index];
+    viewTrackRef.current = r && !isPhotoPost(r) ? makeViewTracker(r) : null;
+    if (!r || !isPhotoPost(r)) return;
+    const t = setTimeout(() => countView(r), 1000);
+    return () => clearTimeout(t);
+  }, [index, reels[index]?.id]);
+  useEffect(() => {
+    const onCounted = (e) => setReels((prev) => (prev.some((r) => r.id === e.detail) ? prev.map((r) => (r.id === e.detail ? { ...r, views_count: (r.views_count || 0) + 1 } : r)) : prev));
+    window.addEventListener("loop:view-counted", onCounted);
+    return () => window.removeEventListener("loop:view-counted", onCounted);
+  }, []);
   // Plays the loop on a TV nearby. Google's Cast library first (Chrome on
   // Android and computers, also the installed app); then the browser's own
   // picker (AirPlay on iPhone, Remote Playback elsewhere).
@@ -17684,6 +17700,7 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
     if (!castOn.connected) return;
     let endedFor = null;
     let idleTicks = 0;
+    let tvView = null; // the TV's loop, followed by its clock for views
     const tick = () => {
       const m = castMediaSession();
       if (!m) return;
@@ -17718,6 +17735,13 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
           castShownRef.current = all[at].id; // already on the TV: don't send it again
           if (at === indexRef.current + 1) slideTo(1);
           else if (at !== indexRef.current) setIndex(at);
+        }
+        if (at >= 0 && st === "PLAYING") {
+          if (tvView?.id !== all[at].id) tvView = makeViewTracker(all[at]);
+          try {
+            const tt = typeof m.getEstimatedTime === "function" ? m.getEstimatedTime() : m.currentTime;
+            tvView.time(tt, m.media?.duration);
+          } catch {}
         }
         const pos = at >= 0 ? q.indexOf(all[at].id) : -1;
         if (pos >= 0 && q.length - pos <= 2) {
@@ -18566,6 +18590,10 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
                     }}
                     onTimeUpdate={(e) => {
                       if (!scrubbing) setCur(e.currentTarget.currentTime);
+                      if (!castOnRef.current && !e.currentTarget.paused) {
+                        if (viewTrackRef.current?.id !== reel.id) viewTrackRef.current = makeViewTracker(reel);
+                        viewTrackRef.current.time(e.currentTarget.currentTime, e.currentTarget.duration);
+                      }
                     }}
                     onPlay={(e) => {
                       // Playing on the TV: the phone stays still.
@@ -27527,6 +27555,7 @@ function PostDetailScreen({ postId, onBack, onOpenProfile, onOpenReport, onDelet
         ) : (
           <FeedVideo post={{ ...post, media_type: "video" }} onLike={() => !post.liked && toggleLike()} />
         )}
+        {((post.media && post.media.length > 1) || isPhotoPost(post)) && <ViewSpot post={post} />}
         <MediaTagOverlay tags={post.tags} isVideo={!isPhotoPost(post)} onOpenProfile={onOpenProfile} postId={post.id} />
               {isPhotoPost(post) && post.sound && <PhotoMusic sound={post.sound} />}
         <SensitiveCover on={!!post.is_mature && post.user_id !== userId} />
@@ -29271,6 +29300,14 @@ function EditProfileScreen({ currentUserId: passedUserId, onBack, onSaved }) {
         setPhonePublic(!!data.contact_phone_public);
         setCategory(data.category || "");
         setContactPhone(data.contact_phone || "");
+        // Hidden contact details are kept privately; only you can read them back.
+        supabase.rpc("public_contact", { p_user: currentUserId }).then((r) => {
+          const c = r?.data;
+          const row = Array.isArray(c) ? c[0] : c;
+          if (!row) return;
+          if (row.email) setContactEmail(row.email);
+          if (row.phone) setContactPhone(row.phone);
+        }, () => {});
         // Birthday lives in its own owner-only table so nobody else can read it.
         supabase
           .from("profile_private")
@@ -29415,11 +29452,7 @@ function EditProfileScreen({ currentUserId: passedUserId, onBack, onSaved }) {
         avatar_url: avatarUrl,
         avatar_video_url: avatarVideoUrl,
         avatar_video_plays: avatarVideoPlays,
-        contact_email: contactEmail.trim() || null,
         category: category.trim().slice(0, 30) || null,
-        contact_phone: contactPhone.trim() || null,
-        contact_email_public: !!contactEmail.trim() && emailPublic,
-        contact_phone_public: !!contactPhone.trim() && phonePublic,
         links: cleanLinks,
         gender,
       })
@@ -29434,8 +29467,35 @@ function EditProfileScreen({ currentUserId: passedUserId, onBack, onSaved }) {
     if (err) {
       setSaving(false);
       // The unique index fires here if someone took the name in between.
-      setError(err.message.includes("profiles_username_lower_idx") ? "That username is taken" : err.message);
+      setError(
+        /profiles_username_lower_idx|profiles_username_key/.test(err.message)
+          ? "That username is taken"
+          : /profiles_username_format/.test(err.message)
+          ? "Usernames can only use letters, numbers, periods and underscores (up to 30)."
+          : err.message
+      );
       return;
+    }
+
+    // Contact details: hidden ones are kept privately (only you can see them).
+    const showEmail = !!contactEmail.trim() && emailPublic;
+    const showPhone = !!contactPhone.trim() && phonePublic;
+    let { error: contactErr } = await supabase.rpc("set_my_contact", {
+      p_email: contactEmail.trim() || null,
+      p_phone: contactPhone.trim() || null,
+      p_email_public: showEmail,
+      p_phone_public: showPhone,
+    });
+    if (contactErr && isMissingFn(contactErr, "set_my_contact")) {
+      ({ error: contactErr } = await supabase
+        .from("profiles")
+        .update({
+          contact_email: contactEmail.trim() || null,
+          contact_phone: contactPhone.trim() || null,
+          contact_email_public: showEmail,
+          contact_phone_public: showPhone,
+        })
+        .eq("id", currentUserId));
     }
 
     const { error: privErr } = await supabase
@@ -29463,6 +29523,10 @@ function EditProfileScreen({ currentUserId: passedUserId, onBack, onSaved }) {
       setSavedBioFont(bioFont);
     }
     setSaving(false);
+    if (contactErr) {
+      setError(`Saved, but the contact details didn't: ${contactErr.message}`);
+      return;
+    }
     if (privErr) {
       setError(`Saved, but the birthday didn't: ${privErr.message}`);
       return;
@@ -30122,6 +30186,7 @@ function ProfileFeedScreen({ postIds, startIndex, title, currentUserId, onBack, 
                 ) : (
                   <FeedVideo post={{ ...post, media_type: "video" }} onLike={() => !post.liked && toggleLike(post)} />
                 )}
+                {((post.media && post.media.length > 1) || isPhotoPost(post)) && <ViewSpot post={post} />}
                 <MediaTagOverlay tags={post.tags} isVideo={!isPhotoPost(post)} onOpenProfile={onOpenProfile} postId={post.id} />
               {isPhotoPost(post) && post.sound && <PhotoMusic sound={post.sound} />}
                 <SensitiveCover on={!!post.is_mature && post.user_id !== currentUserId} />
@@ -32464,7 +32529,7 @@ function ProfileScreen({ userId, initialHighlightId, onHighlightOpened, onMessag
         )}
         {Array.isArray(profile.links) && profile.links.length > 0 && (
           <div className="flex flex-wrap gap-x-3 gap-y-1 mt-1.5">
-            {profile.links.map((l, i) => (
+            {profile.links.filter((l) => /^https?:\/\//i.test(String(l?.url || ""))).map((l, i) => (
               <a
                 key={i}
                 href={l.url}
@@ -32763,8 +32828,13 @@ function ProfileScreen({ userId, initialHighlightId, onHighlightOpened, onMessag
                 </span>
               )}
               {justWatchedId === p.id && !isPhotoPost(p) && <JustWatchedTag />}
+              {(tab === "reels" || (tab === "posts" && ownView)) &&
+                !p.removed_at &&
+                !p.archived &&
+                !(p.created_at && new Date(p.created_at).getTime() > Date.now()) &&
+                (ownView || !p.hide_likes) && <TileViews n={p.views_count} />}
               {p.trial && ownView && (
-                <span className="absolute bottom-1.5 start-1.5 rounded-md px-1.5 py-0.5 flex items-center gap-1" style={{ background: "rgba(0,0,0,0.62)" }} data-trial-mark="">
+                <span className="absolute top-1.5 start-1.5 rounded-md px-1.5 py-0.5 flex items-center gap-1" style={{ background: "rgba(0,0,0,0.62)" }} data-trial-mark="">
                   <FlaskConical size={11} color="#FFFFFF" />
                   <span className="text-[10px]" style={{ color: "#FFFFFF", fontWeight: 700 }}>Trial</span>
                 </span>
