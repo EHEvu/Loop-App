@@ -187,6 +187,8 @@ import {
   Briefcase,
   LocateFixed,
   Map as MapIcon,
+  FastForward,
+  FilePlus,
 } from "lucide-react";
 
 // ===================== Languages =====================
@@ -263,7 +265,7 @@ let I18N_DICT = null;
 let I18N_PACK_V = 0; // which version of Loop the saved language file belongs to
 // The language files that go with this version of the app (public/locales,
 // "v" inside each file). Raise both together when new words are added.
-const LANG_PACK_NEEDED = 31;
+const LANG_PACK_NEEDED = 32;
 let I18N_RTL = false;
 let I18N_PATTERNS = null;
 let I18N_VALUES = null; // every translated sentence, so it is never translated twice
@@ -6733,6 +6735,152 @@ function WebGifGrid({ onPick, onUnavailable }) {
   );
 }
 
+// ---- v28: Professional account (only it shows Insights in the hold menu) ----
+// profiles.account_type: "personal" (default), "creator" or "business"
+// (loop-step-34). Before the step runs everyone is "personal".
+let myAccountTypeMemo = { id: null, type: null, at: 0 };
+async function loadMyAccountType(force = false) {
+  try {
+    const me = (await supabase.auth.getUser()).data?.user?.id || null;
+    if (!me) return "personal";
+    if (!force && myAccountTypeMemo.id === me && myAccountTypeMemo.type && Date.now() - myAccountTypeMemo.at < 60000) return myAccountTypeMemo.type;
+    const { data, error } = await supabase.from("profiles").select("account_type").eq("id", me).maybeSingle();
+    const type = !error && data && ["creator", "business"].includes(data.account_type) ? data.account_type : "personal";
+    myAccountTypeMemo = { id: me, type, at: Date.now() };
+    return type;
+  } catch {
+    return "personal";
+  }
+}
+function setMyAccountTypeMemo(id, type) {
+  myAccountTypeMemo = { id, type, at: Date.now() };
+  try {
+    window.dispatchEvent(new CustomEvent("loop:account-type", { detail: type }));
+  } catch {}
+}
+function useIsProfessional() {
+  const [type, setType] = useState(myAccountTypeMemo.type || "personal");
+  useEffect(() => {
+    let off = false;
+    loadMyAccountType().then((t) => !off && setType(t));
+    const on = (e) => setType(e.detail || "personal");
+    window.addEventListener("loop:account-type", on);
+    return () => {
+      off = true;
+      window.removeEventListener("loop:account-type", on);
+    };
+  }, []);
+  return type === "creator" || type === "business";
+}
+
+// ---- v28: Insights for one post (professional accounts) ----
+function PostInsightsSheet({ post, onClose }) {
+  const [st, setSt] = useState(null);
+  useEffect(() => {
+    let off = false;
+    (async () => {
+      const [counts, { data: row }] = await Promise.all([
+        fetchPostCounts([post.id]),
+        supabase.from("posts").select("views_count, created_at").eq("id", post.id).maybeSingle(),
+      ]);
+      const c = counts[post.id] || {};
+      if (!off)
+        setSt({
+          views: Number(row?.views_count ?? post.views_count ?? 0) || 0,
+          likes: c.likes || 0,
+          comments: c.comments || 0,
+          shares: c.shares || 0,
+          saves: c.saves || 0,
+          reposts: c.reposts || 0,
+          at: row?.created_at || post.created_at,
+        });
+    })().catch(() => !off && setSt({ views: 0, likes: 0, comments: 0, shares: 0, saves: 0, reposts: 0 }));
+    return () => {
+      off = true;
+    };
+  }, [post.id]);
+  const n = (v) => Number(v || 0).toLocaleString(I18N_LOCALE);
+  const inter = st ? st.likes + st.comments + st.shares + st.saves + st.reposts : 0;
+  const rate = st && st.views > 0 ? Math.min(100, Math.round((inter / st.views) * 1000) / 10) : null;
+  const tiles = st
+    ? [
+        ["Likes", st.likes, <Heart key="i" size={18} color="var(--text)" />],
+        ["Comments", st.comments, <MessageCircle key="i" size={18} color="var(--text)" />],
+        ["Shares", st.shares, <ShareIcon key="i" size={18} color="var(--text)" />],
+        ["Saves", st.saves, <Bookmark key="i" size={18} color="var(--text)" />],
+        ["Reposts", st.reposts, <Repeat2 key="i" size={18} color="var(--text)" />],
+      ]
+    : [];
+  return (
+    <div className="fixed inset-0 z-[95] flex items-end" onClick={onClose} data-post-insights={post.id}>
+      <div className="absolute inset-0" style={{ background: "rgba(0,0,0,0.45)" }} />
+      <div
+        className="relative w-full rounded-t-[22px] px-5 pt-3"
+        style={{ background: "var(--surface-raised)", paddingBottom: "calc(env(safe-area-inset-bottom) + 18px)", maxHeight: "85vh", overflowY: "auto", animation: "loopSheetUp 0.22s ease-out" }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="mx-auto mb-3 rounded-full" style={{ width: 38, height: 4, background: "var(--border)" }} />
+        <div className="flex items-center gap-3">
+          <span className="relative rounded-lg overflow-hidden shrink-0" style={{ width: 44, height: 58, background: "var(--bg-sunken)" }}>
+            <GridThumb p={post} className="absolute inset-0 w-full h-full object-cover" />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-[17px]" style={{ color: "var(--text)", fontWeight: 800 }}>
+              Insights
+            </span>
+            {st?.at && (
+              <span className="block text-[12.5px]" style={{ color: "var(--text-muted)" }}>
+                {new Date(st.at).toLocaleDateString(I18N_LOCALE, { month: "long", day: "numeric", year: "numeric" })}
+              </span>
+            )}
+          </span>
+        </div>
+        {!st ? (
+          <div className="py-10 flex justify-center">
+            <LoopSpinner size={28} />
+          </div>
+        ) : (
+          <>
+            <div className="mt-4 rounded-2xl px-4 py-3.5" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
+              <span className="block text-[12.5px]" style={{ color: "var(--text-muted)", fontWeight: 600 }}>
+                Views
+              </span>
+              <span className="block text-[28px] tabular-nums" style={{ color: "var(--text)", fontWeight: 800 }} data-insight-views="">
+                {n(st.views)}
+              </span>
+            </div>
+            <div className="mt-2.5 grid grid-cols-5 gap-1.5">
+              {tiles.map(([label, v, icon]) => (
+                <div key={label} className="rounded-xl py-2.5 flex flex-col items-center gap-1" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-insight={label.toLowerCase()}>
+                  {icon}
+                  <span className="text-[15px] tabular-nums" style={{ color: "var(--text)", fontWeight: 700 }}>
+                    {n(v)}
+                  </span>
+                  <span className="text-[10.5px]" style={{ color: "var(--text-muted)" }}>
+                    {label}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <div className="mt-2.5 flex items-center justify-between rounded-2xl px-4 py-3" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
+              <span className="text-[14px]" style={{ color: "var(--text)", fontWeight: 600 }}>
+                Interactions
+              </span>
+              <span className="text-[14px] tabular-nums" style={{ color: "var(--text)", fontWeight: 700 }}>
+                {n(inter)}
+                {rate !== null && <span style={{ color: "var(--text-muted)", fontWeight: 500 }}>{` · ${rate}%`}</span>}
+              </span>
+            </div>
+            <p className="text-[12px] mt-3 leading-snug" style={{ color: "var(--text-muted)" }}>
+              Only you can see these numbers.
+            </p>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // ---- v28: Trial loops (like Instagram's trial reels) ----
 // A loop posted as a Trial goes only to people who don't follow you (in
 // Loops and Search). It isn't on your followers' Home, Loops or your
@@ -7572,6 +7720,491 @@ function pointRealtimeRoad(early) {
   setTimeout(recheck, 30000);
   setInterval(recheck, 10 * 60000);
 })();
+
+// ---- v30: hold Share for your recent chats (like Instagram) ----
+// Holding the Share button shows the chats you used last. Slide onto one and let go — or tap
+// one — and the post goes straight into that chat. "More" opens the full Share sheet.
+let recentChatsMemo = { me: null, at: 0, list: null };
+async function recentChatTargets(meId, n = 5) {
+  if (!meId) return [];
+  if (recentChatsMemo.me === meId && recentChatsMemo.list && Date.now() - recentChatsMemo.at < 2 * 60000) return recentChatsMemo.list;
+  const list = [];
+  try {
+    const { data: mem } = await supabase.from("conversation_members").select("conversation_id, accepted_at, hidden").eq("user_id", meId).limit(300);
+    // only chats you accepted and didn't hide (not message requests)
+    const ids = (mem || []).filter((r) => r.accepted_at && !r.hidden).map((r) => r.conversation_id);
+    if (ids.length) {
+      const { data: cs } = await supabase
+        .from("conversations")
+        .select("id, is_group, title, avatar_url, last_message_at")
+        .in("id", ids)
+        .order("last_message_at", { ascending: false, nullsFirst: false })
+        .limit(15);
+      const convos = cs || [];
+      const solo = convos.filter((c) => !c.is_group).map((c) => c.id);
+      const other = {};
+      if (solo.length) {
+        const { data: ms } = await supabase.from("conversation_members").select("conversation_id, user_id").in("conversation_id", solo).neq("user_id", meId);
+        (ms || []).forEach((r) => (other[r.conversation_id] = r.user_id));
+      }
+      const pids = [...new Set(Object.values(other))];
+      const prof = {};
+      if (pids.length) {
+        const { data: ps } = await supabase.from("profiles").select("id, username, avatar_url").in("id", pids);
+        (ps || []).forEach((p) => (prof[p.id] = p));
+      }
+      const rel = await getRelations();
+      for (const c of convos) {
+        if (c.is_group) {
+          list.push({ key: c.id, convoId: c.id, name: c.title || trText("Group"), avatar: c.avatar_url || null, group: true });
+        } else {
+          const p = prof[other[c.id]];
+          if (p && !isHiddenFromFeed(rel, p.id)) list.push({ key: c.id, convoId: c.id, name: p.username, avatar: p.avatar_url || null, person: p });
+        }
+        if (list.length >= n) break;
+      }
+    }
+  } catch {}
+  recentChatsMemo = { me: meId, at: Date.now(), list };
+  return list;
+}
+
+// The same message the Share sheet sends, into a chat you already have.
+async function sendPostIntoChat(item, meId, target) {
+  if (!item?.id || !meId || !target?.convoId) return false;
+  try {
+    const link = `${window.location.origin}/p/${item.id}`;
+    const label = isPhotoPost(item) ? "📷 Shared a post" : "🎬 Shared a loop";
+    const { error } = await supabase.from("messages").insert({
+      conversation_id: target.convoId,
+      sender_id: meId,
+      image_url: isPhotoPost(item) ? item.media_url : null,
+      content: item.caption ? `${label} · ${item.caption}\n${link}` : `${label}\n${link}`,
+    });
+    if (error) return false;
+    recordShare(item.id, "dm", target.convoId);
+    await supabase.from("conversations").update({ last_message: label, last_message_at: new Date().toISOString() }).eq("id", target.convoId);
+    if (target.person) await supabase.from("notifications").insert({ user_id: target.person.id, actor_id: meId, type: "message" });
+    recentChatsMemo.at = 0;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function QuickShareBar({ item, at, meId, apiRef, onClose, onMore, onSent }) {
+  const [list, setList] = useState(null);
+  const [hover, setHover] = useState(null);
+  const [sent, setSent] = useState({});
+  const [busy, setBusy] = useState(null);
+  const live = React.useRef({});
+  live.current = { list, sent, busy };
+  const closeTimer = React.useRef(null);
+  const sending = React.useRef({}); // key -> "busy" | "sent", set at once so nothing goes twice
+  const liftedAt = React.useRef(0);
+  useEffect(() => {
+    let off = false;
+    recentChatTargets(meId, 5).then((l) => {
+      if (off) return;
+      if (!l.length) onMore();
+      else setList(l);
+    });
+    return () => {
+      off = true;
+      clearTimeout(closeTimer.current);
+      if (apiRef) apiRef.current = null;
+    };
+  }, []);
+  const keyAt = (x, y) => {
+    const el = document.elementFromPoint(x, y);
+    return el?.closest?.("[data-qs-key]")?.getAttribute("data-qs-key") || null;
+  };
+  const send = async (key) => {
+    const target = (live.current.list || []).find((t) => t.key === key);
+    if (!target || sending.current[key] || Object.values(sending.current).includes("busy")) return;
+    sending.current[key] = "busy";
+    setBusy(key);
+    const ok = await sendPostIntoChat(item, meId, target);
+    setBusy(null);
+    if (!ok) {
+      delete sending.current[key];
+      loopToast(trText("Couldn't send. Try again."));
+      return;
+    }
+    sending.current[key] = "sent";
+    setSent((prev) => ({ ...prev, [key]: true }));
+    loopToast(trJoin("Sent to {0}", target.name));
+    onSent?.(item);
+    try {
+      navigator.vibrate?.(10);
+    } catch {}
+    clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(onClose, 900);
+  };
+  if (apiRef)
+    apiRef.current = {
+      move: (x, y) => {
+        const k = keyAt(x, y);
+        setHover((h) => {
+          if (k && k !== h) {
+            try {
+              navigator.vibrate?.(5);
+            } catch {}
+          }
+          return k;
+        });
+      },
+      end: (x, y) => {
+        liftedAt.current = Date.now();
+        const k = keyAt(x, y);
+        setHover(null);
+        if (k === "more") onMore();
+        else if (k) send(k);
+      },
+    };
+  const vw = typeof window !== "undefined" ? window.innerWidth : 400;
+  const vh = typeof window !== "undefined" ? window.innerHeight : 800;
+  const count = list ? list.length : 3;
+  const width = Math.min(vw - 16, count * 54 + 54 + 16);
+  const left = Math.max(8, Math.min(vw - width - 8, (at?.x ?? vw / 2) - width / 2));
+  const below = (at?.top ?? vh) < 130;
+  const pos = below ? { top: (at?.bottom ?? 0) + 10 } : { bottom: vh - (at?.top ?? vh) + 10 };
+  const hoverName = hover && hover !== "more" ? (list || []).find((t) => t.key === hover)?.name : hover === "more" ? trText("More") : null;
+  return (
+    <>
+      <div className="fixed inset-0 z-[150]" onClick={() => Date.now() - liftedAt.current > 450 && !busy && onClose()} data-qs-backdrop="" />
+      <div
+        className="fixed z-[151] rounded-full flex items-center gap-2.5 px-2 py-2"
+        style={{ left, width, ...pos, background: "var(--surface)", border: "1px solid var(--border)", boxShadow: "0 14px 40px rgba(0,0,0,0.35)", animation: "loopFade 0.16s ease-out" }}
+        data-quick-share=""
+        data-no-swipe=""
+      >
+        {hoverName && (
+          <span
+            className="absolute left-1/2 -translate-x-1/2 rounded-full px-3 py-1 text-[12px] pointer-events-none max-w-[80%] truncate"
+            style={{ [below ? "top" : "bottom"]: "calc(100% + 8px)", background: "var(--text)", color: "var(--bg)", fontWeight: 700 }}
+          >
+            {hoverName}
+          </span>
+        )}
+        {list
+          ? list.map((t) => (
+              <button
+                key={t.key}
+                data-qs-key={t.key}
+                onClick={() => send(t.key)}
+                aria-label={trJoin("Send to {0}", t.name)}
+                className="relative shrink-0 rounded-full transition-transform"
+                style={{ width: 44, height: 44, transform: hover === t.key ? "scale(1.22) translateY(-4px)" : "none", transitionDuration: "120ms" }}
+              >
+                <span className="block rounded-full overflow-hidden pointer-events-none" style={{ opacity: busy && busy !== t.key ? 0.5 : 1 }}>
+                  {t.group ? (
+                    t.avatar ? (
+                      <img src={t.avatar} alt="" className="w-11 h-11 object-cover" />
+                    ) : (
+                      <span className="w-11 h-11 flex items-center justify-center" style={{ background: "var(--bg-sunken)" }}>
+                        <Users size={20} color="var(--text)" />
+                      </span>
+                    )
+                  ) : (
+                    <Avatar username={t.name} avatarUrl={t.avatar} size={44} />
+                  )}
+                </span>
+                {(sent[t.key] || busy === t.key) && (
+                  <span className="absolute -bottom-0.5 -end-0.5 w-5 h-5 rounded-full flex items-center justify-center pointer-events-none" style={{ background: "var(--accent-solid)", border: "2px solid var(--surface)" }} data-qs-sent={sent[t.key] ? "1" : "0"}>
+                    {sent[t.key] ? <Check size={11} color="var(--on-accent)" strokeWidth={3} /> : <span className="w-2 h-2 rounded-full" style={{ background: "var(--on-accent)" }} />}
+                  </span>
+                )}
+              </button>
+            ))
+          : [0, 1, 2].map((i) => <span key={i} className="shrink-0 rounded-full" style={{ width: 44, height: 44, background: "var(--bg-sunken)" }} />)}
+        <button
+          data-qs-key="more"
+          onClick={onMore}
+          aria-label="More"
+          className="shrink-0 rounded-full flex items-center justify-center transition-transform"
+          style={{ width: 44, height: 44, background: "var(--bg-sunken)", transform: hover === "more" ? "scale(1.18)" : "none", transitionDuration: "120ms" }}
+        >
+          <Ellipsis size={20} color="var(--text)" />
+        </button>
+      </div>
+    </>
+  );
+}
+
+// Long-press wiring for a Share button: spread bind(item) on the button and call
+// consumeClick() first thing in its onClick; render `node` somewhere on the screen.
+function useQuickShare(meId, openSheet, onSent) {
+  const [qs, setQs] = useState(null);
+  // held: a finger is still down on the button with the bar open (moves/lifts go to the bar).
+  // swallowUntil: the click the browser may send right after that finger lifts is ignored.
+  const press = React.useRef({ timer: null, held: false, x: 0, y: 0, swallowUntil: 0, free: null });
+  const api = React.useRef(null);
+  // While the finger holds the bar open it is choosing a chat: the page must not scroll and the
+  // screen must not swipe to another tab under it.
+  const freeFinger = () => {
+    press.current.free?.();
+    press.current.free = null;
+  };
+  React.useEffect(() => freeFinger, []);
+  const open = (item, el, byTouch) => {
+    if (!meId || !item?.id) return;
+    const r = el.getBoundingClientRect();
+    if (byTouch) {
+      press.current.held = true;
+      freeFinger();
+      const stopPan = (ev) => {
+        if (ev.cancelable) ev.preventDefault();
+      };
+      // Any lift lets go, even if the button itself went away meanwhile.
+      const lift = () => freeFinger();
+      window.addEventListener("touchmove", stopPan, { passive: false, capture: true });
+      window.addEventListener("touchend", lift, true);
+      window.addEventListener("touchcancel", lift, true);
+      el.setAttribute("data-loop-hold", "1");
+      press.current.free = () => {
+        window.removeEventListener("touchmove", stopPan, { capture: true });
+        window.removeEventListener("touchend", lift, true);
+        window.removeEventListener("touchcancel", lift, true);
+        el.removeAttribute("data-loop-hold");
+      };
+    }
+    try {
+      navigator.vibrate?.(10);
+    } catch {}
+    setQs({ item, at: { x: r.left + r.width / 2, top: r.top, bottom: r.bottom } });
+  };
+  const bind = (item) => ({
+    onTouchStart: (e) => {
+      press.current.held = false;
+      clearTimeout(press.current.timer);
+      const t = e.touches && e.touches[0];
+      if (!t || e.touches.length !== 1) return;
+      press.current.x = t.clientX;
+      press.current.y = t.clientY;
+      const el = e.currentTarget;
+      press.current.timer = setTimeout(() => open(item, el, true), 420);
+    },
+    onTouchMove: (e) => {
+      const t = e.touches && e.touches[0];
+      if (press.current.held) {
+        e.stopPropagation();
+        if (t) api.current?.move(t.clientX, t.clientY);
+        return;
+      }
+      if (t && Math.hypot(t.clientX - press.current.x, t.clientY - press.current.y) > 10) clearTimeout(press.current.timer);
+    },
+    onTouchEnd: (e) => {
+      clearTimeout(press.current.timer);
+      if (!press.current.held) return;
+      e.stopPropagation();
+      press.current.held = false;
+      press.current.swallowUntil = Date.now() + 700;
+      freeFinger();
+      const t = e.changedTouches && e.changedTouches[0];
+      if (t) api.current?.end(t.clientX, t.clientY);
+    },
+    onTouchCancel: () => {
+      clearTimeout(press.current.timer);
+      if (press.current.held) press.current.swallowUntil = Date.now() + 700;
+      press.current.held = false;
+      freeFinger();
+    },
+    onContextMenu: (e) => {
+      e.preventDefault();
+      if (press.current.held) return; // the hold already opened it
+      open(item, e.currentTarget, false);
+    },
+  });
+  const consumeClick = () => {
+    if (Date.now() >= press.current.swallowUntil) return false;
+    press.current.swallowUntil = 0;
+    return true;
+  };
+  const node = qs ? (
+    <QuickShareBar
+      key={qs.item.id}
+      item={qs.item}
+      at={qs.at}
+      meId={meId}
+      apiRef={api}
+      onClose={() => setQs(null)}
+      onMore={() => {
+        const it = qs.item;
+        setQs(null);
+        openSheet(it);
+      }}
+      onSent={onSent}
+    />
+  ) : null;
+  return { bind, consumeClick, node };
+}
+
+// ---- v30: more in your own post's ⋯ menu (like Instagram) ----
+// "Delete and copy to drafts": the photos/video, caption, place and settings go into your
+// drafts on this phone first; only when that worked is the post deleted.
+async function copyPostToDrafts(post) {
+  const { data: row, error } = await supabase
+    .from("posts")
+    .select("id, media_url, media_type, caption, location, hide_likes, hide_comments, hide_reposts, comments_disabled, aspect_ratio")
+    .eq("id", post.id)
+    .maybeSingle();
+  if (error || !row) throw new Error("not found");
+  const media = (await fetchPostMediaMap([post.id]))[post.id] || [];
+  const parts =
+    media.length > 1
+      ? media.map((m) => ({ url: m.media_url, video: m.media_type === "video" || VIDEO_URL_RE.test(m.media_url || "") }))
+      : [{ url: row.media_url, video: !isPhotoPost(row) }];
+  const files = [];
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i];
+    if (!p.url) throw new Error("no file");
+    const res = await fetch(p.url, { cache: "no-store" });
+    if (!res.ok) throw new Error("download " + res.status);
+    const blob = await res.blob();
+    if (!blob.size) throw new Error("empty");
+    const type = blob.type && blob.type !== "application/octet-stream" ? blob.type : p.video ? "video/mp4" : "image/jpeg";
+    const ext = /video/.test(type) ? (/webm/.test(type) ? "webm" : "mp4") : /png/.test(type) ? "png" : /webp/.test(type) ? "webp" : /gif/.test(type) ? "gif" : "jpg";
+    files.push(new File([blob], `loop-${String(post.id).slice(0, 8)}-${i + 1}.${ext}`, { type }));
+  }
+  let tagInput = "";
+  try {
+    const { data: tags } = await supabase.from("post_tags").select("tagged_user_id").eq("post_id", post.id);
+    const ids = (tags || []).map((t) => t.tagged_user_id);
+    if (ids.length) {
+      const { data: ps } = await supabase.from("profiles").select("username").in("id", ids);
+      tagInput = (ps || []).map((p) => "@" + p.username).join(" ");
+    }
+  } catch {}
+  const reel = row.media_type === "reel" && files.length === 1;
+  await putDraft({
+    id: `d${Date.now()}`,
+    savedAt: Date.now(),
+    mode: reel ? "reel" : "photo",
+    reelFile: reel ? files[0] : null,
+    files: reel ? [] : files,
+    caption: row.caption || "",
+    location: row.location || "",
+    hideLikes: !!row.hide_likes,
+    hideComments: !!row.hide_comments,
+    hideRepostsSaves: !!row.hide_reposts,
+    turnOffComments: !!row.comments_disabled,
+    tagInput,
+    taggedPeople: [],
+    aspect: POST_ASPECTS.some((a) => a.key === row.aspect_ratio) ? row.aspect_ratio : "4:5",
+    aiLabel: false,
+    pollEnabled: false,
+    pollQuestion: "",
+    pollOptions: ["", ""],
+    pollDays: 3,
+    scheduleOn: false,
+    scheduleAt: "",
+  });
+}
+
+// A QR code that opens this post.
+function PostQRScreen({ post, onBack }) {
+  return (
+    <div className="fixed inset-0 z-[96]" data-post-qr={post.id} data-no-swipe="">
+      <QRCardScreen
+        title="QR code"
+        caption={post.username ? `@${post.username}` : "Loop"}
+        link={`${window.location.origin}/p/${post.id}`}
+        fileName={`loop-post-${String(post.id).slice(0, 8)}`}
+        onBack={onBack}
+      />
+    </div>
+  );
+}
+
+function DownloadOff16() {
+  return (
+    <span className="relative inline-flex" style={{ width: 16, height: 16 }}>
+      <Download size={16} color="var(--text)" />
+      <span className="absolute" style={{ left: -1, right: -1, top: 7, height: 2, background: "var(--text)", transform: "rotate(-45deg)", borderRadius: 2 }} />
+    </span>
+  );
+}
+// ---- v30: "Are you interested in this post?" under a suggested post on Home ----
+// Asked now and then (at most once every 6 hours, counted from when you actually saw it).
+const INTEREST_ASK_KEY = "loop_interest_ask_at";
+function interestAskDue() {
+  try {
+    return Date.now() - (Number(localStorage.getItem(INTEREST_ASK_KEY)) || 0) > 6 * 3600 * 1000;
+  } catch {
+    return false;
+  }
+}
+function markInterestAsked() {
+  try {
+    localStorage.setItem(INTEREST_ASK_KEY, String(Date.now()));
+  } catch {}
+}
+function InterestAsk({ onAnswer, onDismiss }) {
+  const ref = React.useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    let t = null;
+    const io = new IntersectionObserver(
+      ([en]) => {
+        clearTimeout(t);
+        if (en.isIntersecting) t = setTimeout(markInterestAsked, 1000);
+      },
+      { threshold: 0.6 }
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      clearTimeout(t);
+    };
+  }, []);
+  return (
+    <div ref={ref} className="mx-4 mt-3 rounded-2xl px-3.5 pt-3 pb-3" style={{ background: "var(--surface)", border: "1px solid var(--border)", animation: "loopFade 0.2s ease-out" }} data-interest-ask="">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[14px]" style={{ color: "var(--text)", fontWeight: 700 }}>
+          Are you interested in this post?
+        </span>
+        <button
+          onClick={() => {
+            markInterestAsked();
+            onDismiss();
+          }}
+          aria-label="Close"
+          className="w-7 h-7 -me-1 rounded-full flex items-center justify-center shrink-0 transition-transform active:scale-90"
+        >
+          <X size={17} color="var(--text-muted)" />
+        </button>
+      </div>
+      <div className="grid grid-cols-2 gap-2 mt-2.5">
+        <button
+          onClick={() => {
+            markInterestAsked();
+            onAnswer("not_interested");
+          }}
+          className="flex items-center justify-center gap-1.5 rounded-xl h-10 text-[13.5px] transition-transform active:scale-95"
+          style={{ background: "var(--bg-sunken)", color: "var(--text)", fontWeight: 700 }}
+          data-interest-no=""
+        >
+          <X size={16} color="var(--text)" strokeWidth={2.4} />
+          Not interested
+        </button>
+        <button
+          onClick={() => {
+            markInterestAsked();
+            onAnswer("interested");
+          }}
+          className="flex items-center justify-center gap-1.5 rounded-xl h-10 text-[13.5px] transition-transform active:scale-95"
+          style={{ background: "var(--bg-sunken)", color: "var(--text)", fontWeight: 700 }}
+          data-interest-yes=""
+        >
+          <Check size={16} color="var(--text)" strokeWidth={2.4} />
+          Interested
+        </button>
+      </div>
+    </div>
+  );
+}
 
 // ---- Little celebrations: reaction bursts and emoji showers ----
 // Any screen can fire one; a single layer at the top of the app draws it,
@@ -9950,6 +10583,99 @@ function PostOptionsSheet({ post, onClose, onSaved, onDeleted, initialView = "me
   // sheet was opened from.
   const [matureNow, setMatureNow] = useState(!!post.is_mature);
   const [advOpen, setAdvOpen] = useState(false);
+  // v30
+  const professional = useIsProfessional();
+  const [savedNow, setSavedNow] = useState(typeof post.saved === "boolean" ? post.saved : null);
+  const [gridHidden, setGridHidden] = useState(null); // null = not known (or no such column yet)
+  const [dlOff, setDlOff] = useState(false);
+  const [qrOpen, setQrOpen] = useState(false);
+  const [insightsOpen, setInsightsOpen] = useState(false);
+  useEffect(() => {
+    let off = false;
+    (async () => {
+      const me = (await supabase.auth.getUser()).data?.user?.id;
+      if (me) {
+        const { data } = await supabase.from("saves").select("post_id").eq("post_id", post.id).eq("user_id", me).maybeSingle();
+        if (!off) setSavedNow(!!data);
+      }
+      const g = await optionalCols("posts", [post.id], "hide_in_grid");
+      if (!off && g[post.id]) setGridHidden(!!g[post.id].hide_in_grid);
+      const d = await optionalCols("posts", [post.id], "downloads_off");
+      if (!off && d[post.id]) setDlOff(!!d[post.id].downloads_off);
+    })().catch(() => {});
+    return () => {
+      off = true;
+    };
+  }, [post.id]);
+  const toggleSaveHere = async () => {
+    const me = (await supabase.auth.getUser()).data?.user?.id;
+    if (!me || savedNow === null || busyField === "save") return;
+    const next = !savedNow;
+    setSavedNow(next);
+    setBusyField("save");
+    setMenuError("");
+    const { error } = next
+      ? await supabase.from("saves").insert({ post_id: post.id, user_id: me })
+      : await supabase.from("saves").delete().eq("post_id", post.id).eq("user_id", me);
+    setBusyField(null);
+    if (error) {
+      setSavedNow(!next);
+      setMenuError(error.message);
+      return;
+    }
+    onSaved?.({ saved: next, ...(typeof post.saveCount === "number" ? { saveCount: Math.max(0, post.saveCount + (next ? 1 : -1)) } : {}) });
+    loopToast(trText(next ? "Saved" : "Removed from saved"));
+  };
+  const toggleGrid = async () => {
+    const hide = !gridHidden;
+    setBusyField("hide_in_grid");
+    setMenuError("");
+    const { error } = await supabase.from("posts").update({ hide_in_grid: hide }).eq("id", post.id);
+    setBusyField(null);
+    if (error) {
+      setMenuError(/hide_in_grid/.test(error.message || "") ? trText("This starts working once loop-step-34 has been run.") : error.message);
+      return;
+    }
+    setGridHidden(hide);
+    onSaved?.({ hide_in_grid: hide });
+    loopToast(trText(hide ? "Removed from your main grid. It's still on your Loops tab." : "Added to your main grid"));
+  };
+  const toggleDownloads = async () => {
+    const next = !dlOff;
+    setBusyField("downloads_off");
+    setMenuError("");
+    const { error } = await supabase.from("posts").update({ downloads_off: next }).eq("id", post.id);
+    setBusyField(null);
+    if (error) {
+      setMenuError(/downloads_off/.test(error.message || "") ? trText("This starts working once loop-step-37 has been run.") : error.message);
+      return;
+    }
+    setDlOff(next);
+    onSaved?.({ downloads_off: next });
+    loopToast(trText(next ? "Downloading turned off for this post" : "Downloading turned on for this post"));
+  };
+  const deleteToDrafts = async () => {
+    if (busyField) return;
+    if (!window.confirm(trText("Delete this post and keep a copy in your drafts on this phone?"))) return;
+    setBusyField("drafts");
+    setMenuError("");
+    try {
+      await copyPostToDrafts(post);
+    } catch {
+      setBusyField(null);
+      setMenuError(trText("Couldn't copy this post to your drafts, so nothing was deleted. Check your connection and try again."));
+      return;
+    }
+    const { error } = await supabase.from("posts").delete().eq("id", post.id);
+    setBusyField(null);
+    if (error) {
+      setMenuError(error.message);
+      return;
+    }
+    loopToast(trText("Deleted. A copy is in your drafts on this phone."));
+    onDeleted?.();
+    onClose();
+  };
   useEffect(() => {
     supabase
       .from("posts")
@@ -10108,6 +10834,27 @@ function PostOptionsSheet({ post, onClose, onSaved, onDeleted, initialView = "me
             {menuError && (
               <p className="text-xs px-4 pb-2" style={{ color: "var(--heart)" }}>{menuError}</p>
             )}
+            <div className="grid grid-cols-2 gap-2.5 px-4 pb-2.5 pt-0.5" data-post-quick="">
+              <button
+                onClick={toggleSaveHere}
+                disabled={savedNow === null || busyField === "save"}
+                className="rounded-2xl flex flex-col items-center justify-center gap-1.5 py-3 transition-transform active:scale-95"
+                style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)", opacity: savedNow === null ? 0.6 : 1 }}
+                data-post-save={savedNow ? "1" : "0"}
+              >
+                <Bookmark size={22} color="var(--text)" fill={savedNow ? "var(--text)" : "none"} />
+                <span className="text-[13px]" style={{ fontWeight: 600 }}>{savedNow ? "Saved" : "Save"}</span>
+              </button>
+              <button
+                onClick={() => setQrOpen(true)}
+                className="rounded-2xl flex flex-col items-center justify-center gap-1.5 py-3 transition-transform active:scale-95"
+                style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)" }}
+                data-post-qr-btn=""
+              >
+                <QrCode size={22} color="var(--text)" />
+                <span className="text-[13px]" style={{ fontWeight: 600 }}>QR code</span>
+              </button>
+            </div>
             <button
               onClick={() => setAdvOpen((o) => !o)}
               className="loop-opt w-full flex items-center justify-between gap-3 px-4 py-2 text-start transition-colors active:bg-[var(--active-highlight)]"
@@ -10173,6 +10920,23 @@ function PostOptionsSheet({ post, onClose, onSaved, onDeleted, initialView = "me
               onClick={() => toggleField("archived", !!post.archived)}
               busy={busyField === "archived"}
             />
+            {professional && !post.trial && (
+              <MenuRow icon={<BarChart3 size={16} color="var(--text)" />} label="View insights" onClick={() => setInsightsOpen(true)} />
+            )}
+            {!isPhotoPost(post) && !post.trial && gridHidden !== null && (
+              <MenuRow
+                icon={<Grid3x3 size={16} color="var(--text)" />}
+                label={gridHidden ? "Add to main grid" : "Remove from main grid"}
+                onClick={toggleGrid}
+                busy={busyField === "hide_in_grid"}
+              />
+            )}
+            <MenuRow
+              icon={dlOff ? <Download size={16} color="var(--text)" /> : <DownloadOff16 />}
+              label={dlOff ? "Turn on downloading" : "Turn off downloading"}
+              onClick={toggleDownloads}
+              busy={busyField === "downloads_off"}
+            />
             {!isPhotoPost(post) && (
               <MenuRow
                 icon={<ImageIcon size={16} color="var(--text)" />}
@@ -10189,6 +10953,12 @@ function PostOptionsSheet({ post, onClose, onSaved, onDeleted, initialView = "me
             />
 
             <div className="h-px my-1.5" style={{ background: "var(--border)" }} />
+            <MenuRow
+              icon={<FilePlus size={16} color="var(--text)" />}
+              label={busyField === "drafts" ? "Copying to drafts…" : "Delete and copy to drafts"}
+              onClick={deleteToDrafts}
+              busy={busyField === "drafts"}
+            />
             <MenuRow icon={<Trash2 size={16} color="var(--heart)" />} label="Delete" onClick={handleDelete} danger />
           </div>
         ) : view === "preview" ? (
@@ -10286,6 +11056,8 @@ function PostOptionsSheet({ post, onClose, onSaved, onDeleted, initialView = "me
           </div>
         )}
       </div>
+      {qrOpen && <PostQRScreen post={post} onBack={() => setQrOpen(false)} />}
+      {insightsOpen && <PostInsightsSheet post={post} onClose={() => setInsightsOpen(false)} />}
     </>
   );
 }
@@ -11396,12 +12168,27 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
   const [menuOpenFor, setMenuOpenFor] = useState(null);
   const [likesPopupFor, setLikesPopupFor] = useState(null);
   const [commentSheetFor, setCommentSheetFor] = useState(null);
+  const [commentFull, setCommentFull] = useState(false); // v30: opened by holding the comment button
+  const commentPress = React.useRef({ timer: null, held: false, x: 0, y: 0, swallowUntil: 0 });
   const [unreadCount, setUnreadCount] = useState(0);
   const [hasNotifications, setHasNotifications] = useState(false);
   const [suggestedPeople, setSuggestedPeople] = useState([]);
   const feedAds = useAds("feed");
   const feedAdEvery = adsConfig().feed_every;
   const [suggestedReels, setSuggestedReels] = useState([]);
+  const quickShare = useQuickShare(
+    userId,
+    (it) => setSharePost(it),
+    (it) => setPosts((prev) => prev.map((p) => (p.id === it.id ? { ...p, shareCount: (p.shareCount || 0) + 1 } : p)))
+  );
+  const [askId, setAskId] = useState(null); // v30: the post the "interested?" question sits under
+  const [caughtUpBefore, setCaughtUpBefore] = useState(null); // post id the "caught up" line sits above
+  const [newPill, setNewPill] = useState(null); // { people } when people you follow posted since
+  const loadedAtRef = React.useRef(new Date().toISOString());
+  const postsRef = React.useRef(posts);
+  postsRef.current = posts;
+  const pullRef = React.useRef(null);
+  const pullBoxRef = React.useRef(null);
   const followingCount = posts.filter((p) => !p.suggested).length; // posts from people you follow, at the top
   // Where the suggestion rows appear changes every time Home loads.
   const [slots, setSlots] = useState({ accounts: 2, reels: 7 });
@@ -11418,7 +12205,7 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
   const [countPrefs] = useCountPrefs();
 
   useEffect(() => {
-    loadFeed(!!cachedFeed.current);
+    loadFeed(!!cachedFeed.current, { keepOrder: (cachedFeed.current || []).map((p) => p.id) });
     loadBadges();
   }, []);
   // keep the first posts for next time
@@ -11450,7 +12237,7 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
       io.disconnect();
       timers.forEach((t) => clearTimeout(t));
     };
-  }, [posts.length, loading]);
+  }, [posts.map((p) => p.id).join(","), loading]);
 
   // Home tapped while already on Home: back to the top and fetch new posts.
   useEffect(() => {
@@ -11460,8 +12247,9 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
       if (refreshingRef.current) return;
       refreshingRef.current = true;
       setRefreshing(true);
+      setNewPill(null);
       try {
-        await Promise.all([loadFeed(true), new Promise((r) => setTimeout(r, 650))]);
+        await Promise.all([loadFeed(true, { prevTop: postsRef.current[0]?.id || null }), new Promise((r) => setTimeout(r, 650))]);
         loadBadges();
         window.dispatchEvent(new Event("loop:stories-refresh"));
       } catch {
@@ -11484,6 +12272,116 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
     window.addEventListener("loop:upload-done", onPosted);
     return () => window.removeEventListener("loop:upload-done", onPosted);
   }, []);
+
+  useEffect(() => {
+    let busy = false;
+    const check = async (force) => {
+      const el = feedScrollRef.current;
+      const st = feedRef.current;
+      if (busy || !el || refreshingRef.current || (typeof document !== "undefined" && document.hidden)) return;
+      if (!force && el.scrollTop < 400) return;
+      const others = (st.followIds || []).filter((id) => id && id !== st.me && id !== "00000000-0000-0000-0000-000000000000");
+      if (!others.length) return;
+      busy = true;
+      try {
+        const { data } = await supabase
+          .from("posts")
+          .select("id, user_id, created_at")
+          .in("user_id", others.slice(0, 300))
+          .gt("created_at", loadedAtRef.current)
+          .lte("created_at", new Date().toISOString())
+          .eq("archived", false)
+          .is("removed_at", null)
+          .order("created_at", { ascending: false })
+          .limit(12);
+        const rel = await getRelations();
+        const have = new Set(postsRef.current.map((p) => p.id));
+        const rows = (data || []).filter((p) => !have.has(p.id) && !isHiddenFromFeed(rel, p.user_id) && !(st.hiddenPosts && st.hiddenPosts.has(p.id)));
+        if (!rows.length) return;
+        const ids = [...new Set(rows.map((r) => r.user_id))].slice(0, 3);
+        const { data: profs } = await supabase.from("profiles").select("id, username, avatar_url").in("id", ids);
+        const byId = Object.fromEntries((profs || []).map((p) => [p.id, p]));
+        if (feedScrollRef.current && feedScrollRef.current.scrollTop >= 120) setNewPill({ people: ids.map((id) => byId[id]).filter(Boolean) });
+      } catch {
+      } finally {
+        busy = false;
+      }
+    };
+    const every = setInterval(() => check(false), 45000);
+    const onShow = () => !document.hidden && check(false);
+    const onAsk = () => check(true);
+    document.addEventListener("visibilitychange", onShow);
+    window.addEventListener("loop:check-new-posts", onAsk);
+    return () => {
+      clearInterval(every);
+      document.removeEventListener("visibilitychange", onShow);
+      window.removeEventListener("loop:check-new-posts", onAsk);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (loading || askId || !interestAskDue()) return;
+    const pick = posts.find((p, i) => i >= 2 && p.suggested && p.user_id !== userId);
+    if (pick) setAskId(pick.id);
+  }, [loading, posts.length, askId]);
+
+  // Pull down at the top of Home to refresh (the ∞ fills as you pull).
+  const PULL_AT = 64;
+  const setPullBox = (h, animate) => {
+    const box = pullBoxRef.current;
+    if (!box) return;
+    box.style.transition = animate ? "height 0.2s ease" : "none";
+    box.style.height = `${h}px`;
+    const mark = box.firstElementChild;
+    if (mark) {
+      mark.style.opacity = String(Math.min(1, h / PULL_AT));
+      mark.style.transform = `scale(${0.6 + 0.4 * Math.min(1, h / PULL_AT)})`;
+    }
+    box.setAttribute("data-pull-ready", h >= PULL_AT ? "1" : "0");
+  };
+  const pullStart = (e) => {
+    pullRef.current = null;
+    const el = feedScrollRef.current;
+    if (!el || el.scrollTop > 0 || refreshingRef.current || e.touches.length !== 1) return;
+    if (e.target?.closest?.(".fixed, [data-reel-sheet], [data-no-pull], input, textarea, [contenteditable='true']")) return;
+    const t = e.touches[0];
+    pullRef.current = { x: t.clientX, y: t.clientY, on: false, h: 0 };
+  };
+  const pullMove = (e) => {
+    const p = pullRef.current;
+    if (!p) return;
+    const t = e.touches[0];
+    if (!t) return;
+    const dx = t.clientX - p.x;
+    const dy = t.clientY - p.y;
+    if (!p.on) {
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+        pullRef.current = null;
+        return;
+      }
+      if (dy < -4 || (feedScrollRef.current && feedScrollRef.current.scrollTop > 0)) {
+        pullRef.current = null;
+        return;
+      }
+      if (dy < 10) return;
+      p.on = true;
+    }
+    p.h = Math.min(96, Math.max(0, (dy - 10) * 0.5));
+    setPullBox(p.h, false);
+    if (p.h >= PULL_AT && !p.buzzed) {
+      p.buzzed = true;
+      try {
+        navigator.vibrate?.(8);
+      } catch {}
+    }
+  };
+  const pullEnd = (cancelled) => {
+    const p = pullRef.current;
+    pullRef.current = null;
+    if (!p || !p.on) return;
+    setPullBox(0, true);
+    if (!cancelled && p.h >= PULL_AT) window.dispatchEvent(new Event("loop:home-again"));
+  };
 
   const loadBadges = async () => {
     const {
@@ -11617,11 +12515,16 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
       const seenP = st.seenPosts || (st.seenPosts = new Set(readSeen("loop_seen_posts")));
       const fol = gathered.filter((p) => !p.suggested);
       const sug = gathered.filter((p) => p.suggested);
-      gathered = [...fol.filter((p) => !seenP.has(p.id)), ...fol.filter((p) => seenP.has(p.id)), ...freshOrder(sug, seenP)];
+      const folNew = fol.filter((p) => !seenP.has(p.id));
+      // v30: posts you have already seen come back in a new order each time (newer ones lean first).
+      gathered = [...folNew, ...freshOrder(fol.filter((p) => seenP.has(p.id))), ...freshOrder(sug, seenP)];
+      folNew.forEach((p) => st.newIds.add(p.id));
       if (st.firstPage) {
         st.firstPage = false;
-        // Nothing new from people you follow: a few fresh suggestions first.
-        if (fol.filter((p) => !seenP.has(p.id)).length < 3 && sug.length === 0) {
+        st.shape = true;
+        // Not much new from people you follow: fresh suggestions near the top.
+        let pick = folNew.length < 3 ? freshOrder(sug.filter((p) => !seenP.has(p.id)), seenP) : [];
+        if (folNew.length < 3 && !pick.length) {
           try {
             const { data: extra } = await supabase
               .from("posts")
@@ -11632,19 +12535,23 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
               .not("user_id", "in", `(${st.followIds.join(",")})`)
               .order("created_at", { ascending: false })
               .limit(30);
-            const pick = freshOrder(
+            pick = freshOrder(
               (extra || []).filter((p) => !seenP.has(p.id) && !isHiddenFromFeed(rel, p.user_id) && !(st.hiddenPosts && st.hiddenPosts.has(p.id))),
               seenP
-            )
-              .slice(0, 3)
-              .map((p) => ({ ...p, suggested: true }));
-            const mixed = [];
-            gathered.forEach((p, i) => {
-              if (pick.length && (i === 1 || i === 3 || i === 5)) mixed.push(pick.shift());
-              mixed.push(p);
-            });
-            gathered = mixed.concat(pick);
+            ).map((p) => ({ ...p, suggested: true }));
           } catch {}
+        }
+        pick = pick.slice(0, Math.max(0, 3 - folNew.length));
+        if (pick.length) {
+          const lead = new Set(pick.map((p) => p.id));
+          const isNewHere = new Set(folNew.map((p) => p.id));
+          const rest = gathered.filter((p) => !lead.has(p.id) && !isNewHere.has(p.id));
+          const mixed = [];
+          rest.forEach((p, i) => {
+            if (pick.length && (i === 0 || i === 2 || i === 4)) mixed.push(pick.shift());
+            mixed.push(p);
+          });
+          gathered = [...folNew, ...mixed, ...pick];
         }
       }
       if (!st.repostsMixed && st.followIds && st.followIds.length) {
@@ -11680,7 +12587,34 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
         } catch {}
       }
       gathered = await withoutHiddenPosts(gathered);
-      const enriched = boostByBadge(nudgeByInterests(await attachSounds(await enrichPosts(gathered, st.me)), 2), (p) => p.suggested);
+      let enriched = boostByBadge(nudgeByInterests(await attachSounds(await enrichPosts(gathered, st.me)), 2), (p) => p.suggested);
+      // v30: new posts from people you follow always lead.
+      const isNewPost = (p) => st.newIds.has(p.id);
+      enriched = [...enriched.filter(isNewPost), ...enriched.filter((p) => !isNewPost(p))];
+      const nNew = enriched.filter(isNewPost).length;
+      if (st.shape) {
+        st.shape = false;
+        st.markerOpen = nNew > 0;
+        if (!nNew && st.keepOrder && st.keepOrder.length) {
+          // Opening Home: the posts already on screen from last time stay where they are.
+          const at = new Map(st.keepOrder.map((id, i) => [id, i]));
+          enriched = enriched
+            .map((p, i) => ({ p, k: at.has(p.id) ? at.get(p.id) - 100000 : i }))
+            .sort((a, b) => a.k - b.k)
+            .map((x) => x.p);
+        } else if (!nNew && st.prevTop && enriched.length > 1 && enriched[0].id === st.prevTop) {
+          // Refreshing with nothing new: never the same post on top twice in a row.
+          const j = 1 + Math.floor(Math.random() * Math.min(3, enriched.length - 1));
+          const top = enriched[0];
+          enriched[0] = enriched[j];
+          enriched[j] = top;
+        }
+      }
+      // "You're all caught up" goes right after the new posts.
+      if (st.markerOpen && nNew < enriched.length) {
+        st.markerOpen = false;
+        setCaughtUpBefore(enriched[nNew].id);
+      }
       const replacing = st.replace;
       st.replace = false;
       setPosts((prevAll) => {
@@ -11703,7 +12637,11 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
     setLoadingMore(false);
   };
 
-  const loadFeed = async (soft = false) => {
+  const loadFeed = async (soft = false, how = {}) => {
+    loadedAtRef.current = new Date().toISOString();
+    setNewPill(null);
+    setAskId(null);
+    setCaughtUpBefore(null);
     if (!soft) {
       setLoading(true);
       setPosts([]);
@@ -11731,6 +12669,11 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
       done: false,
       replace: soft,
       firstPage: true,
+      newIds: new Set(),
+      shape: false,
+      markerOpen: false,
+      keepOrder: how.keepOrder || null,
+      prevTop: how.prevTop || null,
     };
     if (feedRef.current.followIds.length === 0) feedRef.current.followIds = ["00000000-0000-0000-0000-000000000000"];
     feedRef.current.hiddenPosts = new Set((notInterested || []).map((f) => f.post_id));
@@ -11964,7 +12907,44 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
   };
 
   return (
-    <div ref={feedScrollRef} className="flex-1 overflow-y-auto pb-4">
+    <div
+      ref={feedScrollRef}
+      className="flex-1 overflow-y-auto pb-4"
+      style={{ overscrollBehaviorY: "contain" }}
+      onTouchStart={pullStart}
+      onTouchMove={pullMove}
+      onTouchEnd={() => pullEnd(false)}
+      onTouchCancel={() => pullEnd(true)}
+      onScroll={(e) => {
+        if (newPill && e.currentTarget.scrollTop < 120) setNewPill(null);
+      }}
+      data-home-feed=""
+    >
+      {newPill && (
+        <div className="sticky z-[25] h-0" style={{ top: 10 }}>
+          <button
+            onClick={() => {
+              setNewPill(null);
+              window.dispatchEvent(new Event("loop:home-again"));
+            }}
+            className="absolute left-1/2 -translate-x-1/2 flex items-center gap-1.5 rounded-full ps-2.5 pe-3.5 h-10 transition-transform active:scale-95"
+            style={{ background: "var(--accent-solid)", color: "var(--on-accent)", boxShadow: "0 8px 24px rgba(0,0,0,0.3)", animation: "loopSheetUp 0.25s ease-out", whiteSpace: "nowrap" }}
+            data-new-posts-pill=""
+          >
+            <ArrowUp size={16} strokeWidth={2.6} />
+            {newPill.people.length > 0 && (
+              <span className="flex items-center" style={{ marginInlineEnd: 2 }}>
+                {newPill.people.map((p, i) => (
+                  <span key={p.id} className="rounded-full overflow-hidden" style={{ marginInlineStart: i ? -8 : 0, border: "2px solid var(--accent-solid)", lineHeight: 0 }}>
+                    <Avatar username={p.username} avatarUrl={p.avatar_url} size={22} />
+                  </span>
+                ))}
+              </span>
+            )}
+            <span className="text-[13px]" style={{ fontWeight: 700 }}>New posts</span>
+          </button>
+        </div>
+      )}
       <TopBar
         title="Loop"
         showCreate={!!onCreate}
@@ -11974,8 +12954,13 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
         unreadCount={unreadCount}
         hasNotifications={hasNotifications}
       />
+      <div ref={pullBoxRef} className="flex items-center justify-center overflow-hidden" style={{ height: 0 }} data-pull-box="" aria-hidden="true">
+        <span style={{ opacity: 0, lineHeight: 0 }}>
+          <LoopSpinner size={39} />
+        </span>
+      </div>
       {refreshing && (
-        <div className="flex justify-center" style={{ paddingTop: 4, paddingBottom: 10 }}>
+        <div className="flex justify-center" style={{ paddingTop: 4, paddingBottom: 10 }} data-home-refreshing="">
           <LoopSpinner size={39} />
         </div>
       )}
@@ -12012,7 +12997,7 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
           {postIndex === slots.accounts && (
             <SuggestedAccountsStrip people={suggestedPeople} onOpenProfile={onOpenProfile} onFollow={followSuggested} onDismiss={dismissSuggested} />
           )}
-          {postIndex === followingCount && followingCount > 0 && followingDone && (
+          {post.id === caughtUpBefore && (
             <div className="flex flex-col items-center py-6 px-4">
               <div className="w-14 h-14 rounded-full flex items-center justify-center mb-2" style={{ background: ACCENT }}>
                 <Check size={28} color="var(--on-accent)" strokeWidth={2.4} />
@@ -12087,7 +13072,12 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
               <div className="flex items-center gap-5">
                 <div className="flex flex-col items-center" style={{ minWidth: 28 }}>
                   <button
-                    onClick={() => setSharePost(post)}
+                    onClick={() => {
+                      if (quickShare.consumeClick()) return;
+                      setSharePost(post);
+                    }}
+                    {...quickShare.bind(post)}
+                    data-share-btn=""
                     className="h-7 flex items-center justify-center transition-transform active:scale-90"
                   >
                     <ShareIcon size={23} color="var(--text)" strokeWidth={1.9} />
@@ -12152,9 +13142,58 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
               <div className="flex items-center gap-5">
                 <div className="flex flex-col items-center" style={{ minWidth: 28 }}>
                   <button
-                    onClick={() => !post.comments_disabled && setCommentSheetFor(post)}
+                    onClick={() => {
+                      const cp = commentPress.current;
+                      if (Date.now() < cp.swallowUntil) {
+                        cp.swallowUntil = 0; // the tap that ended a hold
+                        return;
+                      }
+                      if (post.comments_disabled) return;
+                      setCommentFull(false);
+                      setCommentSheetFor(post);
+                    }}
+                    onTouchStart={(e) => {
+                      const cp = commentPress.current;
+                      cp.held = false;
+                      clearTimeout(cp.timer);
+                      const t = e.touches && e.touches[0];
+                      if (post.comments_disabled || !t || e.touches.length !== 1) return;
+                      cp.x = t.clientX;
+                      cp.y = t.clientY;
+                      cp.timer = setTimeout(() => {
+                        cp.held = true;
+                        try {
+                          navigator.vibrate?.(8);
+                        } catch {}
+                        setCommentFull(true);
+                        setCommentSheetFor(post);
+                      }, 450);
+                    }}
+                    onTouchMove={(e) => {
+                      const cp = commentPress.current;
+                      const t = e.touches && e.touches[0];
+                      if (t && Math.hypot(t.clientX - cp.x, t.clientY - cp.y) > 10) clearTimeout(cp.timer);
+                    }}
+                    onTouchEnd={() => {
+                      const cp = commentPress.current;
+                      clearTimeout(cp.timer);
+                      if (cp.held) cp.swallowUntil = Date.now() + 700;
+                      cp.held = false;
+                    }}
+                    onTouchCancel={() => {
+                      const cp = commentPress.current;
+                      clearTimeout(cp.timer);
+                      cp.held = false;
+                    }}
+                    onContextMenu={(e) => {
+                      e.preventDefault();
+                      if (post.comments_disabled || commentPress.current.held) return; // already opened by the hold
+                      setCommentFull(true);
+                      setCommentSheetFor(post);
+                    }}
                     disabled={post.comments_disabled}
                     className="h-7 flex items-center justify-center"
+                    data-comment-btn=""
                   >
                     <MessageCircle size={23} color={post.comments_disabled ? "var(--toggle-off)" : "var(--text)"} strokeWidth={1.9} style={{ transform: "scaleX(-1)" }} />
                   </button>
@@ -12206,6 +13245,15 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
               <span className="text-[10px] mt-1.5 block uppercase" style={{ color: "var(--text-muted)", letterSpacing: "0.3px" }}>{agoLabel(post.created_at)}</span>
             </div>
 
+            {askId === post.id && (
+              <InterestAsk
+                onAnswer={(kind) => {
+                  setAskId("done");
+                  sendFeedback(post, kind);
+                }}
+                onDismiss={() => setAskId("done")}
+              />
+            )}
             <div className="h-px mx-4 mt-3" style={{ background: "var(--border-subtle)" }} />
           </div>
           </React.Fragment>
@@ -12292,7 +13340,11 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
           postTags={commentSheetFor.tags}
           commentsDisabled={commentSheetFor.comments_disabled}
           onOpenProfile={onOpenProfile}
-          onClose={() => setCommentSheetFor(null)}
+          onClose={() => {
+            setCommentSheetFor(null);
+            setCommentFull(false);
+          }}
+          full={commentFull}
           onCommentPosted={() => {
             const id = commentSheetFor.id;
             setPosts((prev) => prev.map((p) => (p.id === id ? { ...p, commentCount: p.commentCount + 1 } : p)));
@@ -12300,6 +13352,7 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
         />
       )}
 
+      {quickShare.node}
       {sharePost && (
         <ShareSheet
           item={sharePost}
@@ -12549,6 +13602,7 @@ function ReelCommentsSheet({
   overVideo = false,
   layout = null,
   focusOnOpen = false,
+  full = false,
 }) {
   useFollowReqTick();
   const [comments, setComments] = useState([]);
@@ -12885,15 +13939,21 @@ function ReelCommentsSheet({
                 animation: "loopSheetUp 0.28s cubic-bezier(0.2, 0.8, 0.2, 1)",
                 transition: "height 0.2s ease, bottom 0.12s ease",
               }
+            : full
+            ? { background: "var(--bg)", top: 0, height: "100dvh", maxHeight: "100dvh", borderRadius: 0, border: "none", paddingTop: "env(safe-area-inset-top, 0px)", animation: "loopSheetUp 0.24s cubic-bezier(0.2, 0.8, 0.2, 1)" }
             : { background: "var(--bg)", maxHeight: "82vh", border: "1px solid var(--border)" }
         }
+        data-comments-full={full && !overVideo ? "1" : "0"}
         data-sheet-typing={layout?.typing ? "1" : "0"}
         data-reel-sheet=""
         data-comments-sheet=""
       >
-        <div className="flex items-center justify-center pt-2.5 pb-2">
-          <div className="rounded-full" style={{ width: 40, height: 4, background: "var(--toggle-off)" }} />
-        </div>
+        {!(full && !overVideo) && (
+          <div className="flex items-center justify-center pt-2.5 pb-2">
+            <div className="rounded-full" style={{ width: 40, height: 4, background: "var(--toggle-off)" }} />
+          </div>
+        )}
+        {full && !overVideo && <div style={{ height: 12 }} />}
         <div className="relative flex items-center justify-center px-4 pb-2.5" style={{ borderBottom: "1px solid var(--border-subtle)" }}>
           <span className="text-[15px]" style={{ color: "var(--text)", fontWeight: 700 }}>Comments</span>
           <button onClick={onClose} className="absolute end-4"><X size={20} color="var(--text)" /></button>
@@ -19799,4 +20859,116 @@ function CloseFriendsStar({ size = 18 }) {
   );
 }
 
-export { ACCENT, APP_CONFIG_DEFAULTS, APP_CONFIG_EVENT, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CLIP_LEN, CaptionText, CloseFriendsStar, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifMark, GifPickerSheet, GridThumb, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, IMG_PRI_PROP, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, NOTE_EXTRA_COLS, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, SponsoredTile, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VIDEO_URL_RE, VerifiedBadge, ViewSpot, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, attachThumbs, badgeIsActive, boostByBadge, cleanWorker, closeRepostBlocked, compressImage, connectionKind, countView, dataSaverOn, dbRoadDefault, dbRoadNow, dbRoadReaches, describeDevice, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshOrder, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getSpot, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, loadAppConfig, loadMeLite, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopHolding, loopStripBanned, loopToast, makeViewTracker, markAccountExpired, markJustWatched, markSeenId, mmss, momentSoundChoice, momentTimeFor, myMapShare, needsTranslation, nudgeByInterests, openAd, openChannelGlobal, openProfileByUsername, openProfileGlobal, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pullInterests, pushSupported, r2Path, r2Put, rawFetch, readAccounts, readInterests, readQuickUnlock, readSeen, readTimePrefs, readTimeSpent, recordShare, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, saveMySpot, savePack, savePushSubscription, sbOnlyRemove, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, thumbCache, thumbColumnReady, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, uploadsPatch, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useJustWatched, useKeyboardInset, usePeopleSearch, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutHiddenPosts, withoutProfileOnly, writeAccounts, writeQuickUnlock };
+// ---- Post drafts ----
+// Kept on this device in IndexedDB, the way Instagram keeps drafts on the
+// phone. IndexedDB can hold the actual photo/video files, which localStorage
+// can't, so a draft reopens with its media intact.
+const DRAFT_DB = "loop-drafts";
+
+function openDraftDb() {
+  return new Promise((resolve, reject) => {
+    if (typeof indexedDB === "undefined") {
+      reject(new Error("Drafts aren't supported in this browser"));
+      return;
+    }
+    const req = indexedDB.open(DRAFT_DB, 1);
+    req.onupgradeneeded = () => {
+      req.result.createObjectStore("drafts", { keyPath: "id" });
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function draftTx(mode, fn) {
+  const db = await openDraftDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("drafts", mode);
+    const store = tx.objectStore("drafts");
+    const req = fn(store);
+    tx.oncomplete = () => resolve(req ? req.result : undefined);
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error("Draft save was cancelled — the device may be out of space"));
+  });
+}
+const putDraft = (draft) => draftTx("readwrite", (st) => st.put(draft));
+
+// ---- Share profile ----
+// The QR card: a big code on a colourful background, like Instagram's.
+const QR_CARD_COLOURS = [
+  ["#F58529", "#DD2A7B"],
+  ["#0F2027", "#2C5364"],
+  ["#00B09B", "#96C93D"],
+  ["#8E2DE2", "#4A00E0"],
+  ["#006A4E", "#F42A41"],
+];
+function QRCardScreen({ title, caption, link, fileName, onBack }) {
+  const [qr, setQr] = useState("");
+  const [colour, setColour] = useState(0);
+  const [note, setNote] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    QRCode.toDataURL(link, { width: 640, margin: 1, errorCorrectionLevel: "M" })
+      .then((url) => !cancelled && setQr(url))
+      .catch(() => !cancelled && setQr(""));
+    return () => {
+      cancelled = true;
+    };
+  }, [link]);
+
+  const say = (m) => {
+    setNote(m);
+    setTimeout(() => setNote(""), 1800);
+  };
+
+  const download = () => {
+    if (!qr) return;
+    const a = document.createElement("a");
+    a.href = qr;
+    a.download = `${fileName || "loop"}-qr.png`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    say("Saved to your downloads");
+  };
+
+  const [a, b] = QR_CARD_COLOURS[colour];
+  return (
+    <div className="absolute inset-0 z-[78] flex flex-col" style={{ background: `linear-gradient(160deg, ${a} 0%, ${b} 100%)` }}>
+      <div className="flex items-center gap-3 px-4 h-14 shrink-0">
+        <button onClick={onBack} aria-label="Back">
+          <ChevronLeft size={24} color="#FFFFFF" />
+        </button>
+        <span className="text-[16px] flex-1 truncate" style={{ color: "#FFFFFF", fontWeight: 700 }}>{title || "QR code"}</span>
+        <button onClick={download} aria-label="Save">
+          <Download size={21} color="#FFFFFF" />
+        </button>
+      </div>
+
+      <button
+        onClick={() => setColour((c) => (c + 1) % QR_CARD_COLOURS.length)}
+        className="flex-1 flex flex-col items-center justify-center px-8"
+      >
+        <div className="rounded-3xl p-5 flex flex-col items-center" style={{ background: "#FFFFFF", width: "min(78vw, 300px)" }}>
+          {qr ? (
+            <img src={qr} alt="Profile QR code" className="w-full" style={{ imageRendering: "pixelated" }} />
+          ) : (
+            <div className="w-full flex items-center justify-center" style={{ aspectRatio: "1 / 1" }}>
+              <span className="text-xs" style={{ color: "#666" }}>Generating…</span>
+            </div>
+          )}
+          <span className="text-[15px] mt-3 text-center" style={{ color: "#111", fontWeight: 800 }}>{caption}</span>
+        </div>
+        <span className="text-[12px] mt-5" style={{ color: "rgba(255,255,255,0.85)" }}>Tap to change the colour</span>
+        <span className="text-[12px] mt-1" style={{ color: "rgba(255,255,255,0.7)" }}>Scan this to open it in Loop</span>
+      </button>
+
+      {note && (
+        <p className="text-center text-xs pb-3" style={{ color: "#FFFFFF", fontWeight: 600 }}>{note}</p>
+      )}
+    </div>
+  );
+}
+
+export { ACCENT, APP_CONFIG_DEFAULTS, APP_CONFIG_EVENT, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CLIP_LEN, CaptionText, CloseFriendsStar, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifMark, GifPickerSheet, GridThumb, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, IMG_PRI_PROP, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, NOTE_EXTRA_COLS, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostInsightsSheet, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QRCardScreen, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, SponsoredTile, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VIDEO_URL_RE, VerifiedBadge, ViewSpot, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, attachThumbs, badgeIsActive, boostByBadge, cleanWorker, closeRepostBlocked, compressImage, connectionKind, countView, dataSaverOn, dbRoadDefault, dbRoadNow, dbRoadReaches, describeDevice, draftTx, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshOrder, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getSpot, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, loadAppConfig, loadMeLite, loadMyAccountType, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopHolding, loopStripBanned, loopToast, makeViewTracker, markAccountExpired, markJustWatched, markSeenId, mmss, momentSoundChoice, momentTimeFor, myMapShare, needsTranslation, nudgeByInterests, openAd, openChannelGlobal, openProfileByUsername, openProfileGlobal, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pullInterests, pushSupported, putDraft, r2Path, r2Put, rawFetch, readAccounts, readInterests, readQuickUnlock, readSeen, readTimePrefs, readTimeSpent, recordShare, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, saveMySpot, savePack, savePushSubscription, sbOnlyRemove, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, setMyAccountTypeMemo, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, thumbCache, thumbColumnReady, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, uploadsPatch, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useIsProfessional, useJustWatched, useKeyboardInset, usePeopleSearch, useQuickShare, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutHiddenPosts, withoutProfileOnly, writeAccounts, writeQuickUnlock };

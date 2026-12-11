@@ -5,10 +5,10 @@
 // (and quietly in the background once the app is up), so Loop opens faster.
 // This file is made together with App.jsx — always upload both.
 import React, { useState, useEffect } from "react";
-import { CircleUserRound, Link2, SlidersHorizontal, MapPin, Globe, Layers, Clock, BarChart2, MessageSquareQuote, X, Plus, ChevronRight, Music2, Settings, Pencil, Video, FlaskConical, Wifi, Search, MessageCircle, Bookmark, Mail, Lock, Bell, VolumeX, Download, Sparkles, Gauge, UserPlus, TrendingUp, Archive, Star, Smartphone, LogOut, KeyRound, Info, HandHeart, UserX, Palette, LifeBuoy, Shield, HeartOff, BadgeCheck, ArchiveRestore, Footprints, Power, Briefcase, ChevronLeft, Check, Trash2, AtSign, Ellipsis, Undo2, Type, WandSparkles, PenLine, Highlighter, Brush, Eraser, Sticker, ImagePlus, RotateCw, FlipHorizontal2, Move, ZoomIn, Phone, CirclePlus, Flag, Wallet, Cloud, Film, Play, Pin, UserMinus, Copy, Share2, SmilePlus, Languages, Reply, VenetianMask, SwitchCamera, Hash, Pause, QrCode, Users, Heart, Image as ImageIcon, SendHorizontal, BellRing, Radio, ShieldAlert, Inbox, Volume2, ChevronDown, MailOpen, Send, BarChart3, RotateCcw, ExternalLink, Cast, ChevronsDown, Minimize, Maximize, PlusSquare, UserSquare2, Ban, CaseSensitive, Cake, Monitor, MessageCircleMore, Minus, LocateFixed, Repeat2, Grid3x3, PinOff, ArrowUpDown, Crop, Blend, RefreshCw, EllipsisVertical, BellOff, List, ArrowUpRight, HelpCircle, Shuffle, Map as MapIcon, EyeOff, Timer, Smile, Camera, Sun, Contrast, Droplet, Thermometer, SunDim, Moon, Aperture, Focus, CircleDot, CircleDashed, AlignLeft, AlignRight, AlignCenter, Pipette, ArrowLeftRight, UserCheck, Mic, Ghost, Forward, PartyPopper, CornerUpLeft, Minimize2, ArrowUp, Contact, Captions, Rocket, ChefHat, Trophy, HeartHandshake, BookOpen, Headphones, Tv, Gamepad2, GraduationCap, Hammer, UtensilsCrossed, Lightbulb, Plane, Dumbbell, Gift } from "lucide-react";
+import { CircleUserRound, Link2, SlidersHorizontal, MapPin, Globe, Layers, Clock, BarChart2, MessageSquareQuote, X, Plus, ChevronRight, Music2, Settings, Pencil, Video, FlaskConical, Wifi, Search, MessageCircle, Bookmark, Mail, Lock, Bell, VolumeX, Download, Sparkles, Gauge, UserPlus, TrendingUp, Archive, Star, Smartphone, LogOut, KeyRound, Info, HandHeart, UserX, Palette, LifeBuoy, Shield, HeartOff, BadgeCheck, ArchiveRestore, Footprints, Power, Briefcase, ChevronLeft, Check, Trash2, AtSign, Ellipsis, Undo2, Type, WandSparkles, PenLine, Highlighter, Brush, Eraser, Sticker, ImagePlus, RotateCw, FlipHorizontal2, Move, ZoomIn, Phone, CirclePlus, Flag, Wallet, Cloud, Film, Play, Pin, UserMinus, Copy, Share2, SmilePlus, Languages, Reply, VenetianMask, SwitchCamera, Hash, Pause, QrCode, Users, Heart, Image as ImageIcon, SendHorizontal, BellRing, Radio, ShieldAlert, Inbox, Volume2, ChevronDown, MailOpen, Send, BarChart3, RotateCcw, ExternalLink, FastForward, Cast, ChevronsDown, Minimize, Maximize, PlusSquare, UserSquare2, Ban, CaseSensitive, Cake, Monitor, MessageCircleMore, Minus, LocateFixed, Repeat2, Grid3x3, PinOff, ArrowUpDown, Crop, Blend, RefreshCw, EllipsisVertical, BellOff, List, ArrowUpRight, HelpCircle, Shuffle, Map as MapIcon, EyeOff, Timer, Smile, Camera, Sun, Contrast, Droplet, Thermometer, SunDim, Moon, Aperture, Focus, CircleDot, CircleDashed, AlignLeft, AlignRight, AlignCenter, Pipette, ArrowLeftRight, UserCheck, Mic, Ghost, CornerUpLeft, Forward, PartyPopper, Minimize2, ArrowUp, Contact, Captions, Rocket, ChefHat, Trophy, HeartHandshake, BookOpen, Headphones, Tv, Gamepad2, GraduationCap, Hammer, UtensilsCrossed, Lightbulb, Plane, Dumbbell, Gift } from "lucide-react";
 import QRCode from "qrcode";
 import { supabase as liveSupabase } from "./lib/supabaseClient";
-import { ACCENT, APP_CONFIG_DEFAULTS, APP_CONFIG_EVENT, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CLIP_LEN, CaptionText, CloseFriendsStar, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifMark, GifPickerSheet, GridThumb, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, IMG_PRI_PROP, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, NOTE_EXTRA_COLS, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, SponsoredTile, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VIDEO_URL_RE, VerifiedBadge, ViewSpot, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, attachThumbs, badgeIsActive, boostByBadge, cleanWorker, closeRepostBlocked, compressImage, connectionKind, countView, dataSaverOn, dbRoadDefault, dbRoadNow, dbRoadReaches, describeDevice, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshOrder, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getSpot, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, loadAppConfig, loadMeLite, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopHolding, loopStripBanned, loopToast, makeViewTracker, markAccountExpired, markJustWatched, markSeenId, mmss, momentSoundChoice, momentTimeFor, myMapShare, needsTranslation, nudgeByInterests, openAd, openChannelGlobal, openProfileByUsername, openProfileGlobal, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pullInterests, pushSupported, r2Path, r2Put, rawFetch, readAccounts, readInterests, readQuickUnlock, readSeen, readTimePrefs, readTimeSpent, recordShare, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, saveMySpot, savePack, savePushSubscription, sbOnlyRemove, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, thumbCache, thumbColumnReady, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, uploadsPatch, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useJustWatched, useKeyboardInset, usePeopleSearch, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutHiddenPosts, withoutProfileOnly, writeAccounts, writeQuickUnlock } from "./App.jsx";
+import { ACCENT, APP_CONFIG_DEFAULTS, APP_CONFIG_EVENT, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CLIP_LEN, CaptionText, CloseFriendsStar, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifMark, GifPickerSheet, GridThumb, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, IMG_PRI_PROP, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, NOTE_EXTRA_COLS, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostInsightsSheet, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QRCardScreen, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, SponsoredTile, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VIDEO_URL_RE, VerifiedBadge, ViewSpot, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, attachThumbs, badgeIsActive, boostByBadge, cleanWorker, closeRepostBlocked, compressImage, connectionKind, countView, dataSaverOn, dbRoadDefault, dbRoadNow, dbRoadReaches, describeDevice, draftTx, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshOrder, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getSpot, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, loadAppConfig, loadMeLite, loadMyAccountType, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopHolding, loopStripBanned, loopToast, makeViewTracker, markAccountExpired, markJustWatched, markSeenId, mmss, momentSoundChoice, momentTimeFor, myMapShare, needsTranslation, nudgeByInterests, openAd, openChannelGlobal, openProfileByUsername, openProfileGlobal, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pullInterests, pushSupported, putDraft, r2Path, r2Put, rawFetch, readAccounts, readInterests, readQuickUnlock, readSeen, readTimePrefs, readTimeSpent, recordShare, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, saveMySpot, savePack, savePushSubscription, sbOnlyRemove, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, setMyAccountTypeMemo, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, thumbCache, thumbColumnReady, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, uploadsPatch, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useIsProfessional, useJustWatched, useKeyboardInset, usePeopleSearch, useQuickShare, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutHiddenPosts, withoutProfileOnly, writeAccounts, writeQuickUnlock } from "./App.jsx";
 
 
 // ---- v27: photos in Loops (photos with music, and photos opened from Search) ----
@@ -236,44 +236,6 @@ function ReelPhotoSlide({ r, active, playing, muted, onRatio, topOffset = 64 }) 
       )}
     </div>
   );
-}
-
-// ---- v28: Professional account (only it shows Insights in the hold menu) ----
-// profiles.account_type: "personal" (default), "creator" or "business"
-// (loop-step-34). Before the step runs everyone is "personal".
-let myAccountTypeMemo = { id: null, type: null, at: 0 };
-async function loadMyAccountType(force = false) {
-  try {
-    const me = (await supabase.auth.getUser()).data?.user?.id || null;
-    if (!me) return "personal";
-    if (!force && myAccountTypeMemo.id === me && myAccountTypeMemo.type && Date.now() - myAccountTypeMemo.at < 60000) return myAccountTypeMemo.type;
-    const { data, error } = await supabase.from("profiles").select("account_type").eq("id", me).maybeSingle();
-    const type = !error && data && ["creator", "business"].includes(data.account_type) ? data.account_type : "personal";
-    myAccountTypeMemo = { id: me, type, at: Date.now() };
-    return type;
-  } catch {
-    return "personal";
-  }
-}
-function setMyAccountTypeMemo(id, type) {
-  myAccountTypeMemo = { id, type, at: Date.now() };
-  try {
-    window.dispatchEvent(new CustomEvent("loop:account-type", { detail: type }));
-  } catch {}
-}
-function useIsProfessional() {
-  const [type, setType] = useState(myAccountTypeMemo.type || "personal");
-  useEffect(() => {
-    let off = false;
-    loadMyAccountType().then((t) => !off && setType(t));
-    const on = (e) => setType(e.detail || "personal");
-    window.addEventListener("loop:account-type", on);
-    return () => {
-      off = true;
-      window.removeEventListener("loop:account-type", on);
-    };
-  }, []);
-  return type === "creator" || type === "business";
 }
 
 // Opens the comments of any post from anywhere.
@@ -527,114 +489,6 @@ function GridPeek({ post, who, held, own, professional, tab, onClose, onRelease,
             ))}
           </div>
         ))}
-      </div>
-    </div>
-  );
-}
-
-// ---- v28: Insights for one post (professional accounts) ----
-function PostInsightsSheet({ post, onClose }) {
-  const [st, setSt] = useState(null);
-  useEffect(() => {
-    let off = false;
-    (async () => {
-      const [counts, { data: row }] = await Promise.all([
-        fetchPostCounts([post.id]),
-        supabase.from("posts").select("views_count, created_at").eq("id", post.id).maybeSingle(),
-      ]);
-      const c = counts[post.id] || {};
-      if (!off)
-        setSt({
-          views: Number(row?.views_count ?? post.views_count ?? 0) || 0,
-          likes: c.likes || 0,
-          comments: c.comments || 0,
-          shares: c.shares || 0,
-          saves: c.saves || 0,
-          reposts: c.reposts || 0,
-          at: row?.created_at || post.created_at,
-        });
-    })().catch(() => !off && setSt({ views: 0, likes: 0, comments: 0, shares: 0, saves: 0, reposts: 0 }));
-    return () => {
-      off = true;
-    };
-  }, [post.id]);
-  const n = (v) => Number(v || 0).toLocaleString(I18N_LOCALE);
-  const inter = st ? st.likes + st.comments + st.shares + st.saves + st.reposts : 0;
-  const rate = st && st.views > 0 ? Math.min(100, Math.round((inter / st.views) * 1000) / 10) : null;
-  const tiles = st
-    ? [
-        ["Likes", st.likes, <Heart key="i" size={18} color="var(--text)" />],
-        ["Comments", st.comments, <MessageCircle key="i" size={18} color="var(--text)" />],
-        ["Shares", st.shares, <ShareIcon key="i" size={18} color="var(--text)" />],
-        ["Saves", st.saves, <Bookmark key="i" size={18} color="var(--text)" />],
-        ["Reposts", st.reposts, <Repeat2 key="i" size={18} color="var(--text)" />],
-      ]
-    : [];
-  return (
-    <div className="fixed inset-0 z-[95] flex items-end" onClick={onClose} data-post-insights={post.id}>
-      <div className="absolute inset-0" style={{ background: "rgba(0,0,0,0.45)" }} />
-      <div
-        className="relative w-full rounded-t-[22px] px-5 pt-3"
-        style={{ background: "var(--surface-raised)", paddingBottom: "calc(env(safe-area-inset-bottom) + 18px)", maxHeight: "85vh", overflowY: "auto", animation: "loopSheetUp 0.22s ease-out" }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="mx-auto mb-3 rounded-full" style={{ width: 38, height: 4, background: "var(--border)" }} />
-        <div className="flex items-center gap-3">
-          <span className="relative rounded-lg overflow-hidden shrink-0" style={{ width: 44, height: 58, background: "var(--bg-sunken)" }}>
-            <GridThumb p={post} className="absolute inset-0 w-full h-full object-cover" />
-          </span>
-          <span className="min-w-0">
-            <span className="block text-[17px]" style={{ color: "var(--text)", fontWeight: 800 }}>
-              Insights
-            </span>
-            {st?.at && (
-              <span className="block text-[12.5px]" style={{ color: "var(--text-muted)" }}>
-                {new Date(st.at).toLocaleDateString(I18N_LOCALE, { month: "long", day: "numeric", year: "numeric" })}
-              </span>
-            )}
-          </span>
-        </div>
-        {!st ? (
-          <div className="py-10 flex justify-center">
-            <LoopSpinner size={28} />
-          </div>
-        ) : (
-          <>
-            <div className="mt-4 rounded-2xl px-4 py-3.5" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
-              <span className="block text-[12.5px]" style={{ color: "var(--text-muted)", fontWeight: 600 }}>
-                Views
-              </span>
-              <span className="block text-[28px] tabular-nums" style={{ color: "var(--text)", fontWeight: 800 }} data-insight-views="">
-                {n(st.views)}
-              </span>
-            </div>
-            <div className="mt-2.5 grid grid-cols-5 gap-1.5">
-              {tiles.map(([label, v, icon]) => (
-                <div key={label} className="rounded-xl py-2.5 flex flex-col items-center gap-1" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-insight={label.toLowerCase()}>
-                  {icon}
-                  <span className="text-[15px] tabular-nums" style={{ color: "var(--text)", fontWeight: 700 }}>
-                    {n(v)}
-                  </span>
-                  <span className="text-[10.5px]" style={{ color: "var(--text-muted)" }}>
-                    {label}
-                  </span>
-                </div>
-              ))}
-            </div>
-            <div className="mt-2.5 flex items-center justify-between rounded-2xl px-4 py-3" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
-              <span className="text-[14px]" style={{ color: "var(--text)", fontWeight: 600 }}>
-                Interactions
-              </span>
-              <span className="text-[14px] tabular-nums" style={{ color: "var(--text)", fontWeight: 700 }}>
-                {n(inter)}
-                {rate !== null && <span style={{ color: "var(--text-muted)", fontWeight: 500 }}>{` · ${rate}%`}</span>}
-              </span>
-            </div>
-            <p className="text-[12px] mt-3 leading-snug" style={{ color: "var(--text-muted)" }}>
-              Only you can see these numbers.
-            </p>
-          </>
-        )}
       </div>
     </div>
   );
@@ -2131,6 +1985,53 @@ function OldCopiesCleaner({ base }) {
       )}
     </div>
   );
+}
+
+// ---- v30: a row of pages that moves on by itself until you touch it ----
+// Used by "Suggested for you" between loops: every few seconds the next page slides in,
+// like Instagram; touching the row (or reaching the end) stops it.
+function useAutoPager(count, { every = 3800 } = {}) {
+  const ref = React.useRef(null);
+  const [page, setPage] = useState(0);
+  const touched = React.useRef(false);
+  const pageRef = React.useRef(0);
+  pageRef.current = page;
+  useEffect(() => {
+    if (count < 2) return;
+    let reduce = false;
+    try {
+      reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    } catch {}
+    if (reduce) return;
+    const t = setInterval(() => {
+      const el = ref.current;
+      if (!el || touched.current || (typeof document !== "undefined" && document.hidden)) return;
+      const next = pageRef.current + 1;
+      if (next >= count) {
+        clearInterval(t);
+        return;
+      }
+      const rtl = getComputedStyle(el).direction === "rtl";
+      el.scrollTo({ left: (rtl ? -1 : 1) * next * el.clientWidth, behavior: "smooth" });
+    }, every);
+    return () => clearInterval(t);
+  }, [count]);
+  const bind = {
+    ref,
+    onScroll: (e) => {
+      const el = e.currentTarget;
+      const w = el.clientWidth || 1;
+      const p = Math.max(0, Math.min(count - 1, Math.round(Math.abs(el.scrollLeft) / w)));
+      if (p !== pageRef.current) setPage(p);
+    },
+    onTouchStartCapture: () => {
+      touched.current = true;
+    },
+    onPointerDownCapture: () => {
+      touched.current = true;
+    },
+  };
+  return { bind, page };
 }
 
 const lowCopyJobs = new Map(); // postId -> { state, progress, error, ctrl }
@@ -7222,6 +7123,7 @@ function ExplorePeek({ post, held, onClose, onAction, onRelease, onOpen, release
   const [who, setWho] = useState(null);
   const [state, setState] = useState({ liked: false, reposted: false });
   const [hover, setHover] = useState(null);
+  const [noDownload, setNoDownload] = useState(false);
   const [muted, setMuted] = useGlobalMuted();
   const [sound, setSound] = useState(undefined); // undefined = still asking
   useEffect(() => {
@@ -7241,6 +7143,8 @@ function ExplorePeek({ post, held, onClose, onAction, onRelease, onOpen, release
       const { data: prof } = await supabase.from("profiles").select("id, username, avatar_url").eq("id", post.user_id).maybeSingle();
       if (!off && prof) setWho(prof);
       const me = (await supabase.auth.getUser()).data?.user?.id;
+      const dl = await optionalCols("posts", [post.id], "downloads_off");
+      if (!off && dl[post.id] && post.user_id !== me) setNoDownload(!!dl[post.id].downloads_off);
       if (!me) return;
       const [l, r] = await Promise.all([
         supabase.from("likes").select("post_id").eq("post_id", post.id).eq("user_id", me).maybeSingle(),
@@ -7403,7 +7307,7 @@ function ExplorePeek({ post, held, onClose, onAction, onRelease, onOpen, release
           )}
         </div>
         <div className="grid grid-cols-7 px-1.5 py-2" style={{ borderTop: "1px solid var(--border-subtle)" }}>
-          {acts.map(([k, name, icon]) => (
+          {acts.filter(([k]) => !(k === "download" && noDownload)).map(([k, name, icon]) => (
             <button
               key={k}
               data-peek-action={k}
@@ -17497,6 +17401,8 @@ function LoopsPeopleCard({ meId, followingIds = [], onClose, onBack, onOpenProfi
   useEffect(() => {
     if (people && people.filter((p) => !p.gone).length < 2) onClose();
   }, [people]);
+  const pageCount = people ? Math.ceil(people.filter((p) => !p.gone).slice(0, 12).length / 4) : 0;
+  const pager = useAutoPager(pageCount);
   if (!people) return null;
   const shown = people.filter((p) => !p.gone).slice(0, 12);
   if (shown.length < 2) return null;
@@ -17542,8 +17448,8 @@ function LoopsPeopleCard({ meId, followingIds = [], onClose, onBack, onOpenProfi
           Keep watching
         </button>
       </div>
-      <div className="flex-1 flex items-center">
-        <div className="w-full flex overflow-x-auto" style={{ scrollSnapType: "x mandatory", scrollbarWidth: "none" }}>
+      <div className="flex-1 flex flex-col justify-center">
+        <div className="w-full flex overflow-x-auto" style={{ scrollSnapType: "x mandatory", scrollbarWidth: "none" }} {...pager.bind} data-loops-pager="">
           {pages.map((page, pi) => (
             <div key={pi} className="shrink-0 w-full px-3 grid grid-cols-2 gap-2.5" style={{ scrollSnapAlign: "center" }}>
               {page.map((p) => (
@@ -17583,6 +17489,13 @@ function LoopsPeopleCard({ meId, followingIds = [], onClose, onBack, onOpenProfi
             </div>
           ))}
         </div>
+        {pages.length > 1 && (
+          <div className="flex items-center justify-center gap-1.5 pt-4" aria-hidden="true" data-loops-dots="">
+            {pages.map((_, i) => (
+              <span key={i} className="rounded-full transition-all" style={{ width: i === pager.page ? 16 : 6, height: 6, background: i === pager.page ? "#FFFFFF" : "rgba(255,255,255,0.35)" }} />
+            ))}
+          </div>
+        )}
       </div>
       <button onClick={onClose} className="flex flex-col items-center gap-0.5 pb-6" style={{ color: "rgba(255,255,255,0.7)", paddingBottom: "calc(24px + env(safe-area-inset-bottom, 0px))" }}>
         <ChevronLeft size={20} style={{ transform: "rotate(90deg)" }} />
@@ -17885,6 +17798,36 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
   useBorrowedAudio(videoRef, reelAudioRef, !!activeReel?.sound?.borrowed, activeReel?.id);
   // Press and hold anywhere to pause and get the picture to yourself.
   const [holdPaused, setHoldPaused] = useState(false);
+  const quickShare = useQuickShare(
+    userId,
+    (it) => setShareReel(it),
+    (it) => setReels((prev) => prev.map((r) => (r.id === it.id ? { ...r, shareCount: (r.shareCount || 0) + 1 } : r)))
+  );
+  const [fast, setFast] = useState(false); // v30: holding an edge plays at 2x
+  const fastRef = React.useRef(false);
+  const setSpeed = (rate) => {
+    const v = videoRef.current;
+    const a = reelAudioRef.current;
+    if (v) v.playbackRate = rate;
+    if (a) {
+      a.playbackRate = rate;
+      if (rate === 1 && v && isFinite(a.duration) && a.duration > 0) {
+        try {
+          a.currentTime = v.currentTime % a.duration;
+        } catch {}
+      }
+    }
+  };
+  useEffect(() => {
+    // A new loop always starts at normal speed.
+    if (fastRef.current) {
+      fastRef.current = false;
+      setFast(false);
+    }
+    containerRef.current?.querySelectorAll("video, audio").forEach((m) => {
+      if (m.playbackRate !== 1) m.playbackRate = 1;
+    });
+  }, [reels[index]?.id]);
   const holdTimer = React.useRef(null);
   const heldRef = React.useRef(false);
 
@@ -18468,6 +18411,12 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
   const releaseHold = () => {
     if (!heldRef.current) return;
     heldRef.current = false;
+    if (fastRef.current) {
+      fastRef.current = false;
+      setFast(false);
+      setSpeed(1);
+      return;
+    }
     setHoldPaused(false);
     if (playing) videoRef.current?.play().catch(() => {});
   };
@@ -18509,9 +18458,22 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
     touchStartY.current = t0.clientY;
     heldRef.current = false;
     if (e.target?.closest?.("button, a, input, textarea, select, [role=button]")) return;
+    const box = containerRef.current?.getBoundingClientRect();
+    const across = box && box.width > 0 ? (t0.clientX - box.left) / box.width : 0.5;
+    const onEdge = across < 0.22 || across > 0.78;
     holdTimer.current = setTimeout(() => {
       if (dragRef.current.on || !dragRef.current.active) return;
       heldRef.current = true;
+      const v = videoRef.current;
+      if (onEdge && v && !v.paused && reel && !isPhotoPost(reel) && !castOnRef.current) {
+        fastRef.current = true;
+        setFast(true);
+        setSpeed(2);
+        try {
+          navigator.vibrate?.(8);
+        } catch {}
+        return;
+      }
       setHoldPaused(true);
       videoRef.current?.pause();
     }, 320);
@@ -18734,8 +18696,21 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
     setMenuOpen(false);
   };
 
+  const [dlOffFor, setDlOffFor] = useState({}); // v30: loops whose owner turned downloading off
+  useEffect(() => {
+    if (!menuOpen || !reel || reel.user_id === userId || reel.id in dlOffFor) return;
+    let off = false;
+    const id = reel.id;
+    optionalCols("posts", [id], "downloads_off").then((m) => {
+      if (!off) setDlOffFor((prev) => ({ ...prev, [id]: !!m[id]?.downloads_off }));
+    });
+    return () => {
+      off = true;
+    };
+  }, [menuOpen, reel?.id]);
+  const noDownload = !!(reel && reel.user_id !== userId && dlOffFor[reel.id]);
   const handleDownload = () => {
-    if (!reel) return;
+    if (!reel || noDownload) return;
     const a = document.createElement("a");
     a.href = reel.media_url;
     a.download = `loop-reel-${reel.id}.mp4`;
@@ -18995,6 +18970,15 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
               />
             )}
           </div>
+        </div>
+      )}
+
+      {fast && (
+        <div className="absolute left-1/2 -translate-x-1/2 z-30 pointer-events-none" style={{ top: "calc(env(safe-area-inset-top, 0px) + 68px)", animation: "loopFade 0.15s ease-out" }} data-reel-fast="">
+          <span className="flex items-center gap-1 px-3 py-1.5 rounded-full text-[13px]" style={{ background: "rgba(0,0,0,0.55)", color: "#FFFFFF", fontWeight: 800, backdropFilter: "blur(6px)" }}>
+            2x
+            <FastForward size={14} color="#FFFFFF" fill="#FFFFFF" />
+          </span>
         </div>
       )}
 
@@ -19280,11 +19264,14 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
                   style={{ color: "var(--text)" }}
                 >{trJoin("{0} View Full Screen", fullscreen ? <Minimize size={18} /> : <Maximize size={18} />)}</button>
 
+                {!noDownload && (
                 <button
                   onClick={handleDownload}
                   className="w-full flex items-center gap-3 px-4 py-3 text-[15px]"
                   style={{ color: "var(--text)" }}
+                  data-reel-download=""
                 >{trJoin("{0} Download", <Download size={18} />)}</button>
+                )}
 
                 {(!isPhotoPost(reel) || castOn.connected) && (
                 <button onClick={castReel} className="w-full flex items-center gap-3 px-4 py-3 text-[15px]" style={{ color: "var(--text)" }} data-reel-cast={castOn.connected ? "on" : "off"}>
@@ -19542,7 +19529,12 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
                 <RailCount show={countPrefs.reposts && !reel.hide_reposts} n={reel.repostCount} />
               </button>
               <button
-                onClick={() => setShareReel(reel)}
+                onClick={() => {
+                  if (quickShare.consumeClick()) return;
+                  setShareReel(reel);
+                }}
+                {...quickShare.bind(reel)}
+                data-share-btn=""
                 className="flex flex-col items-center transition-transform active:scale-90"
                 style={{ filter: "drop-shadow(0 1px 4px rgba(0,0,0,0.7))" }}
               >
@@ -19691,6 +19683,7 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
         />
         </div>
       )}
+      {quickShare.node}
       {shareReel && (
         <ShareSheet
           item={shareReel}
@@ -21542,41 +21535,7 @@ function AdsAdmin({ flash }) {
   );
 }
 
-// ---- Post drafts ----
-// Kept on this device in IndexedDB, the way Instagram keeps drafts on the
-// phone. IndexedDB can hold the actual photo/video files, which localStorage
-// can't, so a draft reopens with its media intact.
-const DRAFT_DB = "loop-drafts";
-
-function openDraftDb() {
-  return new Promise((resolve, reject) => {
-    if (typeof indexedDB === "undefined") {
-      reject(new Error("Drafts aren't supported in this browser"));
-      return;
-    }
-    const req = indexedDB.open(DRAFT_DB, 1);
-    req.onupgradeneeded = () => {
-      req.result.createObjectStore("drafts", { keyPath: "id" });
-    };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-  });
-}
-
-async function draftTx(mode, fn) {
-  const db = await openDraftDb();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction("drafts", mode);
-    const store = tx.objectStore("drafts");
-    const req = fn(store);
-    tx.oncomplete = () => resolve(req ? req.result : undefined);
-    tx.onerror = () => reject(tx.error);
-    tx.onabort = () => reject(tx.error || new Error("Draft save was cancelled — the device may be out of space"));
-  });
-}
-
 const listDrafts = () => draftTx("readonly", (st) => st.getAll());
-const putDraft = (draft) => draftTx("readwrite", (st) => st.put(draft));
 const deleteDraft = (id) => draftTx("readwrite", (st) => st.delete(id));
 
 // Instagram lets you schedule up to 75 days ahead.
@@ -29078,84 +29037,6 @@ async function logOutCurrentAccount(remember = false) {
       window.location.reload();
     }
   }
-}
-
-// ---- Share profile ----
-// The QR card: a big code on a colourful background, like Instagram's.
-const QR_CARD_COLOURS = [
-  ["#F58529", "#DD2A7B"],
-  ["#0F2027", "#2C5364"],
-  ["#00B09B", "#96C93D"],
-  ["#8E2DE2", "#4A00E0"],
-  ["#006A4E", "#F42A41"],
-];
-function QRCardScreen({ title, caption, link, fileName, onBack }) {
-  const [qr, setQr] = useState("");
-  const [colour, setColour] = useState(0);
-  const [note, setNote] = useState("");
-
-  useEffect(() => {
-    let cancelled = false;
-    QRCode.toDataURL(link, { width: 640, margin: 1, errorCorrectionLevel: "M" })
-      .then((url) => !cancelled && setQr(url))
-      .catch(() => !cancelled && setQr(""));
-    return () => {
-      cancelled = true;
-    };
-  }, [link]);
-
-  const say = (m) => {
-    setNote(m);
-    setTimeout(() => setNote(""), 1800);
-  };
-
-  const download = () => {
-    if (!qr) return;
-    const a = document.createElement("a");
-    a.href = qr;
-    a.download = `${fileName || "loop"}-qr.png`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    say("Saved to your downloads");
-  };
-
-  const [a, b] = QR_CARD_COLOURS[colour];
-  return (
-    <div className="absolute inset-0 z-[78] flex flex-col" style={{ background: `linear-gradient(160deg, ${a} 0%, ${b} 100%)` }}>
-      <div className="flex items-center gap-3 px-4 h-14 shrink-0">
-        <button onClick={onBack} aria-label="Back">
-          <ChevronLeft size={24} color="#FFFFFF" />
-        </button>
-        <span className="text-[16px] flex-1 truncate" style={{ color: "#FFFFFF", fontWeight: 700 }}>{title || "QR code"}</span>
-        <button onClick={download} aria-label="Save">
-          <Download size={21} color="#FFFFFF" />
-        </button>
-      </div>
-
-      <button
-        onClick={() => setColour((c) => (c + 1) % QR_CARD_COLOURS.length)}
-        className="flex-1 flex flex-col items-center justify-center px-8"
-      >
-        <div className="rounded-3xl p-5 flex flex-col items-center" style={{ background: "#FFFFFF", width: "min(78vw, 300px)" }}>
-          {qr ? (
-            <img src={qr} alt="Profile QR code" className="w-full" style={{ imageRendering: "pixelated" }} />
-          ) : (
-            <div className="w-full flex items-center justify-center" style={{ aspectRatio: "1 / 1" }}>
-              <span className="text-xs" style={{ color: "#666" }}>Generating…</span>
-            </div>
-          )}
-          <span className="text-[15px] mt-3 text-center" style={{ color: "#111", fontWeight: 800 }}>{caption}</span>
-        </div>
-        <span className="text-[12px] mt-5" style={{ color: "rgba(255,255,255,0.85)" }}>Tap to change the colour</span>
-        <span className="text-[12px] mt-1" style={{ color: "rgba(255,255,255,0.7)" }}>Scan this to open it in Loop</span>
-      </button>
-
-      {note && (
-        <p className="text-center text-xs pb-3" style={{ color: "#FFFFFF", fontWeight: 600 }}>{note}</p>
-      )}
-    </div>
-  );
 }
 
 function ProfileQRScreen({ profile, onBack }) {
@@ -39022,6 +38903,60 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
   const typingTimeoutRef = React.useRef(null);
   const openedAtRef = React.useRef(0);
   const pressTimerRef = React.useRef(null);
+  const swipeRef = React.useRef(null); // v30: a message being pulled to reply
+  const SWIPE_REPLY_AT = 48;
+  const swipeDir = (mine) => (mine ? -1 : 1) * (typeof document !== "undefined" && document.documentElement.dir === "rtl" ? -1 : 1);
+  const swipeMove = (m, mine, e) => {
+    const s = swipeRef.current;
+    const t = e.touches && e.touches[0];
+    if (!s || s.id !== m.id || !t) return;
+    const dx = t.clientX - s.x;
+    const dy = t.clientY - s.y;
+    if (!s.lock) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      s.lock = Math.abs(dx) > Math.abs(dy) * 1.3 ? "x" : "y";
+    }
+    if (s.lock !== "x") return;
+    const dir = swipeDir(mine);
+    const shift = Math.min(76, Math.max(0, dx * dir) * 0.6);
+    s.shift = shift;
+    const bubble = bubbleRefs.current[m.id];
+    if (bubble) {
+      bubble.style.transition = "none";
+      bubble.style.transform = shift ? `translateX(${shift * dir}px)` : "";
+    }
+    const mark = msgRefs.current[m.id]?.querySelector?.("[data-swipe-reply]");
+    if (mark) {
+      mark.style.opacity = String(Math.min(1, shift / SWIPE_REPLY_AT));
+      mark.style.transform = `translateY(-50%) scale(${shift >= SWIPE_REPLY_AT ? 1.12 : 0.7 + 0.3 * Math.min(1, shift / SWIPE_REPLY_AT)})`;
+    }
+    if (shift >= SWIPE_REPLY_AT && !s.buzzed) {
+      s.buzzed = true;
+      try {
+        navigator.vibrate?.(8);
+      } catch {}
+    }
+    if (shift < SWIPE_REPLY_AT) s.buzzed = false;
+  };
+  const swipeEnd = (m, cancelled) => {
+    const s = swipeRef.current;
+    swipeRef.current = null;
+    if (!s || s.id !== m.id || s.lock !== "x") return;
+    const bubble = bubbleRefs.current[m.id];
+    if (bubble) {
+      bubble.style.transition = "transform 0.2s ease-out";
+      bubble.style.transform = "";
+      setTimeout(() => {
+        if (bubble.style.transform === "") bubble.style.transition = "";
+      }, 220);
+    }
+    const mark = msgRefs.current[m.id]?.querySelector?.("[data-swipe-reply]");
+    if (mark) {
+      mark.style.opacity = "0";
+      mark.style.transform = "translateY(-50%) scale(0.7)";
+    }
+    if (!cancelled && !m.deleted && (s.shift || 0) >= SWIPE_REPLY_AT) startReply(m);
+  };
   const recorderRef = React.useRef(null);
   const chunksRef = React.useRef([]);
   const recordTimerRef = React.useRef(null);
@@ -40166,7 +40101,7 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
                   if (el) msgRefs.current[m.id] = el;
                   else delete msgRefs.current[m.id];
                 }}
-                className={`flex flex-col ${mine ? "items-end" : "items-start"}${flashId === m.id ? " loop-msg-flash" : ""}`}
+                className={`relative flex flex-col ${mine ? "items-end" : "items-start"}${flashId === m.id ? " loop-msg-flash" : ""}`}
                 data-msg-row={m.id}
                 data-join={`${joinPrev ? 1 : 0}${joinNext ? 1 : 0}`}
                 style={
@@ -40177,6 +40112,16 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
                     : { marginBottom: joinNext && !(rx.length > 0 && !m.deleted) ? 2 : 9 }
                 }
               >
+                {!m.deleted && (
+                  <span
+                    data-swipe-reply=""
+                    aria-hidden="true"
+                    className={`absolute top-1/2 ${mine ? "end-1" : "start-1"} w-8 h-8 rounded-full flex items-center justify-center pointer-events-none`}
+                    style={{ opacity: 0, transform: "translateY(-50%) scale(0.7)", background: "var(--surface)", border: "1px solid var(--border)", transition: "opacity 0.12s, transform 0.12s" }}
+                  >
+                    <CornerUpLeft size={16} color="var(--text)" style={mine ? { transform: "scaleX(-1)" } : undefined} />
+                  </span>
+                )}
                 {isGroup && !mine && (
                   <span className="text-[10px] mb-0.5 ms-1" style={{ color: "var(--text-muted)" }}>
                     {nicknames[m.sender_id] || memberNames[m.sender_id] || "unknown"}
@@ -40192,17 +40137,31 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
                     if (el) bubbleRefs.current[m.id] = el;
                     else delete bubbleRefs.current[m.id];
                   }}
-                  onTouchStart={() => {
+                  onTouchStart={(e) => {
+                    swipeRef.current = null;
                     if (m.deleted) return;
                     pressTimerRef.current = setTimeout(() => openCtx(m), 450);
+                    const t0 = e.touches && e.touches.length === 1 ? e.touches[0] : null;
+                    if (t0) swipeRef.current = { id: m.id, x: t0.clientX, y: t0.clientY, lock: null, shift: 0 };
                   }}
-                  onTouchEnd={() => clearTimeout(pressTimerRef.current)}
-                  onTouchMove={() => clearTimeout(pressTimerRef.current)}
+                  onTouchEnd={() => {
+                    clearTimeout(pressTimerRef.current);
+                    swipeEnd(m, false);
+                  }}
+                  onTouchMove={(e) => {
+                    clearTimeout(pressTimerRef.current);
+                    swipeMove(m, mine, e);
+                  }}
+                  onTouchCancel={() => {
+                    clearTimeout(pressTimerRef.current);
+                    swipeEnd(m, true);
+                  }}
                   onContextMenu={(e) => {
                     e.preventDefault();
                     openCtx(m);
                   }}
-                  onPointerUp={(e) => !m.deleted && onBubbleUp(m, e)}
+                  onPointerUp={(e) => !m.deleted && !(swipeRef.current && swipeRef.current.id === m.id && swipeRef.current.lock === "x") && onBubbleUp(m, e)}
+                  data-no-swipe=""
                   data-msg={m.id}
                   className={`relative max-w-[78%]${shakeId === m.id ? " loop-cfx-shake" : ""}`}
                   style={{ WebkitUserSelect: "none", userSelect: "none", WebkitTouchCallout: "none", ...(menuFor === m.id ? { zIndex: 86 } : {}) }}
