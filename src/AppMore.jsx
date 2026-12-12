@@ -5,10 +5,10 @@
 // (and quietly in the background once the app is up), so Loop opens faster.
 // This file is made together with App.jsx — always upload both.
 import React, { useState, useEffect } from "react";
-import { CircleUserRound, Link2, SlidersHorizontal, MapPin, Globe, Layers, Clock, BarChart2, MessageSquareQuote, X, Plus, ChevronRight, Music2, Settings, Pencil, Video, FlaskConical, Wifi, Search, MessageCircle, Bookmark, Mail, Lock, Bell, VolumeX, Download, Sparkles, Gauge, UserPlus, TrendingUp, Archive, Star, Smartphone, LogOut, KeyRound, Info, HandHeart, UserX, Palette, LifeBuoy, Shield, HeartOff, BadgeCheck, ArchiveRestore, Footprints, Power, Briefcase, ChevronLeft, Check, Trash2, AtSign, Ellipsis, Undo2, Type, WandSparkles, PenLine, Highlighter, Brush, Eraser, Sticker, ImagePlus, RotateCw, FlipHorizontal2, Move, ZoomIn, Phone, CirclePlus, Flag, Wallet, Cloud, Film, Play, Pin, UserMinus, Copy, Share2, SmilePlus, Languages, Reply, VenetianMask, SwitchCamera, Hash, Pause, QrCode, Users, Heart, Image as ImageIcon, SendHorizontal, BellRing, Radio, ShieldAlert, Inbox, Volume2, ChevronDown, MailOpen, Send, BarChart3, RotateCcw, ExternalLink, FastForward, Cast, ChevronsDown, Minimize, Maximize, PlusSquare, UserSquare2, Ban, CaseSensitive, Cake, Monitor, MessageCircleMore, Minus, LocateFixed, Repeat2, Grid3x3, PinOff, ArrowUpDown, Crop, Blend, RefreshCw, EllipsisVertical, BellOff, List, ArrowUpRight, HelpCircle, Shuffle, Map as MapIcon, EyeOff, Timer, Smile, Camera, Sun, Contrast, Droplet, Thermometer, SunDim, Moon, Aperture, Focus, CircleDot, CircleDashed, AlignLeft, AlignRight, AlignCenter, Pipette, ArrowLeftRight, UserCheck, Mic, Ghost, CornerUpLeft, Forward, PartyPopper, Minimize2, ArrowUp, Contact, Captions, Rocket, ChefHat, Trophy, HeartHandshake, BookOpen, Headphones, Tv, Gamepad2, GraduationCap, Hammer, UtensilsCrossed, Lightbulb, Plane, Dumbbell, Gift } from "lucide-react";
+import { CircleUserRound, Link2, SlidersHorizontal, MapPin, Globe, Layers, Clock, BarChart2, MessageSquareQuote, X, Plus, ChevronRight, Music2, Settings, Pencil, Video, FlaskConical, Wifi, Search, MessageCircle, Bookmark, Mail, Lock, Bell, VolumeX, Download, Sparkles, Gauge, UserPlus, TrendingUp, Archive, Star, Smartphone, LogOut, KeyRound, Info, HandHeart, UserX, Palette, LifeBuoy, Shield, HeartOff, BadgeCheck, ArchiveRestore, Footprints, Power, Briefcase, ChevronLeft, Check, Trash2, AtSign, Ellipsis, Undo2, Type, WandSparkles, PenLine, Highlighter, Brush, Eraser, Sticker, ImagePlus, RotateCw, FlipHorizontal2, Move, ZoomIn, Phone, CirclePlus, Flag, Wallet, Cloud, Film, Play, Pin, UserMinus, Copy, Share2, SmilePlus, Languages, Reply, VenetianMask, SwitchCamera, Hash, Pause, QrCode, Users, Heart, Image as ImageIcon, SendHorizontal, BellRing, Radio, ShieldAlert, Inbox, Volume2, ChevronDown, MailOpen, Send, BarChart3, ExternalLink, FastForward, RotateCcw, Cast, ChevronsDown, Minimize, Maximize, PlusSquare, UserSquare2, Ban, CaseSensitive, Cake, Monitor, MessageCircleMore, Minus, LocateFixed, Grid3x3, PinOff, ArrowUpDown, Crop, Blend, RefreshCw, EllipsisVertical, BellOff, List, ArrowUpRight, HelpCircle, Shuffle, Map as MapIcon, EyeOff, Timer, Smile, Camera, Sun, Contrast, Droplet, Thermometer, SunDim, Moon, Aperture, Focus, CircleDot, CircleDashed, AlignLeft, AlignRight, AlignCenter, Pipette, ArrowLeftRight, UserCheck, Mic, Ghost, CornerUpLeft, Forward, PartyPopper, Minimize2, ArrowUp, Contact, Captions, Rocket, ChefHat, Trophy, HeartHandshake, BookOpen, Headphones, Tv, Gamepad2, GraduationCap, Hammer, UtensilsCrossed, Lightbulb, Plane, Dumbbell, Gift } from "lucide-react";
 import QRCode from "qrcode";
 import { supabase as liveSupabase } from "./lib/supabaseClient";
-import { ACCENT, APP_CONFIG_DEFAULTS, APP_CONFIG_EVENT, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CLIP_LEN, CaptionText, CloseFriendsStar, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifMark, GifPickerSheet, GridThumb, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, IMG_PRI_PROP, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, NOTE_EXTRA_COLS, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostInsightsSheet, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QRCardScreen, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, SponsoredTile, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VIDEO_URL_RE, VerifiedBadge, ViewSpot, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, attachThumbs, badgeIsActive, boostByBadge, cleanWorker, closeRepostBlocked, compressImage, connectionKind, countView, dataSaverOn, dbRoadDefault, dbRoadNow, dbRoadReaches, describeDevice, draftTx, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshOrder, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getSpot, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, loadAppConfig, loadMeLite, loadMyAccountType, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopHolding, loopStripBanned, loopToast, makeViewTracker, markAccountExpired, markJustWatched, markSeenId, mmss, momentSoundChoice, momentTimeFor, myMapShare, needsTranslation, nudgeByInterests, openAd, openChannelGlobal, openProfileByUsername, openProfileGlobal, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pullInterests, pushSupported, putDraft, r2Path, r2Put, rawFetch, readAccounts, readInterests, readQuickUnlock, readSeen, readTimePrefs, readTimeSpent, recordShare, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, saveMySpot, savePack, savePushSubscription, sbOnlyRemove, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, setMyAccountTypeMemo, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, thumbCache, thumbColumnReady, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, uploadsPatch, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useIsProfessional, useJustWatched, useKeyboardInset, usePeopleSearch, useQuickShare, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutHiddenPosts, withoutProfileOnly, writeAccounts, writeQuickUnlock } from "./App.jsx";
+import { ACCENT, APP_CONFIG_DEFAULTS, APP_CONFIG_EVENT, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CLIP_LEN, CaptionText, CloseFriendsStar, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifMark, GifPickerSheet, GridThumb, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, IMG_PRI_PROP, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, NOTE_EXTRA_COLS, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostInsightsSheet, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QRCardScreen, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, SponsoredTile, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TileViews, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VIDEO_URL_RE, VerifiedBadge, ViewSpot, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, attachThumbs, badgeIsActive, boostByBadge, cleanWorker, closeRepostBlocked, compressImage, connectionKind, countView, dataSaverOn, dbRoadDefault, dbRoadNow, dbRoadReaches, describeDevice, draftTx, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshOrder, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getSpot, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, likeHoldConsume, likeHoldFired, likeHoldStart, loadAppConfig, loadMeLite, loadMyAccountType, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopHolding, loopStripBanned, loopToast, makeViewTracker, markAccountExpired, markJustWatched, markSeenId, mmss, momentSoundChoice, momentTimeFor, myMapShare, needsTranslation, nudgeByInterests, openAd, openChannelGlobal, openProfileByUsername, openProfileGlobal, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pullInterests, pushSupported, putDraft, r2Path, r2Put, rawFetch, readAccounts, readInterests, readQuickUnlock, readSeen, readTimePrefs, readTimeSpent, recordShare, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, saveMySpot, savePack, savePushSubscription, sbOnlyRemove, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, setMyAccountTypeMemo, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, thumbCache, thumbColumnReady, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, uploadsPatch, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useIsProfessional, useJustWatched, useKeyboardInset, usePeopleSearch, useQuickShare, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutHiddenPosts, withoutProfileOnly, writeAccounts, writeQuickUnlock } from "./App.jsx";
 
 
 // ---- v27: photos in Loops (photos with music, and photos opened from Search) ----
@@ -306,7 +306,7 @@ function GridPeek({ post, who, held, own, professional, tab, onClose, onRelease,
   groups.push([
     ["like", state.liked ? "Unlike" : "Like", <Heart key="i" size={21} color={state.liked ? "var(--heart)" : "var(--text)"} fill={state.liked ? "var(--heart)" : "none"} />],
     ["comment", "Comment", <MessageCircle key="i" size={21} color="var(--text)" />],
-    ["repost", state.reposted ? "Undo repost" : "Repost", <Repeat2 key="i" size={21} color={state.reposted ? "#22C55E" : "var(--text)"} />],
+    ["repost", state.reposted ? "Undo repost" : "Repost", <RepostIcon key="i" size={21} color={state.reposted ? "var(--accent-solid)" : "var(--text)"} active={!!state.reposted} />],
     ["share", "Share", <ShareIcon key="i" size={21} color="var(--text)" />],
   ]);
   if (!own) groups.push([["report", "Report", <Flag key="i" size={21} color="var(--heart)" />, true]]);
@@ -1680,17 +1680,6 @@ function makeUploadTrack(key, info) {
     },
   };
 }
-// The play count on a grid tile (like Instagram's Reels tab).
-function TileViews({ n }) {
-  return (
-    <span className="absolute bottom-1.5 start-1.5 flex items-center gap-0.5 pointer-events-none" style={{ filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.75))" }} data-tile-views={n || 0}>
-      <Play size={13} color="#FFFFFF" strokeWidth={2.4} />
-      <span className="text-[12px]" style={{ color: "#FFFFFF", fontWeight: 700 }} translate="no">
-        {formatCount(n || 0)}
-      </span>
-    </span>
-  );
-}
 function dbRoadUsing() {
   return !!dbRoadNow();
 }
@@ -2534,7 +2523,7 @@ function PersonRow({ p, sub, right, onOpen, dot, wrap }) {
       </button>
       <button onClick={onOpen} className="flex-1 min-w-0 text-start">
         <span className="flex items-center gap-1 min-w-0">
-          <span className="text-[14.5px] truncate" style={{ color: "var(--text)", fontWeight: 700 }}>{p.username}</span>
+          <span className="text-[14.5px] truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 700 }}>{p.username}</span>
           {p.is_verified && <VerifiedBadge size={13} tier={p.badge_tier} />}
         </span>
         {sub && (
@@ -3860,8 +3849,8 @@ function GroupJoinBlock({ conversationId, iAmAdmin }) {
             <div key={r.user_id} className="flex items-center gap-3 px-4 py-2" data-group-request={r.username}>
               <Avatar username={r.username || "?"} avatarUrl={r.avatar_url} size={40} />
               <span className="flex-1 min-w-0">
-                <span className="block text-[14px] truncate" style={{ color: "var(--text)", fontWeight: 700 }}>{r.username}</span>
-                {r.full_name && <span className="block text-[12px] truncate" style={{ color: "var(--text-muted)" }} translate="no">{r.full_name}</span>}
+                <span className="block text-[14px] truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 700 }}>{r.username}</span>
+                {r.full_name && <span className="block text-[12px] truncate loop-bidi" style={{ color: "var(--text-muted)" }} translate="no">{r.full_name}</span>}
               </span>
               <button onClick={() => answer(r, true)} className="rounded-lg px-3 h-8 text-[13px] loop-press" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700 }} data-group-approve="">
                 Approve
@@ -3914,7 +3903,7 @@ function ChannelTopBar({ channel, owner, members, membership, isOwner, theme, on
             <span className="flex items-center gap-1 text-[11.5px] truncate" style={{ color: "var(--text-muted)" }}>
               {owner && (
                 <>
-                  <span className="truncate" translate="no">{owner.username}</span>
+                  <span className="truncate loop-bidi" translate="no">{owner.username}</span>
                   {owner.is_verified && <VerifiedBadge size={10} tier={owner.badge_tier} />}
                   <span>·</span>
                 </>
@@ -4043,7 +4032,7 @@ function ChannelTagSheet({ tag, posts, onJump, onClose }) {
           <button key={p.id} onClick={() => onJump(p)} className="w-full flex items-center gap-3 px-4 py-2.5 text-start transition-colors active:bg-[var(--active-highlight)]">
             {p.image_url && <img src={p.image_url} alt="" className="w-11 h-11 rounded-lg object-cover shrink-0" />}
             <span className="flex-1 min-w-0">
-              <span className="block text-[13.5px]" style={{ color: "var(--text)", lineHeight: 1.35, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{p.content}</span>
+              <span className="block text-[13.5px] loop-bidi" style={{ color: "var(--text)", lineHeight: 1.35, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{p.content}</span>
               <span className="block text-[11.5px] mt-0.5" style={{ color: "var(--text-muted)" }}>{new Date(p.created_at).toLocaleDateString(I18N_LOCALE, { day: "numeric", month: "short", year: "numeric" })}</span>
             </span>
           </button>
@@ -4211,7 +4200,7 @@ function ChannelInvitesSheet({ onClose }) {
               <ChannelAvatar channel={{ avatar_url: inv.avatar_url }} size={48} />
               <span className="flex-1 min-w-0">
                 <span className="flex items-center gap-1 text-[14.5px]" style={{ color: "var(--text)", fontWeight: 700 }}>
-                  <span className="truncate" translate="no">{inv.name}</span>
+                  <span className="truncate loop-bidi" translate="no">{inv.name}</span>
                   {inv.is_private && <Lock size={12} color="var(--text-muted)" className="shrink-0" />}
                 </span>
                 <span className="block text-[12px] truncate" style={{ color: "var(--text-muted)" }}>
@@ -4311,7 +4300,7 @@ function ChannelPrivacyBlock({ channel, meId, onChanged }) {
             shown.slice(0, 30).map((p) => (
               <div key={p.id} className="flex items-center gap-3 px-4 py-2" data-invite-person={p.username}>
                 <Avatar username={p.username} avatarUrl={p.avatar_url} size={40} />
-                <span className="flex-1 min-w-0 text-[14px] truncate" style={{ color: "var(--text)", fontWeight: 600 }}>{p.username}</span>
+                <span className="flex-1 min-w-0 text-[14px] truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 600 }}>{p.username}</span>
                 <button onClick={() => !sent.has(p.id) && invite(p)} className="rounded-lg px-3 h-8 text-[13px] loop-press" style={sent.has(p.id) ? { background: "var(--bg-sunken)", color: "var(--text-muted)", fontWeight: 700 } : { background: ACCENT, color: "var(--on-accent)", fontWeight: 700 }} data-invite-send="">
                   {sent.has(p.id) ? "Invited" : "Invite"}
                 </button>
@@ -4326,7 +4315,7 @@ function ChannelPrivacyBlock({ channel, meId, onChanged }) {
           {reqs.map((r) => (
             <div key={r.user_id} className="flex items-center gap-3 px-4 py-2">
               <Avatar username={r.username || "?"} avatarUrl={r.avatar_url} size={40} />
-              <span className="flex-1 min-w-0 text-[14px] truncate" style={{ color: "var(--text)", fontWeight: 600 }}>{r.username}</span>
+              <span className="flex-1 min-w-0 text-[14px] truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 600 }}>{r.username}</span>
               <button onClick={() => answer(r, true)} className="rounded-lg px-3 h-8 text-[13px] loop-press" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700 }} data-channel-approve="">
                 Approve
               </button>
@@ -5163,7 +5152,7 @@ function ChannelResultRow({ c, tag, onOpen }) {
     <button onClick={onOpen} className="flex items-center gap-3 py-2 px-4 w-full text-start" data-channel-row={c.id}>
       <ChannelAvatar channel={c} size={50} />
       <div className="flex-1 min-w-0">
-        <p className="text-[14px] truncate" translate="no" style={{ color: "var(--text)", fontWeight: 600 }}>{c.name}</p>
+        <p className="text-[14px] truncate loop-bidi" translate="no" style={{ color: "var(--text)", fontWeight: 600 }}>{c.name}</p>
         <p className="text-[13px] truncate mt-0.5" style={{ color: "var(--text-muted)" }}>
           {[
             trJoin(Number(c.members) === 1 ? "{0} member" : "{0} members", formatCount(Number(c.members) || 0)),
@@ -5417,7 +5406,7 @@ function TrendingGrid({ onOpenList }) {
       if (error) return setPosts(null);
       const ids = (data || []).map((r) => r.post_id);
       if (!ids.length) return setPosts([]);
-      const { data: rows } = await supabase.from("posts").select("id, user_id, media_url, media_type, media_count, caption, created_at, cover_url").in("id", ids);
+      const { data: rows } = await supabase.from("posts").select("id, user_id, media_url, media_type, media_count, caption, created_at, cover_url, views_count, hide_likes").in("id", ids);
       const rel = await getRelations();
       const by = Object.fromEntries((rows || []).map((p) => [p.id, p]));
       if (live) setPosts(ids.map((id) => by[id]).filter((p) => p && !isHiddenFromFeed(rel, p.user_id)));
@@ -5428,12 +5417,12 @@ function TrendingGrid({ onOpenList }) {
   }, [range]);
   return (
     <div data-trending="">
-      <div className="flex gap-1.5 px-3 pb-3">
+      <div className="gap-1.5 px-3 pb-3 overflow-x-auto" style={{ display: "grid", gridAutoFlow: "column", gridAutoColumns: "minmax(max-content, 1fr)" }} data-no-swipe="" data-trend-ranges="">
         {TREND_RANGES.map(([k, label]) => (
           <button
             key={k}
             onClick={() => setRange(k)}
-            className="flex-1 min-w-0 rounded-full px-2 h-9 text-[13px] loop-press whitespace-nowrap overflow-hidden text-ellipsis"
+            className="rounded-full px-1.5 h-9 text-[13px] loop-press whitespace-nowrap"
             style={range === k ? { background: "var(--text)", color: "var(--bg)", fontWeight: 700, border: "1px solid var(--text)" } : { background: "var(--surface)", color: "var(--text)", fontWeight: 600, border: "1px solid var(--border)" }}
             data-trend-range={k}
           >
@@ -5457,9 +5446,11 @@ function TrendingGrid({ onOpenList }) {
           {posts.map((p, i) => (
             <div key={p.id} className="relative" data-trend-item={i + 1}>
               <TallTile p={p} onOpen={() => onOpenList(posts, i)} />
-              <span className="absolute top-1.5 start-1.5 rounded-md px-1.5 h-5 flex items-center text-[11.5px] pointer-events-none tabular-nums" style={{ background: i < 3 ? "var(--accent-solid)" : "rgba(0,0,0,0.6)", color: i < 3 ? "var(--on-accent)" : "#FFFFFF", fontWeight: 800 }}>
-                {i + 1}
-              </span>
+              {i < 20 && (
+                <span className="absolute top-1.5 start-1.5 rounded-md px-1.5 h-5 flex items-center text-[11.5px] pointer-events-none tabular-nums" style={{ background: i < 3 ? "var(--accent-solid)" : "rgba(0,0,0,0.6)", color: i < 3 ? "var(--on-accent)" : "#FFFFFF", fontWeight: 800 }} data-trend-rank={i + 1}>
+                  {i + 1}
+                </span>
+              )}
             </div>
           ))}
         </div>
@@ -5821,7 +5812,7 @@ function noteRoom(p, isOwn) {
   const words = fresh ? String(p.note || "") : "Leave a note...";
   const lines = Math.max(1, Math.min(3, Math.ceil(words.length / 22)));
   const body = Math.max(fresh && p.note_gif ? 34 : 0, words ? lines * 14.5 : 0) + 12 + (fresh && p.note_sound_id ? 14 : 0);
-  return Math.round(Math.max(12, body + 14 - 18 + 8));
+  return Math.round(Math.max(12, body + 14 - 10 + 10));
 }
 
 // v27: what an empty note bubble says, taking turns (like Instagram).
@@ -5864,7 +5855,7 @@ function NoteCloud({ text, placeholder, color, emoji, size = "sm", maxWidth = 15
           display: "block",
         }}
       >
-        {children || (text ? <span translate="no">{text}</span> : <span style={{ opacity: color ? 0.75 : 1 }}>{placeholder}</span>)}
+        {children || (text ? <span translate="no" dir="auto">{text}</span> : <span style={{ opacity: color ? 0.75 : 1 }}>{placeholder}</span>)}
         {(emoji || emojiSlot) && (
           <span
             role={onEmojiTap ? "button" : undefined}
@@ -5906,7 +5897,9 @@ function NoteFace({ gif, avatarUrl, username, size = 64 }) {
 }
 
 // Writing a note — a full screen like Instagram's.
-function NoteComposer({ me, initial, onClose, onSaved }) {
+function NoteComposer({ me, initial: given, onClose, onSaved }) {
+  // only a note that is still up (under 24 hours) fills the box
+  const initial = noteIsFresh(given) ? given : null;
   const [text, setText] = useState(initial?.note || "");
   const [gif, setGif] = useState(initial?.note_gif || "");
   const [color, setColor] = useState(cleanNoteColor(initial?.note_color));
@@ -6116,7 +6109,7 @@ function NoteComposer({ me, initial, onClose, onSaved }) {
             {place ? (
               <span className="mt-3 inline-flex items-center gap-1.5 rounded-full ps-3 pe-1.5 h-8 text-[12.5px]" style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)", fontWeight: 600 }} data-note-place={place}>
                 <MapPin size={14} color="#8B5CF6" />
-                <span className="truncate max-w-[180px]" translate="no">{place}</span>
+                <span className="truncate max-w-[180px] loop-bidi" translate="no">{place}</span>
                 <button onClick={() => setPlace("")} aria-label="Remove place" className="w-6 h-6 rounded-full flex items-center justify-center">
                   <X size={13} color="var(--text-muted)" />
                 </button>
@@ -6415,7 +6408,7 @@ function NotesRow({ meId }) {
           >
             {fresh && (p.note || p.note_sound) ? (
               <>
-                {p.note ? <span translate="no" style={{ display: "-webkit-box", WebkitLineClamp: p.note_sound ? 1 : 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{p.note}</span> : null}
+                {p.note ? <span translate="no" dir="auto" style={{ display: "-webkit-box", WebkitLineClamp: p.note_sound ? 1 : 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{p.note}</span> : null}
                 <NoteMusicLine sound={p.note_sound} />
               </>
             ) : null}
@@ -6430,12 +6423,12 @@ function NotesRow({ meId }) {
           ) : null}
         </span>
         <span className="text-[11.5px] mt-1.5 truncate w-full text-center" style={{ color: own ? "var(--text-muted)" : "var(--text)", fontWeight: 600 }}>
-          {own ? "Your note" : <span translate="no">{p.username}</span>}
+          {own ? "Your note" : <span className="loop-bidi" translate="no">{p.username}</span>}
         </span>
         {fresh && p.note_place ? (
           <span className="text-[10px] truncate w-full text-center flex items-center justify-center gap-0.5" style={{ color: "var(--text-muted)" }}>
             <MapPin size={9} />
-            <span translate="no">{p.note_place}</span>
+            <span className="loop-bidi" translate="no">{p.note_place}</span>
           </span>
         ) : null}
       </button>
@@ -6619,7 +6612,7 @@ function ChatStickerSheet({ onPick, onOpenGifs, onClose }) {
             <GifMark size={18} color="var(--text)" />
             GIFs
           </button>
-          <button onClick={onClose} aria-label="Close" className="w-8 h-8 rounded-full flex items-center justify-center" style={{ background: "var(--surface)" }}>
+          <button onClick={onClose} aria-label="Close" className="w-8 h-8 rounded-full flex items-center justify-center" style={{ background: "var(--soft-fill, var(--surface))" }}>
             <X size={16} color="var(--text-muted)" />
           </button>
         </div>
@@ -6871,7 +6864,7 @@ async function healMissingThumbs(posts, userId) {
 // Mostly loops with a few photos. The loops on screen play one after another
 // (left to right, top to bottom), each to its end. Press and hold one for a
 // big preview with quick actions; tap one to watch it in Loops.
-const EXPLORE_COLS = "id, user_id, media_url, media_type, media_count, caption, created_at, cover_url";
+const EXPLORE_COLS = "id, user_id, media_url, media_type, media_count, caption, created_at, cover_url, views_count, hide_likes";
 // The last Search grid, so coming back from a post or a profile finds the
 // same grid at the same place (a fresh one comes after a few minutes, or
 // when Search is tapped again).
@@ -7055,6 +7048,7 @@ function ExploreGrid({ posts, ads = [], every = 15, onOpen, paused = false, onPe
                   <GridVideoMark size={17} />
                 </span>
               ) : null}
+              {video && (p.media_count || 1) <= 1 && p.views_count != null && !p.hide_likes && <TileViews n={p.views_count} />}
               {watchedId === p.id && <JustWatchedTag />}
             </button>
           </React.Fragment>
@@ -7211,7 +7205,7 @@ function ExplorePeek({ post, held, onClose, onAction, onRelease, onOpen, release
   const acts = [
     ["like", state.liked ? "Unlike" : "Like", <Heart key="i" size={23} color={state.liked ? "var(--heart)" : "var(--text)"} fill={state.liked ? "var(--heart)" : "none"} />],
     ["share", "Share", <ShareIcon key="i" size={23} color="var(--text)" />],
-    ["repost", state.reposted ? "Undo repost" : "Repost", <Repeat2 key="i" size={23} color={state.reposted ? "#22C55E" : "var(--text)"} />],
+    ["repost", state.reposted ? "Undo repost" : "Repost", <RepostIcon key="i" size={23} color={state.reposted ? "var(--accent-solid)" : "var(--text)"} active={!!state.reposted} />],
     ["download", "Download", <Download key="i" size={23} color="var(--text)" />],
     ["profile", "View profile", <CircleUserRound key="i" size={23} color="var(--text)" />],
     ["hide", "Not interested", <Ban key="i" size={23} color="var(--text)" />],
@@ -7520,7 +7514,7 @@ function FxLayerView({ layer, box, selected, onChange, onTap, onMoving }) {
       data-fx-layer-id={l.id}
     >
       {l.bg ? (
-        <span style={{ background: l.color, padding: "0.02em 0.32em", borderRadius: "0.28em", boxDecorationBreak: "clone", WebkitBoxDecorationBreak: "clone" }}>{l.text}</span>
+        <span className="loop-bidi" style={{ background: l.color, padding: "0.02em 0.32em", borderRadius: "0.28em", boxDecorationBreak: "clone", WebkitBoxDecorationBreak: "clone" }}>{l.text}</span>
       ) : (
         l.text
       )}
@@ -7903,6 +7897,7 @@ const CHAT_MORE_REACTIONS = [
 ];
 
 function ReactionContextOverlay({ anchor, align = "left", quick = [], more = [], current, onReact, onMoreEmoji, actions = [], onClose, lead = null, gridTail = null }) {
+  const downOnDim = React.useRef(false);
   const [expanded, setExpanded] = useState(false);
   useEffect(() => {
     try {
@@ -7973,11 +7968,16 @@ function ReactionContextOverlay({ anchor, align = "left", quick = [], more = [],
       <div
         className="fixed inset-0"
         style={{ zIndex: 85, background: "rgba(0,0,0,0.42)", backdropFilter: "blur(3px)", WebkitBackdropFilter: "blur(3px)", animation: "loopFade 0.16s ease-out" }}
+        onPointerDown={() => (downOnDim.current = true)}
+        onTouchStart={() => (downOnDim.current = true)}
         onClick={(e) => {
           e.stopPropagation();
+          if (e.detail > 0 && !downOnDim.current) return; // the finger that opened the menu lifting
+          downOnDim.current = false;
           onClose();
         }}
         onContextMenu={(e) => e.preventDefault()}
+        data-ctx-dim=""
       />
       {showBar && !expanded && (
         <div
@@ -8879,7 +8879,7 @@ function VerificationRequestScreen({ onBack }) {
             {req?.status === "rejected" && (
               <div className="rounded-2xl p-4 mt-6" style={{ background: "var(--surface)" }}>
                 <p className="text-[14px]" style={{ color: "var(--text)", fontWeight: 700 }}>Your last request wasn't approved</p>
-                {req.note && <p translate="no" className="text-[13px] mt-1" style={{ color: "var(--text-secondary)", lineHeight: 1.5 }}>{req.note}</p>}
+                {req.note && <p translate="no" className="text-[13px] mt-1 loop-bidi" style={{ color: "var(--text-secondary)", lineHeight: 1.5 }}>{req.note}</p>}
               </div>
             )}
 
@@ -8896,7 +8896,7 @@ function VerificationRequestScreen({ onBack }) {
                   >
                     <VerifiedBadge size={44} tier={p.key} />
                     <span className="flex-1 min-w-0">
-                      <span className="block text-[15px]" style={{ color: "var(--text)", fontWeight: 700 }}>{p.name}</span>
+                      <span className="block text-[15px] loop-bidi" style={{ color: "var(--text)", fontWeight: 700 }}>{p.name}</span>
                       <span className="block text-[12px]" style={{ color: "var(--text-muted)" }}>
                         {p.line}
                         {p.months > 1 ? ` · ৳${Math.round((Number(prices[p.key]) || APP_CONFIG_DEFAULTS.badge_prices[p.key]) / p.months)} a month` : ""}
@@ -9659,7 +9659,7 @@ function AdWatchOverlay({ onClose, onDone }) {
           <div className="flex items-center gap-2.5">
             <Avatar username={ad.advertiser || "Ad"} avatarUrl={ad.avatar_url} size={36} />
             <span className="min-w-0 flex-1">
-              <span translate="no" className="block text-[14px] truncate" style={{ fontWeight: 700 }}>{ad.advertiser}</span>
+              <span translate="no" className="block text-[14px] truncate loop-bidi" style={{ fontWeight: 700 }}>{ad.advertiser}</span>
               <span className="block text-[11.5px]" style={{ color: "rgba(255,255,255,0.65)" }}>Sponsored</span>
             </span>
             <button onClick={() => openAd(ad)} className="rounded-full px-4 h-9 text-[13px] flex items-center gap-1.5 shrink-0" style={{ background: "#fff", color: "#000", fontWeight: 700 }}>
@@ -10086,7 +10086,7 @@ function StarQueue({ flash }) {
             <div className="flex items-center gap-3">
               <Avatar username={r.username || "?"} avatarUrl={r.avatar_url} size={40} />
               <span className="min-w-0 flex-1">
-                <span className="block text-sm truncate" style={{ color: "var(--text)", fontWeight: 700 }}>@{r.username}</span>
+                <span className="block text-sm truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 700 }}>@{r.username}</span>
                 <span className="block text-[12px] truncate" style={{ color: "var(--text-secondary)" }}>{trJoin("৳{0} · {1} · from {2}", r.amount, r.method === "nagad" ? "Nagad" : "bKash", r.payer)}</span>
               </span>
               <span className="flex items-center gap-1 text-[14px] tabular-nums shrink-0" style={{ color: "var(--text)", fontWeight: 800 }}>
@@ -10799,7 +10799,7 @@ function OldFilesMover({ flash }) {
         <div className="text-[12px] mb-2" style={{ color: "var(--text-secondary)", lineHeight: 1.5 }}>
           {running && <p style={{ color: "var(--text)", fontWeight: 600 }}>Copying… keep this screen open.</p>}
           <p>{trJoin("This round: {0} copied ({1}), {2} not copied", String(run.done), fmtBytes(run.bytes), String(run.failed))}</p>
-          {run.note && <p style={{ color: run.note === "Finished." ? "#22C55E" : "var(--text)" }}>{run.note}</p>}
+          {run.note && <p className="loop-bidi" style={{ color: run.note === "Finished." ? "#22C55E" : "var(--text)" }}>{run.note}</p>}
         </div>
       )}
       {problems && problems.length > 0 && (
@@ -10904,7 +10904,7 @@ function SupportQueue({ flash }) {
             <div className="flex items-center gap-3">
               <Avatar username={g.username || "?"} avatarUrl={g.avatar_url} size={40} />
               <span className="min-w-0 flex-1">
-                <span className="block text-sm truncate" style={{ color: "var(--text)", fontWeight: 700 }}>@{g.username}</span>
+                <span className="block text-sm truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 700 }}>@{g.username}</span>
                 <span className="block text-[12px] truncate" style={{ color: "var(--text-secondary)" }}>{trJoin("৳{0} · {1} · from {2}", g.amount, g.method === "nagad" ? "Nagad" : "bKash", g.payer)}</span>
               </span>
               <span className="text-[11px] shrink-0" style={{ color: "var(--text-muted)" }}>{timeAgo(g.created_at)}</span>
@@ -11063,7 +11063,7 @@ function BadgeQueue({ flash, switcher }) {
             <button onClick={() => openProfileGlobal(r.user_id)} className="flex items-center gap-3 text-start w-full">
               <Avatar username={r.username || "?"} avatarUrl={r.avatar_url} size={42} />
               <span className="min-w-0 flex-1">
-                <span className="block text-sm truncate" style={{ color: "var(--text)", fontWeight: 700 }}>@{r.username}</span>
+                <span className="block text-sm truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 700 }}>@{r.username}</span>
                 <span className="block text-[12px] truncate" style={{ color: "var(--text-muted)" }}>
                   {r.full_name} · {r.category}
                 </span>
@@ -11560,7 +11560,7 @@ function ChannelAdminsScreen({ channel, owner, onClose, onSaved }) {
         <span className="flex items-center gap-1 text-sm truncate" style={{ color: "var(--text)", fontWeight: 700 }}>
           {p.full_name || p.username} {p.is_verified && <VerifiedBadge size={12} tier={p.badge_tier} />}
         </span>
-        <span className="block text-[12px] truncate" style={{ color: "var(--text-muted)" }}>@{p.username}</span>
+        <span className="block text-[12px] truncate loop-bidi" style={{ color: "var(--text-muted)" }}>@{p.username}</span>
       </span>
       <span className="text-[12px] shrink-0" style={{ color: "var(--text-muted)" }}>{role}</span>
       {onRemove && (
@@ -11588,7 +11588,7 @@ function ChannelAdminsScreen({ channel, owner, onClose, onSaved }) {
               {found.map((p) => (
                 <button key={p.id} onClick={() => add(p)} className="w-full flex items-center gap-3 px-1 py-2 text-start">
                   <Avatar username={p.username} avatarUrl={p.avatar_url} size={36} />
-                  <span className="flex-1 min-w-0 text-sm truncate" style={{ color: "var(--text)", fontWeight: 600 }}>{p.username}</span>
+                  <span className="flex-1 min-w-0 text-sm truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 600 }}>{p.username}</span>
                   <span className="text-[12px]" style={{ color: "var(--accent-solid)", fontWeight: 700 }}>Add</span>
                 </button>
               ))}
@@ -11975,7 +11975,7 @@ function SharedPostCard({ info, onOpen }) {
           className="px-3 py-2 text-[12.5px]"
           style={{ color: "var(--text)", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", lineHeight: 1.35 }}
         >
-          <span style={{ fontWeight: 700 }}>{author?.username}</span> {p.caption}
+          <span className="loop-bidi" style={{ fontWeight: 700 }}>{author?.username}</span> {p.caption}
         </p>
       ) : (
         <div style={{ height: 6 }} />
@@ -12310,7 +12310,7 @@ function SavedAudioList() {
           </span>
           <span className="flex-1 min-w-0">
             <span className="block text-[14px] truncate" translate="no" style={{ color: "var(--text)", fontWeight: 700 }}>{soundName(x)}</span>
-            <span className="block text-[12px] truncate" style={{ color: "var(--text-muted)" }}>{x.ownerName}</span>
+            <span className="block text-[12px] truncate loop-bidi" style={{ color: "var(--text-muted)" }}>{x.ownerName}</span>
           </span>
           <ChevronRight size={17} color="var(--text-muted)" />
         </button>
@@ -12358,7 +12358,7 @@ function channelReactions(channel) {
 function LinkifiedText({ text, light = false }) {
   const parts = String(text || "").split(/(https?:\/\/[^\s]+)/g);
   return (
-    <>
+    <bdi>
       {parts.map((part, i) =>
         /^https?:\/\//.test(part) ? (
           <a
@@ -12375,7 +12375,7 @@ function LinkifiedText({ text, light = false }) {
           <React.Fragment key={i}>{part}</React.Fragment>
         )
       )}
-    </>
+    </bdi>
   );
 }
 
@@ -12789,7 +12789,7 @@ function ChannelRepliesSheet({ post, channel, me, isOwner, canReply, onClose, on
     <StorySheetShell title="Replies" onClose={onClose}>
       <div className="px-4 pb-2">
         <div className="rounded-2xl px-3 py-2 text-[13px]" style={{ background: "var(--bg-sunken)", color: "var(--text-secondary)" }}>
-          <span translate="no" className="block text-[11px] mb-0.5" style={{ color: "var(--text-muted)", fontWeight: 700 }}>{channel?.name}</span>
+          <span translate="no" className="block text-[11px] mb-0.5 loop-bidi" style={{ color: "var(--text-muted)", fontWeight: 700 }}>{channel?.name}</span>
           <span style={{ display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
             {post.content || "Photo"}
           </span>
@@ -12974,7 +12974,7 @@ function ChannelPeopleScreen({ channel, owner, me, onClose }) {
             <div key={c.id} className="flex items-center gap-3 px-4 py-2">
               <ChannelAvatar channel={c} size={52} />
               <span className="flex-1 min-w-0">
-                <span translate="no" className="block text-[15px] truncate" style={{ color: "var(--text)", fontWeight: 700 }}>{c.name}</span>
+                <span translate="no" className="block text-[15px] truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 700 }}>{c.name}</span>
                 <span className="flex items-center gap-1 text-[13px] truncate" style={{ color: "var(--text-muted)" }}>
                   {c.ownerName} {c.ownerVerified && <VerifiedBadge size={11} tier={c.ownerTier} />}
                 </span>
@@ -13033,7 +13033,7 @@ function ChannelInfoScreen({ channel, owner, me, isOwner, membership, members, p
       <div className="flex-1 overflow-y-auto pb-8">
         <div className="flex flex-col items-center px-6 text-center">
           <ChannelAvatar channel={channel} size={96} />
-          <p translate="no" className="text-[22px] mt-3" style={{ color: "var(--text)", fontWeight: 800 }}>{channel.name}</p>
+          <p translate="no" className="text-[22px] mt-3 loop-bidi" style={{ color: "var(--text)", fontWeight: 800 }}>{channel.name}</p>
           {owner && (
             <p className="flex items-center gap-1 text-[14px] mt-0.5" style={{ color: "var(--text-muted)" }}>
               {owner.username} {owner.is_verified && <VerifiedBadge size={13} tier={owner.badge_tier} />} · {formatCount(members)} {members === 1 ? "member" : "members"}
@@ -13765,7 +13765,7 @@ function ChannelScreen({ channelId, onClose, onOpenProfile }) {
         {channel && (
           <div className="flex flex-col items-center text-center px-6 pt-2 pb-5">
             <ChannelAvatar channel={channel} size={72} />
-            <p translate="no" className="text-[17px] mt-2.5" style={{ color: "var(--text)", fontWeight: 800 }}>{channel.name}</p>
+            <p translate="no" className="text-[17px] mt-2.5 loop-bidi" style={{ color: "var(--text)", fontWeight: 800 }}>{channel.name}</p>
             {owner && (
               <button
                 onClick={() => {
@@ -14534,7 +14534,7 @@ function ChannelsTab({ currentUserId }) {
       className="flex-1 min-w-0 flex items-center gap-3 ps-4 py-2.5 text-start transition-colors active:bg-[var(--active-highlight)]" style={menu ? undefined : { paddingInlineEnd: 16 }}>
       <ChannelAvatar channel={ch} size={50} />
       <div className="flex-1 min-w-0">
-        <p translate="no" className="text-[14px] truncate" style={{ color: "var(--text)", fontWeight: 600 }}>{ch.name}</p>
+        <p translate="no" className="text-[14px] truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 600 }}>{ch.name}</p>
         <p className="text-[12px] truncate" style={{ color: "var(--text-muted)" }}>
           {formatCount(counts[ch.id] || 0)} {(counts[ch.id] || 0) === 1 ? "member" : "members"}
           {ch.description ? ` · ${ch.description}` : ""}
@@ -14896,7 +14896,7 @@ function SoundScreen({ soundId, onClose, onUseSound, onOpenPost }) {
             {snd.ownerName && (
               <button onClick={() => openProfileGlobal(snd.ownerId)} className="flex items-center gap-1.5 mt-1.5 max-w-full" style={{ color: "var(--text)", fontWeight: 600 }}>
                 <Avatar username={snd.ownerName} avatarUrl={snd.ownerAvatar} size={22} />
-                <span className="truncate text-[15px]">{snd.ownerName}</span> {snd.ownerVerified && <VerifiedBadge size={13} tier={snd.ownerTier} />}
+                <span className="truncate text-[15px] loop-bidi">{snd.ownerName}</span> {snd.ownerVerified && <VerifiedBadge size={13} tier={snd.ownerTier} />}
               </button>
             )}
             {snd.code && (
@@ -15781,8 +15781,8 @@ function StickerEditorSheet({ type, onDone, onClose }) {
               <button key={pp.id} onClick={() => onDone({ user_id: pp.id, username: pp.username })} className="w-full flex items-center gap-3 py-2 text-start">
                 <Avatar username={pp.username} avatarUrl={pp.avatar_url} size={36} />
                 <span className="min-w-0">
-                  <span className="block text-sm truncate" style={{ color: "var(--text)", fontWeight: 600 }}>{pp.username}</span>
-                  {pp.full_name && <span translate="no" className="block text-[11px] truncate" style={{ color: "var(--text-muted)" }}>{pp.full_name}</span>}
+                  <span className="block text-sm truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 600 }}>{pp.username}</span>
+                  {pp.full_name && <span translate="no" className="block text-[11px] truncate loop-bidi" style={{ color: "var(--text-muted)" }}>{pp.full_name}</span>}
                 </span>
               </button>
             ))}
@@ -16175,7 +16175,7 @@ function StorySendSheet({ story, currentUserId, onClose }) {
             return (
               <div key={p.id} className="flex items-center gap-3 px-4 py-2.5">
                 <Avatar username={p.username} avatarUrl={p.avatar_url} size={44} />
-                <span className="flex-1 text-sm truncate" style={{ color: "var(--text)", fontWeight: 600 }}>{p.username}</span>
+                <span className="flex-1 text-sm truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 600 }}>{p.username}</span>
                 <button
                   onClick={() => !done && sendTo(p)}
                   disabled={done || busyId === p.id}
@@ -16321,7 +16321,7 @@ function StoryHighlightSheet({ story, currentUserId, onClose, onDone }) {
                     <Star size={17} color="var(--text-muted)" />
                   )}
                 </div>
-                <span translate="no" className="flex-1 text-sm truncate" style={{ color: "var(--text)", fontWeight: 600 }}>{h.title}</span>
+                <span translate="no" className="flex-1 text-sm truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 600 }}>{h.title}</span>
                 {done && <Check size={17} color="var(--accent-solid)" />}
               </button>
             );
@@ -16519,7 +16519,7 @@ function StoryActivitySheet({ story, onClose }) {
               <div key={v.id} className="flex items-center gap-3 px-4 py-2.5">
                 <Avatar username={v.username} avatarUrl={v.avatarUrl} size={40} />
                 <div className="flex-1 min-w-0">
-                  <p className="text-[13.5px] truncate" style={{ color: "var(--text)", fontWeight: 600 }}>{v.username}</p>
+                  <p className="text-[13.5px] truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 600 }}>{v.username}</p>
                   {(v.fullName || (rank >= 1 && v.at)) && (
                     <p className="text-[12px] truncate" style={{ color: "var(--text-muted)" }}>
                       {rank >= 1 && v.at ? `Watched ${timeAgo(v.at, true)} ago` : v.fullName}
@@ -19216,7 +19216,12 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
           </button>
         )}
         <span className="flex flex-col items-center" style={{ filter: "drop-shadow(0 1px 3px rgba(0,0,0,0.6))" }}>
-          <span className="text-[17px]" style={{ color: "#FFFFFF", fontWeight: 700, fontFamily: "'Sora', sans-serif" }}>
+          <span
+            className="text-[17px]"
+            style={{ color: "#FFFFFF", fontWeight: 700, fontFamily: "'Sora', sans-serif", opacity: !blend && !reposter && !commentBar && index > 0 ? 0 : 1, transition: "opacity 0.25s ease" }}
+            aria-hidden={!blend && !reposter && !commentBar && index > 0 ? "true" : undefined}
+            data-loops-title={!blend && !reposter && !commentBar && index > 0 ? "off" : "on"}
+          >
             {blend ? "Blend" : reposter ? "Reposted" : commentBar ? "Explore" : "Loops"}
           </span>
           {blend && reel && (
@@ -19233,7 +19238,7 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
             <>
               <div className="fixed inset-0 z-10" onClick={() => setMenuOpen(false)} />
               <div
-                className="absolute end-0 top-8 z-20 rounded-2xl overflow-hidden py-1"
+                className="absolute end-0 top-8 z-20 rounded-2xl overflow-hidden py-1 loop-menu-rows"
                 style={{ background: "var(--surface-raised)", border: "1px solid var(--border)", minWidth: 236, boxShadow: "0 8px 28px rgba(0,0,0,0.4)" }}
               >
                 <button
@@ -19332,7 +19337,7 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
                   className="w-full flex items-center justify-between px-4 py-3 text-[15px]"
                   style={{ color: "var(--text)" }}
                 >
-                  <span className="flex items-center gap-2">
+                  <span className="flex items-center gap-3">
                     <BarChart3 size={18} />
                     <span>Show counts</span>
                   </span>
@@ -19340,21 +19345,25 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
                 </button>
                 {countsOpen && (
                 <div className="pb-1" style={{ background: "var(--bg-sunken)" }}>
-                <div className="ps-10 pe-4 pt-1.5 pb-0.5 text-[10.5px]" style={{ color: "var(--text-muted)" }}>Only you see this change</div>
+                <div className="pe-4 pt-2 pb-0.5 text-[11px]" style={{ color: "var(--text-muted)", paddingInlineStart: 46 }}>Only you see this change</div>
                 {[
-                  ["likes", "Likes"],
-                  ["comments", "Comments"],
-                  ["reposts", "Reposts"],
-                  ["shares", "Shares"],
-                  ["saves", "Saves"],
-                ].map(([key, label]) => (
+                  ["likes", "Likes", <Heart size={18} />],
+                  ["comments", "Comments", <MessageCircle size={18} />],
+                  ["reposts", "Reposts", <RepostIcon size={18} />],
+                  ["shares", "Shares", <ShareIcon size={18} />],
+                  ["saves", "Saves", <Bookmark size={18} />],
+                ].map(([key, label, icon]) => (
                   <button
                     key={key}
                     onClick={() => toggleCountPref(key)}
-                    className="w-full flex items-center justify-between ps-10 pe-4 py-2 text-[13px]"
+                    className="w-full flex items-center justify-between px-4 py-2.5 text-[14px]"
                     style={{ color: "var(--text)" }}
+                    data-count-pref={key}
                   >
-                    <span>{label}</span>
+                    <span className="flex items-center gap-3">
+                      {icon}
+                      <span>{label}</span>
+                    </span>
                     <span
                       className="rounded-full"
                       style={{ width: 30, height: 17, background: countPrefs[key] !== false ? ACCENT : "var(--toggle-off)", position: "relative" }}
@@ -19493,9 +19502,16 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
           {expanded && (
             <div className="flex flex-col items-center gap-[18px] mb-[18px]" style={{ animation: "loopSheetUp 0.18s ease-out" }}>
               <button
-                onClick={toggleLike}
+                onClick={() => {
+                  if (likeHoldConsume()) return;
+                  toggleLike();
+                }}
                 onTouchStart={(e) => {
-                  e.currentTarget._pressTimer = setTimeout(() => setLikesPopupOpen(true), 500);
+                  likeHoldStart();
+                  e.currentTarget._pressTimer = setTimeout(() => {
+                    likeHoldFired();
+                    setLikesPopupOpen(true);
+                  }, 500);
                 }}
                 onTouchEndCapture={(e) => clearTimeout(e.currentTarget._pressTimer)}
                 className="flex flex-col items-center transition-transform active:scale-90"
@@ -19574,10 +19590,6 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
             </div>
           )}
 
-          {likesPopupOpen && (
-            <LikesViewsPopup post={reel} isOwner={reel.user_id === userId} onClose={() => setLikesPopupOpen(false)} onOpenProfile={onOpenProfile} />
-          )}
-
           {/* The sound: its maker's picture with a ♪ — tap for the sound's page */}
           {(() => {
             const pic = reel.sound?.ownerAvatar || reel.sound?.cover || reel.avatarUrl;
@@ -19654,6 +19666,11 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
         </div>
       </div>
 
+      {likesPopupOpen && reel && (
+        <div data-reel-keep="" style={{ display: "contents" }} onTouchStart={stop} onTouchMove={stop} onTouchEnd={stop}>
+          <LikesViewsPopup post={reel} isOwner={reel.user_id === userId} onClose={() => setLikesPopupOpen(false)} onOpenProfile={onOpenProfile} />
+        </div>
+      )}
       {commentSheetOpen && shrink && (
         <div data-reel-keep="" style={{ display: "contents" }} onTouchStart={stop} onTouchMove={stop} onTouchEnd={stop}>
           <ReelSoundButton shrink={shrink} muted={muted} onToggle={() => setMuted((m) => !m)} />
@@ -20105,7 +20122,7 @@ function SearchScreen({ onOpenInterests, onOpenProfile, onOpenPost, initialQuery
                 )}
                 <div className="min-w-0">
                   <p className="text-[13px] truncate" style={{ color: "var(--text)", fontWeight: 600 }}>{x.kind === "tag" ? `#${x.id}` : x.username}</p>
-                  {x.full_name && <p translate="no" className="text-xs truncate" style={{ color: "var(--text-muted)" }}>{x.full_name}</p>}
+                  {x.full_name && <p translate="no" className="text-xs truncate loop-bidi" style={{ color: "var(--text-muted)" }}>{x.full_name}</p>}
                 </div>
               </button>
               <button onMouseDown={(e) => e.preventDefault()} onClick={() => forget(x)} aria-label="Remove">
@@ -21062,7 +21079,7 @@ function ChallengeAdmin({ flash }) {
                   <div className="relative" style={{ aspectRatio: "9 / 16", background: "#111" }}>
                     <MediaThumb src={e.media_url} isVideo={e.media_type === "video"} className="absolute inset-0 w-full h-full object-cover" />
                   </div>
-                  <p className="text-[11px] px-1.5 pt-1 truncate" style={{ color: "var(--text)", fontWeight: 700 }}>{e.username}</p>
+                  <p className="text-[11px] px-1.5 pt-1 truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 700 }}>{e.username}</p>
                   <button onClick={() => award(entriesFor, e)} disabled={won} className="w-full text-[11px] py-1.5" style={{ color: won ? "var(--text-muted)" : "var(--accent-solid)", fontWeight: 800 }}>
                     {won ? "Winner ✓" : "Make winner"}
                   </button>
@@ -21520,7 +21537,7 @@ function AdsAdmin({ flash }) {
               <AdMedia ad={c} autoPlay={false} />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-[13px] truncate" style={{ color: "var(--text)", fontWeight: 700 }}>{c.advertiser}</p>
+              <p className="text-[13px] truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 700 }}>{c.advertiser}</p>
               <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>
                 {(c.placements || []).join(" · ")} · {trJoin("{0} views", formatCount(c.views || 0))} · {trJoin("{0} taps", formatCount(c.clicks || 0))}
               </p>
@@ -21656,8 +21673,8 @@ function CaptionBox({ value, onChange, placeholder, rows = 3 }) {
             >
               <Avatar username={pp.username} avatarUrl={pp.avatar_url} size={30} />
               <div className="min-w-0">
-                <p className="text-[13px] truncate" style={{ color: "var(--text)", fontWeight: 600 }}>{pp.username}</p>
-                {pp.full_name && <p translate="no" className="text-[11px] truncate" style={{ color: "var(--text-muted)" }}>{pp.full_name}</p>}
+                <p className="text-[13px] truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 600 }}>{pp.username}</p>
+                {pp.full_name && <p translate="no" className="text-[11px] truncate loop-bidi" style={{ color: "var(--text-muted)" }}>{pp.full_name}</p>}
               </div>
             </button>
           ))}
@@ -22868,7 +22885,7 @@ function PhotoEditor({ items, startIndex = 0, aspect, onAspect, onClose, onDone,
                     }}
                     className="flex flex-col items-center gap-1.5 shrink-0"
                   >
-                    <span className="text-[11px]" style={pill(on)}>{f.name}</span>
+                    <span className="text-[11px] loop-bidi" style={pill(on)}>{f.name}</span>
                     <span className="rounded-md block" style={{ width: 72, height: 72, background: "#222", overflow: "clip", outline: on ? "2px solid #FFFFFF" : "none", outlineOffset: 1 }}>
                       {thumbs?.[i] ? (
                         <img src={thumbs[i]} alt="" className="w-full h-full object-cover rounded-md" draggable={false} style={{ pointerEvents: "none", WebkitUserDrag: "none", userSelect: "none", WebkitTouchCallout: "none" }} />
@@ -22921,7 +22938,7 @@ function PhotoEditor({ items, startIndex = 0, aspect, onAspect, onClose, onDone,
               const v = Number(ed.adj?.[t.key]) || 0;
               return (
                 <button key={t.key} onClick={() => setTool({ key: t.key, before: v, beforeAmt: ed.adj?.tiltAmt })} className="flex flex-col items-center gap-1.5 shrink-0" style={{ width: 74 }} data-tool={t.key}>
-                  <span className="text-[11px]" style={pill(v !== 0)}>{t.name}</span>
+                  <span className="text-[11px] loop-bidi" style={pill(v !== 0)}>{t.name}</span>
                   <span className="rounded-full flex items-center justify-center" style={{ width: 54, height: 54, border: `1.5px solid ${v !== 0 ? "#FFFFFF" : "rgba(255,255,255,0.35)"}` }}>
                     <Icon size={22} color="#FFFFFF" strokeWidth={1.8} />
                   </span>
@@ -25981,7 +25998,7 @@ function MomentSoundPicker() {
             <span className="w-8 h-8 rounded-full flex items-center justify-center shrink-0" style={{ background: "var(--bg-sunken)" }}>
               {s.key === "off" ? <VolumeX size={15} color="var(--text-muted)" /> : <Play size={13} color="var(--text)" fill="var(--text)" style={{ marginInlineStart: 2 }} />}
             </span>
-            <span className="flex-1 text-sm" style={{ color: "var(--text)", fontWeight: pick === s.key ? 700 : 400 }}>{s.name}</span>
+            <span className="flex-1 text-sm loop-bidi" style={{ color: "var(--text)", fontWeight: pick === s.key ? 700 : 400 }}>{s.name}</span>
             {pick === s.key && <Check size={18} color="var(--accent-solid)" strokeWidth={2.6} />}
           </button>
         ))}
@@ -27596,7 +27613,7 @@ function SettingsScreen({
       )}
       {shownSections.map((sec) => (
         <div key={sec.title} className="pt-4">
-          <p className="px-4 pb-1 text-[13.5px]" style={{ color: "var(--text-muted)", fontWeight: 700 }}>{sec.title}</p>
+          <p className="px-4 pb-1 text-[13.5px] loop-bidi" style={{ color: "var(--text-muted)", fontWeight: 700 }}>{sec.title}</p>
           {sec.rows.map((row) => {
             const Icon = row.icon;
             return (
@@ -27781,7 +27798,7 @@ function PostDetailScreen({ postId, onBack, onOpenProfile, onOpenReport, onDelet
             <Avatar username={post.username} avatarUrl={post.avatarUrl} size={36} />
             <div className="flex flex-col leading-tight min-w-0 text-start">
               <span className="flex items-center gap-1 min-w-0">
-                <span className="text-[13px] truncate" style={{ color: "var(--text)", fontWeight: 600 }}>{post.username}</span>
+                <span className="text-[13px] truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 600 }}>{post.username}</span>
                 {post.audience === "close" && (
                 <span className="shrink-0 flex" title={trText("Close Friends")} data-post-close="">
                   <CloseFriendsStar size={14} />
@@ -27844,9 +27861,16 @@ function PostDetailScreen({ postId, onBack, onOpenProfile, onOpenReport, onDelet
 
         <div className="flex flex-col items-center" style={{ minWidth: 34 }}>
           <button
-            onClick={toggleLike}
+            onClick={() => {
+              if (likeHoldConsume()) return;
+              toggleLike();
+            }}
             onTouchStart={() => {
-              pressTimer.current = setTimeout(() => setLikesPopupOpen(true), 500);
+              likeHoldStart();
+              pressTimer.current = setTimeout(() => {
+                likeHoldFired();
+                setLikesPopupOpen(true);
+              }, 500);
             }}
             onTouchEnd={() => clearTimeout(pressTimer.current)}
             onTouchMove={() => clearTimeout(pressTimer.current)}
@@ -28370,8 +28394,8 @@ function FavouritesScreen({ onBack, onOpenProfile }) {
             <button onClick={() => onOpenProfile?.(pp.id)} className="flex items-center gap-3 flex-1 min-w-0 text-start">
               <Avatar username={pp.username} avatarUrl={pp.avatar_url} size={46} />
               <div className="min-w-0">
-                <p className="text-sm truncate" style={{ color: "var(--text)", fontWeight: 700 }}>{pp.username}</p>
-                {pp.full_name && <p translate="no" className="text-[12px] truncate" style={{ color: "var(--text-muted)" }}>{pp.full_name}</p>}
+                <p className="text-sm truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 700 }}>{pp.username}</p>
+                {pp.full_name && <p translate="no" className="text-[12px] truncate loop-bidi" style={{ color: "var(--text-muted)" }}>{pp.full_name}</p>}
               </div>
             </button>
             <button onClick={() => remove(pp.id)} className="rounded-lg px-3.5 h-8 text-[13px]" style={{ background: "var(--surface)", color: "var(--text)", fontWeight: 700, border: "1px solid var(--border)" }}>
@@ -28523,7 +28547,7 @@ function YourActivityScreen({ currentUserId, onBack, onOpenPost }) {
               className="w-full text-start px-4 py-3"
               style={{ borderBottom: "1px solid var(--border-subtle)" }}
             >
-              <p translate="no" className="text-sm" style={{ color: "var(--text)", wordBreak: "break-word" }}>{c.content}</p>
+              <p translate="no" className="text-sm loop-bidi" style={{ color: "var(--text)", wordBreak: "break-word" }}>{c.content}</p>
               <span className="text-[11px] mt-1 block" style={{ color: "var(--text-muted)" }}>{agoLabel(c.created_at)}</span>
             </button>
           ))
@@ -29101,7 +29125,7 @@ function ShareProfileSheet({ profile, currentUserId, onClose, onOpenQR }) {
       <div className="flex items-center gap-3 px-4 pb-3">
         <Avatar username={profile.username} avatarUrl={profile.avatar_url} size={48} />
         <div className="min-w-0">
-          <p className="text-sm truncate" style={{ color: "var(--text)", fontWeight: 700 }}>@{profile.username}</p>
+          <p className="text-sm truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 700 }}>@{profile.username}</p>
           <p className="text-[11px] truncate" style={{ color: "var(--text-muted)" }}>{link.replace(/^https?:\/\//, "")}</p>
         </div>
       </div>
@@ -29226,8 +29250,8 @@ function PeopleListScreen({ kind, title, hint, currentUserId, onBack, onOpenProf
             <button onClick={() => onOpenProfile?.(m.id)} className="flex items-center gap-3 flex-1 min-w-0 text-start">
               <Avatar username={m.username} avatarUrl={m.avatar_url} size={44} />
               <div className="flex-1 min-w-0">
-                <p className="text-[13px] truncate" style={{ color: "var(--text)", fontWeight: 600 }}>{m.username}</p>
-                {m.full_name && <p translate="no" className="text-xs truncate mt-0.5" style={{ color: "var(--text-muted)" }}>{m.full_name}</p>}
+                <p className="text-[13px] truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 600 }}>{m.username}</p>
+                {m.full_name && <p translate="no" className="text-xs truncate mt-0.5 loop-bidi" style={{ color: "var(--text-muted)" }}>{m.full_name}</p>}
               </div>
             </button>
             <button
@@ -29258,7 +29282,7 @@ function PeopleListScreen({ kind, title, hint, currentUserId, onBack, onOpenProf
       {shown.slice(0, 25).map((c) => (
         <div key={c.id} className="flex items-center gap-3 px-4 py-2.5">
           <Avatar username={c.username} avatarUrl={c.avatar_url} size={44} />
-          <span className="flex-1 text-sm truncate" style={{ color: "var(--text)", fontWeight: 600 }}>{c.username}</span>
+          <span className="flex-1 text-sm truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 600 }}>{c.username}</span>
           <button
             onClick={() => add(c)}
             disabled={busyId === c.id}
@@ -29858,7 +29882,7 @@ function EditProfileScreen({ currentUserId: passedUserId, onBack, onSaved }) {
         <div className="flex items-center justify-between mb-1.5">
           <label className="text-[11px]" style={{ color: "var(--text-muted)" }}>Username</label>
           {nameState && (
-            <span className="text-[11px]" style={{ color: nameState.color, fontWeight: 600 }}>{nameState.text}</span>
+            <span className="text-[11px] loop-bidi" style={{ color: nameState.color, fontWeight: 600 }}>{nameState.text}</span>
           )}
         </div>
         <div
@@ -30332,7 +30356,7 @@ function ProfileFeedScreen({ postIds, startIndex, title, currentUserId, onBack, 
                   <Avatar username={post.username} avatarUrl={post.avatarUrl} size={36} />
                   <div className="flex flex-col leading-tight min-w-0 text-start">
                     <span className="flex items-center gap-1 min-w-0">
-                      <span className="text-[13px] truncate" style={{ color: "var(--text)", fontWeight: 600 }}>{post.username}</span>
+                      <span className="text-[13px] truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 600 }}>{post.username}</span>
                       {post.audience === "close" && (
                       <span className="shrink-0 flex" title={trText("Close Friends")} data-post-close="">
                         <CloseFriendsStar size={14} />
@@ -30394,9 +30418,16 @@ function ProfileFeedScreen({ postIds, startIndex, title, currentUserId, onBack, 
 
                 <div className="flex flex-col items-center" style={{ minWidth: 34 }}>
                   <button
-                    onClick={() => toggleLike(post)}
+                    onClick={() => {
+                      if (likeHoldConsume()) return;
+                      toggleLike(post);
+                    }}
                     onTouchStart={() => {
-                      likePressRef.current = setTimeout(() => setLikesFor(post), 500);
+                      likeHoldStart();
+                      likePressRef.current = setTimeout(() => {
+                        likeHoldFired();
+                        setLikesFor(post);
+                      }, 500);
                     }}
                     onTouchEnd={() => clearTimeout(likePressRef.current)}
                     onTouchMove={() => clearTimeout(likePressRef.current)}
@@ -31007,7 +31038,7 @@ function HighlightsRow({ profileId, username, isOwn, onOpen, onNew }) {
               )}
             </div>
           </div>
-          <span translate="no" className="text-[11px] truncate w-full text-center" style={{ color: "var(--text)" }}>{h.title}</span>
+          <span translate="no" className="text-[11px] truncate w-full text-center loop-bidi" style={{ color: "var(--text)" }}>{h.title}</span>
         </button>
       ))}
       {isOwn && archivedItems.length > 0 && (
@@ -31090,7 +31121,7 @@ function HighlightsRow({ profileId, username, isOwn, onOpen, onNew }) {
                     <Star size={16} color="var(--text-muted)" />
                   )}
                 </div>
-                <span translate="no" className="flex-1 min-w-0 text-sm truncate" style={{ color: "var(--text)", fontWeight: 600 }}>{h.title}</span>
+                <span translate="no" className="flex-1 min-w-0 text-sm truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 600 }}>{h.title}</span>
                 <button
                   onClick={() => setArchived(h, false)}
                   className="rounded-lg px-3 h-8 text-xs shrink-0"
@@ -31275,7 +31306,7 @@ function NoteBubble({ profile, isOwn, onEdit }) {
       onClick={isOwn ? onEdit : undefined}
       disabled={!isOwn}
       className="absolute text-start z-10 transition-transform active:scale-95"
-      style={{ bottom: "calc(100% - 18px)", insetInlineStart: -4, width: "max-content", maxWidth: 176 }}
+      style={{ bottom: "calc(100% - 10px)", insetInlineStart: 4, width: "max-content", maxWidth: 176 }}
       data-profile-note={fresh ? "on" : "empty"}
     >
       <NoteCloud text={fresh ? profile.note || "" : ""} placeholder={<NotePrompt />} color={color} emoji={fresh ? profile.note_emoji : ""} maxWidth={176}>
@@ -31284,10 +31315,10 @@ function NoteBubble({ profile, isOwn, onEdit }) {
             {profile.note_gif ? (
               <span className="flex items-center gap-2">
                 <img src={profile.note_gif} alt="" className="rounded-lg object-cover shrink-0" style={{ width: 34, height: 34 }} draggable={false} />
-                {profile.note ? <span className="text-start" translate="no">{profile.note}</span> : null}
+                {profile.note ? <span className="text-start" translate="no" dir="auto">{profile.note}</span> : null}
               </span>
             ) : profile.note ? (
-              <span translate="no">{profile.note}</span>
+              <span translate="no" dir="auto">{profile.note}</span>
             ) : null}
             <NoteMusicLine sound={profile.note_sound} />
           </span>
@@ -31390,7 +31421,7 @@ function AvatarViewer({ profile, isOwn, isFollowing, onFollow, onEditPhoto, onSh
         <button onClick={onClose} aria-label="Close">
           <ChevronLeft size={24} color="rgba(255,255,255,0.8)" />
         </button>
-        <span className="text-[15px] truncate" style={{ color: "rgba(255,255,255,0.75)", fontWeight: 700 }}>{profile.username}</span>
+        <span className="text-[15px] truncate loop-bidi" style={{ color: "rgba(255,255,255,0.75)", fontWeight: 700 }}>{profile.username}</span>
       </div>
       <div className="relative flex-1 flex items-center justify-center px-8">
         <div
@@ -32668,7 +32699,7 @@ function ProfileScreen({ userId, initialHighlightId, onHighlightOpened, onMessag
                       style={{ cursor: isOwnProfile ? "pointer" : "default" }}
                     >
                       <BI size={13} className="shrink-0" /> {bk.label}{" "}
-                      <span className="truncate" style={{ color: "var(--text)", fontWeight: 600 }}>{banner.text}</span>
+                      <span className="truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 600 }}>{banner.text}</span>
                     </button>
                   </>
                 );
@@ -32687,7 +32718,7 @@ function ProfileScreen({ userId, initialHighlightId, onHighlightOpened, onMessag
         {profile.bio && (
           <p
             translate="no"
-            className="text-[13px] mt-0.5"
+            className="text-[13px] mt-0.5 loop-bidi"
             style={{ color: "var(--text)", whiteSpace: "pre-wrap", lineHeight: 1.4, ...(bioFont && bioFont !== "default" ? { fontFamily: fontOf(bioFont).stack, fontSize: 14.5 } : {}) }}
           >
             {profile.bio}
@@ -32701,7 +32732,7 @@ function ProfileScreen({ userId, initialHighlightId, onHighlightOpened, onMessag
             className="flex items-center gap-1.5 mt-1 max-w-full text-start active:opacity-60"
           >
             <Radio size={14} color="var(--accent-solid)" className="shrink-0" />
-            <span className="text-[13px] truncate" style={{ color: "var(--text)", fontWeight: 600 }}>{ownChannel.name}</span>
+            <span className="text-[13px] truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 600 }}>{ownChannel.name}</span>
             <span className="text-[12px] shrink-0" style={{ color: "var(--text-muted)" }}>
               · {formatCount(ownChannel.members)} {ownChannel.members === 1 ? "member" : "members"}
             </span>
@@ -33745,7 +33776,7 @@ function InboxToast({ toast, onUndo }) {
       style={{ bottom: "calc(84px + env(safe-area-inset-bottom, 0px))", background: "var(--text)", color: "var(--bg)", fontWeight: 600, boxShadow: "0 8px 24px rgba(0,0,0,0.35)", whiteSpace: "nowrap", animation: "loopPop 0.18s ease-out" }}
       data-inbox-toast=""
     >
-      <span>{toast.text}</span>
+      <span className="loop-bidi">{toast.text}</span>
       {toast.undo ? (
         <button type="button" onClick={onUndo} className="rounded-full px-3 h-8" style={{ color: "var(--accent-solid)", fontWeight: 800 }}>
           Undo
@@ -34321,7 +34352,7 @@ function MessagesScreen({ onBack, startWith, asTab = false, onChatOpenChange }) 
                 )}
                 <div className="flex-1 min-w-0">
                   <p className="text-[14px] truncate" style={{ color: "var(--text)", fontWeight: 700 }}>{c.displayName}</p>
-                  <p className="text-[13px] truncate mt-0.5" style={{ color: "var(--text-muted)" }}>{c.lastMessage}</p>
+                  <p className="text-[13px] truncate mt-0.5 loop-bidi" style={{ color: "var(--text-muted)" }}>{c.lastMessage}</p>
                 </div>
                 <span className="text-[11px] shrink-0" style={{ color: "var(--text-muted)" }}>{timeShort(c.lastMessageAt)}</span>
               </button>
@@ -34369,7 +34400,7 @@ function MessagesScreen({ onBack, startWith, asTab = false, onChatOpenChange }) 
                     {!c.isGroup && <StreakBadge s={streaks[c.conversationId]} />}
                     {c.mutedMessages && <VolumeX size={11} color="var(--text-muted)" style={{ flexShrink: 0 }} />}
                   </p>
-                  <p className="text-[13px] truncate mt-0.5" style={{ color: c.unread > 0 ? "var(--text)" : "var(--text-muted)", fontWeight: c.unread > 0 ? 600 : 400 }}>
+                  <p className="text-[13px] truncate mt-0.5 loop-bidi" style={{ color: c.unread > 0 ? "var(--text)" : "var(--text-muted)", fontWeight: c.unread > 0 ? 600 : 400 }}>
                     {c.lastMessage || "Say hi 👋"}
                   </p>
                 </div>
@@ -34610,7 +34641,7 @@ function MessagesScreen({ onBack, startWith, asTab = false, onChatOpenChange }) 
                 className="w-full flex items-center gap-3 px-4 py-3 text-start transition-colors active:bg-[var(--active-highlight)]"
               >
                 <Avatar username={p.username} avatarUrl={p.avatar_url} size={52} />
-                <span className="text-[14px] truncate" style={{ color: "var(--text)", fontWeight: 600 }}>{p.username}</span>
+                <span className="text-[14px] truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 600 }}>{p.username}</span>
               </button>
             ))
           )
@@ -34755,7 +34786,7 @@ function NewGroupScreen({ currentUserId, onBack, onCreated, preselect = null }) 
           return (
             <button key={p.id} onClick={() => toggle(p)} className="w-full flex items-center gap-3 px-4 py-2.5 text-start">
               <Avatar username={p.username} avatarUrl={p.avatar_url} size={40} />
-              <span className="flex-1 text-sm" style={{ color: "var(--text)", fontWeight: 600 }}>{p.username}</span>
+              <span className="flex-1 text-sm loop-bidi" style={{ color: "var(--text)", fontWeight: 600 }}>{p.username}</span>
               <div
                 className="w-5 h-5 rounded-full flex items-center justify-center"
                 style={{ background: isSel ? ACCENT : "transparent", border: isSel ? "none" : "1.5px solid var(--toggle-off)" }}
@@ -35483,7 +35514,7 @@ function ForwardSheet({ message, currentUserId, onClose, onDone }) {
             {shownPeople.map((p) => (
               <div key={p.id} className="flex items-center gap-3 px-4 py-2.5">
                 <Avatar username={p.username} avatarUrl={p.avatar_url} size={44} />
-                <span className="flex-1 text-sm truncate" style={{ color: "var(--text)", fontWeight: 600 }}>{p.username}</span>
+                <span className="flex-1 text-sm truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 600 }}>{p.username}</span>
                 <Btn id={p.id} onClick={() => forwardToPerson(p)} />
               </div>
             ))}
@@ -35777,7 +35808,7 @@ function GroupManageSheet({ conversationId, title, avatarUrl, currentUserId, onC
           {shownCandidates.slice(0, 20).map((c) => (
             <div key={c.id} className="flex items-center gap-3 px-4 py-2.5">
               <Avatar username={c.username} avatarUrl={c.avatar_url} size={40} />
-              <span className="flex-1 text-sm truncate" style={{ color: "var(--text)", fontWeight: 600 }}>{c.username}</span>
+              <span className="flex-1 text-sm truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 600 }}>{c.username}</span>
               <button
                 onClick={() => addMember(c)}
                 disabled={busyId === c.id}
@@ -36150,6 +36181,7 @@ function chatAreaStyle(t) {
   return {
     background: t.bg,
     "--surface": t.other,
+    "--soft-fill": t.other,
     "--text": t.otherText,
     "--text-muted": t.muted,
     "--text-secondary": t.muted,
@@ -36278,7 +36310,7 @@ function DailyPoolSheet({ kind, badge, chosen, onDone, onClose }) {
                       </span>
                     )}
                   </span>
-                  <span className="text-[10.5px] truncate w-full text-center" style={{ color: "var(--text)", fontWeight: on ? 700 : 500 }}>{x.name}</span>
+                  <span className="text-[10.5px] truncate w-full text-center loop-bidi" style={{ color: "var(--text)", fontWeight: on ? 700 : 500 }}>{x.name}</span>
                 </button>
               );
             })}
@@ -36513,7 +36545,7 @@ function CustomiseSheet({ conversationId, table = "conversations", rowId, theme,
                   border: on ? "2.5px solid var(--accent-solid)" : "1px solid var(--border)",
                 }}
               >
-                <span className="self-start rounded-full" style={{ width: "62%", height: 10, background: th.other || "var(--surface)" }} />
+                <span className="self-start rounded-full" style={{ width: "62%", height: 10, background: th.other || "var(--soft-fill, var(--surface))" }} />
                 <span className="self-end rounded-full" style={{ width: "55%", height: 10, background: th.bubble }} />
                 <span className="self-end rounded-full" style={{ width: "40%", height: 10, background: th.bubble }} />
                 {on && (
@@ -36522,7 +36554,7 @@ function CustomiseSheet({ conversationId, table = "conversations", rowId, theme,
                   </span>
                 )}
               </span>
-              <span className="text-[11px]" style={{ color: "var(--text)", fontWeight: on ? 700 : 500 }}>{th.name}</span>
+              <span className="text-[11px] loop-bidi" style={{ color: "var(--text)", fontWeight: on ? 700 : 500 }}>{th.name}</span>
             </button>
           );
         })}
@@ -36563,7 +36595,7 @@ function CustomiseSheet({ conversationId, table = "conversations", rowId, theme,
                   </span>
                 )}
               </span>
-              <span className="text-[11px]" style={{ color: "var(--text)", fontWeight: on ? 700 : 500 }}>{th.name}</span>
+              <span className="text-[11px] loop-bidi" style={{ color: "var(--text)", fontWeight: on ? 700 : 500 }}>{th.name}</span>
             </button>
           );
         })}
@@ -37040,7 +37072,7 @@ function CollaboratorsSheet({ collection, currentUserId, onClose, onChanged }) {
         rows.map((r) => (
           <div key={r.user_id} className="flex items-center gap-3 px-4 py-2.5">
             <Avatar username={r.username} avatarUrl={r.avatarUrl} size={40} />
-            <span className="flex-1 text-sm truncate" style={{ color: "var(--text)", fontWeight: 600 }}>{r.username}</span>
+            <span className="flex-1 text-sm truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 600 }}>{r.username}</span>
             {(isOwner || r.user_id === currentUserId) && (
               <button onClick={() => remove(r)} disabled={busyId === r.user_id} className="p-1 shrink-0 transition-transform active:scale-90">
                 <UserMinus size={17} color="var(--heart)" />
@@ -37068,7 +37100,7 @@ function CollaboratorsSheet({ collection, currentUserId, onClose, onChanged }) {
             {shown.slice(0, 20).map((c) => (
               <div key={c.id} className="flex items-center gap-3 px-4 py-2.5">
                 <Avatar username={c.username} avatarUrl={c.avatar_url} size={40} />
-                <span className="flex-1 text-sm truncate" style={{ color: "var(--text)", fontWeight: 600 }}>{c.username}</span>
+                <span className="flex-1 text-sm truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 600 }}>{c.username}</span>
                 <button
                   onClick={() => add(c)}
                   disabled={busyId === c.id}
@@ -37646,7 +37678,7 @@ function SavedScreen({ onBack, onOpenPost }) {
                     <Bookmark size={24} color="var(--toggle-off)" />
                   )}
                 </div>
-                <span translate="no" className="text-[13px] truncate block" style={{ color: "var(--text)", fontWeight: 600 }}>{c.name}</span>
+                <span translate="no" className="text-[13px] truncate block loop-bidi" style={{ color: "var(--text)", fontWeight: 600 }}>{c.name}</span>
                 <span className="flex items-center gap-1 text-[11px]" style={{ color: "var(--text-muted)" }}>{trJoin("{0} post{1}{2}", c.count, c.count === 1 ? "" : "s", c.is_collaborative && (
                     <>
                       {" · "}
@@ -37847,7 +37879,7 @@ function ScheduleMessageSheet({ conversationId, currentUserId, presetText, onClo
               <div key={x.id} className="flex items-center gap-3 py-2" style={{ borderTop: "1px solid var(--border-subtle)" }}>
                 <Clock size={15} color="var(--text-muted)" className="shrink-0" />
                 <div className="flex-1 min-w-0">
-                  <p translate="no" className="text-[13px] truncate" style={{ color: "var(--text)" }}>{x.content}</p>
+                  <p translate="no" className="text-[13px] truncate loop-bidi" style={{ color: "var(--text)" }}>{x.content}</p>
                   <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>
                     {new Date(x.send_at).toLocaleString(I18N_LOCALE, { dateStyle: "medium", timeStyle: "short" })}
                   </p>
@@ -38586,7 +38618,7 @@ function VoiceText({ url, mine }) {
           dir="auto"
           data-voice-text-body=""
         >
-          {st.text ? <span translate="no">{st.text}</span> : <span style={{ color: "var(--text-muted)" }}>No words were heard</span>}
+          {st.text ? <span className="loop-bidi" translate="no">{st.text}</span> : <span style={{ color: "var(--text-muted)" }}>No words were heard</span>}
         </div>
       )}
       <button type="button" onClick={run} className="flex items-center gap-1 text-[11.5px] mx-1 transition-opacity active:opacity-60" style={{ color: "var(--text-muted)", fontWeight: 600 }} data-voice-text-btn="">
@@ -39881,14 +39913,15 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
   return (
     <div className="relative flex flex-col h-full" style={{ background: "var(--bg)", fontFamily: chatFont.stack }}>
       {/* header */}
-      <div className="flex items-center gap-2 px-4 pt-4 pb-3 relative z-[5]" style={{ borderBottom: "1px solid var(--border-subtle)", ...(themeBarStyle(chatTheme, "top") || {}) }} data-chat-header={chatTheme?.bg ? "themed" : ""}>
+      <div className="flex items-center gap-1 px-4 pt-4 pb-3 relative z-[5]" style={{ borderBottom: "1px solid var(--border-subtle)", ...(themeBarStyle(chatTheme, "top") || {}) }} data-chat-header={chatTheme?.bg ? "themed" : ""}>
         <button onClick={onBack} aria-label="Back" className="-ms-1.5 p-1 shrink-0 transition-transform active:scale-90">
           <ChevronLeft size={24} color="var(--text)" />
         </button>
         <button
           onClick={() => isGroup && setGroupSheet(true)}
           disabled={!isGroup}
-          className="flex items-center gap-2.5 min-w-0 flex-1 text-start"
+          className="flex items-center gap-2.5 min-w-0 flex-1 text-start ms-1 me-1"
+          data-chat-title=""
         >
           {isGroup ? (
             convoMeta.avatar_url ? (
@@ -39901,7 +39934,7 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
           ) : (
             <Avatar username={title} avatarUrl={chatAvatarUrl} size={32} />
           )}
-          <span className="text-sm truncate" style={{ color: "var(--text)", fontWeight: 700 }}>
+          <span className="text-sm truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 700 }}>
             {!isGroup && nicknames[otherUser?.id] ? nicknames[otherUser.id] : title}
           </span>
           {streakShown(streak) && (
@@ -39941,6 +39974,7 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
             setSearchOpen((v) => !v);
             setSearchQuery("");
           }}
+          aria-label="Search in this chat"
           className="p-1 shrink-0 transition-transform active:scale-90"
         >
           <Search size={19} color={searchOpen ? "var(--accent-solid)" : "var(--text)"} />
@@ -40251,7 +40285,7 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
                           style={{
                             position: "relative",
                             cursor: m.effect ? "pointer" : undefined,
-                            background: mine ? chatTheme.bubble : "var(--surface)",
+                            background: mine ? chatTheme.bubble : "var(--soft-fill, var(--surface))",
                             color: mine ? chatTheme.on : "var(--text)",
                             borderRadius: bubbleRadius,
                             whiteSpace: "pre-wrap",
@@ -40263,7 +40297,7 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
                           {m.effect === "secret" && !revealed.has(m.id) ? (
                             <InkCover onReveal={() => revealSecret(m)}>{m.content}</InkCover>
                           ) : (
-                          <span className={m.effect === "secret" || m.effect === "gift" ? "loop-cfx-reveal block" : undefined}>
+                          <span dir="auto" className={m.effect === "secret" || m.effect === "gift" ? "loop-cfx-reveal block" : "block"}>
                           <LinkifiedText text={m.content} light={mine} />
                           </span>
                           )}
@@ -40326,7 +40360,7 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
 
         {typingUsers.length > 0 && !q && (
           <div className="flex items-center gap-1 ms-1 mb-1">
-            <div className="px-3 py-2 rounded-2xl" style={{ background: "var(--surface)" }}>
+            <div className="px-3 py-2 rounded-2xl" style={{ background: "var(--soft-fill, var(--surface))" }}>
               <span className="text-xs" style={{ color: "var(--text-muted)" }}>
                 {isGroup ? trJoin("{0} typing...", typingUsers.join(", ")) : "typing..."}
               </span>
@@ -40372,11 +40406,11 @@ function ChatScreen({ conversationId, isGroup, chatTitle, chatAvatarUrl, otherUs
           <p className="text-[12.5px] text-center mb-3" style={{ color: "var(--text-secondary)", lineHeight: 1.45 }}>{trJoin("{0} They won't know you've seen it until you accept.", isGroup ? "You were added to this group by someone you don't follow." : trJoin("{0} wants to send you a message.", title))}</p>
           <div className="flex gap-2">
             {!isGroup && otherUser?.id && (
-              <button onClick={blockFromRequest} className="flex-1 h-11 rounded-xl text-sm loop-press" style={{ background: "var(--surface)", color: "var(--heart)", fontWeight: 700 }}>
+              <button onClick={blockFromRequest} className="flex-1 h-11 rounded-xl text-sm loop-press" style={{ background: "var(--soft-fill, var(--surface))", color: "var(--heart)", fontWeight: 700 }}>
                 Block
               </button>
             )}
-            <button onClick={deleteRequest} className="flex-1 h-11 rounded-xl text-sm loop-press" style={{ background: "var(--surface)", color: "var(--text)", fontWeight: 700 }}>
+            <button onClick={deleteRequest} className="flex-1 h-11 rounded-xl text-sm loop-press" style={{ background: "var(--soft-fill, var(--surface))", color: "var(--text)", fontWeight: 700 }}>
               Delete
             </button>
             <button onClick={acceptRequest} className="flex-1 h-11 rounded-xl text-sm loop-press" style={{ background: ACCENT, color: "var(--on-accent)", fontWeight: 700 }}>
@@ -41141,7 +41175,7 @@ function NotificationsScreen({ onBack }) {
                 <Avatar username={n.username} avatarUrl={n.avatarUrl} size={44} />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm" style={{ color: "var(--text)" }}>
-                    <span style={{ fontWeight: 600 }}>{n.username}</span>{" "}
+                    <span className="loop-bidi" style={{ fontWeight: 600 }}>{n.username}</span>{" "}
                     {n.type === "verification"
                       ? n.verifyStatus === "approved"
                         ? "approved your request — your account is now verified"
@@ -41380,7 +41414,7 @@ function CommentsScreen({ postId, postOwnerId, onBack }) {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm" style={{ color: "var(--text)", whiteSpace: "pre-wrap" }}>
-                  <span style={{ fontWeight: 600 }}>{c.username}</span> {c.content}
+                  <span className="loop-bidi" style={{ fontWeight: 600 }}>{c.username}</span> {c.content}
                 </p>
                 {c.user_id === userId && (
                   <button onClick={() => deleteComment(c)} className="text-[10px] mt-1" style={{ color: "var(--heart)" }}>
@@ -41835,7 +41869,7 @@ function ModerationScreen({ onBack }) {
             <div key={b.user_id} className="flex items-center gap-3 py-2.5" style={{ borderBottom: "1px solid var(--border-subtle)" }}>
               <Avatar username={b.username || "?"} avatarUrl={b.avatar_url} size={42} />
               <div className="flex-1 min-w-0">
-                <p className="text-sm truncate" style={{ color: "var(--text)", fontWeight: 700 }}>{b.username}</p>
+                <p className="text-sm truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 700 }}>{b.username}</p>
                 <p className="text-[11px] truncate" style={{ color: "var(--text-muted)" }}>
                   {b.until ? `Until ${new Date(b.until).toLocaleDateString(I18N_LOCALE)}` : "Permanent"} · {b.reason || "—"}
                   {b.banned_by_username ? ` · by ${b.banned_by_username}` : ""}
@@ -41851,7 +41885,7 @@ function ModerationScreen({ onBack }) {
             <div key={m.user_id} className="flex items-center gap-3 py-2.5" style={{ borderBottom: "1px solid var(--border-subtle)" }}>
               <Avatar username={m.username || "?"} avatarUrl={m.avatar_url} size={42} />
               <div className="flex-1 min-w-0">
-                <p className="text-sm truncate" style={{ color: "var(--text)", fontWeight: 700 }}>{m.username}</p>
+                <p className="text-sm truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 700 }}>{m.username}</p>
                 <p className="text-[11px] capitalize" style={{ color: "var(--text-muted)" }}>{m.role}</p>
               </div>
               {role === "admin" && m.role === "moderator" && (

@@ -3,6 +3,7 @@
 /** @jsxFrag LoopFragment */
 // Loop draws every screen through jsxT() so the app can show any language.
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { supabase as liveSupabase } from "./lib/supabaseClient";
 import {
   Home,
@@ -43,7 +44,6 @@ import {
   Bookmark,
   Play,
   SendHorizontal,
-  Repeat2,
   Image as ImageIcon,
   Video,
   Grid3x3,
@@ -3084,6 +3084,7 @@ const THEME_CSS = `
     --page-bg: #FAFAFA;
     --surface: #FFFFFF;
     --surface-raised: #FFFFFF;
+    --soft-fill: #EFEFEF;
     --active-highlight: #F0F0F0;
     --border: #DBDBDB;
     --border-subtle: #EFEFEF;
@@ -3192,6 +3193,10 @@ const THEME_CSS = `
   .loop-press-ring { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 9999px; opacity: 0; pointer-events: none; animation: loopPressRing 0.6s ease-out; }
   @keyframes loopPressRing { 0% { opacity: 0.35; transform: scale(0.4); } 100% { opacity: 0; transform: scale(9); } }
   @media (prefers-reduced-motion: reduce) { .loop-press, .loop-press:not(:disabled):active { transition: none; transform: none; } .loop-press-done, .loop-press-ring { animation: none; } }
+  .loop-menu-rows button { text-align: start; }
+  .loop-bidi { unicode-bidi: plaintext; }
+  .loop-bidi:not(.text-center):not(.text-end):not(.text-right):not(.text-left) { text-align: -webkit-match-parent; text-align: match-parent; }
+  .loop-frame input:not([type]), .loop-frame input[type=text], .loop-frame input[type=search] { text-overflow: ellipsis; }
   @keyframes loopUpIn { from { opacity: 0; transform: translateY(-10px); max-height: 0; } to { opacity: 1; transform: none; max-height: 120px; } }
   .loop-up-in { animation: loopUpIn 0.42s cubic-bezier(0.2, 0.9, 0.3, 1) both; overflow: hidden; }
   @keyframes loopUpRise { from { opacity: 0; transform: translateY(18px) scale(0.97); } to { opacity: 1; transform: none; } }
@@ -3774,7 +3779,7 @@ function LocationLink({ location, light = false, size = 11 }) {
       style={{ color: light ? "rgba(255,255,255,0.88)" : "var(--text-secondary)", fontSize: size }}
     >
       <MapPin size={size - 2} className="shrink-0" />
-      <span className="truncate">{location}</span>
+      <span className="truncate loop-bidi">{location}</span>
     </span>
   );
 }
@@ -5747,7 +5752,7 @@ function AudioClipStep({ item, onBack, onDone, initialStart = 0 }) {
         <SoundCover s={item} size={168} radius={22} />
         <div className="text-center min-w-0 max-w-full">
           <p className="text-[18px] truncate" translate="no" style={{ color: "var(--text)", fontWeight: 800 }}>{soundName(item)}</p>
-          <p className="text-[14px] truncate mt-0.5" translate="no" style={{ color: "var(--text-muted)" }}>{item.ownerName}</p>
+          <p className="text-[14px] truncate mt-0.5 loop-bidi" translate="no" style={{ color: "var(--text-muted)" }}>{item.ownerName}</p>
         </div>
         <button onClick={toggle} className="w-14 h-14 rounded-full flex items-center justify-center loop-press" style={{ background: "var(--text)" }} aria-label={playing ? "Pause" : "Play"} data-clip-play="">
           {playing ? <Pause size={24} color="var(--bg)" fill="var(--bg)" /> : <Play size={24} color="var(--bg)" fill="var(--bg)" style={{ marginInlineStart: 3 }} />}
@@ -6006,9 +6011,9 @@ function WhoIsThis({ exclude, onPick, onCancel }) {
               <button key={p.id} onClick={() => onPick(p)} className="w-full flex items-center gap-3 px-4 py-2 text-start active:opacity-70" data-who-pick={p.username}>
                 <Avatar username={p.username} avatarUrl={p.avatar_url} size={44} />
                 <span className="min-w-0">
-                  <span className="block text-[14px] truncate" style={{ color: "#FFFFFF", fontWeight: 600 }}>{p.username}</span>
+                  <span className="block text-[14px] truncate loop-bidi" style={{ color: "#FFFFFF", fontWeight: 600 }}>{p.username}</span>
                   {p.full_name && (
-                    <span className="block text-[13px] truncate" translate="no" style={{ color: "rgba(255,255,255,0.6)" }}>{p.full_name}</span>
+                    <span className="block text-[13px] truncate loop-bidi" translate="no" style={{ color: "rgba(255,255,255,0.6)" }}>{p.full_name}</span>
                   )}
                 </span>
               </button>
@@ -6808,7 +6813,7 @@ function PostInsightsSheet({ post, onClose }) {
         ["Comments", st.comments, <MessageCircle key="i" size={18} color="var(--text)" />],
         ["Shares", st.shares, <ShareIcon key="i" size={18} color="var(--text)" />],
         ["Saves", st.saves, <Bookmark key="i" size={18} color="var(--text)" />],
-        ["Reposts", st.reposts, <Repeat2 key="i" size={18} color="var(--text)" />],
+        ["Reposts", st.reposts, <RepostIcon key="i" size={18} color="var(--text)" />],
       ]
     : [];
   return (
@@ -7516,6 +7521,17 @@ function ViewSpot({ post }) {
   }, [post?.id]);
   return <span ref={ref} className="absolute inset-0 pointer-events-none" aria-hidden="true" data-view-spot={post?.id || ""} />;
 }
+// The play count on a grid tile (like Instagram's Reels tab).
+function TileViews({ n }) {
+  return (
+    <span className="absolute bottom-1.5 start-1.5 flex items-center gap-0.5 pointer-events-none" style={{ filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.75))" }} data-tile-views={n || 0}>
+      <Play size={13} color="#FFFFFF" strokeWidth={2.4} />
+      <span className="text-[12px]" style={{ color: "#FFFFFF", fontWeight: 700 }} translate="no">
+        {formatCount(n || 0)}
+      </span>
+    </span>
+  );
+}
 
 // ---- v29: a second road to the database, through Cloudflare ----
 // Some internet providers block supabase.co. Then Loop sends the very same
@@ -8204,6 +8220,40 @@ function InterestAsk({ onAnswer, onDismiss }) {
       </div>
     </div>
   );
+}
+
+// ---- v31: a layer for sheets that must cover the whole screen ----
+// A sheet drawn inside something that moves (Loops' caption and buttons slide with the loop) is squeezed into
+// that box. ScreenLayer draws its children on the app frame itself, so the sheet always covers the screen.
+// Touches inside it stay inside it (they don't swipe the loop or the tab behind it).
+function ScreenLayer({ children }) {
+  const [host, setHost] = useState(null);
+  useEffect(() => {
+    setHost(document.querySelector(".loop-frame") || document.body);
+  }, []);
+  if (!host) return null;
+  const stop = (e) => e.stopPropagation();
+  return createPortal(
+    <div style={{ display: "contents" }} data-reel-keep="" data-no-swipe="" onClick={stop} onTouchStart={stop} onTouchMove={stop} onTouchEnd={stop} onPointerDown={stop} onPointerUp={stop}>
+      {children}
+    </div>,
+    host
+  );
+}
+
+// ---- v31: holding a heart opens "Likes" — the tap that ends that hold is not a like ----
+// (Some phones send a tap when the finger lifts after a long press; it used to like the post and close the sheet.)
+let likeHeld = false;
+function likeHoldStart() {
+  likeHeld = false;
+}
+function likeHoldFired() {
+  likeHeld = true;
+}
+function likeHoldConsume() {
+  if (!likeHeld) return false;
+  likeHeld = false;
+  return true;
 }
 
 // ---- Little celebrations: reaction bursts and emoji showers ----
@@ -9619,7 +9669,7 @@ function SoundPickerSheet({ onPick, onClose }) {
               </button>
               <div className="flex-1 min-w-0">
                 <p translate="no" className="text-[14px] truncate" style={{ color: "var(--text)", fontWeight: 600 }}>{soundTitle(it.title)}</p>
-                {it.ownerName && <p className="text-[12px] truncate" style={{ color: "var(--text-muted)" }}>@{it.ownerName}</p>}
+                {it.ownerName && <p className="text-[12px] truncate loop-bidi" style={{ color: "var(--text-muted)" }}>@{it.ownerName}</p>}
               </div>
               <button
                 onClick={() => {
@@ -9971,6 +10021,13 @@ function Avatar({ username, avatarUrl, size = 40 }) {
   );
 }
 
+// Which way a piece of writing reads, from its first letter (Arabic, Hebrew, Persian, Urdu… right to left).
+function textDirOf(s) {
+  const m = /\p{L}/u.exec(s || "");
+  if (!m) return undefined;
+  return /[֐-ࣿיִ-﷿ﹰ-﻿]/.test(m[0]) ? "rtl" : "ltr";
+}
+
 // Caption the way Instagram shows it: one line, cut with "… more" at the very
 // end of that line; tapping it opens the whole caption with "less" at the end.
 // "more" only appears when there really is more (measured, or a line break).
@@ -10013,7 +10070,7 @@ function CaptionText({ username, caption, onOpenProfile, onMention, onTap, light
         e.stopPropagation();
         onOpenProfile?.();
       }}
-      style={{ color: nameColor, fontWeight: 600, marginRight: 5 }}
+      style={{ color: nameColor, fontWeight: 600, marginInlineEnd: 5 }}
     >
       {username}
     </span>
@@ -10038,9 +10095,9 @@ function CaptionText({ username, caption, onOpenProfile, onMention, onTap, light
   return (
     <>
       <div className="flex items-baseline text-sm" style={{ lineHeight: 1.4 }} onClick={showMore || onTap ? toggle : undefined}>
-        <span ref={ref} className="min-w-0" translate="no" style={{ color: bodyColor, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+        <span ref={ref} className="min-w-0" translate="no" dir={textDirOf(firstLine)} data-caption-line="" style={{ color: bodyColor, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
           {name}
-          {firstLine}
+          <bdi>{firstLine}</bdi>
           {hasMoreLines && !overflows ? "…" : ""}
         </span>
         {showMore && (
@@ -10255,10 +10312,27 @@ function LikesViewsPopup({ post, isOwner, onClose, onOpenProfile }) {
   useFollowReqTick();
   const [likers, setLikers] = useState(null);
   const [query, setQuery] = useState("");
+  const downOnDim = React.useRef(false);
   const [me, setMe] = useState(null);
   const [following, setFollowing] = useState(new Set());
-  // Views are for the person who posted (others see "Likes"), as on Instagram.
-  const isVideo = !!isOwner && (post.media_type === "reel" || post.media_type === "video");
+  // Videos show their views to everyone ("Likes and plays" on Instagram), unless the creator hid the counts.
+  const isVideo = (post.media_type === "reel" || post.media_type === "video") && (!!isOwner || !post.hide_likes);
+  const [views, setViews] = useState(post.views_count ?? null);
+  useEffect(() => {
+    if (!isVideo) return;
+    let off = false;
+    supabase
+      .from("posts")
+      .select("views_count")
+      .eq("id", post.id)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!off && data && data.views_count != null) setViews(Math.max(Number(data.views_count) || 0, Number(post.views_count) || 0));
+      });
+    return () => {
+      off = true;
+    };
+  }, [post.id, isVideo]);
 
   useEffect(() => {
     let cancelled = false;
@@ -10308,7 +10382,18 @@ function LikesViewsPopup({ post, isOwner, onClose, onOpenProfile }) {
 
   return (
     <>
-      <div className="fixed inset-0 z-[70]" style={{ background: "rgba(0,0,0,0.55)" }} onClick={onClose} />
+      <div
+        className="fixed inset-0 z-[70]"
+        style={{ background: "rgba(0,0,0,0.55)" }}
+        onPointerDown={() => (downOnDim.current = true)}
+        onTouchStart={() => (downOnDim.current = true)}
+        onClick={(e) => {
+          if (e.detail > 0 && !downOnDim.current) return; // the finger that opened the sheet lifting over it
+          downOnDim.current = false;
+          onClose();
+        }}
+        data-likes-dim=""
+      />
       <div
         className="fixed start-0 end-0 bottom-0 z-[71] rounded-t-3xl flex flex-col"
         style={{ background: "var(--bg)", border: "1px solid var(--border)", maxHeight: "82vh" }}
@@ -10326,9 +10411,9 @@ function LikesViewsPopup({ post, isOwner, onClose, onOpenProfile }) {
             {countHidden ? "—" : (post.likeCount || 0).toLocaleString(I18N_LOCALE)}
           </span>
           {isVideo && (
-            <span className="flex items-center gap-2 text-[17px]" style={{ color: "var(--text)", fontWeight: 600 }}>
+            <span className="flex items-center gap-2 text-[17px]" style={{ color: "var(--text)", fontWeight: 600 }} data-likes-views={views ?? 0}>
               <Play size={19} color="var(--text)" strokeWidth={2} />
-              {(post.views_count || 0).toLocaleString(I18N_LOCALE)}
+              {(views || 0).toLocaleString(I18N_LOCALE)}
             </span>
           )}
         </div>
@@ -10371,8 +10456,8 @@ function LikesViewsPopup({ post, isOwner, onClose, onOpenProfile }) {
                   >
                     <Avatar username={p.username} avatarUrl={p.avatar_url} size={48} />
                     <div className="min-w-0">
-                      <p className="text-sm truncate" style={{ color: "var(--text)", fontWeight: 700 }}>{p.username}</p>
-                      {p.full_name && <p translate="no" className="text-[13px] truncate" style={{ color: "var(--text-muted)" }}>{p.full_name}</p>}
+                      <p className="text-sm truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 700 }}>{p.username}</p>
+                      {p.full_name && <p translate="no" className="text-[13px] truncate loop-bidi" style={{ color: "var(--text-muted)" }}>{p.full_name}</p>}
                     </div>
                   </button>
                   {p.id !== me && <FollowPill id={p.id} following={following.has(p.id)} onClick={() => toggleFollow(p)} />}
@@ -10468,7 +10553,7 @@ function InThisPostSheet({ tags, isVideo, onClose, onOpenProfile }) {
                     {pp.username}
                     {pp.is_verified && <VerifiedBadge size={13} tier={pp.badge_tier} />}
                   </p>
-                  {pp.full_name && <p translate="no" className="text-[12px] truncate" style={{ color: "var(--text-muted)" }}>{pp.full_name}</p>}
+                  {pp.full_name && <p translate="no" className="text-[12px] truncate loop-bidi" style={{ color: "var(--text-muted)" }}>{pp.full_name}</p>}
                 </div>
               </button>
               {pp.id !== me && <FollowPill id={pp.id} following={following.has(pp.id)} onClick={() => toggle(pp)} />}
@@ -10796,7 +10881,7 @@ function PostOptionsSheet({ post, onClose, onSaved, onDeleted, initialView = "me
           <span className="text-[17px] min-w-0 truncate" style={{ color: "var(--text)", fontWeight: 800 }}>
             {view === "edit" ? "Edit" : view === "cover" ? "Cover" : "Post options"}
           </span>
-          <button onClick={onClose} aria-label="Close" className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-transform active:scale-90" style={{ background: "var(--surface)" }}>
+          <button onClick={onClose} aria-label="Close" className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-transform active:scale-90" style={{ background: "var(--soft-fill, var(--surface))" }}>
             <X size={18} color="var(--text-secondary)" />
           </button>
         </div>
@@ -11086,7 +11171,7 @@ function StorySheetShell({ title, onClose, children }) {
         </div>
         <div className="flex items-center justify-between gap-3 ps-4 pe-3 pt-1 pb-2">
           <span className="text-[17px] min-w-0 truncate" style={{ color: "var(--text)", fontWeight: 800 }}>{title}</span>
-          <button onClick={onClose} aria-label="Close" className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-transform active:scale-90" style={{ background: "var(--surface)" }}>
+          <button onClick={onClose} aria-label="Close" className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-transform active:scale-90" style={{ background: "var(--soft-fill, var(--surface))" }}>
             <X size={18} color="var(--text-secondary)" />
           </button>
         </div>
@@ -11796,7 +11881,7 @@ function AboutAccountSheet({ userId, onClose, onOpenProfile }) {
                 {info.username}
                 {info.is_verified && <VerifiedBadge size={15} tier={info.badge_tier} />}
               </span>
-              {info.full_name && <span translate="no" className="text-[13px]" style={{ color: "var(--text-muted)" }}>{info.full_name}</span>}
+              {info.full_name && <span translate="no" className="text-[13px] loop-bidi" style={{ color: "var(--text-muted)" }}>{info.full_name}</span>}
               {info.category && <span className="text-[12px] mt-0.5" style={{ color: "var(--text-muted)" }}>{info.category}</span>}
             </button>
             <p className="text-[12px] text-center mb-3" style={{ color: "var(--text-muted)" }}>
@@ -11846,7 +11931,7 @@ function SuggestedAccountsStrip({ people, onOpenProfile, onFollow, onDismiss }) 
             <button onClick={() => onOpenProfile(p.id)} className="flex flex-col items-center w-full">
               <Avatar username={p.username} avatarUrl={p.avatar_url} size={74} />
               <span className="text-[13px] mt-2 w-full flex items-center justify-center gap-1 min-w-0" style={{ color: "var(--text)", fontWeight: 600 }}>
-                <span className="truncate">{p.username}</span>
+                <span className="truncate loop-bidi">{p.username}</span>
                 {badgeIsActive(p) && <VerifiedBadge size={13} tier={p.badge_tier} />}
               </span>
               <span className="text-[11px] truncate w-full text-center" style={{ color: "var(--text-muted)", minHeight: 16 }}>
@@ -11894,7 +11979,7 @@ function SuggestCell({ p, onOpenProfile, onFollow, onDismiss }) {
       <button onClick={() => onOpenProfile(p.id)} className="flex flex-col items-center w-full min-w-0">
         <Avatar username={p.username} avatarUrl={p.avatar_url} size={66} />
         <span className="text-[13px] mt-2 w-full flex items-center justify-center gap-1 min-w-0" style={{ color: "var(--text)", fontWeight: 600 }}>
-          <span className="truncate">{p.username}</span>
+          <span className="truncate loop-bidi">{p.username}</span>
           {badgeIsActive(p) && <VerifiedBadge size={13} tier={p.badge_tier} />}
         </span>
         <span className="text-[11px] w-full text-center mt-0.5" style={{ color: "var(--text-muted)", minHeight: 30, lineHeight: "15px", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
@@ -11988,7 +12073,7 @@ function SuggestedReelsStrip({ reels, onOpenReel }) {
               <span className="flex items-center gap-1 text-[11px]" style={{ color: "#FFFFFF", fontWeight: 600 }}>
                 <Play size={10} color="#FFFFFF" fill="#FFFFFF" /> {formatCount(r.views_count || 0)}
               </span>
-              <span className="text-[11px] truncate w-full text-start" style={{ color: "#FFFFFF", fontWeight: 600 }}>{r.username}</span>
+              <span className="text-[11px] truncate w-full text-start loop-bidi" style={{ color: "#FFFFFF", fontWeight: 600 }}>{r.username}</span>
             </div>
           </button>
         ))}
@@ -12101,7 +12186,8 @@ function FeedVideo({ post, onOpenReel, onLike }) {
           <button
             onClick={(e) => {
               e.stopPropagation();
-              onOpenReel?.(post.id);
+              if (onOpenReel) onOpenReel(post.id);
+              else window.dispatchEvent(new CustomEvent("loop:watch-loops", { detail: post.id }));
             }}
             className="flex items-center gap-2 rounded-full ps-3.5 pe-4 h-10 text-[14px] transition-transform active:scale-95"
             style={{ background: "rgba(255,255,255,0.96)", color: "#111", fontWeight: 700 }}
@@ -12109,8 +12195,8 @@ function FeedVideo({ post, onOpenReel, onLike }) {
           >
             <span translate="no" style={{ display: "contents" }}>{trJoin("{0}Watch more loops", <NavIcon kind="reels" active size={19} color="#111" />)}</span>
           </button>
-          <button onClick={again} className="flex items-center gap-1.5 h-9 px-3 text-[14px]" style={{ color: "#fff", fontWeight: 700, textShadow: "0 1px 3px rgba(0,0,0,0.5)" }} data-loop-again="">
-            <span translate="no" style={{ display: "contents" }}>{trJoin("{0}Watch again", <RotateCcw size={17} color="#fff" strokeWidth={2.4} />)}</span>
+          <button onClick={again} className="flex items-center justify-center h-9 px-3 text-[14px] text-center" style={{ color: "#fff", fontWeight: 700, textShadow: "0 1px 3px rgba(0,0,0,0.5)" }} data-loop-again="">
+            <span translate="no">{trJoin("{0}Watch again", "").trim()}</span>
           </button>
         </div>
       )}
@@ -13124,9 +13210,16 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
 
               <div className="flex flex-col items-center" style={{ minWidth: 34 }}>
                 <button
-                  onClick={() => toggleLike(post)}
+                  onClick={() => {
+                    if (likeHoldConsume()) return;
+                    toggleLike(post);
+                  }}
                   onTouchStart={() => {
-                    pressTimers.current[post.id] = setTimeout(() => setLikesPopupFor(post.id), 500);
+                    likeHoldStart();
+                    pressTimers.current[post.id] = setTimeout(() => {
+                      likeHoldFired();
+                      setLikesPopupFor(post.id);
+                    }, 500);
                   }}
                   onTouchEnd={() => clearTimeout(pressTimers.current[post.id])}
                   onTouchMove={() => clearTimeout(pressTimers.current[post.id])}
@@ -14141,7 +14234,7 @@ function ReelCommentsSheet({
             <>
               {replyingTo && (
                 <div className="flex items-center justify-between mb-2 rounded-xl px-3 py-2" style={{ background: "var(--surface)" }}>
-                  <span className="text-xs" style={{ color: "var(--text-muted)" }}>{trJoin("Replying to {0}", <span style={{ color: "var(--text)", fontWeight: 700 }}>{replyingTo.username}</span>)}</span>
+                  <span className="text-xs" style={{ color: "var(--text-muted)" }}>{trJoin("Replying to {0}", <span className="loop-bidi" style={{ color: "var(--text)", fontWeight: 700 }}>{replyingTo.username}</span>)}</span>
                   <button
                     onClick={() => {
                       setReplyingTo(null);
@@ -14559,7 +14652,7 @@ const RICH_TOKEN = /((?:https?:\/\/|www\.)[^\s]+|@[a-zA-Z0-9_.]+|#[\p{L}\p{M}\p{
 function MentionText({ text, onMention }) {
   if (!text) return null;
   const parts = text.split(RICH_TOKEN);
-  return parts.map((part, i) => {
+  return <bdi>{parts.map((part, i) => {
     if (!part) return null;
     if (/^(https?:\/\/|www\.)/i.test(part)) {
       const trail = (part.match(/[).,!?]+$/) || [""])[0];
@@ -14609,7 +14702,7 @@ function MentionText({ text, onMention }) {
       );
     }
     return <React.Fragment key={i}>{part}</React.Fragment>;
-  });
+  })}</bdi>;
 }
 
 // Open a profile from an @name.
@@ -14717,7 +14810,7 @@ function CommentRow({
       </button>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5 flex-wrap">
-          <button onClick={onOpenProfile} className="text-[13px]" style={{ color: "var(--text)", fontWeight: 700 }}>{comment.username}</button>
+          <button onClick={onOpenProfile} className="text-[13px] loop-bidi" style={{ color: "var(--text)", fontWeight: 700 }}>{comment.username}</button>
           <span className="text-[11px]" style={{ color: "var(--text-muted)" }}>{timeAgo(comment.created_at)}</span>
           {comment.edited_at && (
             <span className="text-[11px]" style={{ color: "var(--text-muted)", fontWeight: 600 }}>· Edited</span>
@@ -14825,7 +14918,7 @@ function CommentActionSheet({ comment, isOwn, isPostOwner, onClose, onReply, onC
     <StorySheetShell title="Comment" onClose={onClose}>
       <div className="px-4 pb-2">
         <div className="rounded-2xl px-3 py-2.5 mb-2" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
-          <p className="text-xs mb-0.5" style={{ color: "var(--text)", fontWeight: 700 }}>{comment.username}</p>
+          <p className="text-xs mb-0.5 loop-bidi" style={{ color: "var(--text)", fontWeight: 700 }}>{comment.username}</p>
           <p className="text-[13px]" style={{ color: "var(--text-secondary)", whiteSpace: "pre-wrap", wordBreak: "break-word", maxHeight: 90, overflow: "hidden" }}>
             {comment.content || "Photo"}
           </p>
@@ -14932,6 +15025,7 @@ function TallTile({ p, onOpen, watched }) {
           <GridVideoMark size={17} />
         </span>
       ) : null}
+      {video && (p.media_count || 1) <= 1 && p.views_count != null && !p.hide_likes && <TileViews n={p.views_count} />}
       {watched && <JustWatchedTag />}
     </button>
   );
@@ -15060,11 +15154,11 @@ function AccountResultRow({ a, onOpen }) {
       <Avatar username={a.username} avatarUrl={a.avatar_url} size={50} />
       <div className="flex-1 min-w-0">
         <p className="text-[14px] flex items-center gap-1 min-w-0" style={{ color: "var(--text)", fontWeight: 600 }}>
-          <span className="truncate">{a.username}</span>
+          <span className="truncate loop-bidi">{a.username}</span>
           {badge && <VerifiedBadge size={14} tier={a.badge_tier} />}
         </p>
         <p className="text-[13px] truncate mt-0.5" style={{ color: "var(--text-muted)" }}>
-          {a.full_name ? <span translate="no">{a.full_name}</span> : null}
+          {a.full_name ? <span className="loop-bidi" translate="no">{a.full_name}</span> : null}
           {a.full_name ? " · " : ""}
           {trJoin(Number(a.followers) === 1 ? "{0} follower" : "{0} followers", formatCount(Number(a.followers) || 0))}
         </p>
@@ -15298,7 +15392,7 @@ function SavedProfilesLogin({ accounts, onUseAnother, onCreate, onLoggedIn, onNe
                 style={{ borderTop: i ? "1px solid var(--border-subtle)" : "none", background: "var(--surface)" }}
               >
                 <Avatar username={a.username} avatarUrl={a.avatar_url} size={46} />
-                <span className="flex-1 min-w-0 truncate text-[15px]" style={{ color: "var(--text)", fontWeight: 600 }}>{a.username}</span>
+                <span className="flex-1 min-w-0 truncate text-[15px] loop-bidi" style={{ color: "var(--text)", fontWeight: 600 }}>{a.username}</span>
                 {removing ? (
                   <span
                     className="w-6 h-6 rounded-full flex items-center justify-center"
@@ -16667,7 +16761,7 @@ function ChallengeCard({ meId }) {
                         <Avatar username={p.username} avatarUrl={p.avatar_url} size={54} />
                         <span className="absolute -bottom-1 -end-1 text-[16px]" aria-hidden="true">🏆</span>
                       </span>
-                      <span className="text-[12px] truncate w-full text-center" style={{ color: "var(--text)", fontWeight: 600 }}>{p.username}</span>
+                      <span className="text-[12px] truncate w-full text-center loop-bidi" style={{ color: "var(--text)", fontWeight: 600 }}>{p.username}</span>
                     </div>
                   ))}
                 </div>
@@ -16777,7 +16871,7 @@ function AdHeader({ ad, dark }) {
     <div className="flex items-center gap-2.5 px-3 py-2.5">
       <Avatar username={ad.advertiser || "Ad"} avatarUrl={ad.avatar_url} size={32} />
       <div className="flex-1 min-w-0">
-        <p className="text-[13px] truncate" style={{ color: dark ? "#fff" : "var(--text)", fontWeight: 700 }} translate="no">{ad.advertiser}</p>
+        <p className="text-[13px] truncate loop-bidi" style={{ color: dark ? "#fff" : "var(--text)", fontWeight: 700 }} translate="no">{ad.advertiser}</p>
         <p className="text-[11px]" style={{ color: dark ? "rgba(255,255,255,0.75)" : "var(--text-muted)" }}>Sponsored</p>
       </div>
     </div>
@@ -16819,7 +16913,7 @@ function SponsoredPost({ ad }) {
       <AdCta ad={ad} />
       {(ad.title || ad.body) && (
         <p className="px-3 pt-2 text-[13px]" style={{ color: "var(--text)" }}>
-          <b translate="no">{ad.advertiser}</b> {ad.title ? <b>{ad.title} </b> : null}
+          <b className="loop-bidi" translate="no">{ad.advertiser}</b> {ad.title ? <b>{ad.title} </b> : null}
           {ad.body}
         </p>
       )}
@@ -17088,7 +17182,7 @@ function TagPeoplePicker({ value, onChange, title = "Tag people", max = 20, hint
           {value.map((p) => (
             <span key={p.id} className="flex items-center gap-1.5 rounded-full ps-1 pe-2 py-1" style={{ background: "var(--bg-sunken)", border: "1px solid var(--border)" }}>
               <Avatar username={p.username} avatarUrl={p.avatar_url} size={20} />
-              <span className="text-xs" style={{ color: "var(--text)", fontWeight: 600 }}>{p.username}</span>
+              <span className="text-xs loop-bidi" style={{ color: "var(--text)", fontWeight: 600 }}>{p.username}</span>
               <button onClick={() => onChange(value.filter((x) => x.id !== p.id))} aria-label={`Remove ${p.username}`}>
                 <X size={12} color="var(--text-muted)" />
               </button>
@@ -17118,8 +17212,8 @@ function TagPeoplePicker({ value, onChange, title = "Tag people", max = 20, hint
               <button key={p.id} onClick={() => add(p)} className="w-full flex items-center gap-2.5 py-1.5 text-start">
                 <Avatar username={p.username} avatarUrl={p.avatar_url} size={34} />
                 <div className="min-w-0">
-                  <p className="text-sm truncate" style={{ color: "var(--text)", fontWeight: 600 }}>{p.username}</p>
-                  {p.full_name && <p translate="no" className="text-[11px] truncate" style={{ color: "var(--text-muted)" }}>{p.full_name}</p>}
+                  <p className="text-sm truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 600 }}>{p.username}</p>
+                  {p.full_name && <p translate="no" className="text-[11px] truncate loop-bidi" style={{ color: "var(--text-muted)" }}>{p.full_name}</p>}
                 </div>
               </button>
             ))}
@@ -17211,8 +17305,8 @@ function PeopleSearchSheet({ title, exclude = [], onPick, onClose, max, count = 
             >
               <Avatar username={p.username} avatarUrl={p.avatar_url} size={42} />
               <span className="min-w-0">
-                <span className="block text-sm truncate" style={{ color: "var(--text)", fontWeight: 600 }}>{p.username}</span>
-                {p.full_name && <span translate="no" className="block text-[12px] truncate" style={{ color: "var(--text-muted)" }}>{p.full_name}</span>}
+                <span className="block text-sm truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 600 }}>{p.username}</span>
+                {p.full_name && <span translate="no" className="block text-[12px] truncate loop-bidi" style={{ color: "var(--text-muted)" }}>{p.full_name}</span>}
               </span>
             </button>
           ))}
@@ -17236,7 +17330,7 @@ function PeopleChips({ list, onRemove }) {
       {list.map((p) => (
         <span key={p.id} className="flex items-center gap-1.5 rounded-full ps-1 pe-2 py-1" style={{ background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.16)" }}>
           <Avatar username={p.username} avatarUrl={p.avatar_url} size={22} />
-          <span className="text-[12px]" style={{ color: "#FFFFFF", fontWeight: 600 }}>{p.username}</span>
+          <span className="text-[12px] loop-bidi" style={{ color: "#FFFFFF", fontWeight: 600 }}>{p.username}</span>
           <button onClick={() => onRemove(p)} aria-label={`Remove ${p.username}`} className="p-0.5">
             <X size={13} color="rgba(255,255,255,0.7)" />
           </button>
@@ -17304,6 +17398,7 @@ function AiInfoChip({ postId, light = false }) {
         · AI info
       </button>
       {open && (
+        <ScreenLayer>
         <StorySheetShell title="AI info" onClose={() => setOpen(false)}>
           <div className="px-4 pb-7">
             <div className="flex items-center gap-3 mb-3">
@@ -17317,6 +17412,7 @@ function AiInfoChip({ postId, light = false }) {
             </p>
           </div>
         </StorySheetShell>
+        </ScreenLayer>
       )}
     </>
   );
@@ -17858,7 +17954,7 @@ function SwitchingCover({ username }) {
       <LoopWordmark height={44} />
       <LoopSpinner size={40} />
       {username ? (
-        <p className="text-sm" style={{ color: "var(--text-muted)" }}>{trJoin("Switching to {0}", <b style={{ color: "var(--text)" }}>{username}</b>)}</p>
+        <p className="text-sm" style={{ color: "var(--text-muted)" }}>{trJoin("Switching to {0}", <b className="loop-bidi" style={{ color: "var(--text)" }}>{username}</b>)}</p>
       ) : null}
     </div>
   );
@@ -18818,7 +18914,7 @@ function ShareSheet({ item, currentUserId, onClose, onShared }) {
             {shownPeople.map((pr) => (
               <div key={pr.id} className="flex items-center gap-3 px-4 py-2.5">
                 <Avatar username={pr.username} avatarUrl={pr.avatar_url} size={44} />
-                <span className="flex-1 text-sm truncate" style={{ color: "var(--text)", fontWeight: 600 }}>{pr.username}</span>
+                <span className="flex-1 text-sm truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 600 }}>{pr.username}</span>
                 <SendBtn id={pr.id} onClick={() => toPerson(pr)} />
               </div>
             ))}
@@ -18978,7 +19074,7 @@ function AddToCollectionSheet({ postIds, currentUserId, onClose, onDone }) {
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <span translate="no" className="text-sm truncate block" style={{ color: "var(--text)", fontWeight: 600 }}>{c.name}</span>
+                  <span translate="no" className="text-sm truncate block loop-bidi" style={{ color: "var(--text)", fontWeight: 600 }}>{c.name}</span>
                   {c.is_collaborative && (
                     <span className="flex items-center gap-1 text-[10px] mt-0.5" style={{ color: "var(--text-muted)" }}>{trJoin("{0} Collaborative{1}", <Users size={10} />, c.owner_id !== currentUserId ? " · shared with you" : "")}</span>
                   )}
@@ -19033,7 +19129,7 @@ const mockNotifications = [
   { id: 1, user: "nilufar.k", action: "liked your post", time: "5m", icon: Heart, color: "var(--accent-start)" },
   { id: 2, user: "rafiq.tech", action: "started following you", time: "22m", icon: CircleUserRound, color: "var(--text-muted)" },
   { id: 3, user: "meherun.a", action: "commented on your Loop", time: "1h", icon: MessageCircle, color: "var(--text-muted)" },
-  { id: 4, user: "tanvir.v", action: "reposted your post", time: "3h", icon: Repeat2, color: "var(--accent-end)" },
+  { id: 4, user: "tanvir.v", action: "reposted your post", time: "3h", icon: RepostIcon, color: "var(--accent-end)" },
 ];
 
 function AuthInput({ icon: Icon, type, placeholder, value, onChange, showToggle, onToggle, revealed }) {
@@ -19719,6 +19815,29 @@ function LoopApp() {
       setMessageTarget(e.detail);
       setInboxOpen(true);
     };
+    const onWatchLoops = (e) => {
+      setChannelOpen(null);
+      setInboxOpen(false);
+      setMessageTarget(null);
+      setNotificationsOpen(false);
+      setInterestsOpen(false);
+      setCommentsPostId(null);
+      setSheetComments(null);
+      setViewPostId(null);
+      setViewProfileId(null);
+      setProfileFeed(null);
+      setSavedOpen(false);
+      setActivityOpen(false);
+      setArchiveOpen(false);
+      setSettingsOpen(false);
+      setLocationPage(null);
+      setHashtag(null);
+      setHashtagFrom(null);
+      setSoundPage(null);
+      setReelStartId(e.detail || null);
+      setActive("reels");
+    };
+    window.addEventListener("loop:watch-loops", onWatchLoops);
     const onOpenCreate = () => {
       setChannelOpen(null);
       setInboxOpen(false);
@@ -19765,6 +19884,7 @@ function LoopApp() {
       window.removeEventListener("loop:message-user", onMessageUser);
       window.removeEventListener("loop:open-convo", onOpenConvo);
       window.removeEventListener("loop:open-create", onOpenCreate);
+      window.removeEventListener("loop:watch-loops", onWatchLoops);
       window.removeEventListener("loop:chat-minimized", onMinimized);
     };
   }, []);
@@ -20958,7 +21078,7 @@ function QRCardScreen({ title, caption, link, fileName, onBack }) {
               <span className="text-xs" style={{ color: "#666" }}>Generating…</span>
             </div>
           )}
-          <span className="text-[15px] mt-3 text-center" style={{ color: "#111", fontWeight: 800 }}>{caption}</span>
+          <span className="text-[15px] mt-3 text-center loop-bidi" style={{ color: "#111", fontWeight: 800 }}>{caption}</span>
         </div>
         <span className="text-[12px] mt-5" style={{ color: "rgba(255,255,255,0.85)" }}>Tap to change the colour</span>
         <span className="text-[12px] mt-1" style={{ color: "rgba(255,255,255,0.7)" }}>Scan this to open it in Loop</span>
@@ -20971,4 +21091,4 @@ function QRCardScreen({ title, caption, link, fileName, onBack }) {
   );
 }
 
-export { ACCENT, APP_CONFIG_DEFAULTS, APP_CONFIG_EVENT, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CLIP_LEN, CaptionText, CloseFriendsStar, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifMark, GifPickerSheet, GridThumb, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, IMG_PRI_PROP, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, NOTE_EXTRA_COLS, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostInsightsSheet, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QRCardScreen, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, SponsoredTile, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VIDEO_URL_RE, VerifiedBadge, ViewSpot, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, attachThumbs, badgeIsActive, boostByBadge, cleanWorker, closeRepostBlocked, compressImage, connectionKind, countView, dataSaverOn, dbRoadDefault, dbRoadNow, dbRoadReaches, describeDevice, draftTx, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshOrder, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getSpot, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, loadAppConfig, loadMeLite, loadMyAccountType, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopHolding, loopStripBanned, loopToast, makeViewTracker, markAccountExpired, markJustWatched, markSeenId, mmss, momentSoundChoice, momentTimeFor, myMapShare, needsTranslation, nudgeByInterests, openAd, openChannelGlobal, openProfileByUsername, openProfileGlobal, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pullInterests, pushSupported, putDraft, r2Path, r2Put, rawFetch, readAccounts, readInterests, readQuickUnlock, readSeen, readTimePrefs, readTimeSpent, recordShare, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, saveMySpot, savePack, savePushSubscription, sbOnlyRemove, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, setMyAccountTypeMemo, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, thumbCache, thumbColumnReady, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, uploadsPatch, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useIsProfessional, useJustWatched, useKeyboardInset, usePeopleSearch, useQuickShare, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutHiddenPosts, withoutProfileOnly, writeAccounts, writeQuickUnlock };
+export { ACCENT, APP_CONFIG_DEFAULTS, APP_CONFIG_EVENT, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CLIP_LEN, CaptionText, CloseFriendsStar, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifMark, GifPickerSheet, GridThumb, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, IMG_PRI_PROP, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, NOTE_EXTRA_COLS, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostInsightsSheet, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QRCardScreen, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, SponsoredTile, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TileViews, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VIDEO_URL_RE, VerifiedBadge, ViewSpot, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, attachThumbs, badgeIsActive, boostByBadge, cleanWorker, closeRepostBlocked, compressImage, connectionKind, countView, dataSaverOn, dbRoadDefault, dbRoadNow, dbRoadReaches, describeDevice, draftTx, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshOrder, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getSpot, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, likeHoldConsume, likeHoldFired, likeHoldStart, loadAppConfig, loadMeLite, loadMyAccountType, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopHolding, loopStripBanned, loopToast, makeViewTracker, markAccountExpired, markJustWatched, markSeenId, mmss, momentSoundChoice, momentTimeFor, myMapShare, needsTranslation, nudgeByInterests, openAd, openChannelGlobal, openProfileByUsername, openProfileGlobal, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pullInterests, pushSupported, putDraft, r2Path, r2Put, rawFetch, readAccounts, readInterests, readQuickUnlock, readSeen, readTimePrefs, readTimeSpent, recordShare, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, saveMySpot, savePack, savePushSubscription, sbOnlyRemove, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, setMyAccountTypeMemo, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, thumbCache, thumbColumnReady, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, uploadsPatch, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useIsProfessional, useJustWatched, useKeyboardInset, usePeopleSearch, useQuickShare, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutHiddenPosts, withoutProfileOnly, writeAccounts, writeQuickUnlock };
