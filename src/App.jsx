@@ -189,6 +189,7 @@ import {
   Map as MapIcon,
   FastForward,
   FilePlus,
+  Link as ChainLink,
 } from "lucide-react";
 
 // ===================== Languages =====================
@@ -3193,6 +3194,7 @@ const THEME_CSS = `
   .loop-press-ring { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 9999px; opacity: 0; pointer-events: none; animation: loopPressRing 0.6s ease-out; }
   @keyframes loopPressRing { 0% { opacity: 0.35; transform: scale(0.4); } 100% { opacity: 0; transform: scale(9); } }
   @media (prefers-reduced-motion: reduce) { .loop-press, .loop-press:not(:disabled):active { transition: none; transform: none; } .loop-press-done, .loop-press-ring { animation: none; } }
+  .loop-np { zoom: 1.12; }
   .loop-menu-rows button { text-align: start; }
   .loop-bidi { unicode-bidi: plaintext; }
   .loop-bidi:not(.text-center):not(.text-end):not(.text-right):not(.text-left) { text-align: -webkit-match-parent; text-align: match-parent; }
@@ -8256,6 +8258,110 @@ function likeHoldConsume() {
   return true;
 }
 
+// ---- v32: names and photos kept on this phone ----
+// Anything that only knows a person's id (the hold previews on Search and the profile grid) shows
+// their name and photo at once — online or offline — from what this phone saw before; the fresh
+// copy replaces it when it arrives. Kept per account, the newest 500 people.
+const PEOPLE_KEY = "loop_people_v1";
+const PEOPLE_MAX = 500;
+const peopleMem = { map: null, owner: undefined, timer: null };
+function peopleLoad() {
+  const owner = feedCacheOwner();
+  if (peopleMem.map && peopleMem.owner === owner) return peopleMem.map;
+  peopleMem.owner = owner;
+  peopleMem.map = new Map();
+  try {
+    const v = JSON.parse(localStorage.getItem(PEOPLE_KEY) || "null");
+    if (v && owner && v.uid === owner && Array.isArray(v.list)) {
+      for (const row of v.list) {
+        if (Array.isArray(row) && row[0] && row[1]) peopleMem.map.set(row[0], { id: row[0], username: row[1], avatar_url: row[2] || null });
+      }
+    }
+  } catch {}
+  return peopleMem.map;
+}
+function rememberPeople(rows) {
+  if (!Array.isArray(rows) || !rows.length) return;
+  const map = peopleLoad();
+  let changed = false;
+  for (const r of rows) {
+    if (!r || !r.id || !r.username || r.username === "unknown") continue;
+    const old = map.get(r.id);
+    const next = { id: r.id, username: r.username, avatar_url: r.avatar_url || null };
+    map.delete(r.id); // newest last
+    map.set(r.id, next);
+    if (!old || old.username !== next.username || old.avatar_url !== next.avatar_url) changed = true;
+  }
+  while (map.size > PEOPLE_MAX) map.delete(map.keys().next().value);
+  if (!changed) return;
+  clearTimeout(peopleMem.timer);
+  peopleMem.timer = setTimeout(() => {
+    try {
+      const owner = feedCacheOwner();
+      if (!owner || owner !== peopleMem.owner) return;
+      localStorage.setItem(PEOPLE_KEY, JSON.stringify({ uid: owner, list: [...map.values()].map((p) => [p.id, p.username, p.avatar_url]) }));
+    } catch {}
+  }, 400);
+}
+
+// ---- v32: the stories row shows at once ----
+// Like the first posts of Home, the circles at the top (stories and the people suggested there) are
+// kept on this phone, so they are there the moment Home opens; the fresh ones replace them a moment
+// later. Stories that ran out since are never shown from here.
+const STORIES_CACHE_KEY = "loop_stories_v1";
+const SUGGEST_CACHE_KEY = "loop_suggest_v1";
+const STORIES_CACHE_MAX = 250000;
+function readJsonFor(key) {
+  try {
+    const v = JSON.parse(localStorage.getItem(key) || "null");
+    const who = feedCacheOwner();
+    if (!v || !who || v.uid !== who) return null;
+    if (Date.now() - (v.at || 0) > 24 * 3600 * 1000) return null;
+    return v;
+  } catch {
+    return null;
+  }
+}
+function writeJsonFor(key, data) {
+  try {
+    const who = feedCacheOwner();
+    if (!who) return false;
+    const s = JSON.stringify({ ...data, uid: who, at: Date.now() });
+    if (s.length > STORIES_CACHE_MAX) return false;
+    localStorage.setItem(key, s);
+    return true;
+  } catch {
+    return false;
+  }
+}
+function readStoriesCache() {
+  const v = readJsonFor(STORIES_CACHE_KEY);
+  if (!v) return null;
+  const now = Date.now();
+  const groups = (Array.isArray(v.groups) ? v.groups : [])
+    .map((g) => ({ ...g, items: (Array.isArray(g.items) ? g.items : []).filter((st) => st && st.expires_at && new Date(st.expires_at).getTime() > now) }))
+    .filter((g) => g.items.length > 0);
+  return { me: v.me || null, groups };
+}
+function writeStoriesCache(me, groups) {
+  const list = Array.isArray(groups) ? groups : [];
+  if (writeJsonFor(STORIES_CACHE_KEY, { me, groups: list })) return;
+  // too big for the phone's little store: the first people, their first stories
+  writeJsonFor(STORIES_CACHE_KEY, { me, groups: list.slice(0, 10).map((g) => ({ ...g, items: g.items.slice(0, 5) })) });
+}
+function readSuggestCache() {
+  const v = readJsonFor(SUGGEST_CACHE_KEY);
+  if (!v || !Array.isArray(v.list)) return null;
+  let gone = new Set();
+  try {
+    gone = new Set(JSON.parse(localStorage.getItem("loop_dismissed_suggestions") || "[]"));
+  } catch {}
+  return v.list.filter((p) => p && p.id && !p.followed && !gone.has(p.id));
+}
+function writeSuggestCache(list) {
+  writeJsonFor(SUGGEST_CACHE_KEY, { list: (Array.isArray(list) ? list : []).slice(0, 20) });
+}
+
 // ---- Little celebrations: reaction bursts and emoji showers ----
 // Any screen can fire one; a single layer at the top of the app draws it,
 // so it is never clipped by a scrolling list or hidden behind a sheet.
@@ -10009,7 +10115,7 @@ function MediaThumb({ src, cover, isVideo, className = "w-full h-full object-cov
 // Shared avatar: shows the uploaded photo if present, else the first letter
 // of the username on the accent ring. size is the outer diameter in px.
 function Avatar({ username, avatarUrl, size = 40 }) {
-  const letter = (username || "u")[0].toUpperCase();
+  const letter = username ? String(username)[0].toUpperCase() : "";
   return (
     <div className="rounded-full shrink-0 overflow-hidden flex items-center justify-center" style={{ width: size, height: size, background: "var(--border)" }}>
       {avatarUrl ? (
@@ -10025,7 +10131,7 @@ function Avatar({ username, avatarUrl, size = 40 }) {
 function textDirOf(s) {
   const m = /\p{L}/u.exec(s || "");
   if (!m) return undefined;
-  return /[֐-ࣿיִ-﷿ﹰ-﻿]/.test(m[0]) ? "rtl" : "ltr";
+  return /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/.test(m[0]) ? "rtl" : "ltr";
 }
 
 // Caption the way Instagram shows it: one line, cut with "… more" at the very
@@ -11318,11 +11424,23 @@ function SuggestedStoryFace({ person, onOpen, onFollow }) {
   );
 }
 
-function StoriesBar({ onOpenProfile, suggested = [], onFollowSuggested }) {
-  const [groups, setGroups] = useState([]);
-  const [me, setMe] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [viewerAt, setViewerAt] = useState(null); // index into groups, or null
+function StoriesBar({ onOpenProfile, suggested = [], onFollowSuggested, suggestedReady = true }) {
+  const cachedRef = React.useRef(undefined);
+  if (cachedRef.current === undefined) cachedRef.current = readStoriesCache();
+  const [groups, setGroups] = useState(() => cachedRef.current?.groups || []);
+  const [me, setMe] = useState(() => cachedRef.current?.me || null);
+  const [loading, setLoading] = useState(() => !cachedRef.current);
+  const groupsRef = React.useRef(groups);
+  groupsRef.current = groups;
+  const meRef = React.useRef(me);
+  meRef.current = me;
+  // The viewer keeps the list it was opened with, even if fresh circles arrive meanwhile.
+  const viewerListRef = React.useRef(null);
+  const [viewerAt, setViewerAtNow] = useState(null); // index into groups, or null
+  const setViewerAt = (i) => {
+    viewerListRef.current = i === null ? null : groupsRef.current;
+    setViewerAtNow(i);
+  };
   const [pickedFile, setPickedFile] = useState(null);
   const fileRef = React.useRef(null);
   useEffect(() => {
@@ -11349,12 +11467,14 @@ function StoriesBar({ onOpenProfile, suggested = [], onFollowSuggested }) {
       return;
     }
 
-    const { data: myProfile } = await supabase
+    const { data: myProfile, error: meError } = await supabase
       .from("profiles")
       .select("id, username, avatar_url")
       .eq("id", user.id)
       .maybeSingle();
-    setMe(myProfile || { id: user.id, username: "you", avatar_url: null });
+    // no answer (offline): keep the face this phone already shows
+    const meRow = myProfile || (meError && meRef.current ? meRef.current : { id: user.id, username: "you", avatar_url: null });
+    setMe(meRow);
 
     // RLS already hides expired stories; filtering here too keeps the bar
     // honest if one expires while the app is left open.
@@ -11366,7 +11486,8 @@ function StoriesBar({ onOpenProfile, suggested = [], onFollowSuggested }) {
       .order("created_at", { ascending: true });
 
     if (error || !rows) {
-      setGroups([]);
+      // offline: the kept circles stay
+      if (!groupsRef.current.length) setGroups([]);
       setLoading(false);
       return;
     }
@@ -11412,8 +11533,10 @@ function StoriesBar({ onOpenProfile, suggested = [], onFollowSuggested }) {
     });
 
     const rel = await getRelations();
-    setGroups(list.filter((g) => g.isSelf || !isHiddenFromFeed(rel, g.userId)));
+    const shown = list.filter((g) => g.isSelf || !isHiddenFromFeed(rel, g.userId));
+    setGroups(shown);
     setLoading(false);
+    writeStoriesCache(meRow, shown);
   };
 
   const pickFile = (e) => {
@@ -11502,7 +11625,7 @@ function StoriesBar({ onOpenProfile, suggested = [], onFollowSuggested }) {
           </span>
         </div>
 
-        {loading
+        {loading || (!suggestedReady && others.length === 0 && suggested.length === 0)
           ? Array.from({ length: 4 }, (_, i) => (
               <div key={i} className="flex flex-col items-center gap-1.5 shrink-0" style={{ width: 62 }}>
                 <div className="rounded-full" style={{ width: 62, height: 62, background: "var(--border-subtle)" }} />
@@ -11544,9 +11667,9 @@ function StoriesBar({ onOpenProfile, suggested = [], onFollowSuggested }) {
         />
       )}
 
-      {viewerAt !== null && groups[viewerAt] && (
+      {viewerAt !== null && (viewerListRef.current || groups)[viewerAt] && (
         <StoryViewer
-          groups={groups}
+          groups={viewerListRef.current || groups}
           startGroupIndex={viewerAt}
           currentUserId={me?.id}
           onOpenProfile={onOpenProfile}
@@ -12258,7 +12381,8 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
   const commentPress = React.useRef({ timer: null, held: false, x: 0, y: 0, swallowUntil: 0 });
   const [unreadCount, setUnreadCount] = useState(0);
   const [hasNotifications, setHasNotifications] = useState(false);
-  const [suggestedPeople, setSuggestedPeople] = useState([]);
+  const [suggestedPeople, setSuggestedPeople] = useState(() => readSuggestCache() || []);
+  const [suggestReady, setSuggestReady] = useState(() => !!readSuggestCache());
   const feedAds = useAds("feed");
   const feedAdEvery = adsConfig().feed_every;
   const [suggestedReels, setSuggestedReels] = useState([]);
@@ -12524,6 +12648,7 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
       getFavorites(),
       optionalCols("posts", ids, "alt_text"),
     ]);
+    rememberPeople(profilesData || []);
     const prof = Object.fromEntries((profilesData || []).map((p) => [p.id, p]));
     const count = (list, id) => (list || []).filter((x) => x.post_id === id);
     return rows.map((p) => {
@@ -12821,8 +12946,19 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
   };
 
   const loadSuggestedPeople = async (meId, followingIds, rel) => {
-    if (!meId) return;
-    setSuggestedPeople(await loadPeopleSuggestions(meId, followingIds, rel));
+    if (!meId) {
+      setSuggestReady(true);
+      return;
+    }
+    let list = [];
+    try {
+      list = await loadPeopleSuggestions(meId, followingIds, rel);
+    } catch {}
+    // offline: keep the kept ones
+    if (!list.length && typeof navigator !== "undefined" && navigator.onLine === false) return;
+    setSuggestedPeople(list);
+    setSuggestReady(true);
+    writeSuggestCache(list);
   };
 
   const followSuggested = async (p) => {
@@ -13050,7 +13186,7 @@ function FeedScreen({ onOpenMessages, onOpenNotifications, onOpenComments, onOpe
           <LoopSpinner size={39} />
         </div>
       )}
-      <StoriesBar onOpenProfile={onOpenProfile} suggested={suggestedPeople} onFollowSuggested={followSuggested} />
+      <StoriesBar onOpenProfile={onOpenProfile} suggested={suggestedPeople} onFollowSuggested={followSuggested} suggestedReady={suggestReady} />
       <UploadFeedCards />
       <TodaysLoopRow meId={userId} />
       <ChallengeCard meId={userId} />
@@ -21091,4 +21227,4 @@ function QRCardScreen({ title, caption, link, fileName, onBack }) {
   );
 }
 
-export { ACCENT, APP_CONFIG_DEFAULTS, APP_CONFIG_EVENT, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CLIP_LEN, CaptionText, CloseFriendsStar, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifMark, GifPickerSheet, GridThumb, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, IMG_PRI_PROP, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, NOTE_EXTRA_COLS, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostInsightsSheet, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QRCardScreen, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, SponsoredTile, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TileViews, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VIDEO_URL_RE, VerifiedBadge, ViewSpot, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, attachThumbs, badgeIsActive, boostByBadge, cleanWorker, closeRepostBlocked, compressImage, connectionKind, countView, dataSaverOn, dbRoadDefault, dbRoadNow, dbRoadReaches, describeDevice, draftTx, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshOrder, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getSpot, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, likeHoldConsume, likeHoldFired, likeHoldStart, loadAppConfig, loadMeLite, loadMyAccountType, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopHolding, loopStripBanned, loopToast, makeViewTracker, markAccountExpired, markJustWatched, markSeenId, mmss, momentSoundChoice, momentTimeFor, myMapShare, needsTranslation, nudgeByInterests, openAd, openChannelGlobal, openProfileByUsername, openProfileGlobal, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pullInterests, pushSupported, putDraft, r2Path, r2Put, rawFetch, readAccounts, readInterests, readQuickUnlock, readSeen, readTimePrefs, readTimeSpent, recordShare, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, saveMySpot, savePack, savePushSubscription, sbOnlyRemove, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, setMyAccountTypeMemo, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, thumbCache, thumbColumnReady, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, uploadsPatch, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useIsProfessional, useJustWatched, useKeyboardInset, usePeopleSearch, useQuickShare, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutHiddenPosts, withoutProfileOnly, writeAccounts, writeQuickUnlock };
+export { ACCENT, APP_CONFIG_DEFAULTS, APP_CONFIG_EVENT, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CLIP_LEN, CaptionText, CloseFriendsStar, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifMark, GifPickerSheet, GridThumb, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, IMG_PRI_PROP, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, NOTE_EXTRA_COLS, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostInsightsSheet, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QRCardScreen, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, SponsoredTile, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TileViews, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VIDEO_URL_RE, VerifiedBadge, ViewSpot, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, attachThumbs, badgeIsActive, boostByBadge, cleanWorker, closeRepostBlocked, compressImage, connectionKind, countView, dataSaverOn, dbRoadDefault, dbRoadNow, dbRoadReaches, describeDevice, draftTx, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshOrder, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getSpot, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, likeHoldConsume, likeHoldFired, likeHoldStart, loadAppConfig, loadMeLite, loadMyAccountType, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopHolding, loopStripBanned, loopToast, makeViewTracker, markAccountExpired, markJustWatched, markSeenId, mmss, momentSoundChoice, momentTimeFor, myMapShare, needsTranslation, nudgeByInterests, openAd, openChannelGlobal, openProfileByUsername, openProfileGlobal, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, peopleLoad, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pullInterests, pushSupported, putDraft, r2Path, r2Put, rawFetch, readAccounts, readInterests, readQuickUnlock, readSeen, readTimePrefs, readTimeSpent, recordShare, rememberCurrentAccount, rememberPeople, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, saveMySpot, savePack, savePushSubscription, sbOnlyRemove, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, setMyAccountTypeMemo, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, thumbCache, thumbColumnReady, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, uploadsPatch, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useIsProfessional, useJustWatched, useKeyboardInset, usePeopleSearch, useQuickShare, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutHiddenPosts, withoutProfileOnly, writeAccounts, writeQuickUnlock };

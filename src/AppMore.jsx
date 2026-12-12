@@ -5,10 +5,10 @@
 // (and quietly in the background once the app is up), so Loop opens faster.
 // This file is made together with App.jsx — always upload both.
 import React, { useState, useEffect } from "react";
-import { CircleUserRound, Link2, SlidersHorizontal, MapPin, Globe, Layers, Clock, BarChart2, MessageSquareQuote, X, Plus, ChevronRight, Music2, Settings, Pencil, Video, FlaskConical, Wifi, Search, MessageCircle, Bookmark, Mail, Lock, Bell, VolumeX, Download, Sparkles, Gauge, UserPlus, TrendingUp, Archive, Star, Smartphone, LogOut, KeyRound, Info, HandHeart, UserX, Palette, LifeBuoy, Shield, HeartOff, BadgeCheck, ArchiveRestore, Footprints, Power, Briefcase, ChevronLeft, Check, Trash2, AtSign, Ellipsis, Undo2, Type, WandSparkles, PenLine, Highlighter, Brush, Eraser, Sticker, ImagePlus, RotateCw, FlipHorizontal2, Move, ZoomIn, Phone, CirclePlus, Flag, Wallet, Cloud, Film, Play, Pin, UserMinus, Copy, Share2, SmilePlus, Languages, Reply, VenetianMask, SwitchCamera, Hash, Pause, QrCode, Users, Heart, Image as ImageIcon, SendHorizontal, BellRing, Radio, ShieldAlert, Inbox, Volume2, ChevronDown, MailOpen, Send, BarChart3, ExternalLink, FastForward, RotateCcw, Cast, ChevronsDown, Minimize, Maximize, PlusSquare, UserSquare2, Ban, CaseSensitive, Cake, Monitor, MessageCircleMore, Minus, LocateFixed, Grid3x3, PinOff, ArrowUpDown, Crop, Blend, RefreshCw, EllipsisVertical, BellOff, List, ArrowUpRight, HelpCircle, Shuffle, Map as MapIcon, EyeOff, Timer, Smile, Camera, Sun, Contrast, Droplet, Thermometer, SunDim, Moon, Aperture, Focus, CircleDot, CircleDashed, AlignLeft, AlignRight, AlignCenter, Pipette, ArrowLeftRight, UserCheck, Mic, Ghost, CornerUpLeft, Forward, PartyPopper, Minimize2, ArrowUp, Contact, Captions, Rocket, ChefHat, Trophy, HeartHandshake, BookOpen, Headphones, Tv, Gamepad2, GraduationCap, Hammer, UtensilsCrossed, Lightbulb, Plane, Dumbbell, Gift } from "lucide-react";
+import { CircleUserRound, SlidersHorizontal, MapPin, Globe, Layers, Clock, BarChart2, MessageSquareQuote, X, Plus, ChevronRight, Music2, Settings, Pencil, Video, Link as ChainLink, FlaskConical, Wifi, Search, MessageCircle, Bookmark, Mail, Lock, Bell, VolumeX, Download, Sparkles, Gauge, UserPlus, TrendingUp, Archive, Star, Smartphone, LogOut, KeyRound, Info, HandHeart, UserX, Palette, LifeBuoy, Shield, HeartOff, BadgeCheck, ArchiveRestore, Footprints, Power, Briefcase, ChevronLeft, Check, Trash2, AtSign, Ellipsis, Undo2, Type, WandSparkles, PenLine, Highlighter, Brush, Eraser, Sticker, ImagePlus, RotateCw, FlipHorizontal2, Move, ZoomIn, Phone, CirclePlus, Flag, Wallet, Cloud, Film, Play, Link2, Pin, UserMinus, Copy, Share2, SmilePlus, Languages, Reply, VenetianMask, SwitchCamera, Hash, Pause, QrCode, Users, Heart, Image as ImageIcon, SendHorizontal, BellRing, Radio, ShieldAlert, Inbox, Volume2, ChevronDown, MailOpen, Send, BarChart3, ExternalLink, FastForward, RotateCcw, Cast, ChevronsDown, Minimize, Maximize, PlusSquare, UserSquare2, Ban, CaseSensitive, Cake, Monitor, MessageCircleMore, Minus, LocateFixed, Grid3x3, PinOff, ArrowUpDown, Crop, Blend, RefreshCw, EllipsisVertical, BellOff, List, ArrowUpRight, HelpCircle, Shuffle, Map as MapIcon, EyeOff, Timer, Smile, Camera, Sun, Contrast, Droplet, Thermometer, SunDim, Moon, Aperture, Focus, CircleDot, CircleDashed, AlignLeft, AlignRight, AlignCenter, Pipette, ArrowLeftRight, UserCheck, Mic, Ghost, CornerUpLeft, Forward, PartyPopper, Minimize2, ArrowUp, Contact, Captions, Rocket, ChefHat, Trophy, HeartHandshake, BookOpen, Headphones, Tv, Gamepad2, GraduationCap, Hammer, UtensilsCrossed, Lightbulb, Plane, Dumbbell, Gift } from "lucide-react";
 import QRCode from "qrcode";
 import { supabase as liveSupabase } from "./lib/supabaseClient";
-import { ACCENT, APP_CONFIG_DEFAULTS, APP_CONFIG_EVENT, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CLIP_LEN, CaptionText, CloseFriendsStar, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifMark, GifPickerSheet, GridThumb, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, IMG_PRI_PROP, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, NOTE_EXTRA_COLS, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostInsightsSheet, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QRCardScreen, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, SponsoredTile, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TileViews, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VIDEO_URL_RE, VerifiedBadge, ViewSpot, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, attachThumbs, badgeIsActive, boostByBadge, cleanWorker, closeRepostBlocked, compressImage, connectionKind, countView, dataSaverOn, dbRoadDefault, dbRoadNow, dbRoadReaches, describeDevice, draftTx, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshOrder, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getSpot, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, likeHoldConsume, likeHoldFired, likeHoldStart, loadAppConfig, loadMeLite, loadMyAccountType, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopHolding, loopStripBanned, loopToast, makeViewTracker, markAccountExpired, markJustWatched, markSeenId, mmss, momentSoundChoice, momentTimeFor, myMapShare, needsTranslation, nudgeByInterests, openAd, openChannelGlobal, openProfileByUsername, openProfileGlobal, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pullInterests, pushSupported, putDraft, r2Path, r2Put, rawFetch, readAccounts, readInterests, readQuickUnlock, readSeen, readTimePrefs, readTimeSpent, recordShare, rememberCurrentAccount, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, saveMySpot, savePack, savePushSubscription, sbOnlyRemove, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, setMyAccountTypeMemo, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, thumbCache, thumbColumnReady, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, uploadsPatch, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useIsProfessional, useJustWatched, useKeyboardInset, usePeopleSearch, useQuickShare, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutHiddenPosts, withoutProfileOnly, writeAccounts, writeQuickUnlock } from "./App.jsx";
+import { ACCENT, APP_CONFIG_DEFAULTS, APP_CONFIG_EVENT, AboutAccountSheet, AccountResultRow, AccountSwitcherSheet, AdCta, AdHeader, AdMedia, AddToCollectionSheet, AiInfoChip, AiLabelIcon, AnimatedEmoji, AudioPickerSheet, Avatar, BADGE_TIERS, CHALLENGE_WIN_DAYS, CHAT_QUICK_REACTIONS, CHAT_THEMES, CLIP_LEN, CaptionText, CloseFriendsStar, CoverPicker, DATA_SAVER_KEY, DEMO_MODE, DEMO_MOMENT_AT, FX19_GRASS, FX19_MANGROVE, FX19_TIGER_STRIPES, FX_EVENT, FX_LAYERS, FeedPhotoTap, FeedVideo, GifMark, GifPickerSheet, GridThumb, GridVideoMark, HASHTAG_IN_TEXT, HeartBurst, HiddenWordsScreen, I18N_CODE, I18N_DICT, I18N_LOCALE, IMG_PRI_PROP, INK_TILES, INTEREST_TOPICS, IOSInstallSheet, JustWatchedTag, LANGUAGES, LANG_CHOICE_KEY, LANG_PACK_KEY, LOOP_SOUNDS, LikesViewsPopup, LocationLink, LocationPicker, LoopFragment, LoopLogo, LoopSpinner, LoopSwitch, LoopWordmark, LoopsIcon, MOMENT_ON_TIME_MS, MOMENT_SOUND_KEY, MSG_EFFECTS, MediaTagOverlay, MediaThumb, MomentPair, MomentShot, NAV_PLAY, NAV_TILE, NOTE_EXTRA_COLS, OWN_SEEN_KEY, POST_ASPECTS, PhotoMusic, PopOnTrue, PostAuthorLine, PostInsightsSheet, PostLinkChip, PostMediaCarousel, PostOptionsSheet, QRCardScreen, QUALITY_KEY, REEL_SHEET_SHARE, ReelCommentsSheet, RepostIcon, RepostNoteBubble, RepostNoteSheet, RotatingSubline, ScreenHeader, SeeJustWatched, SeeTranslation, SensitiveCover, ShareIcon, ShareSheet, Skel, SkeletonBlock, SkeletonFeed, SkeletonPost, SkeletonRows, SoundCover, SponsoredTile, StoryComposer, StoryMenuRow, StorySheetShell, SuggestedAccountsStrip, TIME_PREFS_KEY, TagPeopleScreen, TagResultRow, TaggedPeopleLine, TallGrid, TallTile, TileViews, TopBar, UPLOAD_HQ_KEY, UPLOAD_HQ_WIFI_KEY, VAPID_PUBLIC_KEY, VIDEO_URL_RE, VerifiedBadge, ViewSpot, adEvent, adsConfig, adsMemo, agoLabel, aiLabelCache, alert, appConfig, applyCounts, attachSounds, attachThumbs, badgeIsActive, boostByBadge, cleanWorker, closeRepostBlocked, compressImage, connectionKind, countView, dataSaverOn, dbRoadDefault, dbRoadNow, dbRoadReaches, describeDevice, draftTx, enablePush, fetchCollabMap, fetchLanguagePack, fetchPostCounts, fetchPostMediaMap, followWord, formatCount, freshOrder, freshSessionFor, getDataSaver, getDeviceId, getMyStaffRole, getOwnSeenStories, getRelations, getSpot, getUploadPrefs, getVideoQuality, grabVideoFrame, gridPosStyle, hiddenCommenterSet, invalidateFavorites, invalidateRelations, isBlockedEither, isDeactivated, isFollowRequested, isHiddenFromFeed, isLibraryGif, isMissingFn, isPhotoPost, isPlainSoundTitle, isWorkerAddress, jsxT, langInfo, likeHoldConsume, likeHoldFired, likeHoldStart, loadAppConfig, loadMeLite, loadMyAccountType, loadMyBadge, loadPeopleSuggestions, loadSentFollowRequests, localDay, loopHasBanned, loopHolding, loopStripBanned, loopToast, makeViewTracker, markAccountExpired, markJustWatched, markSeenId, mmss, momentSoundChoice, momentTimeFor, myMapShare, needsTranslation, nudgeByInterests, openAd, openChannelGlobal, openProfileByUsername, openProfileGlobal, openSoundGlobal, optionalCols, otherAccounts, parseGridPos, peopleLoad, personMatches, phoneSavingData, pickReelSrc, playLoopSound, postAspectCss, postSublines, promptBatch, pullInterests, pushSupported, putDraft, r2Path, r2Put, rawFetch, readAccounts, readInterests, readQuickUnlock, readSeen, readTimePrefs, readTimeSpent, recordShare, rememberCurrentAccount, rememberPeople, reportGifByUrl, repostNoteHandlers, runInstallPrompt, saveInterests, saveMySpot, savePack, savePushSubscription, sbOnlyRemove, searchAccounts, searchHashtags, searchPosts, searchSoundRows, setChatHead, setMyAccountTypeMemo, showRepostToast, soundName, stashSession, suggestedPeople, supabase, svgTile, tagFromQuery, takePendingChannelTag, tapFollow, thumbCache, thumbColumnReady, timeAgo, timeShort, touchThisDevice, trJoin, trText, translateTarget, translateText, uploadCoverBlob, uploadPhotoSpec, uploadsPatch, urlB64ToUint8Array, useAds, useAppConfig, useBorrowedAudio, useCountPrefs, useFollowReqTick, useGlobalMuted, useInstallState, useIsProfessional, useJustWatched, useKeyboardInset, usePeopleSearch, useQuickShare, useRepostNotes, useTapDetector, videoThumb, viewPostGlobal, withTimeout, withoutDeactivated, withoutHiddenPosts, withoutProfileOnly, writeAccounts, writeQuickUnlock } from "./App.jsx";
 
 
 // ---- v27: photos in Loops (photos with music, and photos opened from Search) ----
@@ -252,7 +252,7 @@ function GridPeek({ post, who, held, own, professional, tab, onClose, onRelease,
   const [hover, setHover] = useState(null);
   const [muted, setMuted] = useGlobalMuted();
   const [sound, setSound] = useState(undefined);
-  const [author, setAuthor] = useState(who || null);
+  const [author, setAuthor] = useState(() => who || personOf(post.user_id) || null);
   const hoverRef = React.useRef(null);
   const video = !isPhotoPost(post);
   useEffect(() => {
@@ -263,7 +263,10 @@ function GridPeek({ post, who, held, own, professional, tab, onClose, onRelease,
       .select("id, username, avatar_url")
       .eq("id", post.user_id)
       .maybeSingle()
-      .then(({ data }) => !off && data && setAuthor(data), () => {});
+      .then(({ data }) => {
+        if (data) rememberPeople([data]);
+        if (!off && data) setAuthor(data);
+      }, () => {});
     return () => {
       off = true;
     };
@@ -2021,6 +2024,142 @@ function useAutoPager(count, { every = 3800 } = {}) {
     },
   };
   return { bind, page };
+}
+function personOf(id) {
+  if (!id) return null;
+  return peopleLoad().get(id) || null;
+}
+// The people behind a list of posts, fetched once for the ones this phone doesn't know yet.
+async function rememberAuthorsOf(posts) {
+  const want = [...new Set((posts || []).map((p) => p && p.user_id).filter((id) => id && !personOf(id)))].slice(0, 150);
+  if (!want.length) return;
+  try {
+    const { data } = await supabase.from("profiles").select("id, username, avatar_url").in("id", want);
+    rememberPeople(data || []);
+  } catch {}
+}
+
+// ---- v32: pull down to refresh, the same as Home ----
+// Search and Messages work like Home now: at the top, pull down — the ∞ grows and fills — and let go
+// to load them again; while they load, the same ∞ (same size as Home's) turns under the title.
+const PULL_READY_PX = 64;
+// A press-and-hold preview (Search grid, profile grid) owns the finger: sliding down onto its options is not a pull.
+const HOLD_PREVIEW_SEL = "[data-explore-peek], [data-grid-peek], [data-peek-held]";
+function holdPreviewOpen() {
+  try {
+    return !!document.querySelector(HOLD_PREVIEW_SEL);
+  } catch {
+    return false;
+  }
+}
+function usePullRefresh(scrollRef, onRefresh, enabled = true, name = "") {
+  const boxRef = React.useRef(null);
+  const pullRef = React.useRef(null);
+  const busyRef = React.useRef(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const enabledRef = React.useRef(enabled);
+  enabledRef.current = enabled;
+  const doRef = React.useRef(onRefresh);
+  doRef.current = onRefresh;
+  const setBox = (h, animate) => {
+    const box = boxRef.current;
+    if (!box) return;
+    box.style.transition = animate ? "height 0.2s ease" : "none";
+    box.style.height = `${h}px`;
+    const mark = box.firstElementChild;
+    if (mark) {
+      mark.style.opacity = String(Math.min(1, h / PULL_READY_PX));
+      mark.style.transform = `scale(${0.6 + 0.4 * Math.min(1, h / PULL_READY_PX)})`;
+    }
+    box.setAttribute("data-pull-ready", h >= PULL_READY_PX ? "1" : "0");
+  };
+  const run = async () => {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setRefreshing(true);
+    try {
+      await Promise.all([Promise.resolve().then(() => doRef.current?.()), new Promise((r) => setTimeout(r, 650))]);
+    } catch {
+      // what was there stays
+    }
+    busyRef.current = false;
+    setRefreshing(false);
+  };
+  const onTouchStart = (e) => {
+    pullRef.current = null;
+    const el = scrollRef.current;
+    if (!enabledRef.current || !el || el.scrollTop > 0 || busyRef.current || e.touches.length !== 1) return;
+    if (e.target?.closest?.(".fixed, [data-reel-sheet], [data-no-pull], input, textarea, [contenteditable='true']")) return;
+    const t = e.touches[0];
+    pullRef.current = { x: t.clientX, y: t.clientY, on: false, h: 0, buzzed: false };
+  };
+  const onTouchMove = (e) => {
+    const p = pullRef.current;
+    if (!p) return;
+    if (holdPreviewOpen()) {
+      // the hold opened a preview — this touch belongs to it now
+      pullRef.current = null;
+      if (p.on) setBox(0, true);
+      return;
+    }
+    const t = e.touches[0];
+    if (!t) return;
+    const dx = t.clientX - p.x;
+    const dy = t.clientY - p.y;
+    if (!p.on) {
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+        pullRef.current = null;
+        return;
+      }
+      if (dy < -4 || (scrollRef.current && scrollRef.current.scrollTop > 0)) {
+        pullRef.current = null;
+        return;
+      }
+      if (dy < 10) return;
+      p.on = true;
+    }
+    p.h = Math.min(96, Math.max(0, (dy - 10) * 0.5));
+    setBox(p.h, false);
+    if (p.h >= PULL_READY_PX && !p.buzzed) {
+      p.buzzed = true;
+      try {
+        navigator.vibrate?.(8);
+      } catch {}
+    }
+  };
+  const end = (cancelled) => {
+    const p = pullRef.current;
+    pullRef.current = null;
+    if (!p || !p.on) return;
+    setBox(0, true);
+    if (!cancelled && p.h >= PULL_READY_PX && !holdPreviewOpen()) run();
+  };
+  return {
+    name,
+    boxRef,
+    refreshing,
+    run,
+    // a long press that opened a menu (a chat row's options) is not a pull either
+    handlers: { onTouchStart, onTouchMove, onTouchEnd: () => end(false), onTouchCancel: () => end(true), onContextMenu: () => end(true) },
+  };
+}
+// The ∞ that grows while pulling, and the one that turns while it loads — Home's size.
+// spinner={false}: the screen shows its own turning ∞ (Search shows one for "Search tapped again" too).
+function PullMarks({ pull, spinner = true }) {
+  return (
+    <>
+      <div ref={pull.boxRef} className="flex items-center justify-center overflow-hidden" style={{ height: 0 }} data-pull-mark={pull.name} aria-hidden="true">
+        <span style={{ opacity: 0, lineHeight: 0 }}>
+          <LoopSpinner size={39} />
+        </span>
+      </div>
+      {spinner && pull.refreshing && (
+        <div className="flex justify-center" style={{ paddingTop: 4, paddingBottom: 10 }} data-pull-refreshing={pull.name}>
+          <LoopSpinner size={39} />
+        </div>
+      )}
+    </>
+  );
 }
 
 const lowCopyJobs = new Map(); // postId -> { state, progress, error, ctrl }
@@ -6920,6 +7059,9 @@ function ExploreGrid({ posts, ads = [], every = 15, onOpen, paused = false, onPe
   orderRef.current = order;
   const saver = dataSaverOn();
   const live = !paused && !peek && !saver;
+  useEffect(() => {
+    rememberAuthorsOf(posts);
+  }, [posts]);
 
   // Which tiles are mostly on screen.
   useEffect(() => {
@@ -7114,7 +7256,7 @@ function ExploreTileVideo({ p, onDone }) {
 // use it; let go anywhere else to close (like Instagram). Opened with a
 // right-click, it stays open and the options are tapped.
 function ExplorePeek({ post, held, onClose, onAction, onRelease, onOpen, releasedAt = 0 }) {
-  const [who, setWho] = useState(null);
+  const [who, setWho] = useState(() => personOf(post.user_id));
   const [state, setState] = useState({ liked: false, reposted: false });
   const [hover, setHover] = useState(null);
   const [noDownload, setNoDownload] = useState(false);
@@ -7135,6 +7277,7 @@ function ExplorePeek({ post, held, onClose, onAction, onRelease, onOpen, release
     let off = false;
     (async () => {
       const { data: prof } = await supabase.from("profiles").select("id, username, avatar_url").eq("id", post.user_id).maybeSingle();
+      if (prof) rememberPeople([prof]);
       if (!off && prof) setWho(prof);
       const me = (await supabase.auth.getUser()).data?.user?.id;
       const dl = await optionalCols("posts", [post.id], "downloads_off");
@@ -7233,14 +7376,16 @@ function ExplorePeek({ post, held, onClose, onAction, onRelease, onOpen, release
         <div className="flex items-center gap-2.5 px-3 py-2.5">
           <Avatar username={who?.username || ""} avatarUrl={who?.avatar_url} size={32} />
           <span className="min-w-0 flex flex-col">
-            <span className="text-[14px] truncate" style={{ color: "var(--text)", fontWeight: 700 }} translate="no">
+            <span className="text-[14px] truncate loop-bidi" style={{ color: "var(--text)", fontWeight: 700 }} translate="no" data-peek-name="">
               {who?.username || ""}
             </span>
             {(video || sound) && sound !== undefined && (
               <span className="flex items-center gap-1 text-[12px] truncate" style={{ color: "var(--text-muted)" }} data-peek-audio="">
                 <Music2 size={12} className="shrink-0" />
                 <span className="truncate" translate="no">
-                  {sound ? `${soundName(sound)} · ${sound.ownerName || who?.username || ""}` : `${who?.username || ""} · ${trText("Original audio")}`}
+                  {sound
+                    ? [soundName(sound), sound.ownerName || who?.username].filter(Boolean).join(" · ")
+                    : [who?.username, trText("Original audio")].filter(Boolean).join(" · ")}
                 </span>
               </span>
             )}
@@ -18115,6 +18260,7 @@ function ReelsScreen({ onOpenReport, onOpenProfile, startReelId, onUseSound, onO
       supabase.from("profiles").select("id, username, avatar_url, is_verified, badge_tier").in("id", peopleIds),
       fetchCollabMap(ids),
     ]);
+    rememberPeople(profilesData || []);
     const prof = Object.fromEntries((profilesData || []).map((p) => [p.id, p]));
     const of = (list, id) => (list || []).filter((x) => x.post_id === id);
     return rows.map((p) => {
@@ -19885,6 +20031,19 @@ function SearchScreen({ onOpenInterests, onOpenProfile, onOpenPost, initialQuery
   const [exploreRefreshing, setExploreRefreshing] = useState(false);
   const scrollRef = React.useRef(null);
   const [reelAt, setReelAt] = useState(null); // { id, n } — a loop opened from the grid
+  const [trendRound, setTrendRound] = useState(0); // Trending loads again when this changes
+  const searchPull = usePullRefresh(
+    scrollRef,
+    async () => {
+      if (mode === "trending") {
+        setTrendRound((n) => n + 1);
+        return;
+      }
+      await loadExplore(true);
+    },
+    !query.trim() && !searchFocused && !reelAt,
+    "search"
+  );
   const [shareItem, setShareItem] = useState(null);
   const [toast, setToast] = useState("");
   const toastT = React.useRef(null);
@@ -20030,11 +20189,18 @@ function SearchScreen({ onOpenInterests, onOpenProfile, onOpenPost, initialQuery
         onUseSound={(snd) => onUseSound?.(snd)}
       />
     )}
-    <div ref={scrollRef} className="flex-1 overflow-y-auto pb-4" style={reelAt ? { display: "none" } : undefined} data-search-screen="">
+    <div
+      ref={scrollRef}
+      className="flex-1 overflow-y-auto pb-4"
+      style={reelAt ? { display: "none" } : { overscrollBehaviorY: "contain" }}
+      {...searchPull.handlers}
+      data-search-screen=""
+    >
       {onBack ? <div className="h-3" /> : <TopBar title="Search" />}
-      {exploreRefreshing && (
-        <div className="flex justify-center py-2" data-search-refreshing="">
-          <LoopSpinner size={26} />
+      <PullMarks pull={searchPull} spinner={false} />
+      {(exploreRefreshing || (searchPull.refreshing && mode === "trending")) && (
+        <div className="flex justify-center" style={{ paddingTop: 4, paddingBottom: 10 }} data-search-refreshing="">
+          <LoopSpinner size={39} />
         </div>
       )}
       <div className="px-4">
@@ -20161,7 +20327,7 @@ function SearchScreen({ onOpenInterests, onOpenProfile, onOpenPost, initialQuery
         </div>
       )}
       {query.trim() || (!query && searchFocused && recent.length > 0) ? null : mode === "trending" ? (
-        <TrendingGrid onOpenList={openList} />
+        <TrendingGrid key={`trend-${trendRound}`} onOpenList={openList} />
       ) : exploreLoading ? (
         <TallGridSkeleton count={12} />
       ) : explore.length === 0 ? (
@@ -25226,14 +25392,14 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken,
         {drafts.length > 0 && (
           <button
             onClick={() => setDraftsOpen(true)}
-            className="w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 mb-3 transition-transform active:scale-[0.99]"
+            className="w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 mb-3 transition-transform active:scale-[0.99] loop-np"
             style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
           >
             <span className="flex items-center gap-2 text-sm" style={{ color: "var(--text)", fontWeight: 600 }}>{trJoin("{0} Drafts", <Pencil size={14} />)}</span>
             <span className="text-xs" style={{ color: "var(--text-muted)" }}>{trJoin("{0} saved on this device", drafts.length)}</span>
           </button>
         )}
-        <div className="flex gap-2 mb-4">
+        <div className="flex gap-2 mb-4 loop-np" data-np-modes="">
           <button
             onClick={() => {
               setMode("photo");
@@ -25306,7 +25472,7 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken,
                     >{trJoin("{0} Edit", <SlidersHorizontal size={14} color="#FFFFFF" />)}</button>
                   )}
                 </div>
-                <div className="flex items-center justify-center gap-2 mb-3">
+                <div className="flex items-center justify-center gap-2 mb-3 loop-np">
                   {POST_ASPECTS.map((a) => (
                     <button
                       key={a.key}
@@ -25382,7 +25548,7 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken,
         )}
 
         {template && mode !== "reel" && (
-          <div className="rounded-xl mb-3 flex items-center gap-3 px-3 py-2.5" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-template-banner="">
+          <div className="rounded-xl mb-3 flex items-center gap-3 px-3 py-2.5 loop-np" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-template-banner="">
             <Layers size={18} color="var(--text)" />
             <span className="flex-1 min-w-0">
               <span className="block text-sm" style={{ color: "var(--text)", fontWeight: 600 }}>
@@ -25400,7 +25566,7 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken,
           </div>
         )}
         {mode !== "reel" && items.every((it) => it.type !== "video") && (
-          <div className="rounded-xl mb-3 flex items-center gap-3 px-3 py-2.5" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-upload-audio="">
+          <div className="rounded-xl mb-3 flex items-center gap-3 px-3 py-2.5 loop-np" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-upload-audio="">
             <button onClick={() => setPhotoSoundPicker(true)} className="flex items-center gap-3 flex-1 min-w-0 text-start" data-audio-row-field="">
               {photoSound ? (
                 <SoundCover s={photoSound} size={36} radius={8} />
@@ -25435,7 +25601,7 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken,
           </div>
         )}
         {mode === "reel" && (
-          <div className="rounded-xl mb-3 flex items-center gap-3 px-3 py-2.5" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
+          <div className="rounded-xl mb-3 flex items-center gap-3 px-3 py-2.5 loop-np" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-reel-audio="">
             <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style={{ background: "var(--bg-sunken)" }}>
               <Music2 size={17} color="var(--text)" />
             </div>
@@ -25500,9 +25666,11 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken,
           />
         )}
 
-        <CaptionBox value={caption} onChange={setCaption} placeholder="Write a caption..." />
+        <div className="loop-np" data-np-caption="">
+          <CaptionBox value={caption} onChange={setCaption} placeholder="Write a caption..." />
+        </div>
         {answering && (
-          <div className="flex items-center gap-2.5 rounded-2xl px-3 py-2.5 mb-3" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-answering="">
+          <div className="flex items-center gap-2.5 rounded-2xl px-3 py-2.5 mb-3 loop-np" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-answering="">
             <MessageSquareQuote size={18} color="var(--accent-solid)" />
             <span className="flex-1 min-w-0">
               <span className="block text-[11.5px]" style={{ color: "var(--text-muted)", fontWeight: 700 }}>Answering a prompt</span>
@@ -25514,7 +25682,7 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken,
           </div>
         )}
         {!answering && (
-          <div className="flex items-center gap-2 mb-3" data-post-chips="">
+          <div className="flex items-center gap-2 mb-3 loop-np" data-post-chips="">
             {[
               ["poll", "Poll", BarChart2, pollEnabled],
               ["prompt", "Prompt", MessageSquareQuote, promptOn],
@@ -25541,7 +25709,9 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken,
           </div>
         )}
         {pollEnabled && !answering && (
-          <PollPreviewCard question={pollQuestion} options={pollOptions} days={pollDays} onEdit={() => setPollPageOpen(true)} onRemove={() => setPollEnabled(false)} />
+          <div className="loop-np">
+            <PollPreviewCard question={pollQuestion} options={pollOptions} days={pollDays} onEdit={() => setPollPageOpen(true)} onRemove={() => setPollEnabled(false)} />
+          </div>
         )}
         {pollPageOpen && (
           <PollEditorPage
@@ -25558,7 +25728,7 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken,
           />
         )}
         {promptOn && !answering && (
-          <div className="rounded-2xl mb-3 px-3.5 py-3" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-prompt-editor="">
+          <div className="rounded-2xl mb-3 px-3.5 py-3 loop-np" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-prompt-editor="">
             <textarea
               value={promptText}
               rows={2}
@@ -25572,7 +25742,7 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken,
           </div>
         )}
 
-        <div className="rounded-2xl mb-3 overflow-hidden" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
+        <div className="rounded-2xl mb-3 overflow-hidden loop-np" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-np-audience="">
           <button onClick={() => setAudienceSheet(true)} className="w-full flex items-center gap-3 px-3.5 py-3 text-start transition-colors active:bg-[var(--active-highlight)]" data-upload-audience={audience}>
             {audience === "close" ? <CloseFriendsStar size={20} /> : <Globe size={20} color="var(--text)" strokeWidth={1.9} />}
             <span className="flex-1 text-[15px]" style={{ color: "var(--text)" }}>Audience</span>
@@ -25592,7 +25762,7 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken,
             onClose={() => setAudienceSheet(false)}
           />
         )}
-        <div className="rounded-2xl mb-3 overflow-hidden" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
+        <div className="rounded-2xl mb-3 overflow-hidden loop-np" style={{ background: "var(--surface)", border: "1px solid var(--border)" }} data-np-rows="">
           <button onClick={() => setTagScreen(true)} className="w-full flex items-center gap-3 px-3.5 py-3 text-start transition-colors active:bg-[var(--active-highlight)]">
             <CircleUserRound size={20} color="var(--text)" strokeWidth={1.9} />
             <span className="flex-1 text-[15px]" style={{ color: "var(--text)" }}>Tag people</span>
@@ -25633,8 +25803,8 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken,
               <ChevronRight size={18} color="var(--text-muted)" />
             )}
           </button>
-          <div className="flex items-center gap-3 px-3.5 py-3" style={{ borderTop: "1px solid var(--border)" }}>
-            <Link2 size={20} color="var(--text)" strokeWidth={1.9} />
+          <div className="flex items-center gap-3 px-3.5 py-3" style={{ borderTop: "1px solid var(--border)" }} data-np-link="">
+            <ChainLink size={20} color="var(--text)" strokeWidth={1.9} data-np-link-icon="" />
             <input
               type="url"
               inputMode="url"
@@ -25660,7 +25830,7 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken,
         {/* Advanced settings — collapsed by default so the page stays short */}
         <button
           onClick={() => setAdvancedOpen((o) => !o)}
-          className="w-full flex items-center justify-between rounded-xl px-3.5 py-3 mb-3 text-sm transition-transform active:scale-[0.99]"
+          className="w-full flex items-center justify-between rounded-xl px-3.5 py-3 mb-3 text-sm transition-transform active:scale-[0.99] loop-np"
           style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)" }}
         >
           <span className="flex items-center gap-2" style={{ fontWeight: 600 }}>{trJoin("{0} Advanced settings", <Settings size={15} color="var(--text-muted)" />)}</span>
@@ -25676,7 +25846,7 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken,
           </span>
         </button>
         {advancedOpen && (
-          <>
+          <div className="loop-np" data-np-advanced="">
         {/* Per-post privacy settings */}
         <div className="rounded-xl mb-4 overflow-hidden" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
           {[
@@ -25792,16 +25962,16 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken,
             </div>
           )}
         </div>
-          </>
+          </div>
         )}
 
         {error && (
-          <p className="text-xs mb-3" style={{ color: "var(--heart)" }}>
+          <p className="text-xs mb-3 loop-np" style={{ color: "var(--heart)" }}>
             {error}
           </p>
         )}
 
-        <div className="flex gap-2">
+        <div className="flex gap-2 loop-np" data-np-buttons="">
           <button
             onClick={saveDraft}
             disabled={uploading}
@@ -25836,7 +26006,7 @@ function UploadScreen({ initialMode = "photo", presetSound = null, onSoundTaken,
           </button>
         </div>
         {draftNote && (
-          <p className="text-[11px] mt-2 text-center" style={{ color: "var(--text-muted)" }}>{draftNote}</p>
+          <p className="text-[11px] mt-2 text-center loop-np" style={{ color: "var(--text-muted)" }}>{draftNote}</p>
         )}
       </div>
 
@@ -33987,6 +34157,21 @@ function MessagesScreen({ onBack, startWith, asTab = false, onChatOpenChange }) 
   useEffect(() => {
     onChatOpenChange?.(!!(openChat || creatingGroup || showRequests || showArchive));
   }, [openChat, creatingGroup, showRequests, showArchive]);
+  // v32: pull down at the top of the list to load it again, like Home
+  const inboxListRef = React.useRef(null);
+  const inboxPull = usePullRefresh(
+    inboxListRef,
+    async () => {
+      if (inboxTab === "channels") {
+        window.dispatchEvent(new Event("loop:channels-changed"));
+        return;
+      }
+      window.dispatchEvent(new Event("loop:note-changed"));
+      if (userId) await loadConversations(userId);
+    },
+    !query.trim(),
+    "inbox"
+  );
   useEffect(() => () => onChatOpenChange?.(false), []);
 
   useEffect(() => {
@@ -34596,7 +34781,8 @@ function MessagesScreen({ onBack, startWith, asTab = false, onChatOpenChange }) 
         )}
       </div>
 
-      <div className="flex-1 overflow-y-auto">
+      <div ref={inboxListRef} className="flex-1 overflow-y-auto" style={{ overscrollBehaviorY: "contain" }} {...inboxPull.handlers} data-inbox-list="">
+        <PullMarks pull={inboxPull} />
         {inboxTab === "chats" && !query.trim() && notesShown && <NotesRow meId={userId} />}
         {inboxTab === "chats" && !query.trim() && requests.length > 0 && (
           <button
