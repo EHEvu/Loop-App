@@ -29,7 +29,6 @@
       @keyframes sk { 0% { background-position: 150% 0; } 100% { background-position: -50% 0; } }
       @media (prefers-reduced-motion: reduce) { #loop-sk .b { animation: none; } }
       #loop-sk .top { height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }
-      #loop-sk .logo { font: 800 28px/1 "Sora", system-ui, sans-serif; background: linear-gradient(135deg, #1d6fe0, #7b3fe4); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: -0.5px; }
       #loop-sk .stories { display: flex; gap: 14px; padding: 6px 16px 14px; }
       #loop-sk .st { width: 64px; height: 64px; border-radius: 50%; flex: none; }
       #loop-sk .row { display: flex; align-items: center; gap: 10px; padding: 10px 16px; }
@@ -52,7 +51,7 @@
   <body>
     <div id="root">
       <div id="loop-sk" aria-hidden="true">
-        <div class="top"><span class="b dot" style="width:26px;height:26px;border-radius:8px"></span><span class="logo">Loop</span><span class="b dot" style="width:26px;height:26px;border-radius:8px"></span></div>
+        <div class="top"><span class="b dot" style="width:26px;height:26px;border-radius:8px"></span><span class="b" style="width:96px;height:24px;border-radius:8px"></span><span class="b dot" style="width:26px;height:26px;border-radius:8px"></span></div>
         <div class="stories"><span class="b st"></span><span class="b st"></span><span class="b st"></span><span class="b st"></span><span class="b st"></span></div>
         <div class="row"><span class="b av"></span><span style="flex:1"><span class="b ln" style="display:block;width:38%"></span><span class="b ln" style="display:block;width:24%;margin-top:7px"></span></span></div>
         <div class="b media"></div>
